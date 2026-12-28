@@ -1,0 +1,123 @@
+schema_version: '0.4'
+paper_id: PMC11496983
+models: []
+contexts:
+- context_id: ctx1
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: urinary bladder
+    id: UBERON:0001255
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: Bladder cancer range 31–93 years across splits
+  disease_state:
+    kind: disease
+    label: urinary bladder cancer
+    id: MONDO:0001187
+  strain_or_population: GSE211692 mixed serum cohort of 16189 including 399 bladder cancers, 12 other cancers, benign
+    disease and healthy controls. Stratified splits.
+- context_id: ext
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: urinary bladder
+    id: UBERON:0001255
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: Age unspecified in external set
+  disease_state:
+    kind: disease
+    label: urinary bladder cancer
+    id: MONDO:0001187
+  strain_or_population: GSE201359 external series. Figure 6 shows bladder cancer, benign and healthy groups. Exact
+    analytic subset unclear.
+experiments:
+- experiment_id: tr
+  locator: Training, 255 cases before balancing
+  assay: OBI:0001926
+  design: case_control
+  context_id: ctx1
+  reported_n: 10361
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - dataset_id: GSE211692
+    repository: GEO
+    use: reused
+    described_as: Serum miRNA profiles for Training, 255 cases before balancing
+    source_kind: repository
+    locatable: true
+- experiment_id: te
+  locator: Testing, 64 cases. Also used for model selection
+  assay: OBI:0001926
+  design: case_control
+  context_id: ctx1
+  reported_n: 2591
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - dataset_id: GSE211692
+    repository: GEO
+    use: reused
+    described_as: Serum miRNA profiles for Testing, 64 cases. Also used for model selection
+    source_kind: repository
+    locatable: true
+- experiment_id: va
+  locator: Validation, 80 cases held out from same series
+  assay: OBI:0001926
+  design: case_control
+  context_id: ctx1
+  reported_n: 3237
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - dataset_id: GSE211692
+    repository: GEO
+    use: reused
+    described_as: Serum miRNA profiles for Validation, 80 cases held out from same series
+    source_kind: repository
+    locatable: true
+- experiment_id: ex
+  locator: External ROC and decision curves
+  assay: OBI:0001926
+  design: case_control
+  context_id: ext
+  reported_n: not reported
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - dataset_id: GSE201359
+    repository: GEO
+    use: reused
+    described_as: Serum miRNA profiles for External ROC and decision curves
+    source_kind: repository
+    locatable: true
+- experiment_id: all
+  locator: Mixed cohort across primary splits
+  assay: OBI:0001926
+  design: case_control
+  context_id: ctx1
+  reported_n: 16189
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - dataset_id: GSE211692
+    repository: GEO
+    use: reused
+    described_as: Serum miRNA profiles for Mixed cohort across primary splits
+    source_kind: repository
+    locatable: true

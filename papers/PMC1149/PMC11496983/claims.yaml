@@ -1,0 +1,1837 @@
+schema_version: '0.4'
+paper_id: PMC11496983
+claims:
+- backed_by:
+  - tr
+  subject:
+    kind: measured_outcome
+    label: partial separation by serum miRNA profiles
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: urinary bladder cancer
+    id: MONDO:0001187
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1B-D
+    quote: Consequently, 2138 miRNAs were filtered out from the initial feature pool (Figure 1B). Following this step, the
+      remaining 411 miRNA features underwent dimensionality reduction using principal component analysis (PCA) to map the
+      high‐dimensional data into a lower‐dimensional space while retaining as much variance as possible. This process was
+      critical for reducing redundancy and enhancing the model's efficiency. We visualized the differential expression of
+      these miRNAs using a heatmap in conjunction with unsupervised clustering analysis (Figure 1C,D), which revealed that
+      while these 411 features effectively differentiated between BCa and NBCa groups, they did not successfully distinguish
+      between BCa and OCa groups.
+  notes: Authors describe separation from non-bladder samples with overlap against other cancers. PCA shows substantial overlap.
+    2138 excluded, 26 advanced.
+  reported_stats:
+    features_examined: 411
+  claim_id: PMC11496983.c01
+  context_id: ctx1
+- backed_by:
+  - tr
+  subject:
+    kind: rna
+    label: miR-6088
+    id: ENSG00000275726
+  predicate: not_associated_with
+  object:
+    kind: disease
+    label: urinary bladder cancer
+    id: MONDO:0001187
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S1
+    quote: The expression levels of these 26 miRNAs were statistically significantly different between BCa and NBCa groups,
+      as demonstrated by subsequent analysis (Figure S1).
+  notes: Independent t-test contradicts blanket significance for all 26. Panel split not explicitly labeled, feature selection
+    used training data.
+  reported_stats:
+    p_value: 0.1474
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: non-bladder cancer group
+  claim_id: PMC11496983.c02
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - te
+  method:
+    kind: method
+    label: BCaS3miR three-marker KNN
+  task:
+    label: bladder cancer classification by fold
+  metrics:
+  - name: AUC fold 1
+    method_value: 0.95
+    higher_is_better: true
+  - name: AUC fold 2
+    method_value: 0.96
+    higher_is_better: true
+  - name: AUC fold 3
+    method_value: 0.99
+    higher_is_better: true
+  - name: AUC fold 4
+    method_value: 0.95
+    higher_is_better: true
+  - name: AUC fold 5
+    method_value: 0.96
+    higher_is_better: true
+  significance: not_tested
+  evaluation_split: cross_validation
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2, Supplementary Table S1
+    quote: The radar chart of the results of five‐fold crossvalidation shows that using three miRNA features to establish
+      a BCa screening model based on five machine learning algorithms can achieve stable and excellent screening performance
+      (Figure 2F-J, Table S1). Comparing the ACC, AUC, SEN, SPE, and NPV of three serum miRNAs feature of five machine learning
+      algorithms model, the best BCa screening model was established based on the KNN algorithm (BCaS3miR model), and the
+      screening index was KNeighbors Classifier (n_neighbors = 120, algorithm = 'auto', weights = 'distance', p = 2, leaf_size
+      = 30, n_jobs = 60).
+  notes: KNN selected over RF, SVM, LR and XGBT on multiple metrics and parsimony across one to five features. KNN accuracy
+    0.97 each fold. SVM AUC 0.98–0.99, no uniform KNN advantage. Fold assignment described inconsistently.
+  comparison_outcome: standalone
+  claim_id: PMC11496983.c03
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - tr
+  method:
+    kind: method
+    label: BCaS3miR three-marker KNN
+  task:
+    label: bladder cancer detection in training
+  metrics:
+  - name: AUC
+    method_value: 0.999
+    higher_is_better: true
+    uncertainty:
+      ci:
+        low: 0.999
+        high: 1
+        level: 95
+  - name: accuracy
+    method_value: 1
+    higher_is_better: true
+  - name: sensitivity
+    method_value: 1
+    higher_is_better: true
+  - name: specificity
+    method_value: 1
+    higher_is_better: true
+  - name: NPV
+    method_value: 1
+    higher_is_better: true
+  significance: not_tested
+  evaluation_split: unclear
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3, Supplementary Table S2
+    quote: 'The AUC of the training set, testing set and validation set (Figure 3A-C) were 0.999 (95% CI: 0.999-1.000), 0.990
+      (95% CI: 0.984-0.991) and 0.964 (95% CI: 0.936-0.984), respectively. The radar chart shows the AUC, SEN, SPE, ACC, and
+      NPV of the BCaS3miR model in the training set, testing set, and validation set (Figure 3D-F, Table S2). The heatmap
+      clustering shows the expression levels of these three miRNAs in each sample (Figure 3G-I). A scatter plot comparing
+      the expression levels of these three miRNAs between BCa and NBCa shows significant differences (Figure 3J-L). It can
+      be seen that miR‐1343‐3p and miR‐5100 were all highly expressed in the serum of BCa patients, while miR‐6087 was low
+      expressed in the serum of BCa patients. In the DCA, BCaS3miR model demonstrated an absolute superiority net benefit
+      within a wide range of decision‐making threshold probabilities, compared to the miR‐6087, miR‐1343‐3p, and miR‐5100
+      in the training set, testing set, and validation set (Figure 3M-O).'
+  notes: Training fit only, oversampling described. Decision curves favor model over individual inputs over a range of thresholds.
+    M and O both labeled validation in caption.
+  comparison_outcome: standalone
+  claim_id: PMC11496983.c04
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - te
+  method:
+    kind: method
+    label: BCaS3miR three-marker KNN
+  task:
+    label: bladder cancer detection in testing
+  metrics:
+  - name: AUC
+    method_value: 0.99
+    higher_is_better: true
+    uncertainty:
+      ci:
+        low: 0.984
+        high: 0.991
+        level: 95
+  - name: accuracy
+    method_value: 0.97
+    higher_is_better: true
+  - name: sensitivity
+    method_value: 0.97
+    higher_is_better: true
+  - name: specificity
+    method_value: 0.97
+    higher_is_better: true
+  - name: NPV
+    method_value: 0.99
+    higher_is_better: true
+  significance: not_tested
+  evaluation_split: held_out_internal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3, Supplementary Table S2
+    quote: 'The AUC of the training set, testing set and validation set (Figure 3A-C) were 0.999 (95% CI: 0.999-1.000), 0.990
+      (95% CI: 0.984-0.991) and 0.964 (95% CI: 0.936-0.984), respectively. The radar chart shows the AUC, SEN, SPE, ACC, and
+      NPV of the BCaS3miR model in the training set, testing set, and validation set (Figure 3D-F, Table S2). The heatmap
+      clustering shows the expression levels of these three miRNAs in each sample (Figure 3G-I). A scatter plot comparing
+      the expression levels of these three miRNAs between BCa and NBCa shows significant differences (Figure 3J-L). It can
+      be seen that miR‐1343‐3p and miR‐5100 were all highly expressed in the serum of BCa patients, while miR‐6087 was low
+      expressed in the serum of BCa patients. In the DCA, BCaS3miR model demonstrated an absolute superiority net benefit
+      within a wide range of decision‐making threshold probabilities, compared to the miR‐6087, miR‐1343‐3p, and miR‐5100
+      in the training set, testing set, and validation set (Figure 3M-O).'
+  notes: Testing used for selection. Decision curves favor model over individual inputs over a range of thresholds. M and
+    O both labeled validation in caption.
+  comparison_outcome: standalone
+  claim_id: PMC11496983.c05
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - va
+  method:
+    kind: method
+    label: BCaS3miR three-marker KNN
+  task:
+    label: bladder cancer detection in internal validation
+  metrics:
+  - name: AUC
+    method_value: 0.964
+    higher_is_better: true
+    uncertainty:
+      ci:
+        low: 0.936
+        high: 0.984
+        level: 95
+  - name: accuracy
+    method_value: 0.97
+    higher_is_better: true
+  - name: sensitivity
+    method_value: 0.91
+    higher_is_better: true
+  - name: specificity
+    method_value: 0.97
+    higher_is_better: true
+  - name: NPV
+    method_value: 0.99
+    higher_is_better: true
+  significance: not_tested
+  evaluation_split: held_out_internal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3, Supplementary Table S2
+    quote: 'The AUC of the training set, testing set and validation set (Figure 3A-C) were 0.999 (95% CI: 0.999-1.000), 0.990
+      (95% CI: 0.984-0.991) and 0.964 (95% CI: 0.936-0.984), respectively. The radar chart shows the AUC, SEN, SPE, ACC, and
+      NPV of the BCaS3miR model in the training set, testing set, and validation set (Figure 3D-F, Table S2). The heatmap
+      clustering shows the expression levels of these three miRNAs in each sample (Figure 3G-I). A scatter plot comparing
+      the expression levels of these three miRNAs between BCa and NBCa shows significant differences (Figure 3J-L). It can
+      be seen that miR‐1343‐3p and miR‐5100 were all highly expressed in the serum of BCa patients, while miR‐6087 was low
+      expressed in the serum of BCa patients. In the DCA, BCaS3miR model demonstrated an absolute superiority net benefit
+      within a wide range of decision‐making threshold probabilities, compared to the miR‐6087, miR‐1343‐3p, and miR‐5100
+      in the training set, testing set, and validation set (Figure 3M-O).'
+  notes: Same series, despite external wording in S108. Model selection use unclear from S233. Decision curves favor model
+    over individual inputs over a range of thresholds. M and O both labeled validation in caption.
+  comparison_outcome: standalone
+  claim_id: PMC11496983.c06
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - ex
+  method:
+    kind: method
+    label: BCaS3miR three-marker KNN
+  task:
+    label: bladder cancer detection in external validation
+  metrics:
+  - name: AUC
+    method_value: 0.917
+    higher_is_better: true
+    uncertainty:
+      ci:
+        low: 0.836
+        high: 0.953
+        level: 95
+  significance: not_tested
+  evaluation_split: held_out_external
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6A-D
+    quote: 'The AUC value for BCaS3miR (Figure 6A) was 0.917 (95% CI: 0.836-0.953), while the AUC value for BCaSS (Figure
+      6E) was 0.883 (95% CI: 0.702-0.932). The radar chart provided an overview of the ACC, AUC, SEN, SPE, and NPV for BCaS3miR
+      (Figure 6B) and BCaSS (Figure 6F). The DCA demonstrated the remarkable net benefit of both BCaS3miR (Figure 6C) and
+      BCASS (Figure 6G) models across a wide range of decision‐making threshold probabilities.'
+  notes: Only one external series. Sample size analyzed unspecified. Net benefit over a range of thresholds, not uniformly.
+    Radar values unlabeled. S227 refers to 4H for ratio heatmap but see 6H. Abstract states sensitivity and specificity over
+    90%.
+  comparison_outcome: standalone
+  claim_id: PMC11496983.c07
+  context_id: ext
+- claim_kind: method_performance
+  backed_by:
+  - tr
+  method:
+    kind: method
+    label: BCaSS paired-ratio KNN
+  task:
+    label: bladder cancer detection in training
+  metrics:
+  - name: AUC
+    method_value: 0.999
+    higher_is_better: true
+    uncertainty:
+      ci:
+        low: 0.999
+        high: 1
+        level: 95
+  - name: accuracy
+    method_value: 1
+    higher_is_better: true
+  - name: sensitivity
+    method_value: 1
+    higher_is_better: true
+  - name: specificity
+    method_value: 1
+    higher_is_better: true
+  - name: NPV
+    method_value: 1
+    higher_is_better: true
+  significance: not_tested
+  evaluation_split: unclear
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5, Supplementary Table S5
+    quote: 'The AUC value of training set (Figure 5A), testing set (Figure 5B), and validation set (Figure 5C) were 0.999
+      (95% CI: 0.999-1.000), 0.967 (95% CI: 0.940-0.979), and 0.968 (95% CI: 0.937-0.978). The radar chart displayed the AUC,
+      SEN, SPE, ACC, and NPV of BCaSS model in the training set, testing set, and validation set (Figure 5D,F, and Table S5).
+      The heatmap clustering shows the values of miR‐1343‐3p/miR‐6087 and miR‐5100/miR‐6087 in each sample (Figure 5G-I).
+      A scatter plot comparing the values of miR‐1343‐3p/miR‐6087 and miR‐5100/miR‐6087 between BCa and NBCa shows significant
+      differences (Figure 5J-L). In the DCA, BCaSS model demonstrated an absolute superiority net benefit within a wide range
+      of decision‐making threshold probabilities compared with the values of miR‐1343‐3p/miR‐6087 and miR‐5100/miR‐6087 (Figure
+      5M-O).'
+  notes: Training fit only, oversampling described. Decision curves favor model over individual inputs over a range of thresholds.
+    M and O both labeled validation in caption. S5 lists AUC 0.99 versus 0.999 in text and ROC.
+  comparison_outcome: standalone
+  claim_id: PMC11496983.c08
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - te
+  method:
+    kind: method
+    label: BCaSS paired-ratio KNN
+  task:
+    label: bladder cancer detection in testing
+  metrics:
+  - name: AUC
+    method_value: 0.967
+    higher_is_better: true
+    uncertainty:
+      ci:
+        low: 0.94
+        high: 0.979
+        level: 95
+  - name: accuracy
+    method_value: 0.91
+    higher_is_better: true
+  - name: sensitivity
+    method_value: 0.95
+    higher_is_better: true
+  - name: specificity
+    method_value: 0.91
+    higher_is_better: true
+  - name: NPV
+    method_value: 0.99
+    higher_is_better: true
+  significance: not_tested
+  evaluation_split: held_out_internal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5, Supplementary Table S5
+    quote: 'The AUC value of training set (Figure 5A), testing set (Figure 5B), and validation set (Figure 5C) were 0.999
+      (95% CI: 0.999-1.000), 0.967 (95% CI: 0.940-0.979), and 0.968 (95% CI: 0.937-0.978). The radar chart displayed the AUC,
+      SEN, SPE, ACC, and NPV of BCaSS model in the training set, testing set, and validation set (Figure 5D,F, and Table S5).
+      The heatmap clustering shows the values of miR‐1343‐3p/miR‐6087 and miR‐5100/miR‐6087 in each sample (Figure 5G-I).
+      A scatter plot comparing the values of miR‐1343‐3p/miR‐6087 and miR‐5100/miR‐6087 between BCa and NBCa shows significant
+      differences (Figure 5J-L). In the DCA, BCaSS model demonstrated an absolute superiority net benefit within a wide range
+      of decision‐making threshold probabilities compared with the values of miR‐1343‐3p/miR‐6087 and miR‐5100/miR‐6087 (Figure
+      5M-O).'
+  notes: Testing used for selection. Decision curves favor model over individual inputs over a range of thresholds. M and
+    O both labeled validation in caption.
+  comparison_outcome: standalone
+  claim_id: PMC11496983.c09
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - va
+  method:
+    kind: method
+    label: BCaSS paired-ratio KNN
+  task:
+    label: bladder cancer detection in internal validation
+  metrics:
+  - name: AUC
+    method_value: 0.968
+    higher_is_better: true
+    uncertainty:
+      ci:
+        low: 0.937
+        high: 0.978
+        level: 95
+  - name: accuracy
+    method_value: 0.92
+    higher_is_better: true
+  - name: sensitivity
+    method_value: 0.93
+    higher_is_better: true
+  - name: specificity
+    method_value: 0.92
+    higher_is_better: true
+  - name: NPV
+    method_value: 0.99
+    higher_is_better: true
+  significance: not_tested
+  evaluation_split: held_out_internal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5, Supplementary Table S5
+    quote: 'The AUC value of training set (Figure 5A), testing set (Figure 5B), and validation set (Figure 5C) were 0.999
+      (95% CI: 0.999-1.000), 0.967 (95% CI: 0.940-0.979), and 0.968 (95% CI: 0.937-0.978). The radar chart displayed the AUC,
+      SEN, SPE, ACC, and NPV of BCaSS model in the training set, testing set, and validation set (Figure 5D,F, and Table S5).
+      The heatmap clustering shows the values of miR‐1343‐3p/miR‐6087 and miR‐5100/miR‐6087 in each sample (Figure 5G-I).
+      A scatter plot comparing the values of miR‐1343‐3p/miR‐6087 and miR‐5100/miR‐6087 between BCa and NBCa shows significant
+      differences (Figure 5J-L). In the DCA, BCaSS model demonstrated an absolute superiority net benefit within a wide range
+      of decision‐making threshold probabilities compared with the values of miR‐1343‐3p/miR‐6087 and miR‐5100/miR‐6087 (Figure
+      5M-O).'
+  notes: Same series, despite external wording in S108. Model selection use unclear from S233. Decision curves favor model
+    over individual inputs over a range of thresholds. M and O both labeled validation in caption.
+  comparison_outcome: standalone
+  claim_id: PMC11496983.c10
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - ex
+  method:
+    kind: method
+    label: BCaSS paired-ratio KNN
+  task:
+    label: bladder cancer detection in external validation
+  metrics:
+  - name: AUC
+    method_value: 0.883
+    higher_is_better: true
+    uncertainty:
+      ci:
+        low: 0.702
+        high: 0.932
+        level: 95
+  significance: not_tested
+  evaluation_split: held_out_external
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6E-H
+    quote: 'The AUC value for BCaS3miR (Figure 6A) was 0.917 (95% CI: 0.836-0.953), while the AUC value for BCaSS (Figure
+      6E) was 0.883 (95% CI: 0.702-0.932). The radar chart provided an overview of the ACC, AUC, SEN, SPE, and NPV for BCaS3miR
+      (Figure 6B) and BCaSS (Figure 6F). The DCA demonstrated the remarkable net benefit of both BCaS3miR (Figure 6C) and
+      BCASS (Figure 6G) models across a wide range of decision‐making threshold probabilities.'
+  notes: Only one external series. Sample size analyzed unspecified. Net benefit over a range of thresholds, not uniformly.
+    Radar values unlabeled. S227 refers to 4H for ratio heatmap but see 6H.
+  comparison_outcome: standalone
+  claim_id: PMC11496983.c11
+  context_id: ext
+- backed_by:
+  - all
+  subject:
+    kind: rna
+    label: miR-1343-3p
+    id: ENSG00000251862
+  predicate: differs_between
+  object:
+    kind: disease
+    label: urinary bladder cancer
+    id: MONDO:0001187
+  direction: increase
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3J-L, Supplementary Figure S1
+    quote: A scatter plot comparing the expression levels of these three miRNAs between BCa and NBCa shows significant differences
+      (Figure 3J-L). It can be seen that miR‐1343‐3p and miR‐5100 were all highly expressed in the serum of BCa patients,
+      while miR‐6087 was low expressed in the serum of BCa patients.
+  notes: Direction in all three splits. Exact unpaired t-test P from S1 candidate panel, split unspecified. Three stars per
+    split.
+  reported_stats:
+    p_value: 5.312e-06
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: non-bladder cancer group
+  claim_id: PMC11496983.c12
+  context_id: ctx1
+- backed_by:
+  - all
+  subject:
+    kind: rna
+    label: miR-5100
+    id: ENSG00000263795
+  predicate: differs_between
+  object:
+    kind: disease
+    label: urinary bladder cancer
+    id: MONDO:0001187
+  direction: increase
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3J-L, Supplementary Figure S1
+    quote: A scatter plot comparing the expression levels of these three miRNAs between BCa and NBCa shows significant differences
+      (Figure 3J-L). It can be seen that miR‐1343‐3p and miR‐5100 were all highly expressed in the serum of BCa patients,
+      while miR‐6087 was low expressed in the serum of BCa patients.
+  notes: Direction in all three splits. Exact unpaired t-test P from S1 candidate panel, split unspecified. Three stars per
+    split.
+  reported_stats:
+    p_value: 7.857e-20
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: non-bladder cancer group
+  claim_id: PMC11496983.c13
+  context_id: ctx1
+- backed_by:
+  - all
+  subject:
+    kind: measured_outcome
+    label: miR-6087 expression
+  predicate: differs_between
+  object:
+    kind: disease
+    label: urinary bladder cancer
+    id: MONDO:0001187
+  direction: decrease
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3J-L, Supplementary Figure S1
+    quote: A scatter plot comparing the expression levels of these three miRNAs between BCa and NBCa shows significant differences
+      (Figure 3J-L). It can be seen that miR‐1343‐3p and miR‐5100 were all highly expressed in the serum of BCa patients,
+      while miR‐6087 was low expressed in the serum of BCa patients.
+  notes: Direction in all three splits. Exact unpaired t-test P from S1 candidate panel, split unspecified. Training three
+    stars, testing and validation one star.
+  reported_stats:
+    p_value: 5.453e-18
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: non-bladder cancer group
+  claim_id: PMC11496983.c14
+  context_id: ctx1
+- backed_by:
+  - all
+  subject:
+    kind: measured_outcome
+    label: miR-1343-3p to miR-6087 ratio
+  predicate: differs_between
+  object:
+    kind: disease
+    label: urinary bladder cancer
+    id: MONDO:0001187
+  direction: increase
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5J-L
+    quote: A scatter plot comparing the values of miR‐1343‐3p/miR‐6087 and miR‐5100/miR‐6087 between BCa and NBCa shows significant
+      differences (Figure 5J-L).
+  notes: Three stars in each split, exact P unspecified.
+  comparison:
+    type: two_group
+    comparator:
+      label: non-bladder cancer group
+  claim_id: PMC11496983.c15
+  context_id: ctx1
+- backed_by:
+  - all
+  subject:
+    kind: measured_outcome
+    label: miR-5100 to miR-6087 ratio
+  predicate: differs_between
+  object:
+    kind: disease
+    label: urinary bladder cancer
+    id: MONDO:0001187
+  direction: increase
+  significance: significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5J-L
+    quote: A scatter plot comparing the values of miR‐1343‐3p/miR‐6087 and miR‐5100/miR‐6087 between BCa and NBCa shows significant
+      differences (Figure 5J-L).
+  notes: Three stars in each split, exact P unspecified.
+  comparison:
+    type: two_group
+    comparator:
+      label: non-bladder cancer group
+  claim_id: PMC11496983.c16
+  context_id: ctx1
+- backed_by:
+  - tr
+  subject:
+    kind: rna
+    label: miR-1343-3p
+    id: ENSG00000251862
+  predicate: predicts
+  object:
+    kind: disease
+    label: urinary bladder cancer
+    id: MONDO:0001187
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3A
+    quote: ROC curves of BCaS3miR model in training set (A), testing (B), and validation set (C).
+  notes: Individual input ROC, training. Printed AUC and interval.
+  reported_stats:
+    auc: 0.877
+    ci:
+      low: 0.872
+      high: 0.881
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: non-bladder cancer group
+  claim_id: PMC11496983.c17
+  context_id: ctx1
+- backed_by:
+  - te
+  subject:
+    kind: rna
+    label: miR-1343-3p
+    id: ENSG00000251862
+  predicate: predicts
+  object:
+    kind: disease
+    label: urinary bladder cancer
+    id: MONDO:0001187
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3B
+    quote: ROC curves of BCaS3miR model in training set (A), testing (B), and validation set (C).
+  notes: Individual input ROC, testing. Printed AUC and interval.
+  reported_stats:
+    auc: 0.879
+    ci:
+      low: 0.853
+      high: 0.901
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: non-bladder cancer group
+  claim_id: PMC11496983.c18
+  context_id: ctx1
+- backed_by:
+  - va
+  subject:
+    kind: rna
+    label: miR-1343-3p
+    id: ENSG00000251862
+  predicate: predicts
+  object:
+    kind: disease
+    label: urinary bladder cancer
+    id: MONDO:0001187
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3C
+    quote: ROC curves of BCaS3miR model in training set (A), testing (B), and validation set (C).
+  notes: Individual input ROC, internal validation. Printed AUC and interval.
+  reported_stats:
+    auc: 0.86
+    ci:
+      low: 0.827
+      high: 0.886
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: non-bladder cancer group
+  claim_id: PMC11496983.c19
+  context_id: ctx1
+- backed_by:
+  - ex
+  subject:
+    kind: rna
+    label: miR-1343-3p
+    id: ENSG00000251862
+  predicate: predicts
+  object:
+    kind: disease
+    label: urinary bladder cancer
+    id: MONDO:0001187
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 6A
+    quote: External validation of BCa screening models (A) ROC curves of BCaS3miR model (B) The radar chart summarized the
+      ability of BCaS3miR model to recognize BCa, which were determined by ACC, AUC, SEN, SPE, and NPV (C) In a wide range
+      of decision threshold probability, the net benefit of BCaS3miR model (D) Heatmaps of miR‐1343‐3p, miR‐5100, and miR‐6087
+      (E) ROC curves of BCaSS model (F) The radar chart summarized the ability of BCaSS model to recognize BC (G) In a wide
+      range of decision threshold probability, the net benefit of BCaSS model (H) Heatmaps of miR‐1343‐3p/miR‐6087 and miR‐5100
+      /miR‐6087.
+  notes: Individual input ROC, external validation. Printed AUC and interval.
+  reported_stats:
+    auc: 0.503
+    ci:
+      low: 0.439
+      high: 0.734
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: non-bladder cancer group
+  claim_id: PMC11496983.c20
+  context_id: ext
+- backed_by:
+  - tr
+  subject:
+    kind: rna
+    label: miR-5100
+    id: ENSG00000263795
+  predicate: predicts
+  object:
+    kind: disease
+    label: urinary bladder cancer
+    id: MONDO:0001187
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3A
+    quote: ROC curves of BCaS3miR model in training set (A), testing (B), and validation set (C).
+  notes: Individual input ROC, training. Printed AUC and interval.
+  reported_stats:
+    auc: 0.828
+    ci:
+      low: 0.822
+      high: 0.834
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: non-bladder cancer group
+  claim_id: PMC11496983.c21
+  context_id: ctx1
+- backed_by:
+  - te
+  subject:
+    kind: rna
+    label: miR-5100
+    id: ENSG00000263795
+  predicate: predicts
+  object:
+    kind: disease
+    label: urinary bladder cancer
+    id: MONDO:0001187
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3B
+    quote: ROC curves of BCaS3miR model in training set (A), testing (B), and validation set (C).
+  notes: Individual input ROC, testing. Printed AUC and interval.
+  reported_stats:
+    auc: 0.828
+    ci:
+      low: 0.788
+      high: 0.864
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: non-bladder cancer group
+  claim_id: PMC11496983.c22
+  context_id: ctx1
+- backed_by:
+  - va
+  subject:
+    kind: rna
+    label: miR-5100
+    id: ENSG00000263795
+  predicate: predicts
+  object:
+    kind: disease
+    label: urinary bladder cancer
+    id: MONDO:0001187
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3C
+    quote: ROC curves of BCaS3miR model in training set (A), testing (B), and validation set (C).
+  notes: Individual input ROC, internal validation. Printed AUC and interval.
+  reported_stats:
+    auc: 0.782
+    ci:
+      low: 0.731
+      high: 0.829
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: non-bladder cancer group
+  claim_id: PMC11496983.c23
+  context_id: ctx1
+- backed_by:
+  - ex
+  subject:
+    kind: rna
+    label: miR-5100
+    id: ENSG00000263795
+  predicate: predicts
+  object:
+    kind: disease
+    label: urinary bladder cancer
+    id: MONDO:0001187
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 6A
+    quote: External validation of BCa screening models (A) ROC curves of BCaS3miR model (B) The radar chart summarized the
+      ability of BCaS3miR model to recognize BCa, which were determined by ACC, AUC, SEN, SPE, and NPV (C) In a wide range
+      of decision threshold probability, the net benefit of BCaS3miR model (D) Heatmaps of miR‐1343‐3p, miR‐5100, and miR‐6087
+      (E) ROC curves of BCaSS model (F) The radar chart summarized the ability of BCaSS model to recognize BC (G) In a wide
+      range of decision threshold probability, the net benefit of BCaSS model (H) Heatmaps of miR‐1343‐3p/miR‐6087 and miR‐5100
+      /miR‐6087.
+  notes: Individual input ROC, external validation. Printed AUC and interval. Green and blue curve order difficult to reconcile
+    with labels. miR-6087 interval duplicates training.
+  reported_stats:
+    auc: 0.837
+    ci:
+      low: 0.567
+      high: 0.855
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: non-bladder cancer group
+  claim_id: PMC11496983.c24
+  context_id: ext
+- backed_by:
+  - tr
+  subject:
+    kind: measured_outcome
+    label: miR-6087 expression
+  predicate: predicts
+  object:
+    kind: disease
+    label: urinary bladder cancer
+    id: MONDO:0001187
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3A
+    quote: ROC curves of BCaS3miR model in training set (A), testing (B), and validation set (C).
+  notes: Individual input ROC, training. Printed AUC and interval.
+  reported_stats:
+    auc: 0.831
+    ci:
+      low: 0.825
+      high: 0.837
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: non-bladder cancer group
+  claim_id: PMC11496983.c25
+  context_id: ctx1
+- backed_by:
+  - te
+  subject:
+    kind: measured_outcome
+    label: miR-6087 expression
+  predicate: predicts
+  object:
+    kind: disease
+    label: urinary bladder cancer
+    id: MONDO:0001187
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3B
+    quote: ROC curves of BCaS3miR model in training set (A), testing (B), and validation set (C).
+  notes: Individual input ROC, testing. Printed AUC and interval.
+  reported_stats:
+    auc: 0.788
+    ci:
+      low: 0.749
+      high: 0.823
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: non-bladder cancer group
+  claim_id: PMC11496983.c26
+  context_id: ctx1
+- backed_by:
+  - va
+  subject:
+    kind: measured_outcome
+    label: miR-6087 expression
+  predicate: predicts
+  object:
+    kind: disease
+    label: urinary bladder cancer
+    id: MONDO:0001187
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3C
+    quote: ROC curves of BCaS3miR model in training set (A), testing (B), and validation set (C).
+  notes: Individual input ROC, internal validation. Printed AUC and interval.
+  reported_stats:
+    auc: 0.825
+    ci:
+      low: 0.776
+      high: 0.867
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: non-bladder cancer group
+  claim_id: PMC11496983.c27
+  context_id: ctx1
+- backed_by:
+  - ex
+  subject:
+    kind: measured_outcome
+    label: miR-6087 expression
+  predicate: predicts
+  object:
+    kind: disease
+    label: urinary bladder cancer
+    id: MONDO:0001187
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 6A
+    quote: External validation of BCa screening models (A) ROC curves of BCaS3miR model (B) The radar chart summarized the
+      ability of BCaS3miR model to recognize BCa, which were determined by ACC, AUC, SEN, SPE, and NPV (C) In a wide range
+      of decision threshold probability, the net benefit of BCaS3miR model (D) Heatmaps of miR‐1343‐3p, miR‐5100, and miR‐6087
+      (E) ROC curves of BCaSS model (F) The radar chart summarized the ability of BCaSS model to recognize BC (G) In a wide
+      range of decision threshold probability, the net benefit of BCaSS model (H) Heatmaps of miR‐1343‐3p/miR‐6087 and miR‐5100
+      /miR‐6087.
+  notes: Individual input ROC, external validation. Printed AUC and interval. Green and blue curve order difficult to reconcile
+    with labels. miR-6087 interval duplicates training.
+  reported_stats:
+    auc: 0.831
+    ci:
+      low: 0.825
+      high: 0.837
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: non-bladder cancer group
+  claim_id: PMC11496983.c28
+  context_id: ext
+- backed_by:
+  - tr
+  subject:
+    kind: measured_outcome
+    label: miR-1343-3p to miR-6087 ratio
+  predicate: predicts
+  object:
+    kind: disease
+    label: urinary bladder cancer
+    id: MONDO:0001187
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 5A
+    quote: ROC curves of BCaSS model in training set (A), testing (B), and validation set (C).
+  notes: Individual input ROC, training. Printed AUC and interval.
+  reported_stats:
+    auc: 0.901
+    ci:
+      low: 0.881
+      high: 0.909
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: non-bladder cancer group
+  claim_id: PMC11496983.c29
+  context_id: ctx1
+- backed_by:
+  - te
+  subject:
+    kind: measured_outcome
+    label: miR-1343-3p to miR-6087 ratio
+  predicate: predicts
+  object:
+    kind: disease
+    label: urinary bladder cancer
+    id: MONDO:0001187
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 5B
+    quote: ROC curves of BCaSS model in training set (A), testing (B), and validation set (C).
+  notes: Individual input ROC, testing. Printed AUC and interval.
+  reported_stats:
+    auc: 0.899
+    ci:
+      low: 0.883
+      high: 0.933
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: non-bladder cancer group
+  claim_id: PMC11496983.c30
+  context_id: ctx1
+- backed_by:
+  - va
+  subject:
+    kind: measured_outcome
+    label: miR-1343-3p to miR-6087 ratio
+  predicate: predicts
+  object:
+    kind: disease
+    label: urinary bladder cancer
+    id: MONDO:0001187
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 5C
+    quote: ROC curves of BCaSS model in training set (A), testing (B), and validation set (C).
+  notes: Individual input ROC, internal validation. Printed AUC and interval.
+  reported_stats:
+    auc: 0.889
+    ci:
+      low: 0.87
+      high: 0.92
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: non-bladder cancer group
+  claim_id: PMC11496983.c31
+  context_id: ctx1
+- backed_by:
+  - ex
+  subject:
+    kind: measured_outcome
+    label: miR-1343-3p to miR-6087 ratio
+  predicate: predicts
+  object:
+    kind: disease
+    label: urinary bladder cancer
+    id: MONDO:0001187
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 6E
+    quote: External validation of BCa screening models (A) ROC curves of BCaS3miR model (B) The radar chart summarized the
+      ability of BCaS3miR model to recognize BCa, which were determined by ACC, AUC, SEN, SPE, and NPV (C) In a wide range
+      of decision threshold probability, the net benefit of BCaS3miR model (D) Heatmaps of miR‐1343‐3p, miR‐5100, and miR‐6087
+      (E) ROC curves of BCaSS model (F) The radar chart summarized the ability of BCaSS model to recognize BC (G) In a wide
+      range of decision threshold probability, the net benefit of BCaSS model (H) Heatmaps of miR‐1343‐3p/miR‐6087 and miR‐5100
+      /miR‐6087.
+  notes: Individual input ROC, external validation. Printed AUC and interval.
+  reported_stats:
+    auc: 0.646
+    ci:
+      low: 0.545
+      high: 0.766
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: non-bladder cancer group
+  claim_id: PMC11496983.c32
+  context_id: ext
+- backed_by:
+  - tr
+  subject:
+    kind: measured_outcome
+    label: miR-5100 to miR-6087 ratio
+  predicate: predicts
+  object:
+    kind: disease
+    label: urinary bladder cancer
+    id: MONDO:0001187
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 5A
+    quote: ROC curves of BCaSS model in training set (A), testing (B), and validation set (C).
+  notes: Individual input ROC, training. Printed AUC and interval.
+  reported_stats:
+    auc: 0.746
+    ci:
+      low: 0.731
+      high: 0.758
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: non-bladder cancer group
+  claim_id: PMC11496983.c33
+  context_id: ctx1
+- backed_by:
+  - te
+  subject:
+    kind: measured_outcome
+    label: miR-5100 to miR-6087 ratio
+  predicate: predicts
+  object:
+    kind: disease
+    label: urinary bladder cancer
+    id: MONDO:0001187
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 5B
+    quote: ROC curves of BCaSS model in training set (A), testing (B), and validation set (C).
+  notes: Individual input ROC, testing. Printed AUC and interval.
+  reported_stats:
+    auc: 0.769
+    ci:
+      low: 0.74
+      high: 0.799
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: non-bladder cancer group
+  claim_id: PMC11496983.c34
+  context_id: ctx1
+- backed_by:
+  - va
+  subject:
+    kind: measured_outcome
+    label: miR-5100 to miR-6087 ratio
+  predicate: predicts
+  object:
+    kind: disease
+    label: urinary bladder cancer
+    id: MONDO:0001187
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 5C
+    quote: ROC curves of BCaSS model in training set (A), testing (B), and validation set (C).
+  notes: Individual input ROC, internal validation. Printed AUC and interval.
+  reported_stats:
+    auc: 0.755
+    ci:
+      low: 0.717
+      high: 0.769
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: non-bladder cancer group
+  claim_id: PMC11496983.c35
+  context_id: ctx1
+- backed_by:
+  - ex
+  subject:
+    kind: measured_outcome
+    label: miR-5100 to miR-6087 ratio
+  predicate: predicts
+  object:
+    kind: disease
+    label: urinary bladder cancer
+    id: MONDO:0001187
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 6E
+    quote: External validation of BCa screening models (A) ROC curves of BCaS3miR model (B) The radar chart summarized the
+      ability of BCaS3miR model to recognize BCa, which were determined by ACC, AUC, SEN, SPE, and NPV (C) In a wide range
+      of decision threshold probability, the net benefit of BCaS3miR model (D) Heatmaps of miR‐1343‐3p, miR‐5100, and miR‐6087
+      (E) ROC curves of BCaSS model (F) The radar chart summarized the ability of BCaSS model to recognize BC (G) In a wide
+      range of decision threshold probability, the net benefit of BCaSS model (H) Heatmaps of miR‐1343‐3p/miR‐6087 and miR‐5100
+      /miR‐6087.
+  notes: Individual input ROC, external validation. Printed AUC and interval.
+  reported_stats:
+    auc: 0.82
+    ci:
+      low: 0.661
+      high: 0.954
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: non-bladder cancer group
+  claim_id: PMC11496983.c36
+  context_id: ext
+- claim_kind: method_performance
+  backed_by:
+  - te
+  method:
+    kind: method
+    label: BCaS3miR three-marker KNN
+  task:
+    label: diagnosis group accuracy, testing
+  metrics:
+  - name: ACC bladder
+    method_value: 0.97
+    higher_is_better: true
+  - name: ACC lung
+    method_value: 0.98
+    higher_is_better: true
+  - name: ACC colorectal
+    method_value: 0.96
+    higher_is_better: true
+  - name: ACC gastric
+    method_value: 0.99
+    higher_is_better: true
+  - name: ACC prostate
+    method_value: 0.83
+    higher_is_better: true
+  - name: ACC pancreatic
+    method_value: 1
+    higher_is_better: true
+  - name: ACC breast
+    method_value: 1
+    higher_is_better: true
+  - name: ACC esophageal
+    method_value: 0.98
+    higher_is_better: true
+  - name: ACC biliary
+    method_value: 0.89
+    higher_is_better: true
+  - name: ACC ovarian
+    method_value: 0.89
+    higher_is_better: true
+  - name: ACC hepatocellular
+    method_value: 1
+    higher_is_better: true
+  - name: ACC sarcoma
+    method_value: 1
+    higher_is_better: true
+  - name: ACC glioma
+    method_value: 0.89
+    higher_is_better: true
+  - name: ACC benign
+    method_value: 0.99
+    higher_is_better: true
+  - name: ACC healthy
+    method_value: 0.99
+    higher_is_better: true
+  significance: not_tested
+  evaluation_split: held_out_internal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4, Supplementary Table S3
+    quote: The results of the screening ACC were presented as a radar chart (Figure 4D,F, Table S3). The BlaS3miR model exhibited
+      a detection ACC of more than 80% in distinguishing BCa from 12 OCa, BDs, and HPs.
+  notes: Threshold 0.5. Class-specific accuracy per authors, subgroup denominators unavailable. Training all 1.
+  comparison_outcome: standalone
+  claim_id: PMC11496983.c37
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - te
+  method:
+    kind: method
+    label: BCaS3miR three-marker KNN
+  task:
+    label: clinical subgroup accuracy, testing
+  metrics:
+  - name: ACC male
+    method_value: 1
+    higher_is_better: true
+  - name: ACC female
+    method_value: 0.95
+    higher_is_better: true
+  - name: ACC age below 65
+    method_value: 1
+    higher_is_better: true
+  - name: ACC age 65 or above
+    method_value: 0.95
+    higher_is_better: true
+  - name: ACC stage I
+    method_value: 1
+    higher_is_better: true
+  - name: ACC stage II–IV
+    method_value: 0.95
+    higher_is_better: true
+  significance: not_tested
+  evaluation_split: held_out_internal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4, Supplementary Table S4
+    quote: To determine the screening accuracy of the BCaS3miR model in different clinical subgroups of BCa, we calculated
+      the discrimination index of the BCaS3miR model in male and female, age < 65 and age ≥ 65, Stage I and Stage II-IV subgroups
+      in training set (Figure 4G), testing set (Figure 4H), and validation set (Figure 4I). The BCaS3miR model showed excellent
+      screening performance in different clinical subgroups of BCa. The radar chart (Figure 4J-L, Table S4) presents the results
+      of the screening ACC, indicating that the BlaS3miR model's detection ACC is greater than 80% for different clinical
+      subgroups.
+  notes: Threshold 0.5. Class-specific accuracy per authors, subgroup denominators unavailable. Training all 1.
+  comparison_outcome: standalone
+  claim_id: PMC11496983.c38
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - va
+  method:
+    kind: method
+    label: BCaS3miR three-marker KNN
+  task:
+    label: diagnosis group accuracy, internal validation
+  metrics:
+  - name: ACC bladder
+    method_value: 0.91
+    higher_is_better: true
+  - name: ACC lung
+    method_value: 0.97
+    higher_is_better: true
+  - name: ACC colorectal
+    method_value: 0.98
+    higher_is_better: true
+  - name: ACC gastric
+    method_value: 0.99
+    higher_is_better: true
+  - name: ACC prostate
+    method_value: 0.81
+    higher_is_better: true
+  - name: ACC pancreatic
+    method_value: 1
+    higher_is_better: true
+  - name: ACC breast
+    method_value: 1
+    higher_is_better: true
+  - name: ACC esophageal
+    method_value: 0.99
+    higher_is_better: true
+  - name: ACC biliary
+    method_value: 0.86
+    higher_is_better: true
+  - name: ACC ovarian
+    method_value: 0.91
+    higher_is_better: true
+  - name: ACC hepatocellular
+    method_value: 1
+    higher_is_better: true
+  - name: ACC sarcoma
+    method_value: 1
+    higher_is_better: true
+  - name: ACC glioma
+    method_value: 0.85
+    higher_is_better: true
+  - name: ACC benign
+    method_value: 0.98
+    higher_is_better: true
+  - name: ACC healthy
+    method_value: 0.99
+    higher_is_better: true
+  significance: not_tested
+  evaluation_split: held_out_internal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4, Supplementary Table S3
+    quote: The results of the screening ACC were presented as a radar chart (Figure 4D,F, Table S3). The BlaS3miR model exhibited
+      a detection ACC of more than 80% in distinguishing BCa from 12 OCa, BDs, and HPs.
+  notes: Threshold 0.5. Class-specific accuracy per authors, subgroup denominators unavailable. Training all 1.
+  comparison_outcome: standalone
+  claim_id: PMC11496983.c39
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - va
+  method:
+    kind: method
+    label: BCaS3miR three-marker KNN
+  task:
+    label: clinical subgroup accuracy, internal validation
+  metrics:
+  - name: ACC male
+    method_value: 0.85
+    higher_is_better: true
+  - name: ACC female
+    method_value: 0.93
+    higher_is_better: true
+  - name: ACC age below 65
+    method_value: 0.84
+    higher_is_better: true
+  - name: ACC age 65 or above
+    method_value: 0.94
+    higher_is_better: true
+  - name: ACC stage I
+    method_value: 1
+    higher_is_better: true
+  - name: ACC stage II–IV
+    method_value: 0.92
+    higher_is_better: true
+  significance: not_tested
+  evaluation_split: held_out_internal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4, Supplementary Table S4
+    quote: To determine the screening accuracy of the BCaS3miR model in different clinical subgroups of BCa, we calculated
+      the discrimination index of the BCaS3miR model in male and female, age < 65 and age ≥ 65, Stage I and Stage II-IV subgroups
+      in training set (Figure 4G), testing set (Figure 4H), and validation set (Figure 4I). The BCaS3miR model showed excellent
+      screening performance in different clinical subgroups of BCa. The radar chart (Figure 4J-L, Table S4) presents the results
+      of the screening ACC, indicating that the BlaS3miR model's detection ACC is greater than 80% for different clinical
+      subgroups.
+  notes: Threshold 0.5. Class-specific accuracy per authors, subgroup denominators unavailable. Training all 1.
+  comparison_outcome: standalone
+  claim_id: PMC11496983.c40
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - te
+  method:
+    kind: method
+    label: BCaSS paired-ratio KNN
+  task:
+    label: diagnosis group accuracy, testing
+  metrics:
+  - name: ACC bladder
+    method_value: 0.95
+    higher_is_better: true
+  - name: ACC lung
+    method_value: 0.93
+    higher_is_better: true
+  - name: ACC colorectal
+    method_value: 0.9
+    higher_is_better: true
+  - name: ACC gastric
+    method_value: 0.98
+    higher_is_better: true
+  - name: ACC prostate
+    method_value: 0.72
+    higher_is_better: true
+  - name: ACC pancreatic
+    method_value: 0.82
+    higher_is_better: true
+  - name: ACC breast
+    method_value: 1
+    higher_is_better: true
+  - name: ACC esophageal
+    method_value: 0.63
+    higher_is_better: true
+  - name: ACC biliary
+    method_value: 0.71
+    higher_is_better: true
+  - name: ACC ovarian
+    method_value: 0.75
+    higher_is_better: true
+  - name: ACC hepatocellular
+    method_value: 0.91
+    higher_is_better: true
+  - name: ACC sarcoma
+    method_value: 0.81
+    higher_is_better: true
+  - name: ACC glioma
+    method_value: 0.74
+    higher_is_better: true
+  - name: ACC benign
+    method_value: 0.96
+    higher_is_better: true
+  - name: ACC healthy
+    method_value: 1
+    higher_is_better: true
+  significance: not_tested
+  evaluation_split: held_out_internal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S2, Supplementary Table S6
+    quote: The results showed that the BCaSS model has excellent discrimination ability for BCa and other 12 tumors, BDs,
+      and HPs. The results of screening ACC calculation showed as radar chart (Figure S2 D-F, Table S6).
+  notes: Threshold 0.5. Class-specific accuracy per authors, subgroup denominators unavailable. Training 0.93–1. Validation
+    particularly weak for prostate cancer and sarcoma.
+  comparison_outcome: standalone
+  claim_id: PMC11496983.c41
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - te
+  method:
+    kind: method
+    label: BCaSS paired-ratio KNN
+  task:
+    label: clinical subgroup accuracy, testing
+  metrics:
+  - name: ACC male
+    method_value: 0.95
+    higher_is_better: true
+  - name: ACC female
+    method_value: 0.95
+    higher_is_better: true
+  - name: ACC age below 65
+    method_value: 0.95
+    higher_is_better: true
+  - name: ACC age 65 or above
+    method_value: 0.97
+    higher_is_better: true
+  - name: ACC stage I
+    method_value: 0.96
+    higher_is_better: true
+  - name: ACC stage II–IV
+    method_value: 1
+    higher_is_better: true
+  significance: not_tested
+  evaluation_split: held_out_internal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S2, Supplementary Table S7
+    quote: To determine the screening accuracy of the BCaSS model in different clinical subgroups of BCa, we calculated the
+      screening index of the BCaSS model in male and female, age < 65 and age ≥ 65, Stage I and Stage II-IV subgroups (Figure
+      S2 G-I). The BCaSS model showed excellent screening performance in different clinical subgroups of BCa. The result of
+      screening accuracy calculation showed as radar chart (Figure S2 J-L, Table S7).
+  notes: Threshold 0.5. Class-specific accuracy per authors, subgroup denominators unavailable. Training all 1.
+  comparison_outcome: standalone
+  claim_id: PMC11496983.c42
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - va
+  method:
+    kind: method
+    label: BCaSS paired-ratio KNN
+  task:
+    label: diagnosis group accuracy, internal validation
+  metrics:
+  - name: ACC bladder
+    method_value: 0.93
+    higher_is_better: true
+  - name: ACC lung
+    method_value: 0.94
+    higher_is_better: true
+  - name: ACC colorectal
+    method_value: 0.88
+    higher_is_better: true
+  - name: ACC gastric
+    method_value: 0.99
+    higher_is_better: true
+  - name: ACC prostate
+    method_value: 0.67
+    higher_is_better: true
+  - name: ACC pancreatic
+    method_value: 0.87
+    higher_is_better: true
+  - name: ACC breast
+    method_value: 1
+    higher_is_better: true
+  - name: ACC esophageal
+    method_value: 0.75
+    higher_is_better: true
+  - name: ACC biliary
+    method_value: 0.76
+    higher_is_better: true
+  - name: ACC ovarian
+    method_value: 0.78
+    higher_is_better: true
+  - name: ACC hepatocellular
+    method_value: 0.89
+    higher_is_better: true
+  - name: ACC sarcoma
+    method_value: 0.68
+    higher_is_better: true
+  - name: ACC glioma
+    method_value: 0.81
+    higher_is_better: true
+  - name: ACC benign
+    method_value: 0.95
+    higher_is_better: true
+  - name: ACC healthy
+    method_value: 1
+    higher_is_better: true
+  significance: not_tested
+  evaluation_split: held_out_internal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S2, Supplementary Table S6
+    quote: The results showed that the BCaSS model has excellent discrimination ability for BCa and other 12 tumors, BDs,
+      and HPs. The results of screening ACC calculation showed as radar chart (Figure S2 D-F, Table S6).
+  notes: Threshold 0.5. Class-specific accuracy per authors, subgroup denominators unavailable. Training 0.93–1. Validation
+    particularly weak for prostate cancer and sarcoma.
+  comparison_outcome: standalone
+  claim_id: PMC11496983.c43
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - va
+  method:
+    kind: method
+    label: BCaSS paired-ratio KNN
+  task:
+    label: clinical subgroup accuracy, internal validation
+  metrics:
+  - name: ACC male
+    method_value: 1
+    higher_is_better: true
+  - name: ACC female
+    method_value: 0.9
+    higher_is_better: true
+  - name: ACC age below 65
+    method_value: 0.84
+    higher_is_better: true
+  - name: ACC age 65 or above
+    method_value: 0.96
+    higher_is_better: true
+  - name: ACC stage I
+    method_value: 0.96
+    higher_is_better: true
+  - name: ACC stage II–IV
+    method_value: 1
+    higher_is_better: true
+  significance: not_tested
+  evaluation_split: held_out_internal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S2, Supplementary Table S7
+    quote: To determine the screening accuracy of the BCaSS model in different clinical subgroups of BCa, we calculated the
+      screening index of the BCaSS model in male and female, age < 65 and age ≥ 65, Stage I and Stage II-IV subgroups (Figure
+      S2 G-I). The BCaSS model showed excellent screening performance in different clinical subgroups of BCa. The result of
+      screening accuracy calculation showed as radar chart (Figure S2 J-L, Table S7).
+  notes: Threshold 0.5. Class-specific accuracy per authors, subgroup denominators unavailable. Training all 1.
+  comparison_outcome: standalone
+  claim_id: PMC11496983.c44
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - all
+  method:
+    kind: method
+    label: BCaS3miR three-marker KNN
+  task:
+    label: overall bladder cancer detection
+  metrics:
+  - name: sensitivity
+    method_value: 92.2
+    higher_is_better: true
+    unit: '%'
+  - name: specificity
+    method_value: 94.4
+    higher_is_better: true
+    unit: '%'
+  significance: not_tested
+  evaluation_split: unclear
+  rests_on: text
+  locator:
+    section: Discussion
+    quote: The BCaS3miR model contains only three miRNA features and had an overall sensitivity of 92.2% and a specificity
+      of 94.4%.
+  notes: Discussion summary only. Pooling method not given. No clinical screening trial in this study.
+  comparison_outcome: standalone
+  claim_id: PMC11496983.c45
+  context_id: ctx1
+- backed_by:
+  - all
+  subject:
+    kind: rna
+    label: miR-5100
+    id: ENSG00000263795
+  object:
+    kind: disease
+    label: urinary bladder cancer
+    id: MONDO:0001187
+  predicate: associated_with
+  direction: not_stated
+  claim_type: open_question
+  asserted_strength: associational
+  author_certainty: speculated
+  rests_on: text
+  locator:
+    section: Discussion
+    quote: However, no study has reported the involvement of miR‐5100 in BCa, and additional molecular mechanism investigations
+      are necessary to clarify their biological functions in BCa.
+  notes: What biological function does miR-5100 have in bladder cancer?
+  claim_id: PMC11496983.c46
+  context_id: ctx1
+discrepancies:
+- discrepancy_id: d1
+  kind: within_paper
+  statements:
+  - locator:
+      section: Results
+    quote: The expression levels of these 26 miRNAs were statistically significantly different between BCa and NBCa groups,
+      as demonstrated by subsequent analysis (Figure S1).
+  - read_from_figure: true
+    quote: miR-6088 shows P = 1.474e-01 though text calls all 26 significant.
+    locator:
+      section: Results
+      figure_or_table: Supplementary Figure S1
+  claim_ids:
+  - PMC11496983.c02
