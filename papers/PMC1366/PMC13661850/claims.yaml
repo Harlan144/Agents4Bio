@@ -1,0 +1,2335 @@
+schema_version: '0.4'
+paper_id: PMC13661850
+claims:
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: muscle-invasive bladder cancer
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1, Figure 1
+    quote: Full-range ADC analysis was possible in 26 patients; all 35 were evaluable using subset b-values. Patient characteristics
+      of both groups are presented in Table 1. Among the 26 full-range patients, 14 (53.8%) achieved pCR, and 12 (46.2%) were
+      classified as non-pCR. After excluding patients without visible lesions at baseline (n = 1) or post-treatment (n = 5),
+      25 patients were evaluable at baseline, 21 post-treatment, and 21 for %ΔADC (Fig.
+  notes: Visible lesions in 25 at baseline, 21 after therapy. For hypo/hyperintense regions 22 then 20. Two-value analysis
+    nested differently with 34 then 29 visible (31 then 27 focal).
+  reported_stats:
+    numerator: 14
+    denominator: 26
+    ypT0: 12
+    ypTcis: 2
+    percent: 53.8
+  claim_id: PMC13661850.c01
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: whole-tumor volume
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: text
+  locator:
+    section: Results
+    quote: The median volume of the whole-tumor ADC ROI at baseline was 17.16 mL (range 0.36-19.47), with no significant difference
+      between patients with pCR (8.89 mL, IQR = [1.23-33.17]) and non-pCR (23.98 mL, IQR = [11.22-32.55], p = 0.27).
+  notes: mL. Residual group IQR 11.22–32.55. Reported overall median 17.16 and range 0.36–19.47 conflict with subgroup values.
+  reported_stats:
+    p_value: 0.27
+    median: 8.89
+    q1: 1.23
+    q3: 33.17
+    reference_median: 23.98
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: baseline
+  claim_id: PMC13661850.c02
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: whole-tumor volume
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: decrease
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: text
+  locator:
+    section: Results
+    quote: After neoadjuvant therapy, a significant difference was observed between pCR (1.12 mL, IQR = [0.08-4.67]) and non-pCR
+      (18.26 mL, IQR = [9.78-31.84], p = 0.002).
+  notes: mL. Residual group IQR 9.78–31.84.
+  reported_stats:
+    p_value: 0.002
+    median: 1.12
+    q1: 0.08
+    q3: 4.67
+    reference_median: 18.26
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: after immunotherapy
+  claim_id: PMC13661850.c03
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - full
+  method:
+    kind: method
+    label: ADC ROI measurements
+  task:
+    label: baseline single-reader agreement
+  metrics:
+  - name: ICC whole-tumor
+    method_value: 0.98
+    higher_is_better: true
+    uncertainty:
+      ci:
+        low: 0.95
+        high: 0.99
+        level: 95
+  - name: ICC single-section
+    method_value: 0.92
+    higher_is_better: true
+    uncertainty:
+      ci:
+        low: 0.85
+        high: 0.97
+        level: 95
+  - name: ICC circular
+    method_value: 0.8
+    higher_is_better: true
+    uncertainty:
+      ci:
+        low: 0.65
+        high: 0.91
+        level: 95
+  - name: ICC hypointense
+    method_value: 0.75
+    higher_is_better: true
+    uncertainty:
+      ci:
+        low: 0.5
+        high: 0.89
+        level: 95
+  - name: ICC hyperintense
+    method_value: 0.48
+    higher_is_better: true
+    uncertainty:
+      ci:
+        low: 0.22
+        high: 0.71
+        level: 95
+  significance: not_tested
+  evaluation_split: authors_own_data
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3a
+    quote: Among patients with a visible lesion at baseline (n = 25), the highest ICC score was reached by whole-tumor measurements
+      (ICC = 0.98, 95% CI = [0.95-0.99]), followed by single-section (ICC = 0.92, 95% CI = [0.85-0.97]), circular (ICC = 0.80,
+      95% CI = [0.65-0.91]), hypointense (n = 22, ICC = 0.75, 95% CI = [0.50-0.89]), and the hyperintense ROI (n = 22, ICC
+      = 0.48, 95% CI = [0.22-0.71]) (see Fig.
+  notes: ICC(2,1), three readers. N=25 except focal N=22. Average-reader analysis separately plotted in supplement.
+  comparison_outcome: standalone
+  claim_id: PMC13661850.c04
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - full
+  method:
+    kind: method
+    label: whole tumor ADC
+  task:
+    label: post-treatment reproducibility
+  metrics:
+  - name: ICC whole tumor
+    method_value: 0.71
+    higher_is_better: true
+    uncertainty:
+      ci:
+        low: 0.48
+        high: 0.87
+        level: 95
+  significance: not_tested
+  evaluation_split: authors_own_data
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3b-c
+    quote: Among patients with a visible lesion at post-treatment (n = 21), inter-observer agreement was lower compared to
+      baseline. Whole-tumor ROI again reached the highest reproducibility across readers (ICC = 0.71, 95% CI = [0.48-0.87]),
+      while all other ROIs scored below 0.60 (Fig.
+  notes: All other raw ICC below .60 post-treatment. Whole-tumor raw measurements also led for change. No definitive comparison
+    test.
+  comparison_outcome: standalone
+  claim_id: PMC13661850.c05
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - full
+  method:
+    kind: method
+    label: obturator-normalized hypointense ADC
+  task:
+    label: single-reader agreement by time
+  metrics:
+  - name: ICC baseline
+    method_value: 0.78
+    higher_is_better: true
+    uncertainty:
+      ci:
+        low: 0.58
+        high: 0.9
+        level: 95
+  - name: ICC post
+    method_value: 0.35
+    higher_is_better: true
+    uncertainty:
+      ci:
+        low: 0.03
+        high: 0.68
+        level: 95
+  - name: ICC change
+    method_value: 0.72
+    higher_is_better: true
+    uncertainty:
+      ci:
+        low: 0.46
+        high: 0.89
+        level: 95
+  significance: not_tested
+  evaluation_split: authors_own_data
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3d-f
+    quote: Unlike at baseline, normalization improved overall inter-observer agreement, except for the hypointense ROI (n
+      = 20, ICC = 0.35, 95% CI = [0.03-0.68] vs ICC = 0.78, 95% CI = [0.58-0.90] at baseline (Fig.
+  notes: Change ICC in S199. Normalization generally raised post-treatment agreement except in this region. Baseline agreement
+    showed no consistent improvement.
+  comparison_outcome: standalone
+  claim_id: PMC13661850.c06
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: obturator internus ADC on one side
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: contralateral muscle ADC
+  direction: increase
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: text
+  locator:
+    section: Results
+    quote: Obturator internus muscle normalization yielded higher reproducibility over gluteus muscles (obturator ICC = 0.63-0.70
+      vs gluteus ICC = 0.23-0.29), with strong bilateral correlation (Pearson's r = 0.796, p < 0.001) vs gluteus muscles (Pearson's
+      r = 0.359, p = 0.078).
+  notes: Bilateral Pearson correlation. ICC range .63–.70.
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+    pearson_r: 0.796
+  comparison:
+    type: continuous
+    time:
+      label: baseline after TURBT
+  claim_id: PMC13661850.c07
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: gluteus maximus ADC on one side
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: contralateral muscle ADC
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: text
+  locator:
+    section: Results
+    quote: Obturator internus muscle normalization yielded higher reproducibility over gluteus muscles (obturator ICC = 0.63-0.70
+      vs gluteus ICC = 0.23-0.29), with strong bilateral correlation (Pearson's r = 0.796, p < 0.001) vs gluteus muscles (Pearson's
+      r = 0.359, p = 0.078).
+  notes: Bilateral Pearson correlation. ICC range .23–.29.
+  reported_stats:
+    p_value: 0.078
+    pearson_r: 0.359
+  comparison:
+    type: continuous
+    time:
+      label: baseline after TURBT
+  claim_id: PMC13661850.c08
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: obturator internus ADC on one side
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: contralateral muscle ADC
+  direction: increase
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: text
+  locator:
+    section: Results
+    quote: Similarly to baseline, obturator internus normalization reached higher inter-observer agreement compared to gluteus
+      muscle (obturator ICC 0.76-0.85 vs gluteus ICC 0.45-0.63), with strong bilateral correlation Pearson's r = 0.729, p
+      < 0.001).
+  notes: Bilateral Pearson correlation. ICC range .76–.85 versus .45–.63 for gluteus.
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+    pearson_r: 0.729
+  comparison:
+    type: continuous
+    time:
+      label: post-treatment
+  claim_id: PMC13661850.c09
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: whole-tumor ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2, Figure 5a
+    quote: Tumor 0.82 [0.75-0.91] 1.02 [0.91-1.09] 0.12 1.03 [0.93-1.12] 1.06 [0.97-1.14] 0.64 27.10 [2.99-33.80] 5.19 [−7.50
+      to 18.84] 0.34
+  notes: N=25. Mann–Whitney P for group difference. Values per table median label, footnote calls them means. CI refers to
+    plotted AUC. Units 10⁻³ mm²/s. Abstract P=.109 versus table .12.
+  reported_stats:
+    p_value: 0.12
+    median: 0.82
+    reference_median: 1.02
+    auc: 0.31
+    ci:
+      low: 0.12
+      high: 0.53
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: baseline after TURBT
+  claim_id: PMC13661850.c10
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: single-section ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2, Figure 5a
+    quote: Single section 0.78 [0.73-0.89] 0.99 [0.91-1.10] 0.11 0.98 [0.93-1.15] 1.06 [0.93-1.14] 1.00 23.57 [2.89-51.42]
+      3.11 [−5.31 to 22.06] 0.27
+  notes: N=25. Mann–Whitney P for group difference. Values per table median label, footnote calls them means. CI refers to
+    plotted AUC. Units 10⁻³ mm²/s.
+  reported_stats:
+    p_value: 0.11
+    median: 0.78
+    reference_median: 0.99
+    auc: 0.31
+    ci:
+      low: 0.12
+      high: 0.5
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: baseline after TURBT
+  claim_id: PMC13661850.c11
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: circular ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2, Figure 5a
+    quote: Circular 0.74 [0.71-0.88] 0.95 [0.84-1.05] 0.11 1.10 [0.94-1.13] 1.03 [0.88-1.17] 0.97 40.17 [−0.61-48.05] 8.44
+      [−9.25 to 15.37] 0.30
+  notes: N=25. Mann–Whitney P for group difference. Values per table median label, footnote calls them means. CI refers to
+    plotted AUC. Units 10⁻³ mm²/s.
+  reported_stats:
+    p_value: 0.11
+    median: 0.74
+    reference_median: 0.95
+    auc: 0.31
+    ci:
+      low: 0.11
+      high: 0.5
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: baseline after TURBT
+  claim_id: PMC13661850.c12
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: hypointense ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2, Figure 5a
+    quote: Hypointense* 0.38 [0.29-0.70] 0.57 [0.45-0.69] 0.31 0.89 [0.76-0.96] 0.57 [0.46-0.65] 0.025 84.81 [19.67-246.59]
+      −12.55 [−17.80 to 16.47] 0.025
+  notes: N=22. Mann–Whitney P for group difference. Values per table median label, footnote calls them means. CI refers to
+    plotted AUC. Units 10⁻³ mm²/s.
+  reported_stats:
+    p_value: 0.31
+    median: 0.38
+    reference_median: 0.57
+    auc: 0.37
+    ci:
+      low: 0.15
+      high: 0.6
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: baseline after TURBT
+  claim_id: PMC13661850.c13
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: hyperintense ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2, Figure 5a
+    quote: Hyperintense* 1.36 [1.10-1.40] 1.39 [1.23-1.43] 0.31 1.39 [1.21-1.47] 1.35 [1.26-1.70] 0.62 −0.39 [−18.14 to 20.63]
+      2.60 [−9.96 to 16.99] 0.91
+  notes: N=22. Mann–Whitney P for group difference. Values per table median label, footnote calls them means. CI refers to
+    plotted AUC. Units 10⁻³ mm²/s.
+  reported_stats:
+    p_value: 0.31
+    median: 1.36
+    reference_median: 1.39
+    auc: 0.37
+    ci:
+      low: 0.17
+      high: 0.59
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: baseline after TURBT
+  claim_id: PMC13661850.c14
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: whole-tumor ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2, Figure 5b
+    quote: Tumor 0.82 [0.75-0.91] 1.02 [0.91-1.09] 0.12 1.03 [0.93-1.12] 1.06 [0.97-1.14] 0.64 27.10 [2.99-33.80] 5.19 [−7.50
+      to 18.84] 0.34
+  notes: N=21. Mann–Whitney P for group difference. Values per table median label, footnote calls them means. CI refers to
+    plotted AUC. Units 10⁻³ mm²/s.
+  reported_stats:
+    p_value: 0.64
+    median: 1.03
+    reference_median: 1.06
+    auc: 0.44
+    ci:
+      low: 0.2
+      high: 0.67
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: post-treatment
+  claim_id: PMC13661850.c15
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: single-section ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2, Figure 5b
+    quote: Single section 0.78 [0.73-0.89] 0.99 [0.91-1.10] 0.11 0.98 [0.93-1.15] 1.06 [0.93-1.14] 1.00 23.57 [2.89-51.42]
+      3.11 [−5.31 to 22.06] 0.27
+  notes: N=21. Mann–Whitney P for group difference. Values per table median label, footnote calls them means. CI refers to
+    plotted AUC. Units 10⁻³ mm²/s.
+  reported_stats:
+    p_value: 1
+    median: 0.98
+    reference_median: 1.06
+    auc: 0.5
+    ci:
+      low: 0.27
+      high: 0.73
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: post-treatment
+  claim_id: PMC13661850.c16
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: circular ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2, Figure 5b
+    quote: Circular 0.74 [0.71-0.88] 0.95 [0.84-1.05] 0.11 1.10 [0.94-1.13] 1.03 [0.88-1.17] 0.97 40.17 [−0.61-48.05] 8.44
+      [−9.25 to 15.37] 0.30
+  notes: N=21. Mann–Whitney P for group difference. Values per table median label, footnote calls them means. CI refers to
+    plotted AUC. Units 10⁻³ mm²/s.
+  reported_stats:
+    p_value: 0.97
+    median: 1.1
+    reference_median: 1.03
+    auc: 0.51
+    ci:
+      low: 0.3
+      high: 0.74
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: post-treatment
+  claim_id: PMC13661850.c17
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: hypointense ADC
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: increase
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4, Figure 5b
+    quote: The highest predictive performance was observed by the hypointense ROI (n = 20, pCR ADC = 0.89 × 10−3 mm2/s vs
+      non-pCR = 0.57 × 10−3 mm2/s, p = 0.025; AUC = 0.80, 95% CI = [0.57-1]).
+  notes: N=20. Mann–Whitney P for group difference. Values per table median label, footnote calls them means. CI refers to
+    plotted AUC. Units 10⁻³ mm²/s.
+  reported_stats:
+    p_value: 0.025
+    median: 0.89
+    reference_median: 0.57
+    auc: 0.8
+    ci:
+      low: 0.57
+      high: 1
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: post-treatment
+  claim_id: PMC13661850.c18
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: hyperintense ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2, Figure 5b
+    quote: Hyperintense* 1.36 [1.10-1.40] 1.39 [1.23-1.43] 0.31 1.39 [1.21-1.47] 1.35 [1.26-1.70] 0.62 −0.39 [−18.14 to 20.63]
+      2.60 [−9.96 to 16.99] 0.91
+  notes: N=20. Mann–Whitney P for group difference. Values per table median label, footnote calls them means. CI refers to
+    plotted AUC. Units 10⁻³ mm²/s.
+  reported_stats:
+    p_value: 0.62
+    median: 1.39
+    reference_median: 1.35
+    auc: 0.43
+    ci:
+      low: 0.21
+      high: 0.68
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: post-treatment
+  claim_id: PMC13661850.c19
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: whole-tumor ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2, Figure 5c
+    quote: Tumor 0.82 [0.75-0.91] 1.02 [0.91-1.09] 0.12 1.03 [0.93-1.12] 1.06 [0.97-1.14] 0.64 27.10 [2.99-33.80] 5.19 [−7.50
+      to 18.84] 0.34
+  notes: N=21. Mann–Whitney P for group difference. Values per table median label, footnote calls them means. CI refers to
+    plotted AUC. Percent change.
+  reported_stats:
+    p_value: 0.34
+    median: 27.1
+    reference_median: 5.19
+    auc: 0.63
+    ci:
+      low: 0.39
+      high: 0.84
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: percentage change
+  claim_id: PMC13661850.c20
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: single-section ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2, Figure 5c
+    quote: Single section 0.78 [0.73-0.89] 0.99 [0.91-1.10] 0.11 0.98 [0.93-1.15] 1.06 [0.93-1.14] 1.00 23.57 [2.89-51.42]
+      3.11 [−5.31 to 22.06] 0.27
+  notes: N=21. Mann–Whitney P for group difference. Values per table median label, footnote calls them means. CI refers to
+    plotted AUC. Percent change.
+  reported_stats:
+    p_value: 0.27
+    median: 23.57
+    reference_median: 3.11
+    auc: 0.65
+    ci:
+      low: 0.39
+      high: 0.88
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: percentage change
+  claim_id: PMC13661850.c21
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: circular ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2, Figure 5c
+    quote: Circular 0.74 [0.71-0.88] 0.95 [0.84-1.05] 0.11 1.10 [0.94-1.13] 1.03 [0.88-1.17] 0.97 40.17 [−0.61-48.05] 8.44
+      [−9.25 to 15.37] 0.30
+  notes: N=21. Mann–Whitney P for group difference. Values per table median label, footnote calls them means. CI refers to
+    plotted AUC. Percent change.
+  reported_stats:
+    p_value: 0.3
+    median: 40.17
+    reference_median: 8.44
+    auc: 0.64
+    ci:
+      low: 0.41
+      high: 0.88
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: percentage change
+  claim_id: PMC13661850.c22
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: hypointense ADC
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: increase
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4, Figure 5c
+    quote: Also, similar to the post-treatment median ADC values, the hypointense ROI showed a significant difference between
+      pCR and non-pCR patients (n = 20, respectively, +84.81% vs −12.55%, p = 0.025; AUC = 0.80, 95% CI = [0.58-0.98]).
+  notes: N=20. Mann–Whitney P for group difference. Values per table median label, footnote calls them means. CI refers to
+    plotted AUC. Percent change. Abstract P=.015 versus Results and table .025.
+  reported_stats:
+    p_value: 0.025
+    median: 84.81
+    reference_median: -12.55
+    auc: 0.8
+    ci:
+      low: 0.58
+      high: 0.98
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: percentage change
+  claim_id: PMC13661850.c23
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: hyperintense ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2, Figure 5c
+    quote: Hyperintense* 1.36 [1.10-1.40] 1.39 [1.23-1.43] 0.31 1.39 [1.21-1.47] 1.35 [1.26-1.70] 0.62 −0.39 [−18.14 to 20.63]
+      2.60 [−9.96 to 16.99] 0.91
+  notes: N=20. Mann–Whitney P for group difference. Values per table median label, footnote calls them means. CI refers to
+    plotted AUC. Percent change.
+  reported_stats:
+    p_value: 0.91
+    median: -0.39
+    reference_median: 2.6
+    auc: 0.48
+    ci:
+      low: 0.23
+      high: 0.73
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: percentage change
+  claim_id: PMC13661850.c24
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: whole-tumor normalized ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2, Figure 5d
+    quote: Tumor 1.18 [1.02-1.81] 1.37 [1.27-1.49] 0.53 1.52 [1.34-1.86] 1.46 [1.35-1.61] 0.91 43.22 [0.776-48.69] 9.60 [−5.51
+      to 23.73] 0.17
+  notes: N=25. Mann–Whitney P for group difference. Values per table median label, footnote calls them means. CI refers to
+    plotted AUC. Muscle ratio.
+  reported_stats:
+    p_value: 0.53
+    median: 1.18
+    reference_median: 1.37
+    auc: 0.42
+    ci:
+      low: 0.22
+      high: 0.63
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: baseline after TURBT
+  claim_id: PMC13661850.c25
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: single-section normalized ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2, Figure 5d
+    quote: Single section 1.19 [0.98-1.78] 1.36 [1.25-1.44] 0.53 1.54 [1.26-1.93] 1.47 [1.32-1.61] 0.59 32.71 [2.45-62.73]
+      6.23 [−4.37 to 22.28] 0.15
+  notes: N=25. Mann–Whitney P for group difference. Values per table median label, footnote calls them means. CI refers to
+    plotted AUC. Muscle ratio.
+  reported_stats:
+    p_value: 0.53
+    median: 1.19
+    reference_median: 1.36
+    auc: 0.42
+    ci:
+      low: 0.23
+      high: 0.61
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: baseline after TURBT
+  claim_id: PMC13661850.c26
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: circular normalized ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2, Figure 5d
+    quote: Circular 1.19 [0.97-1.86] 1.29 [1.18-1.41] 0.68 1.56 [1.21-1.85] 1.49 [1.34-1.57] 0.55 45.30 [1.50-56.18] 10.88
+      [−10.06 to 23.11] 0.21
+  notes: N=25. Mann–Whitney P for group difference. Values per table median label, footnote calls them means. CI refers to
+    plotted AUC. Muscle ratio.
+  reported_stats:
+    p_value: 0.68
+    median: 1.19
+    reference_median: 1.29
+    auc: 0.45
+    ci:
+      low: 0.24
+      high: 0.67
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: baseline after TURBT
+  claim_id: PMC13661850.c27
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: hypointense normalized ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2, Figure 5d
+    quote: Hypointense* 0.62 [0.46-1.03] 0.79 [0.66-1.02] 0.58 1.23 [0.90-1.39] 0.69 [0.56-0.92] 0.045 84.99 [26.36-264.01]
+      −4.82 [−25.20 to 15.18] 0.004
+  notes: N=22. Mann–Whitney P for group difference. Values per table median label, footnote calls them means. CI refers to
+    plotted AUC. Muscle ratio.
+  reported_stats:
+    p_value: 0.58
+    median: 0.62
+    reference_median: 0.79
+    auc: 0.42
+    ci:
+      low: 0.21
+      high: 0.65
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: baseline after TURBT
+  claim_id: PMC13661850.c28
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: hyperintense normalized ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2, Figure 5d
+    quote: Hyperintense* 1.73 [1.47-2.40] 1.88 [1.56-2.14] 0.67 1.87 [1.43-2.35] 2.02 [1.70-2.19] 0.91 5.24 [−15.79 to 35.11]
+      −0.19 [−15.49 to 25.22] 0.91
+  notes: N=22. Mann–Whitney P for group difference. Values per table median label, footnote calls them means. CI refers to
+    plotted AUC. Muscle ratio.
+  reported_stats:
+    p_value: 0.67
+    median: 1.73
+    reference_median: 1.88
+    auc: 0.44
+    ci:
+      low: 0.23
+      high: 0.68
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: baseline after TURBT
+  claim_id: PMC13661850.c29
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: whole-tumor normalized ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2, Figure 5e
+    quote: Tumor 1.18 [1.02-1.81] 1.37 [1.27-1.49] 0.53 1.52 [1.34-1.86] 1.46 [1.35-1.61] 0.91 43.22 [0.776-48.69] 9.60 [−5.51
+      to 23.73] 0.17
+  notes: N=21. Mann–Whitney P for group difference. Values per table median label, footnote calls them means. CI refers to
+    plotted AUC. Muscle ratio.
+  reported_stats:
+    p_value: 0.91
+    median: 1.52
+    reference_median: 1.46
+    auc: 0.52
+    ci:
+      low: 0.29
+      high: 0.73
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: post-treatment
+  claim_id: PMC13661850.c30
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: single-section normalized ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2, Figure 5e
+    quote: Single section 1.19 [0.98-1.78] 1.36 [1.25-1.44] 0.53 1.54 [1.26-1.93] 1.47 [1.32-1.61] 0.59 32.71 [2.45-62.73]
+      6.23 [−4.37 to 22.28] 0.15
+  notes: N=21. Mann–Whitney P for group difference. Values per table median label, footnote calls them means. CI refers to
+    plotted AUC. Muscle ratio.
+  reported_stats:
+    p_value: 0.59
+    median: 1.54
+    reference_median: 1.47
+    auc: 0.57
+    ci:
+      low: 0.35
+      high: 0.81
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: post-treatment
+  claim_id: PMC13661850.c31
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: circular normalized ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2, Figure 5e
+    quote: Circular 1.19 [0.97-1.86] 1.29 [1.18-1.41] 0.68 1.56 [1.21-1.85] 1.49 [1.34-1.57] 0.55 45.30 [1.50-56.18] 10.88
+      [−10.06 to 23.11] 0.21
+  notes: N=21. Mann–Whitney P for group difference. Values per table median label, footnote calls them means. CI refers to
+    plotted AUC. Muscle ratio.
+  reported_stats:
+    p_value: 0.55
+    median: 1.56
+    reference_median: 1.49
+    auc: 0.58
+    ci:
+      low: 0.36
+      high: 0.81
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: post-treatment
+  claim_id: PMC13661850.c32
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: hypointense normalized ADC
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: increase
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2, Figure 5e
+    quote: Hypointense* 0.62 [0.46-1.03] 0.79 [0.66-1.02] 0.58 1.23 [0.90-1.39] 0.69 [0.56-0.92] 0.045 84.99 [26.36-264.01]
+      −4.82 [−25.20 to 15.18] 0.004
+  notes: N=20. Mann–Whitney P for group difference. Values per table median label, footnote calls them means. CI refers to
+    plotted AUC. Muscle ratio.
+  reported_stats:
+    p_value: 0.045
+    median: 1.23
+    reference_median: 0.69
+    auc: 0.77
+    ci:
+      low: 0.54
+      high: 0.99
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: post-treatment
+  claim_id: PMC13661850.c33
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: hyperintense normalized ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2, Figure 5e
+    quote: Hyperintense* 1.73 [1.47-2.40] 1.88 [1.56-2.14] 0.67 1.87 [1.43-2.35] 2.02 [1.70-2.19] 0.91 5.24 [−15.79 to 35.11]
+      −0.19 [−15.49 to 25.22] 0.91
+  notes: N=20. Mann–Whitney P for group difference. Values per table median label, footnote calls them means. CI refers to
+    plotted AUC. Muscle ratio.
+  reported_stats:
+    p_value: 0.91
+    median: 1.87
+    reference_median: 2.02
+    auc: 0.48
+    ci:
+      low: 0.23
+      high: 0.73
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: post-treatment
+  claim_id: PMC13661850.c34
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: whole-tumor normalized ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2, Figure 5f
+    quote: Tumor 1.18 [1.02-1.81] 1.37 [1.27-1.49] 0.53 1.52 [1.34-1.86] 1.46 [1.35-1.61] 0.91 43.22 [0.776-48.69] 9.60 [−5.51
+      to 23.73] 0.17
+  notes: N=21. Mann–Whitney P for group difference. Values per table median label, footnote calls them means. CI refers to
+    plotted AUC. Percent change.
+  reported_stats:
+    p_value: 0.17
+    median: 43.22
+    reference_median: 9.6
+    auc: 0.69
+    ci:
+      low: 0.44
+      high: 0.89
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: percentage change
+  claim_id: PMC13661850.c35
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: single-section normalized ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2, Figure 5f
+    quote: Single section 1.19 [0.98-1.78] 1.36 [1.25-1.44] 0.53 1.54 [1.26-1.93] 1.47 [1.32-1.61] 0.59 32.71 [2.45-62.73]
+      6.23 [−4.37 to 22.28] 0.15
+  notes: N=21. Mann–Whitney P for group difference. Values per table median label, footnote calls them means. CI refers to
+    plotted AUC. Percent change.
+  reported_stats:
+    p_value: 0.15
+    median: 32.71
+    reference_median: 6.23
+    auc: 0.69
+    ci:
+      low: 0.44
+      high: 0.91
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: percentage change
+  claim_id: PMC13661850.c36
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: circular normalized ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2, Figure 5f
+    quote: Circular 1.19 [0.97-1.86] 1.29 [1.18-1.41] 0.68 1.56 [1.21-1.85] 1.49 [1.34-1.57] 0.55 45.30 [1.50-56.18] 10.88
+      [−10.06 to 23.11] 0.21
+  notes: N=21. Mann–Whitney P for group difference. Values per table median label, footnote calls them means. CI refers to
+    plotted AUC. Percent change.
+  reported_stats:
+    p_value: 0.21
+    median: 45.3
+    reference_median: 10.88
+    auc: 0.67
+    ci:
+      low: 0.44
+      high: 0.89
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: percentage change
+  claim_id: PMC13661850.c37
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: hypointense normalized ADC
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: increase
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2, Figure 5f
+    quote: Hypointense* 0.62 [0.46-1.03] 0.79 [0.66-1.02] 0.58 1.23 [0.90-1.39] 0.69 [0.56-0.92] 0.045 84.99 [26.36-264.01]
+      −4.82 [−25.20 to 15.18] 0.004
+  notes: N=20. Mann–Whitney P for group difference. Values per table median label, footnote calls them means. CI refers to
+    plotted AUC. Percent change.
+  reported_stats:
+    p_value: 0.004
+    median: 84.99
+    reference_median: -4.82
+    auc: 0.88
+    ci:
+      low: 0.7
+      high: 1
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: percentage change
+  claim_id: PMC13661850.c38
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: hyperintense normalized ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2, Figure 5f
+    quote: Hyperintense* 1.73 [1.47-2.40] 1.88 [1.56-2.14] 0.67 1.87 [1.43-2.35] 2.02 [1.70-2.19] 0.91 5.24 [−15.79 to 35.11]
+      −0.19 [−15.49 to 25.22] 0.91
+  notes: N=20. Mann–Whitney P for group difference. Values per table median label, footnote calls them means. CI refers to
+    plotted AUC. Percent change.
+  reported_stats:
+    p_value: 0.91
+    median: 5.24
+    reference_median: -0.19
+    auc: 0.52
+    ci:
+      low: 0.28
+      high: 0.75
+      level: 95
+    read_from_figure: true
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: percentage change
+  claim_id: PMC13661850.c39
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: hypointense ADC
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: whole-tumor ADC tenth percentile
+  direction: increase
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: text
+  locator:
+    section: Results
+    quote: Significant correlations were observed between hypointense ROI values and both the post-treatment 10th percentile
+      measurements (Spearman's r = 0.58, p = 0.007) and the delta over time (Spearman's r = 0.78, p < 0.001).
+  notes: Spearman correlation. Exploratory surrogate analysis.
+  reported_stats:
+    spearman_rho: 0.58
+    p_value: 0.007
+  comparison:
+    type: continuous
+    time:
+      label: post-treatment
+  claim_id: PMC13661850.c40
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - full
+  method:
+    kind: method
+    label: whole-tumor ADC tenth percentile
+  task:
+    label: response and reproducibility, post-treatment
+  metrics:
+  - name: ICC readers
+    method_value: 0.65
+    higher_is_better: true
+    uncertainty:
+      ci:
+        low: 0.4
+        high: 0.83
+        level: 95
+  - name: AUC
+    method_value: 0.45
+    higher_is_better: true
+    uncertainty:
+      ci:
+        low: 0.2
+        high: 0.7
+        level: 95
+  significance: not_tested
+  evaluation_split: authors_own_data
+  rests_on: text
+  locator:
+    section: Results
+    quote: The 10th percentile reached an ICC of 0.65 (95% CI = [0.4-0.83]) and the AUC was 0.45 (95% CI = [0.20-0.70]) for
+      post-treatment, while for delta values, the ICC = 0.36 (95% CI = [0.09-0.65]) and AUC = 0.64 (95% CI = [0.36-0.88]).
+  notes: Did not reproduce visually selected region performance.
+  comparison_outcome: standalone
+  claim_id: PMC13661850.c41
+  context_id: ctx1
+- backed_by:
+  - full
+  subject:
+    kind: measured_outcome
+    label: hypointense ADC
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: whole-tumor ADC tenth percentile
+  direction: increase
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: text
+  locator:
+    section: Results
+    quote: Significant correlations were observed between hypointense ROI values and both the post-treatment 10th percentile
+      measurements (Spearman's r = 0.58, p = 0.007) and the delta over time (Spearman's r = 0.78, p < 0.001).
+  notes: Spearman correlation. Exploratory surrogate analysis.
+  reported_stats:
+    spearman_rho: 0.78
+    p_value:
+      value: 0.001
+      relation: below
+  comparison:
+    type: continuous
+    time:
+      label: percentage change
+  claim_id: PMC13661850.c42
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - full
+  method:
+    kind: method
+    label: whole-tumor ADC tenth percentile
+  task:
+    label: response and reproducibility, percentage change
+  metrics:
+  - name: ICC readers
+    method_value: 0.36
+    higher_is_better: true
+    uncertainty:
+      ci:
+        low: 0.09
+        high: 0.65
+        level: 95
+  - name: AUC
+    method_value: 0.64
+    higher_is_better: true
+    uncertainty:
+      ci:
+        low: 0.36
+        high: 0.88
+        level: 95
+  significance: not_tested
+  evaluation_split: authors_own_data
+  rests_on: text
+  locator:
+    section: Results
+    quote: The 10th percentile reached an ICC of 0.65 (95% CI = [0.4-0.83]) and the AUC was 0.45 (95% CI = [0.20-0.70]) for
+      post-treatment, while for delta values, the ICC = 0.36 (95% CI = [0.09-0.65]) and AUC = 0.64 (95% CI = [0.36-0.88]).
+  notes: Did not reproduce visually selected region performance.
+  comparison_outcome: standalone
+  claim_id: PMC13661850.c43
+  context_id: ctx1
+- backed_by:
+  - two
+  subject:
+    kind: measured_outcome
+    label: hypointense ADC
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: increase
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Supplementary Table S2, Supplementary Figure S3_3
+    quote: Whole-tumor ADC and nADC showed the highest inter-observer agreement at both baseline and post-treatment, and the
+      hypointense ROI showed significant predictive value at post-treatment and for the difference over time.
+  notes: Overlapping two-value analysis. 11 vs 16 for hypointense and 13 vs 16 circular. Percentage change or post-treatment
+    raw ADC (10⁻³ mm²/s) or muscle ratio. No other significant ROI differences.
+  reported_stats:
+    p_value: 0.015
+    median: 1.1
+    reference_median: 0.86
+    auc: 0.78
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: post-treatment
+  claim_id: PMC13661850.c44
+  context_id: ctx1
+- backed_by:
+  - two
+  subject:
+    kind: measured_outcome
+    label: hypointense ADC
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: increase
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Supplementary Table S2, Supplementary Figure S3_3
+    quote: Whole-tumor ADC and nADC showed the highest inter-observer agreement at both baseline and post-treatment, and the
+      hypointense ROI showed significant predictive value at post-treatment and for the difference over time.
+  notes: Overlapping two-value analysis. 11 vs 16 for hypointense and 13 vs 16 circular. Percentage change or post-treatment
+    raw ADC (10⁻³ mm²/s) or muscle ratio. No other significant ROI differences.
+  reported_stats:
+    p_value: 0.00087
+    median: 39.98
+    reference_median: -0.55
+    auc: 0.89
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: percentage change
+  claim_id: PMC13661850.c45
+  context_id: ctx1
+- backed_by:
+  - two
+  subject:
+    kind: measured_outcome
+    label: hypointense normalized ADC
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: increase
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Supplementary Table S2, Supplementary Figure S3_3
+    quote: Whole-tumor ADC and nADC showed the highest inter-observer agreement at both baseline and post-treatment, and the
+      hypointense ROI showed significant predictive value at post-treatment and for the difference over time.
+  notes: Overlapping two-value analysis. 11 vs 16 for hypointense and 13 vs 16 circular. Percentage change or post-treatment
+    raw ADC (10⁻³ mm²/s) or muscle ratio. No other significant ROI differences.
+  reported_stats:
+    p_value: 0.017
+    median: 1.18
+    reference_median: 0.9
+    auc: 0.78
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: post-treatment
+  claim_id: PMC13661850.c46
+  context_id: ctx1
+- backed_by:
+  - two
+  subject:
+    kind: measured_outcome
+    label: hypointense normalized ADC
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: increase
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Supplementary Table S2, Supplementary Figure S3_3
+    quote: Whole-tumor ADC and nADC showed the highest inter-observer agreement at both baseline and post-treatment, and the
+      hypointense ROI showed significant predictive value at post-treatment and for the difference over time.
+  notes: Overlapping two-value analysis. 11 vs 16 for hypointense and 13 vs 16 circular. Percentage change or post-treatment
+    raw ADC (10⁻³ mm²/s) or muscle ratio. No other significant ROI differences.
+  reported_stats:
+    p_value: 8.7e-05
+    median: 48.4
+    reference_median: 1.77
+    auc: 0.96
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: percentage change
+  claim_id: PMC13661850.c47
+  context_id: ctx1
+- backed_by:
+  - two
+  subject:
+    kind: measured_outcome
+    label: circular normalized ADC
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: increase
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Supplementary Table S2, Supplementary Figure S3_3
+    quote: The only difference we observed was for the circular ROI of the %ΔnADC values, which showed a significant difference
+      between pCR and non-pCR (33.48% vs 3.48%, p = 0.019; AUC = 0.76, 95% CI = [0.59-0.91]).
+  notes: Overlapping two-value analysis. 11 vs 16 for hypointense and 13 vs 16 circular. Percentage change or post-treatment
+    raw ADC (10⁻³ mm²/s) or muscle ratio. No other significant ROI differences.
+  reported_stats:
+    p_value: 0.019
+    median: 33.48
+    reference_median: 3.48
+    auc: 0.76
+    ci:
+      low: 0.59
+      high: 0.91
+      level: 95
+  comparison:
+    type: two_group
+    comparator:
+      label: residual tumor at least ypTa
+    time:
+      label: percentage change
+  claim_id: PMC13661850.c48
+  context_id: ctx1
+- backed_by:
+  - cells
+  subject:
+    kind: measured_outcome
+    label: whole-tumor ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: total cell density
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6a
+    quote: Among the 20 patients with both ADC measurements and mIF data available, no significant correlations were observed
+      for tumor cell density or total cell density (see Fig.
+  notes: Spearman correlation. Exploratory in tissue subset.
+  reported_stats:
+    spearman_rho: -0.04
+    p_value: 0.88
+  comparison:
+    type: continuous
+    time:
+      label: baseline after TURBT
+  claim_id: PMC13661850.c49
+  context_id: ctx1
+- backed_by:
+  - cells
+  subject:
+    kind: measured_outcome
+    label: whole-tumor ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: total cell density
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6b
+    quote: Among the 20 patients with both ADC measurements and mIF data available, no significant correlations were observed
+      for tumor cell density or total cell density (see Fig.
+  notes: Spearman correlation. Exploratory in tissue subset.
+  reported_stats:
+    spearman_rho: 0.23
+    p_value: 0.33
+  comparison:
+    type: continuous
+    time:
+      label: post-treatment
+  claim_id: PMC13661850.c50
+  context_id: ctx1
+- backed_by:
+  - cells
+  subject:
+    kind: measured_outcome
+    label: whole-tumor ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: total cell density
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6c
+    quote: Among the 20 patients with both ADC measurements and mIF data available, no significant correlations were observed
+      for tumor cell density or total cell density (see Fig.
+  notes: Spearman correlation. Exploratory in tissue subset.
+  reported_stats:
+    spearman_rho: 0.01
+    p_value: 0.96
+  comparison:
+    type: continuous
+    time:
+      label: percentage change
+  claim_id: PMC13661850.c51
+  context_id: ctx1
+- backed_by:
+  - cells
+  subject:
+    kind: measured_outcome
+    label: whole-tumor normalized ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: total cell density
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6d
+    quote: Among the 20 patients with both ADC measurements and mIF data available, no significant correlations were observed
+      for tumor cell density or total cell density (see Fig.
+  notes: Spearman correlation. Exploratory in tissue subset.
+  reported_stats:
+    spearman_rho: -0.04
+    p_value: 0.87
+  comparison:
+    type: continuous
+    time:
+      label: baseline after TURBT
+  claim_id: PMC13661850.c52
+  context_id: ctx1
+- backed_by:
+  - cells
+  subject:
+    kind: measured_outcome
+    label: whole-tumor normalized ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: total cell density
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6e
+    quote: Among the 20 patients with both ADC measurements and mIF data available, no significant correlations were observed
+      for tumor cell density or total cell density (see Fig.
+  notes: Spearman correlation. Exploratory in tissue subset.
+  reported_stats:
+    spearman_rho: -0.37
+    p_value: 0.11
+  comparison:
+    type: continuous
+    time:
+      label: post-treatment
+  claim_id: PMC13661850.c53
+  context_id: ctx1
+- backed_by:
+  - cells
+  subject:
+    kind: measured_outcome
+    label: whole-tumor normalized ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: total cell density
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6f
+    quote: Among the 20 patients with both ADC measurements and mIF data available, no significant correlations were observed
+      for tumor cell density or total cell density (see Fig.
+  notes: Spearman correlation. Exploratory in tissue subset.
+  reported_stats:
+    spearman_rho: -0.11
+    p_value: 0.65
+  comparison:
+    type: continuous
+    time:
+      label: percentage change
+  claim_id: PMC13661850.c54
+  context_id: ctx1
+- backed_by:
+  - cells
+  subject:
+    kind: measured_outcome
+    label: whole-tumor ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: PanCK positive tumor cell density
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S4_1
+    quote: Among the 20 patients with both ADC measurements and mIF data available, no significant correlations were observed
+      for tumor cell density or total cell density (see Fig.
+  notes: Spearman correlation. Only change in cells negative for all four markers reached significance. Immune phenotypes
+    did not show P below .05. Exploratory multiple comparisons.
+  reported_stats:
+    spearman_rho: 0.08
+    p_value: 0.78
+  comparison:
+    type: continuous
+    time:
+      label: baseline after TURBT
+  claim_id: PMC13661850.c55
+  context_id: ctx1
+- backed_by:
+  - cells
+  subject:
+    kind: measured_outcome
+    label: whole-tumor ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: PanCK positive tumor cell density
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S4_1
+    quote: Among the 20 patients with both ADC measurements and mIF data available, no significant correlations were observed
+      for tumor cell density or total cell density (see Fig.
+  notes: Spearman correlation. Only change in cells negative for all four markers reached significance. Immune phenotypes
+    did not show P below .05. Exploratory multiple comparisons.
+  reported_stats:
+    spearman_rho: 0.2
+    p_value: 0.46
+  comparison:
+    type: continuous
+    time:
+      label: post-treatment
+  claim_id: PMC13661850.c56
+  context_id: ctx1
+- backed_by:
+  - cells
+  subject:
+    kind: measured_outcome
+    label: whole-tumor ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: PanCK positive tumor cell density
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S4_1
+    quote: Among the 20 patients with both ADC measurements and mIF data available, no significant correlations were observed
+      for tumor cell density or total cell density (see Fig.
+  notes: Spearman correlation. Only change in cells negative for all four markers reached significance. Immune phenotypes
+    did not show P below .05. Exploratory multiple comparisons.
+  reported_stats:
+    spearman_rho: -0.49
+    p_value: 0.052
+  comparison:
+    type: continuous
+    time:
+      label: percentage change
+  claim_id: PMC13661850.c57
+  context_id: ctx1
+- backed_by:
+  - cells
+  subject:
+    kind: measured_outcome
+    label: whole-tumor ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: panel-negative cell density
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S4_1
+    quote: Only differences over time showed significant correlation between whole-tumor ADC and the cell density of the negative
+      cells not covered by the panel (CD8-, CD103-, TCF1-, PanCK-, Spearman's r = 0.56, p = 0.025) (Supplementary 4).Fig.
+  notes: Spearman correlation. Only change in cells negative for all four markers reached significance. Immune phenotypes
+    did not show P below .05. Exploratory multiple comparisons.
+  reported_stats:
+    spearman_rho: 0.28
+    p_value: 0.3
+  comparison:
+    type: continuous
+    time:
+      label: baseline after TURBT
+  claim_id: PMC13661850.c58
+  context_id: ctx1
+- backed_by:
+  - cells
+  subject:
+    kind: measured_outcome
+    label: whole-tumor ADC
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: panel-negative cell density
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S4_1
+    quote: Only differences over time showed significant correlation between whole-tumor ADC and the cell density of the negative
+      cells not covered by the panel (CD8-, CD103-, TCF1-, PanCK-, Spearman's r = 0.56, p = 0.025) (Supplementary 4).Fig.
+  notes: Spearman correlation. Only change in cells negative for all four markers reached significance. Immune phenotypes
+    did not show P below .05. Exploratory multiple comparisons.
+  reported_stats:
+    spearman_rho: -0.21
+    p_value: 0.42
+  comparison:
+    type: continuous
+    time:
+      label: post-treatment
+  claim_id: PMC13661850.c59
+  context_id: ctx1
+- backed_by:
+  - cells
+  subject:
+    kind: measured_outcome
+    label: whole-tumor ADC
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: panel-negative cell density
+  direction: increase
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S4_1
+    quote: Only differences over time showed significant correlation between whole-tumor ADC and the cell density of the negative
+      cells not covered by the panel (CD8-, CD103-, TCF1-, PanCK-, Spearman's r = 0.56, p = 0.025) (Supplementary 4).Fig.
+  notes: Spearman correlation. Only change in cells negative for all four markers reached significance. Immune phenotypes
+    did not show P below .05. Exploratory multiple comparisons.
+  reported_stats:
+    spearman_rho: 0.56
+    p_value: 0.025
+  comparison:
+    type: continuous
+    time:
+      label: percentage change
+  claim_id: PMC13661850.c60
+  context_id: ctx1
+discrepancies:
+- discrepancy_id: d1
+  kind: within_paper
+  statements:
+  - locator:
+      section: Abstract
+    quote: ADC measurements from the whole-tumor ROI (n = 25) demonstrated the highest reproducibility (0.98, 95% CI = [0.95-0.99]),
+      but lacked predictive value (AUC = 0.31, 95% CI = [0.12-0.53], p = 0.109).
+  - locator:
+      section: Results
+      figure_or_table: Table 2
+    quote: Tumor 0.82 [0.75-0.91] 1.02 [0.91-1.09] 0.12 1.03 [0.93-1.12] 1.06 [0.97-1.14] 0.64 27.10 [2.99-33.80] 5.19 [−7.50
+      to 18.84] 0.34
+  claim_ids:
+  - PMC13661850.c10
+- discrepancy_id: d2
+  kind: within_paper
+  statements:
+  - locator:
+      section: Abstract
+    quote: The difference between baseline and follow-up ADC values in the hypointense region (n = 20) again showed the highest
+      diagnostic accuracy (AUC = 0.80, 95% CI = [0.58-0.98], p = 0.015).
+  - locator:
+      section: Results
+    quote: Also, similar to the post-treatment median ADC values, the hypointense ROI showed a significant difference between
+      pCR and non-pCR patients (n = 20, respectively, +84.81% vs −12.55%, p = 0.025; AUC = 0.80, 95% CI = [0.58-0.98]).
+  claim_ids:
+  - PMC13661850.c23
+- discrepancy_id: d3
+  kind: within_paper
+  statements:
+  - locator:
+      section: Abstract
+    quote: The most hypointense ROI (n = 22) showed the strongest predictive value for pCR (AUC = 0.80, 95% CI = [0.57-1],
+      p = 0.025), though with limited reproducibility.
+  - locator:
+      section: Results
+    quote: The highest predictive performance was observed by the hypointense ROI (n = 20, pCR ADC = 0.89 × 10−3 mm2/s vs
+      non-pCR = 0.57 × 10−3 mm2/s, p = 0.025; AUC = 0.80, 95% CI = [0.57-1]).
+  claim_ids:
+  - PMC13661850.c18
+- discrepancy_id: d4
+  kind: within_paper
+  statements:
+  - locator:
+      section: Results
+    quote: Mean ADC values are given in ×10−3 mm2/s with 95% CIs.
+  - read_from_figure: true
+    quote: The two row group headings identify median ADC and median nADC, while the explanatory note describes means.
+    locator:
+      section: Results
+      figure_or_table: Table 2
+  claim_ids:
+  - PMC13661850.c10
+  - PMC13661850.c11
+  - PMC13661850.c12
+  - PMC13661850.c13
+  - PMC13661850.c14
+  - PMC13661850.c15
+  - PMC13661850.c16
+  - PMC13661850.c17
+  - PMC13661850.c18
+  - PMC13661850.c19
+  - PMC13661850.c20
+  - PMC13661850.c21
+  - PMC13661850.c22
+  - PMC13661850.c23
+  - PMC13661850.c24
+  - PMC13661850.c25
+  - PMC13661850.c26
+  - PMC13661850.c27
+  - PMC13661850.c28
+  - PMC13661850.c29
+  - PMC13661850.c30
+  - PMC13661850.c31
+  - PMC13661850.c32
+  - PMC13661850.c33
+  - PMC13661850.c34
+  - PMC13661850.c35
+  - PMC13661850.c36
+  - PMC13661850.c37
+  - PMC13661850.c38
+  - PMC13661850.c39

@@ -1,0 +1,631 @@
+schema_version: '0.4'
+paper_id: PMC13741961
+claims:
+- backed_by:
+  - a
+  subject:
+    kind: measured_outcome
+    label: variant histology
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: muscle-invasive bladder cancer
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: Variant histology⁎ 60 (21) 47 (21) 13 (23) 0.718
+  notes: Baseline. No significant differences across the training and test sets for the listed characteristics, including
+    variant histology (P=.718).
+  reported_stats:
+    numerator: 60
+    denominator: 285
+    percent: 21
+  claim_id: PMC13741961.c01
+  context_id: ctx1
+- backed_by:
+  - a
+  subject:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: muscle-invasive bladder cancer
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  rests_on: text
+  locator:
+    section: Results
+    quote: Pathologic assessment of partial or radical cystectomy specimens showed pCR in 178/285 patients (62%).
+  notes: ypT0 at surgery. Supplementary Table 2 also reports 21 ypTa–is, 22 ypT1 and 64 ypT2–4. Includes 148 partial and 137
+    radical cystectomies.
+  reported_stats:
+    numerator: 178
+    denominator: 285
+    percent: 62
+  claim_id: PMC13741961.c02
+  context_id: ctx1
+- backed_by:
+  - b
+  subject:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: muscle-invasive bladder cancer
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  rests_on: text
+  locator:
+    section: Results
+    quote: The training cohort included 228 patients, with pCR in 142 (62%).
+  notes: Surgical ypT0 in this split.
+  reported_stats:
+    numerator: 142
+    denominator: 228
+    percent: 62
+  claim_id: PMC13741961.c03
+  context_id: ctx1
+- backed_by:
+  - c
+  subject:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: muscle-invasive bladder cancer
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  rests_on: text
+  locator:
+    section: Results
+    quote: The test cohort included 57 patients, with pCR in 36 (63%).
+  notes: Surgical ypT0 in this split.
+  reported_stats:
+    numerator: 36
+    denominator: 57
+    percent: 63
+  claim_id: PMC13741961.c04
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - b
+  method:
+    kind: method
+    label: WeightedEnsemble_L4
+  task:
+    label: ypT0 after CRT
+  metrics:
+  - name: validation AUC
+    method_value: 0.921
+    higher_is_better: true
+  significance: not_tested
+  evaluation_split: authors_own_data
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Supplementary Table 3
+    quote: Among 102 models, WeightedEnsemble_L4 was selected because it had the highest training-cohort AUC (0.921). Training-cohort
+      results for all candidate models are shown in Supplementary Table 3.
+  notes: Highest internal training validation AUC among 102 candidates, range .659–.921. Selection before testing, no formal
+    comparison to simpler methods.
+  comparison_outcome: standalone
+  claim_id: PMC13741961.c05
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - c
+  method:
+    kind: method
+    label: WeightedEnsemble_L4
+  task:
+    label: ypT0 after CRT
+  metrics:
+  - name: AUC
+    method_value: 0.829
+    higher_is_better: true
+    uncertainty:
+      ci:
+        low: 0.706
+        high: 0.932
+        level: 95
+  significance: not_tested
+  evaluation_split: held_out_internal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: In the test cohort, WeightedEnsemble_L4 had an AUC of 0.829 (95% CI, 0.706-0.932; Fig. 2).
+  notes: Nine pretreatment features. Stratified bootstrap interval, one random split. No external validation.
+  comparison_outcome: standalone
+  claim_id: PMC13741961.c06
+  context_id: ctx1
+- backed_by:
+  - c
+  subject:
+    kind: measured_outcome
+    label: calibration slope for predicted ypT0
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: muscle-invasive bladder cancer
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure 1
+    quote: The calibration slope was 0.856 (95% CI, 0.469-1.639). The wide CI indicates uncertainty in calibration within
+      the 57-patient test cohort. Calibration and exploratory decision curve results for WeightedEnsemble_L4 are shown in
+      Supplementary Fig. 1.
+  notes: Wide bootstrap interval. Exploratory decision curve above both reference strategies at intermediate thresholds, without
+    prospective utility testing.
+  reported_stats:
+    estimate: 0.856
+    ci:
+      low: 0.469
+      high: 1.639
+      level: 95
+  claim_id: PMC13741961.c07
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - d
+  method:
+    kind: method
+    label: WeightedEnsemble_L4
+  task:
+    label: ypT0 across additional splits
+  metrics:
+  - name: mean held-out AUC
+    method_value: 0.691
+    higher_is_better: true
+  - name: mean training validation AUC
+    method_value: 0.943
+    higher_is_better: true
+  - name: fold 1 held-out AUC
+    method_value: 0.668
+    higher_is_better: true
+  - name: fold 2 held-out AUC
+    method_value: 0.63
+    higher_is_better: true
+  - name: fold 3 held-out AUC
+    method_value: 0.766
+    higher_is_better: true
+  - name: fold 4 held-out AUC
+    method_value: 0.691
+    higher_is_better: true
+  - name: fold 5 held-out AUC
+    method_value: 0.702
+    higher_is_better: true
+  significance: not_tested
+  evaluation_split: cross_validation
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Supplementary Table 4
+    quote: Additional internal validation results are provided in Supplementary Table 4.Fig.
+  notes: Each fold used 228 for development and 57 for testing. Performance lower across these splits, overfitting possible.
+  comparison_outcome: standalone
+  claim_id: PMC13741961.c08
+  context_id: ctx1
+- backed_by:
+  - b
+  subject:
+    kind: measured_outcome
+    label: stage ≥cT3
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: decrease
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3, Figure 4a
+    quote: 'The exploratory permutation analysis in the training cohort ranked ≥cT3, tumor size >30 mm, concomitant CIS, and
+      multiplicity as the four leading clinical factors (Fig. 3). In the training cohort, pCR was less frequent in patients
+      with these factors than in patients without them: ≥cT3, 46/91 (50.5%) versus 96/137 (70.1%); tumor size >30 mm, 37/77
+      (48.1%) versus 105/151 (69.5%); concomitant CIS, 13/27 (48.1%) versus 129/201 (64.2%); and multiplicity, 39/85 (45.9%)
+      versus 103/143 (72.0%) (Fig.'
+  notes: Post hoc training comparison without individual tests. Importance averaged over eight models. Other features scored
+    .05–.09.
+  reported_stats:
+    numerator: 46
+    denominator: 91
+    reference_numerator: 96
+    reference_denominator: 137
+    reference_percent: 70.1
+    permutation_importance: 0.28
+    percent: 50.5
+  comparison:
+    type: two_group
+    comparator:
+      label: cT2
+  claim_id: PMC13741961.c09
+  context_id: ctx1
+- backed_by:
+  - b
+  subject:
+    kind: measured_outcome
+    label: tumor size >30 mm
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: decrease
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3, Figure 4a
+    quote: 'The exploratory permutation analysis in the training cohort ranked ≥cT3, tumor size >30 mm, concomitant CIS, and
+      multiplicity as the four leading clinical factors (Fig. 3). In the training cohort, pCR was less frequent in patients
+      with these factors than in patients without them: ≥cT3, 46/91 (50.5%) versus 96/137 (70.1%); tumor size >30 mm, 37/77
+      (48.1%) versus 105/151 (69.5%); concomitant CIS, 13/27 (48.1%) versus 129/201 (64.2%); and multiplicity, 39/85 (45.9%)
+      versus 103/143 (72.0%) (Fig.'
+  notes: Post hoc training comparison without individual tests. Importance averaged over eight models. Other features scored
+    .05–.09.
+  reported_stats:
+    numerator: 37
+    denominator: 77
+    reference_numerator: 105
+    reference_denominator: 151
+    reference_percent: 69.5
+    permutation_importance: 0.14
+    percent: 48.1
+  comparison:
+    type: two_group
+    comparator:
+      label: ≤30 mm
+  claim_id: PMC13741961.c10
+  context_id: ctx1
+- backed_by:
+  - b
+  subject:
+    kind: disease
+    label: bladder carcinoma in situ
+    id: MONDO:0004703
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: decrease
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3, Figure 4a
+    quote: 'The exploratory permutation analysis in the training cohort ranked ≥cT3, tumor size >30 mm, concomitant CIS, and
+      multiplicity as the four leading clinical factors (Fig. 3). In the training cohort, pCR was less frequent in patients
+      with these factors than in patients without them: ≥cT3, 46/91 (50.5%) versus 96/137 (70.1%); tumor size >30 mm, 37/77
+      (48.1%) versus 105/151 (69.5%); concomitant CIS, 13/27 (48.1%) versus 129/201 (64.2%); and multiplicity, 39/85 (45.9%)
+      versus 103/143 (72.0%) (Fig.'
+  notes: Post hoc training comparison without individual tests. Importance averaged over eight models. Other features scored
+    .05–.09.
+  reported_stats:
+    numerator: 13
+    denominator: 27
+    reference_numerator: 129
+    reference_denominator: 201
+    reference_percent: 64.2
+    permutation_importance: 0.14
+    percent: 48.1
+  comparison:
+    type: two_group
+    comparator:
+      label: without concomitant CIS
+  claim_id: PMC13741961.c11
+  context_id: ctx1
+- backed_by:
+  - b
+  subject:
+    kind: measured_outcome
+    label: multiple tumors
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: decrease
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3, Figure 4a
+    quote: 'The exploratory permutation analysis in the training cohort ranked ≥cT3, tumor size >30 mm, concomitant CIS, and
+      multiplicity as the four leading clinical factors (Fig. 3). In the training cohort, pCR was less frequent in patients
+      with these factors than in patients without them: ≥cT3, 46/91 (50.5%) versus 96/137 (70.1%); tumor size >30 mm, 37/77
+      (48.1%) versus 105/151 (69.5%); concomitant CIS, 13/27 (48.1%) versus 129/201 (64.2%); and multiplicity, 39/85 (45.9%)
+      versus 103/143 (72.0%) (Fig.'
+  notes: Post hoc training comparison without individual tests. Importance averaged over eight models. Other features scored
+    .05–.09.
+  reported_stats:
+    numerator: 39
+    denominator: 85
+    reference_numerator: 103
+    reference_denominator: 143
+    reference_percent: 72
+    permutation_importance: 0.1
+    percent: 45.9
+  comparison:
+    type: two_group
+    comparator:
+      label: single tumor
+  claim_id: PMC13741961.c12
+  context_id: ctx1
+- backed_by:
+  - b
+  subject:
+    kind: measured_outcome
+    label: number of leading factors (≥cT3, >30 mm, CIS, multiplicity)
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: decrease
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4b
+    quote: In the training cohort, 66 (29%), 73 (32%), 61 (27%), 27 (12%), and 1 (0.4%) patients had 0, 1, 2, 3, and 4 factors,
+      respectively. The corresponding pCR rates were 83%, 66%, 49%, 33%, and 0% (p < 0.001; Fig.
+  notes: Training, 55/66, 48/73, 30/61, 9/27 and 0/1. Global exploratory test.
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+    zero_percent: 83
+    one_percent: 66
+    two_percent: 49
+    three_percent: 33
+    four_percent: 0
+  comparison:
+    type: multi_level
+  claim_id: PMC13741961.c13
+  context_id: ctx1
+- backed_by:
+  - a
+  subject:
+    kind: measured_outcome
+    label: number of leading factors (≥cT3, >30 mm, CIS, multiplicity)
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  direction: decrease
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: text
+  locator:
+    section: Results
+    quote: The pCR rates were 87%, 66%, 49%, and 29% among patients with 0 (n = 84), 1 (n = 88), 2 (n = 72), and ≥ 3 (n =
+      41) factors, respectively (p < 0.001).
+  notes: Full cohort including training patients. Group sizes 84, 88, 72, 41. Exploratory global test.
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+    zero_percent: 87
+    one_percent: 66
+    two_percent: 49
+    three_plus_percent: 29
+  comparison:
+    type: multi_level
+  claim_id: PMC13741961.c14
+  context_id: ctx1
+- backed_by:
+  - e
+  subject:
+    kind: measured_outcome
+    label: metastatic recurrence
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: muscle-invasive bladder cancer
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  rests_on: text
+  locator:
+    section: Results
+    quote: During a median follow-up of 64 months, 58 patients (20%) developed metastatic recurrence and 70 patients (25%)
+      died from any cause.
+  notes: Median follow-up 64 months.
+  reported_stats:
+    numerator: 58
+    denominator: 285
+    percent: 20
+  claim_id: PMC13741961.c15
+  context_id: ctx1
+- backed_by:
+  - e
+  subject:
+    kind: measured_outcome
+    label: death from any cause
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: muscle-invasive bladder cancer
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  rests_on: text
+  locator:
+    section: Results
+    quote: During a median follow-up of 64 months, 58 patients (20%) developed metastatic recurrence and 70 patients (25%)
+      died from any cause.
+  notes: Median follow-up 64 months.
+  reported_stats:
+    numerator: 70
+    denominator: 285
+    percent: 25
+  claim_id: PMC13741961.c16
+  context_id: ctx1
+- backed_by:
+  - e
+  subject:
+    kind: measured_outcome
+    label: metastasis-free survival
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: muscle-invasive bladder cancer
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  rests_on: text
+  locator:
+    section: Results
+    quote: The 5-year metastasis-free survival and overall survival rates were 79.0% and 79.7%, respectively.
+  notes: Five-year estimate from cystectomy.
+  reported_stats:
+    percent: 79
+  claim_id: PMC13741961.c17
+  context_id: ctx1
+- backed_by:
+  - e
+  subject:
+    kind: measured_outcome
+    label: number of leading factors (≥cT3, >30 mm, CIS, multiplicity)
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: metastasis-free survival
+  direction: decrease
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5a
+    quote: When patients were grouped by the number of the four clinical factors, the 5-year metastasis-free survival rates
+      were 87.5%, 86.5%, 70.9%, and 59.8% for patients with 0 (n = 84), 1 (n = 88), 2 (n = 72), and ≥ 3 (n = 41) factors,
+      respectively (p < 0.001; Fig.
+  notes: Global log-rank across 84, 88, 72 and 41 surgical patients. Exploratory, does not address nonsurgical preservation.
+  reported_stats:
+    p_value:
+      value: 0.001
+      relation: below
+    zero_percent: 87.5
+    one_percent: 86.5
+    two_percent: 70.9
+    three_plus_percent: 59.8
+  comparison:
+    type: multi_level
+    time:
+      label: Five years after cystectomy
+  claim_id: PMC13741961.c18
+  context_id: ctx1
+- backed_by:
+  - e
+  subject:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: muscle-invasive bladder cancer
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  rests_on: text
+  locator:
+    section: Results
+    quote: The 5-year metastasis-free survival and overall survival rates were 79.0% and 79.7%, respectively.
+  notes: Five-year estimate from cystectomy.
+  reported_stats:
+    percent: 79.7
+  claim_id: PMC13741961.c19
+  context_id: ctx1
+- backed_by:
+  - e
+  subject:
+    kind: measured_outcome
+    label: number of leading factors (≥cT3, >30 mm, CIS, multiplicity)
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: decrease
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5b
+    quote: The corresponding 5-year overall survival rates were 86.9%, 85.1%, 72.8%, and 66.1% (p = 0.041; Fig.
+  notes: Global log-rank across 84, 88, 72 and 41 surgical patients. Exploratory, does not address nonsurgical preservation.
+  reported_stats:
+    p_value: 0.041
+    zero_percent: 86.9
+    one_percent: 85.1
+    two_percent: 72.8
+    three_plus_percent: 66.1
+  comparison:
+    type: multi_level
+    time:
+      label: Five years after cystectomy
+  claim_id: PMC13741961.c20
+  context_id: ctx1

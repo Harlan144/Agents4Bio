@@ -1,0 +1,1032 @@
+schema_version: '0.4'
+paper_id: PMC8938803
+claims:
+- backed_by:
+  - a
+  subject:
+    kind: measured_outcome
+    label: pathological complete response
+    id: EFO:0009697
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: urinary bladder cancer
+    id: MONDO:0001187
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Methods
+    figure_or_table: Table 1
+    quote: The pathological cancer stage after treatment was collected as reference standard for determining if a patient
+      had complete response to treatment. The reference standard indicated that 40 out of 157 lesion pairs had complete response
+      (stage T0) after chemotherapy, and 117 lesion pairs had incomplete response (>T0) after chemotherapy. The patient and
+      cancer characteristics are presented in Table 1.
+  notes: Lesion pairs from 123 patients, 117 incomplete. Eight pretreatment T1 pairs despite MIBC framing.
+  reported_stats:
+    numerator: 40
+    denominator: 157
+  claim_id: PMC8938803.c01
+  context_id: ctx1
+- backed_by:
+  - a
+  subject:
+    kind: measured_outcome
+    label: average maximum diameter
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: pathological T0 lesions
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: 'Average maximum diameter (mm) Completely responding cancers(T0 stage) Pre-treatment: 30.1Post-treatment: 14.3
+      157 cancer pairs'
+  notes: Descriptive means pre and post chemotherapy, no comparison test.
+  reported_stats:
+    before_mm: 30.1
+    after_mm: 14.3
+  claim_id: PMC8938803.c02
+  context_id: ctx1
+- backed_by:
+  - a
+  subject:
+    kind: measured_outcome
+    label: average maximum diameter
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: residual lesions
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: 'Incompletely responding cancers(>T0 stage) Pre-treatment: 43.0Post-treatment: 31.2'
+  notes: Descriptive means pre and post chemotherapy, no comparison test.
+  reported_stats:
+    before_mm: 43
+    after_mm: 31.2
+  claim_id: PMC8938803.c03
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - a
+  method:
+    kind: method
+    label: CDSS-T
+  task:
+    label: pathological T0 response
+  metrics:
+  - name: AUC
+    method_value: 0.8
+    higher_is_better: true
+  - name: easy AUC
+    method_value: 0.88
+    higher_is_better: true
+  - name: difficult AUC
+    method_value: 0.67
+    higher_is_better: true
+  significance: not_tested
+  evaluation_split: cross_validation
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2, Table 4
+    quote: The AUC of the CDSS-T CAD scores was 0.80.
+  notes: Leave-one-case-out radiomics and CNN score. Subsets per S114, difficulty based on nine readers and a threshold selected
+    for T0 balance. No independent test.
+  comparison_outcome: standalone
+  claim_id: PMC8938803.c04
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - a
+  method:
+    kind: method
+    label: CDSS-T assisted readers
+  task:
+    label: T0 detection, all 17 observers
+  metrics:
+  - name: AUC
+    method_value: 0.77
+    higher_is_better: true
+    p_value: 0.002
+    comparator_value: 0.73
+  significance: significant
+  evaluation_split: authors_own_data
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3, Figure 2
+    quote: 'All observers except #6 had larger AUCs with the CDSS-T aid (Figure 2), but the improvement reached statistical
+      significance only for 7 of the 17 observers (p values in Table 3). Observer #9 with CDSS-T aid had a larger AUC (0.81)
+      than CDSS-T alone (0.80), but the difference did not achieve significance (p = 0.776). The average AUC over all observers
+      was 0.73 without CDSS-T and improved to 0.77 with CDSS-T. The difference was statistically significant (p = 0.002).'
+  notes: MRMC. Between-reader SD .04 to .02. All except reader 6 improved numerically. Individually significant gains only
+    for readers 3, 5, 11, 13, 14, 15 and 16. Sequential reads using cross-validated CAD scores. AUC order reflects point estimates
+    only. No formal equivalence tested.
+  comparison_outcome: outperforms
+  comparator:
+    kind: method
+    label: unassisted readers
+  claim_id: PMC8938803.c05
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - a
+  method:
+    kind: method
+    label: observer nine with CDSS-T
+  task:
+    label: T0 detection, observer nine
+  metrics:
+  - name: AUC
+    method_value: 0.81
+    higher_is_better: true
+    p_value: 0.776
+    comparator_value: 0.8
+  significance: not_significant
+  evaluation_split: authors_own_data
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2a
+    quote: 'Observer #9 with CDSS-T aid had a larger AUC (0.81) than CDSS-T alone (0.80), but the difference did not achieve
+      significance (p = 0.776).'
+  notes: Different from the comparison to the unaided observer (P=.191). AUC order reflects point estimates only. No formal
+    equivalence tested.
+  comparison_outcome: outperforms
+  comparator:
+    kind: method
+    label: CDSS-T alone
+  claim_id: PMC8938803.c06
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - e
+  method:
+    kind: method
+    label: CDSS-T assisted readers
+  task:
+    label: T0 detection, all readers easy cases
+  metrics:
+  - name: AUC
+    method_value: 0.84
+    higher_is_better: true
+    p_value: 0.016
+    comparator_value: 0.8
+  significance: significant
+  evaluation_split: authors_own_data
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 4
+    quote: Easy Subset 0.88 0.80 0.84 0.016 * 17 physicians
+  notes: Difficulty from radiologist variation.  AUC order reflects point estimates only. No formal equivalence tested.
+  comparison_outcome: outperforms
+  comparator:
+    kind: method
+    label: unassisted readers
+  claim_id: PMC8938803.c07
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - d
+  method:
+    kind: method
+    label: CDSS-T assisted readers
+  task:
+    label: T0 detection, all readers difficult cases
+  metrics:
+  - name: AUC
+    method_value: 0.62
+    higher_is_better: true
+    p_value: 0.148
+    comparator_value: 0.58
+  significance: not_significant
+  evaluation_split: authors_own_data
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 4
+    quote: Difficult Subset 0.67 0.58 0.62 0.148
+  notes: Difficulty from radiologist variation. Text gives >.148 for difficult comparisons, table gives exactly .148. AUC
+    order reflects point estimates only. No formal equivalence tested.
+  comparison_outcome: outperforms
+  comparator:
+    kind: method
+    label: unassisted readers
+  claim_id: PMC8938803.c08
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - e
+  method:
+    kind: method
+    label: CDSS-T assisted readers
+  task:
+    label: T0 detection, nine radiologists easy cases
+  metrics:
+  - name: AUC
+    method_value: 0.85
+    higher_is_better: true
+    p_value: 0.033
+    comparator_value: 0.83
+  significance: significant
+  evaluation_split: authors_own_data
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 4
+    quote: Easy Subset 0.88 0.83 0.85 0.033 * 9 radiologists
+  notes: Difficulty from radiologist variation.  AUC order reflects point estimates only. No formal equivalence tested.
+  comparison_outcome: outperforms
+  comparator:
+    kind: method
+    label: unassisted readers
+  claim_id: PMC8938803.c09
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - d
+  method:
+    kind: method
+    label: CDSS-T assisted readers
+  task:
+    label: T0 detection, nine radiologists difficult cases
+  metrics:
+  - name: AUC
+    method_value: 0.61
+    higher_is_better: true
+    p_value: 0.379
+    comparator_value: 0.59
+  significance: not_significant
+  evaluation_split: authors_own_data
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 4
+    quote: Difficult Subset 0.67 0.59 0.61 0.379
+  notes: Difficulty from radiologist variation.  AUC order reflects point estimates only. No formal equivalence tested.
+  comparison_outcome: outperforms
+  comparator:
+    kind: method
+    label: unassisted readers
+  claim_id: PMC8938803.c10
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - e
+  method:
+    kind: method
+    label: CDSS-T assisted readers
+  task:
+    label: T0 detection, five oncologists easy cases
+  metrics:
+  - name: AUC
+    method_value: 0.84
+    higher_is_better: true
+    p_value: 0.051
+    comparator_value: 0.78
+  significance: not_significant
+  evaluation_split: authors_own_data
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 4
+    quote: Easy Subset 0.88 0.78 0.84 0.051 5 oncologists
+  notes: Difficulty from radiologist variation.  AUC order reflects point estimates only. No formal equivalence tested.
+  comparison_outcome: outperforms
+  comparator:
+    kind: method
+    label: unassisted readers
+  claim_id: PMC8938803.c11
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - d
+  method:
+    kind: method
+    label: CDSS-T assisted readers
+  task:
+    label: T0 detection, five oncologists difficult cases
+  metrics:
+  - name: AUC
+    method_value: 0.63
+    higher_is_better: true
+    p_value: 0.009
+    comparator_value: 0.57
+  significance: significant
+  evaluation_split: authors_own_data
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 4
+    quote: Difficult Subset 0.67 0.57 0.63 0.009 *
+  notes: Difficulty from radiologist variation.  AUC order reflects point estimates only. No formal equivalence tested.
+  comparison_outcome: outperforms
+  comparator:
+    kind: method
+    label: unassisted readers
+  claim_id: PMC8938803.c12
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - a
+  method:
+    kind: method
+    label: CDSS-T assisted readers
+  task:
+    label: T0 detection, eleven experienced physicians
+  metrics:
+  - name: AUC
+    method_value: 0.77
+    higher_is_better: true
+    p_value: 0.007
+    comparator_value: 0.73
+  significance: significant
+  evaluation_split: authors_own_data
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 5, Table 2
+    quote: Experienced Physicians 0.80 0.73 0.77 0.007 * 5 abdominal radiologists, 1 urologist, and 5 oncologists
+  notes: Subgroups overlap and reader counts differ. No between-group test assumed. AUC order reflects point estimates only.
+    No formal equivalence tested.
+  comparison_outcome: outperforms
+  comparator:
+    kind: method
+    label: unassisted readers
+  claim_id: PMC8938803.c13
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - a
+  method:
+    kind: method
+    label: CDSS-T assisted readers
+  task:
+    label: T0 detection, six inexperienced readers
+  metrics:
+  - name: AUC
+    method_value: 0.77
+    higher_is_better: true
+    p_value: 0.019
+    comparator_value: 0.73
+  significance: significant
+  evaluation_split: authors_own_data
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 5, Table 2
+    quote: Inexperienced Physicians 0.73 0.77 0.019 * 5 residents and 1 medical student
+  notes: Table 5 calls five residents. Table 2 includes four radiology residents and a neurology fellow alongside the student.
+    AUC order reflects point estimates only. No formal equivalence tested.
+  comparison_outcome: outperforms
+  comparator:
+    kind: method
+    label: unassisted readers
+  claim_id: PMC8938803.c14
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - a
+  method:
+    kind: method
+    label: CDSS-T assisted readers
+  task:
+    label: T0 detection, five experienced radiologists
+  metrics:
+  - name: AUC
+    method_value: 0.77
+    higher_is_better: true
+    p_value: 0.06
+    comparator_value: 0.75
+  significance: not_significant
+  evaluation_split: authors_own_data
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 5, Table 2
+    quote: Experienced Radiologists 0.75 0.77 0.060 5 abdominal radiologists
+  notes: Subgroups overlap and reader counts differ. No between-group test assumed. AUC order reflects point estimates only.
+    No formal equivalence tested.
+  comparison_outcome: outperforms
+  comparator:
+    kind: method
+    label: unassisted readers
+  claim_id: PMC8938803.c15
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - a
+  method:
+    kind: method
+    label: CDSS-T assisted readers
+  task:
+    label: T0 detection, four radiology residents
+  metrics:
+  - name: AUC
+    method_value: 0.77
+    higher_is_better: true
+    p_value: 0.007
+    comparator_value: 0.74
+  significance: significant
+  evaluation_split: authors_own_data
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 5, Table 2
+    quote: Inexperienced Radiologists 0.74 0.77 0.007 * 4 radiology residents
+  notes: All four at UM, identical to final Table 5 row. AUC order reflects point estimates only. No formal equivalence tested.
+  comparison_outcome: outperforms
+  comparator:
+    kind: method
+    label: unassisted readers
+  claim_id: PMC8938803.c16
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - a
+  method:
+    kind: method
+    label: CDSS-T assisted readers
+  task:
+    label: T0 detection, four experienced UM radiologists
+  metrics:
+  - name: AUC
+    method_value: 0.77
+    higher_is_better: true
+    p_value: 0.018
+    comparator_value: 0.75
+  significance: significant
+  evaluation_split: authors_own_data
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 5, Table 2
+    quote: UM Experienced Radiologists 0.75 0.77 0.018 * 4 abdominal radiologists from UM
+  notes: Subgroups overlap and reader counts differ. No between-group test assumed. AUC order reflects point estimates only.
+    No formal equivalence tested.
+  comparison_outcome: outperforms
+  comparator:
+    kind: method
+    label: unassisted readers
+  claim_id: PMC8938803.c17
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - a
+  method:
+    kind: method
+    label: CDSS-T assisted readers
+  task:
+    label: T0 detection, nine radiologists
+  metrics:
+  - name: AUC
+    method_value: 0.77
+    higher_is_better: true
+    p_value: 0.014
+    comparator_value: 0.75
+  significance: significant
+  evaluation_split: authors_own_data
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 6, Figure 3
+    quote: Radiologists 0.80 0.75 0.77 0.014 * 9
+  notes: Subgroups overlap and reader counts differ. No between-group test assumed. AUC order reflects point estimates only.
+    No formal equivalence tested.
+  comparison_outcome: outperforms
+  comparator:
+    kind: method
+    label: unassisted readers
+  claim_id: PMC8938803.c18
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - a
+  method:
+    kind: method
+    label: CDSS-T assisted readers
+  task:
+    label: T0 detection, one urologist
+  metrics:
+  - name: AUC
+    method_value: 0.76
+    higher_is_better: true
+    p_value: 0.244
+    comparator_value: 0.74
+  significance: not_significant
+  evaluation_split: authors_own_data
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 6, Figure 3
+    quote: Urologist 0.74 0.76 0.244 1
+  notes: Subgroups overlap and reader counts differ. No between-group test assumed. AUC order reflects point estimates only.
+    No formal equivalence tested.
+  comparison_outcome: outperforms
+  comparator:
+    kind: method
+    label: unassisted readers
+  claim_id: PMC8938803.c19
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - a
+  method:
+    kind: method
+    label: CDSS-T assisted readers
+  task:
+    label: T0 detection, five oncologists
+  metrics:
+  - name: AUC
+    method_value: 0.77
+    higher_is_better: true
+    p_value: 0.011
+    comparator_value: 0.71
+  significance: significant
+  evaluation_split: authors_own_data
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 6, Figure 3
+    quote: Oncologists 0.71 0.77 0.011 * 5
+  notes: Subgroups overlap and reader counts differ. No between-group test assumed. AUC order reflects point estimates only.
+    No formal equivalence tested.
+  comparison_outcome: outperforms
+  comparator:
+    kind: method
+    label: unassisted readers
+  claim_id: PMC8938803.c20
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - a
+  method:
+    kind: method
+    label: CDSS-T assisted readers
+  task:
+    label: T0 detection, one medical student
+  metrics:
+  - name: AUC
+    method_value: 0.76
+    higher_is_better: true
+    p_value: 0.02
+    comparator_value: 0.65
+  significance: significant
+  evaluation_split: authors_own_data
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 6, Figure 3
+    quote: Medical Student 0.65 0.76 0.020 * 1
+  notes: Subgroups overlap and reader counts differ. No between-group test assumed. AUC order reflects point estimates only.
+    No formal equivalence tested.
+  comparison_outcome: outperforms
+  comparator:
+    kind: method
+    label: unassisted readers
+  claim_id: PMC8938803.c21
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - a
+  method:
+    kind: method
+    label: CDSS-T assisted readers
+  task:
+    label: T0 detection, one neurology fellow
+  metrics:
+  - name: AUC
+    method_value: 0.76
+    higher_is_better: true
+    p_value: 0.083
+    comparator_value: 0.73
+  significance: not_significant
+  evaluation_split: authors_own_data
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 6, Figure 3
+    quote: Neurology Fellow 0.73 0.76 0.083 1
+  notes: Figure 3 calls this reader a resident. AUC order reflects point estimates only. No formal equivalence tested.
+  comparison_outcome: outperforms
+  comparator:
+    kind: method
+    label: unassisted readers
+  claim_id: PMC8938803.c22
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - a
+  method:
+    kind: method
+    label: CDSS-T assisted readers
+  task:
+    label: T0 detection, twelve UM readers
+  metrics:
+  - name: AUC
+    method_value: 0.77
+    higher_is_better: true
+    p_value: 0.002
+    comparator_value: 0.74
+  significance: significant
+  evaluation_split: authors_own_data
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 7, Figure 4
+    quote: UM Physicians 0.8 0.74 0.77 0.002 * 12
+  notes: Subgroups overlap and reader counts differ. No between-group test assumed. AUC order reflects point estimates only.
+    No formal equivalence tested.
+  comparison_outcome: outperforms
+  comparator:
+    kind: method
+    label: unassisted readers
+  claim_id: PMC8938803.c23
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - a
+  method:
+    kind: method
+    label: CDSS-T assisted readers
+  task:
+    label: T0 detection, one TH reader
+  metrics:
+  - name: AUC
+    method_value: 0.74
+    higher_is_better: true
+    p_value: 0.861
+    comparator_value: 0.74
+  significance: not_significant
+  evaluation_split: authors_own_data
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 7, Figure 4
+    quote: TH Physician 0.74 0.74 0.861 1
+  notes: Subgroups overlap and reader counts differ. No between-group test assumed. AUC order reflects point estimates only.
+    No formal equivalence tested.
+  comparison_outcome: equivalent
+  comparator:
+    kind: method
+    label: unassisted readers
+  claim_id: PMC8938803.c24
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - a
+  method:
+    kind: method
+    label: CDSS-T assisted readers
+  task:
+    label: T0 detection, two PSU readers
+  metrics:
+  - name: AUC
+    method_value: 0.76
+    higher_is_better: true
+    p_value: 0.117
+    comparator_value: 0.69
+  significance: not_significant
+  evaluation_split: authors_own_data
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 7, Figure 4
+    quote: PSU Physicians 0.69 0.76 0.117 2
+  notes: Subgroups overlap and reader counts differ. No between-group test assumed. AUC order reflects point estimates only.
+    No formal equivalence tested.
+  comparison_outcome: outperforms
+  comparator:
+    kind: method
+    label: unassisted readers
+  claim_id: PMC8938803.c25
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - a
+  method:
+    kind: method
+    label: CDSS-T assisted readers
+  task:
+    label: T0 detection, two UI oncologists
+  metrics:
+  - name: AUC
+    method_value: 0.78
+    higher_is_better: true
+    p_value: 0.326
+    comparator_value: 0.72
+  significance: not_significant
+  evaluation_split: authors_own_data
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 7, Figure 4
+    quote: UI Physicians 0.72 0.78 0.326 2
+  notes: Both UI physicians are oncologists. Same estimate repeated in final row. AUC order reflects point estimates only.
+    No formal equivalence tested.
+  comparison_outcome: outperforms
+  comparator:
+    kind: method
+    label: unassisted readers
+  claim_id: PMC8938803.c26
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - a
+  method:
+    kind: method
+    label: CDSS-T assisted readers
+  task:
+    label: T0 detection, two UM oncologists
+  metrics:
+  - name: AUC
+    method_value: 0.76
+    higher_is_better: true
+    p_value: 0.071
+    comparator_value: 0.71
+  significance: not_significant
+  evaluation_split: authors_own_data
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 7, Figure 4
+    quote: UM Oncologists 0.71 0.76 0.071 2
+  notes: Figure 4b gives aided AUC .75 instead of .76. AUC order reflects point estimates only. No formal equivalence tested.
+  comparison_outcome: outperforms
+  comparator:
+    kind: method
+    label: unassisted readers
+  claim_id: PMC8938803.c27
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - a
+  method:
+    kind: method
+    label: CDSS-T assisted readers
+  task:
+    label: T0 detection, one PSU oncologist
+  metrics:
+  - name: AUC
+    method_value: 0.77
+    higher_is_better: true
+    p_value: 0.027
+    comparator_value: 0.72
+  significance: significant
+  evaluation_split: authors_own_data
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 7, Figure 4
+    quote: PSU Oncologist 0.72 0.77 0.027 * 1
+  notes: Subgroups overlap and reader counts differ. No between-group test assumed. AUC order reflects point estimates only.
+    No formal equivalence tested.
+  comparison_outcome: outperforms
+  comparator:
+    kind: method
+    label: unassisted readers
+  claim_id: PMC8938803.c28
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - r
+  method:
+    kind: method
+    label: CDSS-T assisted readers
+  task:
+    label: T0 detection, original subset
+  metrics:
+  - name: AUC
+    method_value: 0.81
+    higher_is_better: true
+    p_value: 0.003
+    comparator_value: 0.75
+  significance: significant
+  evaluation_split: authors_own_data
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 8
+    quote: For the original evaluation, the average AUC increased significantly from 0.75 (without CDSS-T aid) to 0.81 (with
+      CDSS-T aid) (p = 0.003).
+  notes: iMRMC. SD .08 to .07. AUC order reflects point estimates only. No formal equivalence tested.
+  comparison_outcome: outperforms
+  comparator:
+    kind: method
+    label: unassisted readers
+  claim_id: PMC8938803.c29
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - r
+  method:
+    kind: method
+    label: CDSS-T assisted readers
+  task:
+    label: T0 detection, repeated subset
+  metrics:
+  - name: AUC
+    method_value: 0.81
+    higher_is_better: true
+    p_value: 0.006
+    comparator_value: 0.77
+  significance: significant
+  evaluation_split: authors_own_data
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 8
+    quote: For the repeated evaluation, the average AUC also increased significantly from 0.77 (without CDSS-T aid) to 0.81
+      (with CDSS-T aid), (p = 0.006).
+  notes: iMRMC. SD .07 to .06. AUC order reflects point estimates only. No formal equivalence tested.
+  comparison_outcome: outperforms
+  comparator:
+    kind: method
+    label: unassisted readers
+  claim_id: PMC8938803.c30
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - r
+  method:
+    kind: method
+    label: repeated evaluation
+  task:
+    label: T0 detection, without assistance
+  metrics:
+  - name: AUC
+    method_value: 0.77
+    higher_is_better: true
+    p_value: 0.217
+    comparator_value: 0.75
+  significance: not_significant
+  evaluation_split: authors_own_data
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 8
+    quote: There was no significant difference between the average AUC values for the original and repeated evaluations without
+      CDSS-T (p = 0.217) or for the evaluations with CDSS-T (p = 0.692).
+  notes: iMRMC repeat comparison. AUC order reflects point estimates only. No formal equivalence tested.
+  comparison_outcome: outperforms
+  comparator:
+    kind: method
+    label: original evaluation
+  claim_id: PMC8938803.c31
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - r
+  method:
+    kind: method
+    label: repeated evaluation
+  task:
+    label: T0 detection, with assistance
+  metrics:
+  - name: AUC
+    method_value: 0.81
+    higher_is_better: true
+    p_value: 0.692
+    comparator_value: 0.81
+  significance: not_significant
+  evaluation_split: authors_own_data
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 8
+    quote: There was no significant difference between the average AUC values for the original and repeated evaluations without
+      CDSS-T (p = 0.217) or for the evaluations with CDSS-T (p = 0.692).
+  notes: iMRMC repeat comparison. AUC order reflects point estimates only. No formal equivalence tested.
+  comparison_outcome: equivalent
+  comparator:
+    kind: method
+    label: original evaluation
+  claim_id: PMC8938803.c32
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - r
+  method:
+    kind: method
+    label: CDSS-T assisted readers
+  task:
+    label: within-reader reproducibility
+  metrics:
+  - name: mean alpha
+    method_value: 0.81
+    higher_is_better: true
+    comparator_value: 0.69
+  significance: not_tested
+  evaluation_split: authors_own_data
+  rests_on: text
+  locator:
+    section: Results
+    quote: The agreement between the original and repeated evaluations of each of the observers without and with CDSS-T aid
+      was calculated by the Krippendorff's alpha method. The average of the 17 Krippendorff's alpha reliability coefficients
+      was 0.69 without CDSS-T and increased to 0.81 with CDSS-T.
+  notes: Descriptive change. Across all 157 pairs inter-reader alpha remained below the customary 0.8 threshold.
+  comparison_outcome: outperforms
+  comparator:
+    kind: method
+    label: unassisted readers
+  claim_id: PMC8938803.c33
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - r
+  method:
+    kind: method
+    label: CDSS-T assisted readers
+  task:
+    label: within-reader Bland–Altman dispersion
+  metrics:
+  - name: mean SD
+    method_value: 19.72
+    higher_is_better: false
+    comparator_value: 25.47
+  significance: not_tested
+  evaluation_split: authors_own_data
+  rests_on: text
+  locator:
+    section: Results
+    quote: The mean value of the standard deviations for the 17 observers was 25.47 without CDSS-T and was reduced to 19.72
+      with CDSS-T.
+  notes: Descriptive change. Across all 157 pairs inter-reader alpha remained below the customary 0.8 threshold.
+  comparison_outcome: outperforms
+  comparator:
+    kind: method
+    label: unassisted readers
+  claim_id: PMC8938803.c34
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - a
+  method:
+    kind: method
+    label: CDSS-T assisted readers
+  task:
+    label: between-reader reliability
+  metrics:
+  - name: alpha
+    method_value: 0.67
+    higher_is_better: true
+    comparator_value: 0.56
+  significance: not_tested
+  evaluation_split: authors_own_data
+  rests_on: text
+  locator:
+    section: Results
+    quote: The Krippendorff's alpha reliability coefficient of the 17 observers for the whole data set (N = 157) was 0.56
+      without CDSS-T and increased to 0.67 with CDSS-T.
+  notes: Descriptive change. Across all 157 pairs inter-reader alpha remained below the customary 0.8 threshold.
+  comparison_outcome: outperforms
+  comparator:
+    kind: method
+    label: unassisted readers
+  claim_id: PMC8938803.c35
+  context_id: ctx1
+discrepancies:
+- discrepancy_id: d1
+  kind: within_paper
+  statements:
+  - locator:
+      section: Results
+    quote: All 17 physicians, and the 9 radiologists, achieved statistically significant improvement for the easy subset (p
+      < 0.035), but had no significant improvement for the difficult subset (p > 0.148).
+  - locator:
+      section: Results
+      figure_or_table: Table 4
+    quote: Difficult Subset 0.67 0.58 0.62 0.148
+  claim_ids:
+  - PMC8938803.c08
+- discrepancy_id: d2
+  kind: within_paper
+  statements:
+  - locator:
+      section: Results
+    quote: UM Oncologists 0.71 0.76 0.071 2
+  - read_from_figure: true
+    quote: Aided UM oncologist AUC labeled 0.75, compared with 0.76 in Table 7.
+    locator:
+      section: Results
+      figure_or_table: Figure 4b
+  claim_ids:
+  - PMC8938803.c27
