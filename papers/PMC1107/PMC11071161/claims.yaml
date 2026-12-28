@@ -1,0 +1,370 @@
+schema_version: '0.4'
+paper_id: PMC11071161
+claims:
+- claim_id: PMC11071161.c001
+  subject:
+    kind: measured_outcome
+    label: Tumor mutation detected
+    measures:
+      kind: gene
+      label: RFWD3
+      id: ENSG00000168411
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: Ovarian serous carcinoma
+    id: MONDO:0005211
+  direction: present
+  context_id: tcga
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - mutations
+  rests_on: both
+  locator:
+    section: Results
+    quote: No instances of mutations in the RFWD3 gene were observed in the dataset.
+    figure_or_table: Supplementary Figure S1
+  reported_stats:
+    numerator: 0
+    denominator: 316
+  notes: The sequencing subset is smaller than the expression cohort. The supplement reports zero percent.
+- claim_id: PMC11071161.c002
+  subject:
+    kind: measured_outcome
+    label: Low transcript expression
+    measures:
+      kind: rna
+      label: RFWD3
+      id: ENSG00000168411
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: Ovarian serous carcinoma
+    id: MONDO:0005211
+  direction: present
+  context_id: tcga
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - expression
+  rests_on: both
+  locator:
+    section: Results
+    quote: However, low mRNA expression, defined as a Z-score of <-2 compared to tumours in the dataset with diploid RFWD3, occurred in 9% of cases (28/489).
+    figure_or_table: Supplementary Figure S1
+  reported_stats:
+    numerator: 28
+    denominator: 489
+  notes: Z score below −2 relative to diploid tumors. The text reports both 9% and 28/489. The supplement also gives 9%, which does not match the stated fraction. Preserved the written numerator
+    and denominator.
+- claim_id: PMC11071161.c003
+  subject:
+    kind: measured_outcome
+    label: High transcript expression
+    measures:
+      kind: rna
+      label: RFWD3
+      id: ENSG00000168411
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: Ovarian serous carcinoma
+    id: MONDO:0005211
+  direction: present
+  context_id: tcga
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - expression
+  rests_on: both
+  locator:
+    section: Results
+    quote: In contrast, high expression, defined as a Z-score of >2, occurred in just 1.4% (7/489) of cases.
+    figure_or_table: Supplementary Figure S1
+  reported_stats:
+    numerator: 7
+    denominator: 489
+  notes: Z score above 2 relative to diploid tumors, reported as 1.4%.
+- claim_id: PMC11071161.c004
+  subject:
+    kind: measured_outcome
+    label: Copy number deletion
+    measures:
+      kind: gene
+      label: RFWD3
+      id: ENSG00000168411
+  predicate: occurs_in
+  object:
+    kind: other
+    label: Low-expression ovarian cancers
+    description: The 28 TCGA-OV cases classified by low RFWD3 expression.
+  direction: present
+  context_id: tcga
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - copynumber
+  rests_on: text
+  locator:
+    section: Results
+    quote: While two of these coincided with copy number deletions, the reason for low expression in the others is unknown.
+  reported_stats:
+    numerator: 2
+    denominator: 28
+  notes: Copy number deletions coincident with low transcript expression.
+- claim_id: PMC11071161.c005
+  subject:
+    kind: measured_outcome
+    label: Nonsynonymous tumor mutational burden
+  predicate: differs_between
+  object:
+    kind: exposure
+    label: Low RFWD3 mRNA without an FA gene mutation
+  direction: increase
+  context_id: tcga
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  significance: significant
+  backed_by:
+  - burden
+  rests_on: both
+  locator:
+    section: Results
+    quote: Both the cases with low RFWD3 expression and those with mutations in other FA genes were found to have significantly higher non-synonymous tumour mutational burden (control VS RFWD3
+      low expression p=0.025; control VS FA mutated p<0.0001) compared with the control group ( Figure 1 ).
+    figure_or_table: Figure 1
+  reported_stats:
+    p_adjust: 0.025
+    stars: 1
+    threshold_p: 0.05
+    read_from_figure: true
+  notes: Dunn multiple comparisons following Kruskal–Wallis. The reference group labeled Unaltered lacks the two defining features.
+  comparison:
+    type: two_group
+    comparator:
+      label: Tumors with neither feature
+- claim_id: PMC11071161.c006
+  subject:
+    kind: measured_outcome
+    label: Nonsynonymous tumor mutational burden
+  predicate: differs_between
+  object:
+    kind: exposure
+    label: FA gene mutation without low RFWD3 mRNA
+  direction: increase
+  context_id: tcga
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  significance: significant
+  backed_by:
+  - burden
+  rests_on: both
+  locator:
+    section: Results
+    quote: Both the cases with low RFWD3 expression and those with mutations in other FA genes were found to have significantly higher non-synonymous tumour mutational burden (control VS RFWD3
+      low expression p=0.025; control VS FA mutated p<0.0001) compared with the control group ( Figure 1 ).
+    figure_or_table: Figure 1
+  reported_stats:
+    p_adjust:
+      value: 0.0001
+      relation: below
+    stars: 4
+    threshold_p: 0.0001
+    read_from_figure: true
+  notes: Dunn multiple comparisons following Kruskal–Wallis. The reference group labeled Unaltered lacks the two defining features.
+  comparison:
+    type: two_group
+    comparator:
+      label: Tumors with neither feature
+- claim_id: PMC11071161.c007
+  subject:
+    kind: measured_outcome
+    label: Nonsynonymous tumor mutational burden
+  predicate: not_associated_with
+  object:
+    kind: exposure
+    label: Low RFWD3 mRNA without an FA gene mutation
+  direction: 'null'
+  context_id: tcga
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  significance: not_significant
+  backed_by:
+  - burden
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 1
+  reported_stats:
+    threshold_p: 0.05
+    read_from_figure: true
+  notes: The bracket between the two altered groups is explicitly labeled ns.
+  comparison:
+    type: two_group
+    comparator:
+      label: FA gene mutation without low RFWD3 mRNA
+- claim_id: PMC11071161.c008
+  subject:
+    kind: measured_outcome
+    label: Tumor stage at diagnosis
+  predicate: not_associated_with
+  object:
+    kind: exposure
+    label: Separate low RFWD3 and FA mutation groups, excluding overlap
+  direction: 'null'
+  context_id: tcga
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  significance: not_significant
+  backed_by:
+  - base
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Supplementary Table S1, stage
+  reported_stats:
+    p_value: 0.447
+    read_from_figure: true
+  notes: Three-group chi-square comparison. Stage unavailable for one of the 312 cases. No pairwise test inferred.
+  comparison:
+    type: two_group
+    comparator:
+      label: Tumors with neither feature
+- claim_id: PMC11071161.c009
+  subject:
+    kind: measured_outcome
+    label: Age at high-grade serous ovarian cancer diagnosis
+    id: EFO:0920034
+  predicate: not_associated_with
+  object:
+    kind: exposure
+    label: Separate low RFWD3 and FA mutation groups, excluding overlap
+  direction: 'null'
+  context_id: tcga
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  significance: not_significant
+  backed_by:
+  - base
+  rests_on: text
+  locator:
+    section: Results
+    quote: While there was an apparent difference in patient age between the groups, no significant differences compared to the control group were observed after adjusting for multiple testing
+      (Bonferonni corrected p=0.076) ( Supplementary Table S1 ).
+  reported_stats:
+    p_adjust: 0.076
+  notes: Bonferroni-adjusted comparison with controls. The separate one-way ANOVA in Supplementary Table S1 has P 0.039 across all three groups. The median ages at diagnosis were 64, 58 and 61
+    years for low expression, FA mutation and control groups respectively.
+  comparison:
+    type: two_group
+    comparator:
+      label: Tumors with neither feature
+- claim_id: PMC11071161.c010
+  subject:
+    kind: protein
+    label: RFWD3
+    id: ENSG00000168411
+  predicate: localizes_to
+  object:
+    kind: cellular_component
+    label: Nucleus
+    id: GO:0005634
+  direction: present
+  context_id: clinical
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - staining
+  rests_on: both
+  locator:
+    section: Results
+    quote: RFWD3 staining predominantly occurred in cell nuclei, and intensity was highly varied across the cohort ( Figures 5A-C ).
+    figure_or_table: Figure 5A–C
+  notes: Predominantly nuclear signal in the primary tumor cohort. Intensity varied across the cohort.
+- claim_id: PMC11071161.c011
+  subject:
+    kind: measured_outcome
+    label: Normally distributed nuclear histoscores
+    measures:
+      kind: protein
+      label: RFWD3
+      id: ENSG00000168411
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: Ovarian serous carcinoma
+    id: MONDO:0005211
+  direction: present
+  context_id: clinical
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - staining
+  rests_on: both
+  locator:
+    section: Results
+    quote: These were normally distributed ( Figure 5D ), therefore the cases were split into "high" "mid" and "low" expression groups based on quartiles, with histoscores greater than Q3 assigned
+      as "high" expression, less than Q1 assigned as "low" expression, and remaining cases assigned as "mid" level expression.
+    figure_or_table: Figure 5D
+  notes: Author description of the score distribution across the primary tissue cohort, without a reported normality test.
+- claim_id: PMC11071161.c012
+  subject:
+    kind: other
+    label: Baseline disease and cohort characteristics
+    description: Age at diagnosis (P 0.813), tumor stage (P 0.697), BRCA1 mutation status (P 0.13) and BRCA2 mutation status (P 0.192).
+  predicate: not_associated_with
+  object:
+    kind: exposure
+    label: High and low RFWD3 protein groups
+  direction: 'null'
+  context_id: clinical
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  significance: not_significant
+  backed_by:
+  - baseline
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Supplementary Table S3, diagnostic characteristics
+  reported_stats:
+    threshold_p: 0.05
+    read_from_figure: true
+  notes: Across the three nuclear staining strata. The age comparison used one-way ANOVA and the other variables used chi-square. Stage unavailable for six cases. No pairwise effect inferred.
+  comparison:
+    type: two_group
+    comparator:
+      label: Intermediate RFWD3 protein group
+discrepancies:
+- discrepancy_id: PMC11071161.d01
+  kind: within_paper
+  statements:
+  - quote: However, low mRNA expression, defined as a Z-score of <-2 compared to tumours in the dataset with diploid RFWD3, occurred in 9% of cases (28/489).
+    locator:
+      section: Results
+  - quote: The low-expression row reports 9% in the cohort of 489 expression profiles. This percentage is inconsistent with the reported count of 28.
+    locator:
+      section: Results
+      figure_or_table: Supplementary Figure S1
+    read_from_figure: true
+  claim_ids:
+  - PMC11071161.c002
