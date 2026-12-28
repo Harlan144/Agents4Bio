@@ -1,0 +1,683 @@
+schema_version: "0.4"
+paper_id: PMC13782831
+models:
+  - model_id: experimental_oa
+    taxon: NCBITaxon:10116
+    perturbations:
+      - action: treatment
+        entity:
+          kind: chemical
+          label: monosodium iodoacetate
+    delivery:
+      mode: site_delivered
+      site:
+        - kind: anatomy
+          label: knee joint
+          id: UBERON:0001485
+    models_disease:
+      - disease:
+          kind: disease
+          label: osteoarthritis
+          id: MONDO:0005178
+        quote: We investigated C3G‐associated responses in IL‐1β-stimulated rat chondrocytes and in rats with monosodium iodoacetate
+          (MIA)‐induced OA.
+contexts:
+  - context_id: primary_chondrocytes
+    taxon: NCBITaxon:10116
+    anatomy:
+      - kind: anatomy
+        label: femoral head cartilage
+        id: UBERON:8480062
+    cell_type:
+      - kind: cell_type
+        label: chondrocyte
+        id: CL:0000138
+    model_system: animal_primary_ex_vivo
+    strain_or_population: Sprague-Dawley
+    sex: not_reported
+    age_or_stage: not reported
+    disease_state: healthy
+  - context_id: rat_knee
+    model_id: experimental_oa
+    taxon: NCBITaxon:10116
+    anatomy:
+      - kind: anatomy
+        label: knee joint
+        id: UBERON:0001485
+      - kind: anatomy
+        label: articular cartilage
+        id: UBERON:0010996
+    cell_type: []
+    model_system: animal_in_vivo
+    strain_or_population: Sprague-Dawley
+    sex: male
+    age_or_stage: 6 weeks at acquisition
+experiments:
+  - experiment_id: viability_baseline
+    locator: 'Results, chondrocyte viability (CCK-8); Supporting Information S1: Figure 1A'
+    assay: OBI:0003583
+    design: controlled_laboratory_experiment
+    context_id: primary_chondrocytes
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: Cyanidin 3-O-glucoside
+        id: CHEBI:28426
+      detail: C3G alone versus untreated control.
+      delivery:
+        mode: in_culture
+    reported_n: 5 independent experiments per group
+    reported_unit: independent_culture
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: 'Supporting Information S1: Table 3'
+  - experiment_id: viability_inflammation
+    locator: 'Results, chondrocyte viability (CCK-8); Supporting Information S1: Figure 1B'
+    assay: OBI:0003583
+    design: controlled_laboratory_experiment
+    context_id: primary_chondrocytes
+    variable:
+      components:
+        - action: treatment
+          entity:
+            kind: exposure
+            label: Recombinant human IL-1β stimulation
+        - action: treatment
+          entity:
+            kind: chemical
+            label: Cyanidin 3-O-glucoside
+            id: CHEBI:28426
+      detail: Control, IL-1β alone and IL-1β plus each of three C3G levels.
+      delivery:
+        mode: in_culture
+    reported_n: 5 independent experiments per group
+    reported_unit: independent_culture
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: 'Supporting Information S1: Table 3'
+  - experiment_id: proteome
+    locator: Figure 1A and Figure 2A, quantitative proteomic profile
+    assay: OBI:0003930
+    design: controlled_laboratory_experiment
+    context_id: primary_chondrocytes
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: Cyanidin 3-O-glucoside
+        id: CHEBI:28426
+      detail: IL-1β plus C3G versus IL-1β alone; termed treatment and control in the protein matrix.
+      delivery:
+        mode: in_culture
+    reported_n: 5 samples per group
+    reported_unit: independent_culture
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: 'Supporting Information S1: Tables 1 and 2'
+  - experiment_id: pca
+    locator: Figure 1B, principal component analysis of the protein matrix
+    assay: UNRESOLVED:principal component analysis
+    design: controlled_laboratory_experiment
+    context_id: primary_chondrocytes
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: Cyanidin 3-O-glucoside
+        id: CHEBI:28426
+      detail: IL-1β plus C3G versus IL-1β alone; termed treatment and control in the protein matrix.
+      delivery:
+        mode: in_culture
+    reported_n: 5 samples per group
+    reported_unit: independent_culture
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: 'Supporting Information S1: Table 1'
+  - experiment_id: kegg
+    locator: Figure 2C, exploratory KEGG pathway analysis
+    assay: UNRESOLVED:KEGG over-representation analysis
+    design: controlled_laboratory_experiment
+    context_id: primary_chondrocytes
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: Cyanidin 3-O-glucoside
+        id: CHEBI:28426
+      detail: IL-1β plus C3G versus IL-1β alone; termed treatment and control in the protein matrix.
+      delivery:
+        mode: in_culture
+    reported_n: 5 samples per group
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: inflammatory_rna
+    locator: Figure 3A, iNOS and COX-2 transcripts
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: primary_chondrocytes
+    variable:
+      components:
+        - action: treatment
+          entity:
+            kind: exposure
+            label: Recombinant human IL-1β stimulation
+        - action: treatment
+          entity:
+            kind: chemical
+            label: Cyanidin 3-O-glucoside
+            id: CHEBI:28426
+      detail: Control, IL-1β alone and IL-1β with lower C3G (C3GL) or higher C3G (C3GH).
+      delivery:
+        mode: in_culture
+    reported_n: 5 independent experiments per group
+    reported_unit: independent_culture
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: 'Supporting Information S1: Table 3'
+  - experiment_id: cytokines
+    locator: Figure 3B and Figure 3C, IL-6 and TNF-α in supernatants
+    assay: OBI:0000661
+    design: controlled_laboratory_experiment
+    context_id: primary_chondrocytes
+    variable:
+      components:
+        - action: treatment
+          entity:
+            kind: exposure
+            label: Recombinant human IL-1β stimulation
+        - action: treatment
+          entity:
+            kind: chemical
+            label: Cyanidin 3-O-glucoside
+            id: CHEBI:28426
+      detail: Control, IL-1β alone and IL-1β with lower C3G (C3GL) or higher C3G (C3GH).
+      delivery:
+        mode: in_culture
+    reported_n: 5 independent experiments per group
+    reported_unit: independent_culture
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: 'Supporting Information S1: Table 3'
+  - experiment_id: ros
+    locator: Figure 3D, intracellular ROS-associated signal
+    assay: OBI:0003968
+    design: controlled_laboratory_experiment
+    context_id: primary_chondrocytes
+    variable:
+      components:
+        - action: treatment
+          entity:
+            kind: exposure
+            label: Recombinant human IL-1β stimulation
+        - action: treatment
+          entity:
+            kind: chemical
+            label: Cyanidin 3-O-glucoside
+            id: CHEBI:28426
+      detail: Control, IL-1β alone and IL-1β with lower C3G (C3GL) or higher C3G (C3GH).
+      delivery:
+        mode: in_culture
+    reported_n: 5 independent experiments per group
+    reported_unit: independent_culture
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: 'Supporting Information S1: Table 3'
+  - experiment_id: mda
+    locator: Figure 3E, MDA
+    assay: UNRESOLVED:MDA biochemical assay
+    design: controlled_laboratory_experiment
+    context_id: primary_chondrocytes
+    variable:
+      components:
+        - action: treatment
+          entity:
+            kind: exposure
+            label: Recombinant human IL-1β stimulation
+        - action: treatment
+          entity:
+            kind: chemical
+            label: Cyanidin 3-O-glucoside
+            id: CHEBI:28426
+      detail: Control, IL-1β alone and IL-1β with lower C3G (C3GL) or higher C3G (C3GH).
+      delivery:
+        mode: in_culture
+    reported_n: 5 independent experiments per group
+    reported_unit: independent_culture
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: 'Supporting Information S1: Table 3'
+  - experiment_id: ohdg
+    locator: Figure 3F, 8-OHdG
+    assay: UNRESOLVED:8-OHdG biochemical assay
+    design: controlled_laboratory_experiment
+    context_id: primary_chondrocytes
+    variable:
+      components:
+        - action: treatment
+          entity:
+            kind: exposure
+            label: Recombinant human IL-1β stimulation
+        - action: treatment
+          entity:
+            kind: chemical
+            label: Cyanidin 3-O-glucoside
+            id: CHEBI:28426
+      detail: Control, IL-1β alone and IL-1β with lower C3G (C3GL) or higher C3G (C3GH).
+      delivery:
+        mode: in_culture
+    reported_n: 5 independent experiments per group
+    reported_unit: independent_culture
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: 'Supporting Information S1: Table 3'
+  - experiment_id: redox_rna
+    locator: Figure 4A, NRF2, HO-1 and NQO1 transcripts
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: primary_chondrocytes
+    variable:
+      components:
+        - action: treatment
+          entity:
+            kind: exposure
+            label: Recombinant human IL-1β stimulation
+        - action: treatment
+          entity:
+            kind: chemical
+            label: Cyanidin 3-O-glucoside
+            id: CHEBI:28426
+      detail: Control, IL-1β alone and IL-1β with lower C3G (C3GL) or higher C3G (C3GH).
+      delivery:
+        mode: in_culture
+    reported_n: 5 independent experiments per group
+    reported_unit: independent_culture
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: 'Supporting Information S1: Table 3'
+  - experiment_id: redox_proteins
+    locator: Figure 4B, NRF2 fractions, HO-1 and NQO1
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: primary_chondrocytes
+    variable:
+      components:
+        - action: treatment
+          entity:
+            kind: exposure
+            label: Recombinant human IL-1β stimulation
+        - action: treatment
+          entity:
+            kind: chemical
+            label: Cyanidin 3-O-glucoside
+            id: CHEBI:28426
+      detail: Control, IL-1β alone and IL-1β with lower C3G (C3GL) or higher C3G (C3GH).
+      delivery:
+        mode: in_culture
+    reported_n: 5 independent experiments per group
+    reported_unit: independent_culture
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: 'Supporting Information S1: Table 3'
+  - experiment_id: nrf2_if
+    locator: Figure 4C, NRF2 immunofluorescence
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: primary_chondrocytes
+    variable:
+      components:
+        - action: treatment
+          entity:
+            kind: exposure
+            label: Recombinant human IL-1β stimulation
+        - action: treatment
+          entity:
+            kind: chemical
+            label: Cyanidin 3-O-glucoside
+            id: CHEBI:28426
+      detail: Control, IL-1β alone and IL-1β with lower C3G (C3GL) or higher C3G (C3GH).
+      delivery:
+        mode: in_culture
+    reported_n: 5 independent experiments per group
+    reported_unit: independent_culture
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: 'Supporting Information S1: Table 3'
+  - experiment_id: matrix_rna
+    locator: Figure 5A, cartilage matrix transcripts
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: primary_chondrocytes
+    variable:
+      components:
+        - action: treatment
+          entity:
+            kind: exposure
+            label: Recombinant human IL-1β stimulation
+        - action: treatment
+          entity:
+            kind: chemical
+            label: Cyanidin 3-O-glucoside
+            id: CHEBI:28426
+      detail: Control, IL-1β alone and IL-1β with lower C3G (C3GL) or higher C3G (C3GH).
+      delivery:
+        mode: in_culture
+    reported_n: 5 independent experiments per group
+    reported_unit: independent_culture
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: 'Supporting Information S1: Table 3'
+  - experiment_id: matrix_proteins
+    locator: Figure 5B, cartilage matrix proteins
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: primary_chondrocytes
+    variable:
+      components:
+        - action: treatment
+          entity:
+            kind: exposure
+            label: Recombinant human IL-1β stimulation
+        - action: treatment
+          entity:
+            kind: chemical
+            label: Cyanidin 3-O-glucoside
+            id: CHEBI:28426
+      detail: Control, IL-1β alone and IL-1β with lower C3G (C3GL) or higher C3G (C3GH).
+      delivery:
+        mode: in_culture
+    reported_n: 5 independent experiments per group
+    reported_unit: independent_culture
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: 'Supporting Information S1: Table 3'
+  - experiment_id: kd_rna
+    locator: Figure 6A, NRF2 transcript
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: primary_chondrocytes
+    variable:
+      components:
+        - action: treatment
+          entity:
+            kind: exposure
+            label: Recombinant human IL-1β stimulation
+        - action: treatment
+          entity:
+            kind: chemical
+            label: Cyanidin 3-O-glucoside
+            id: CHEBI:28426
+        - action: knockdown
+          entity:
+            kind: gene
+            label: Nfe2l2
+            id: ENSRNOG00000001548
+      detail: Control and C3G plus IL-1β groups each had siNC and siNRF2 arms. The IL-1β-only group had siNC.
+      delivery:
+        mode: in_culture
+    reported_n: 5 independent experiments per group
+    reported_unit: independent_culture
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: 'Supporting Information S1: Table 3'
+  - experiment_id: kd_proteins
+    locator: Figure 6B, NRF2, HO-1 and NQO1
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: primary_chondrocytes
+    variable:
+      components:
+        - action: treatment
+          entity:
+            kind: exposure
+            label: Recombinant human IL-1β stimulation
+        - action: treatment
+          entity:
+            kind: chemical
+            label: Cyanidin 3-O-glucoside
+            id: CHEBI:28426
+        - action: knockdown
+          entity:
+            kind: gene
+            label: Nfe2l2
+            id: ENSRNOG00000001548
+      detail: Control and C3G plus IL-1β groups each had siNC and siNRF2 arms. The IL-1β-only group had siNC.
+      delivery:
+        mode: in_culture
+    reported_n: 5 independent experiments per group
+    reported_unit: independent_culture
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: 'Supporting Information S1: Table 3'
+  - experiment_id: kd_cytokines
+    locator: Figure 6C, secreted cytokines
+    assay: OBI:0000661
+    design: controlled_laboratory_experiment
+    context_id: primary_chondrocytes
+    variable:
+      components:
+        - action: treatment
+          entity:
+            kind: exposure
+            label: Recombinant human IL-1β stimulation
+        - action: treatment
+          entity:
+            kind: chemical
+            label: Cyanidin 3-O-glucoside
+            id: CHEBI:28426
+        - action: knockdown
+          entity:
+            kind: gene
+            label: Nfe2l2
+            id: ENSRNOG00000001548
+      detail: Control and C3G plus IL-1β groups each had siNC and siNRF2 arms. The IL-1β-only group had siNC.
+      delivery:
+        mode: in_culture
+    reported_n: 5 independent experiments per group
+    reported_unit: independent_culture
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: 'Supporting Information S1: Table 3'
+  - experiment_id: kd_ros
+    locator: Figure 6D, biochemical ROS-associated signal
+    assay: OBI:0003968
+    design: controlled_laboratory_experiment
+    context_id: primary_chondrocytes
+    variable:
+      components:
+        - action: treatment
+          entity:
+            kind: exposure
+            label: Recombinant human IL-1β stimulation
+        - action: treatment
+          entity:
+            kind: chemical
+            label: Cyanidin 3-O-glucoside
+            id: CHEBI:28426
+        - action: knockdown
+          entity:
+            kind: gene
+            label: Nfe2l2
+            id: ENSRNOG00000001548
+      detail: Control and C3G plus IL-1β groups each had siNC and siNRF2 arms. The IL-1β-only group had siNC.
+      delivery:
+        mode: in_culture
+    reported_n: 5 independent experiments per group
+    reported_unit: independent_culture
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: 'Supporting Information S1: Table 3'
+  - experiment_id: kd_flow
+    locator: Figure 6E, DCFH-DA fluorescence
+    assay: OBI:0000916
+    design: controlled_laboratory_experiment
+    context_id: primary_chondrocytes
+    variable:
+      components:
+        - action: treatment
+          entity:
+            kind: exposure
+            label: Recombinant human IL-1β stimulation
+        - action: treatment
+          entity:
+            kind: chemical
+            label: Cyanidin 3-O-glucoside
+            id: CHEBI:28426
+        - action: knockdown
+          entity:
+            kind: gene
+            label: Nfe2l2
+            id: ENSRNOG00000001548
+      detail: Control and C3G plus IL-1β groups each had siNC and siNRF2 arms. The IL-1β-only group had siNC.
+      delivery:
+        mode: in_culture
+    reported_n: 5 independent experiments per group
+    reported_unit: independent_culture
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: 'Supporting Information S1: Table 3'
+  - experiment_id: kd_mda
+    locator: Figure 6F, MDA
+    assay: UNRESOLVED:MDA biochemical assay
+    design: controlled_laboratory_experiment
+    context_id: primary_chondrocytes
+    variable:
+      components:
+        - action: treatment
+          entity:
+            kind: exposure
+            label: Recombinant human IL-1β stimulation
+        - action: treatment
+          entity:
+            kind: chemical
+            label: Cyanidin 3-O-glucoside
+            id: CHEBI:28426
+        - action: knockdown
+          entity:
+            kind: gene
+            label: Nfe2l2
+            id: ENSRNOG00000001548
+      detail: Control and C3G plus IL-1β groups each had siNC and siNRF2 arms. The IL-1β-only group had siNC.
+      delivery:
+        mode: in_culture
+    reported_n: 5 independent experiments per group
+    reported_unit: independent_culture
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: 'Supporting Information S1: Table 3'
+  - experiment_id: kd_ohdg
+    locator: Figure 6G, 8-OHdG
+    assay: UNRESOLVED:8-OHdG biochemical assay
+    design: controlled_laboratory_experiment
+    context_id: primary_chondrocytes
+    variable:
+      components:
+        - action: treatment
+          entity:
+            kind: exposure
+            label: Recombinant human IL-1β stimulation
+        - action: treatment
+          entity:
+            kind: chemical
+            label: Cyanidin 3-O-glucoside
+            id: CHEBI:28426
+        - action: knockdown
+          entity:
+            kind: gene
+            label: Nfe2l2
+            id: ENSRNOG00000001548
+      detail: Control and C3G plus IL-1β groups each had siNC and siNRF2 arms. The IL-1β-only group had siNC.
+      delivery:
+        mode: in_culture
+    reported_n: 5 independent experiments per group
+    reported_unit: independent_culture
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: 'Supporting Information S1: Table 3'
+  - experiment_id: kd_matrix
+    locator: Figure 6H, cartilage matrix transcripts
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: primary_chondrocytes
+    variable:
+      components:
+        - action: treatment
+          entity:
+            kind: exposure
+            label: Recombinant human IL-1β stimulation
+        - action: treatment
+          entity:
+            kind: chemical
+            label: Cyanidin 3-O-glucoside
+            id: CHEBI:28426
+        - action: knockdown
+          entity:
+            kind: gene
+            label: Nfe2l2
+            id: ENSRNOG00000001548
+      detail: Control and C3G plus IL-1β groups each had siNC and siNRF2 arms. The IL-1β-only group had siNC.
+      delivery:
+        mode: in_culture
+    reported_n: 5 independent experiments per group
+    reported_unit: independent_culture
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: 'Supporting Information S1: Table 3'
+  - experiment_id: oa_histology
+    locator: Figure 7A, blinded OARSI cartilage damage scores
+    assay: OBI:0002564
+    design: controlled_laboratory_experiment
+    context_id: rat_knee
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: Cyanidin 3-O-glucoside
+        id: CHEBI:28426
+      detail: Sham, OA vehicle, OA with lower C3G (C3GL) or higher C3G (C3GH).
+      delivery:
+        mode: systemic
+    reported_n: 5 rats per group
+    reported_unit: animal
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: 'Supporting Information S1: Table 3'
+  - experiment_id: oa_staining
+    locator: Figure 7B, immunohistochemical H-scores for NRF2 and HO-1
+    assay: OBI:0001986
+    design: controlled_laboratory_experiment
+    context_id: rat_knee
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: Cyanidin 3-O-glucoside
+        id: CHEBI:28426
+      detail: Sham, OA vehicle, OA with lower C3G (C3GL) or higher C3G (C3GH).
+      delivery:
+        mode: systemic
+    reported_n: 5 rats per group
+    reported_unit: animal
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: 'Supporting Information S1: Table 3'
+  - experiment_id: oa_rna
+    locator: Figure 7C, MMP-13 and iNOS transcripts in cartilage
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: rat_knee
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: Cyanidin 3-O-glucoside
+        id: CHEBI:28426
+      detail: Sham, OA vehicle, OA with lower C3G (C3GL) or higher C3G (C3GH).
+      delivery:
+        mode: systemic
+    reported_n: 5 rats per group
+    reported_unit: animal
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: 'Supporting Information S1: Table 3'

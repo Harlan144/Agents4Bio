@@ -1,0 +1,2066 @@
+schema_version: '0.4'
+paper_id: PMC13898822
+models:
+  - model_id: adjuvant_arthritis
+    taxon: NCBITaxon:10116
+    perturbations:
+      - action: treatment
+        entity:
+          kind: exposure
+          label: arthritis-inducing adjuvant
+    delivery:
+      mode: site_delivered
+      site:
+        - kind: anatomy
+          label: paw
+          id: UBERON:0002470
+    models_disease:
+      - disease:
+          kind: disease
+          label: rheumatoid arthritis
+          id: MONDO:0008383
+        quote: To further explore whether HT‐AC and EGCG could alleviate RA by inhibiting angiogenesis, we assessed
+          the effects of these treatments on the expression of CD31 and VEGF‐A in the synovial tissue of AA rats.
+contexts:
+  - context_id: huvec
+    taxon: NCBITaxon:9606
+    anatomy:
+      - kind: anatomy
+        label: umbilical vein
+        id: UBERON:0002066
+    cell_type:
+      - kind: cell_type
+        label: endothelial cell of umbilical vein
+        id: CL:0002618
+    cell_line:
+      kind: cell_line
+      label: HUVEC (ATCC CRL-1730)
+      id: CVCL_2959
+    model_system: human_cell_line
+    sex: not_reported
+    age_or_stage: not reported
+  - context_id: synovial_array
+    taxon: NCBITaxon:9606
+    anatomy:
+      - kind: anatomy
+        label: synovium
+        id: UBERON:0007616
+    cell_type: []
+    model_system: in_silico
+    strain_or_population: Bulk synovial tissue from rheumatoid arthritis and healthy control groups (GSE77298)
+    sex: not_reported
+    age_or_stage: not reported
+  - context_id: docking
+    taxon: NCBITaxon:9606
+    anatomy: []
+    cell_type: []
+    model_system: in_silico
+    sex: not_reported
+    age_or_stage: not applicable
+  - context_id: rat
+    model_id: adjuvant_arthritis
+    taxon: NCBITaxon:10116
+    anatomy: []
+    cell_type: []
+    model_system: animal_in_vivo
+    strain_or_population: Sprague-Dawley
+    sex: male
+    age_or_stage: 6–7 weeks at acquisition
+  - context_id: rat_joint
+    model_id: adjuvant_arthritis
+    taxon: NCBITaxon:10116
+    anatomy:
+      - kind: anatomy
+        label: ankle joint
+        id: UBERON:0001488
+    cell_type: []
+    model_system: animal_in_vivo
+    strain_or_population: Sprague-Dawley
+    sex: male
+    age_or_stage: 6–7 weeks at acquisition
+  - context_id: rat_synovium
+    model_id: adjuvant_arthritis
+    taxon: NCBITaxon:10116
+    anatomy:
+      - kind: anatomy
+        label: ankle joint
+        id: UBERON:0001488
+      - kind: anatomy
+        label: synovium
+        id: UBERON:0007616
+    cell_type: []
+    model_system: animal_in_vivo
+    strain_or_population: Sprague-Dawley
+    sex: male
+    age_or_stage: 6–7 weeks at acquisition
+  - context_id: rat_endothelium
+    model_id: adjuvant_arthritis
+    taxon: NCBITaxon:10116
+    anatomy:
+      - kind: anatomy
+        label: ankle joint
+        id: UBERON:0001488
+      - kind: anatomy
+        label: synovium
+        id: UBERON:0007616
+    cell_type:
+      - kind: cell_type
+        label: blood vessel endothelial cell
+        id: CL:0000071
+    model_system: animal_in_vivo
+    strain_or_population: Sprague-Dawley
+    sex: male
+    age_or_stage: 6–7 weeks at acquisition
+  - context_id: rat_serum
+    model_id: adjuvant_arthritis
+    taxon: NCBITaxon:10116
+    anatomy:
+      - kind: anatomy
+        label: blood serum
+        id: UBERON:0001977
+    cell_type: []
+    model_system: animal_in_vivo
+    strain_or_population: Sprague-Dawley
+    sex: male
+    age_or_stage: 6–7 weeks at acquisition
+experiments:
+  - experiment_id: basal_viability
+    locator: Figure 1A — basal viability
+    assay: OBI:0003583
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: proliferation_stimulus
+    locator: Figure 1B — VEGF-A versus control
+    assay: OBI:0003583
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: protein
+        label: VEGF-A (VEGFA)
+        id: ENSG00000112715
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: proliferation_ht
+    locator: Figure 1B — HT-AC series under VEGF-A stimulation
+    assay: OBI:0003583
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f1_tubes_stimulus
+    locator: Figure 1C-F — VEGF-A versus control
+    assay: UNRESOLVED:endothelial tube formation assay
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: protein
+        label: VEGF-A (VEGFA)
+        id: ENSG00000112715
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f1_tubes_ht
+    locator: Figure 1C-F — HT-AC versus VEGF-A alone
+    assay: UNRESOLVED:endothelial tube formation assay
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f1_closure_stimulus
+    locator: Figure 1G-I — VEGF-A versus control
+    assay: OBI:0003820
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: protein
+        label: VEGF-A (VEGFA)
+        id: ENSG00000112715
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f1_closure_ht
+    locator: Figure 1G-I — HT-AC versus VEGF-A alone
+    assay: OBI:0003820
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f1_migration_stimulus
+    locator: Figure 1J-K — VEGF-A versus control
+    assay: OBI:0003820
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: protein
+        label: VEGF-A (VEGFA)
+        id: ENSG00000112715
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f1_migration_ht
+    locator: Figure 1J-K — HT-AC versus VEGF-A alone
+    assay: OBI:0003820
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f1_invasion_stimulus
+    locator: Figure 1J,L — VEGF-A versus control
+    assay: UNRESOLVED:Transwell cell invasion assay
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: protein
+        label: VEGF-A (VEGFA)
+        id: ENSG00000112715
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f1_invasion_ht
+    locator: Figure 1J,L — HT-AC versus VEGF-A alone
+    assay: UNRESOLVED:Transwell cell invasion assay
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f1_pcr_stimulus
+    locator: Figure 1M-N — VEGF-A versus control
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: protein
+        label: VEGF-A (VEGFA)
+        id: ENSG00000112715
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f1_pcr_ht
+    locator: Figure 1M-N — HT-AC versus VEGF-A alone
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: array_g3bp1
+    locator: Figure 2A — rheumatoid arthritis versus healthy controls
+    assay: OBI:0001463
+    design: in_silico_reanalysis
+    context_id: synovial_array
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: deposited_accession
+      accession_or_file: GSE77298
+    datasets:
+      - dataset_id: GSE77298
+        repository: GEO
+        use: reused
+        described_as: expression microarray dataset (GSE77298)
+        source_kind: repository
+        locatable: true
+  - experiment_id: correlations_g3bp1
+    locator: Figure 2B-C — bulk synovial transcript correlations
+    assay: OBI:0001463
+    design: in_silico_reanalysis
+    context_id: synovial_array
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: deposited_accession
+      accession_or_file: GSE77298
+    datasets:
+      - dataset_id: GSE77298
+        repository: GEO
+        use: reused
+        described_as: expression microarray dataset (GSE77298)
+        source_kind: repository
+        locatable: true
+  - experiment_id: g3bp1_wb_stimulus
+    locator: Figure 2D-E — VEGF-A versus control
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: protein
+        label: VEGF-A (VEGFA)
+        id: ENSG00000112715
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: g3bp1_wb_ht
+    locator: Figure 2D-E — HT-AC versus VEGF-A alone
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: g3bp1_if_stimulus
+    locator: Figure 2F-G — VEGF-A versus control
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: protein
+        label: VEGF-A (VEGFA)
+        id: ENSG00000112715
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: g3bp1_if_ht
+    locator: Figure 2F-G — HT-AC versus VEGF-A alone
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: predicted_interaction
+    locator: Figure 2H
+    assay: UNRESOLVED:molecular docking
+    design: simulation
+    context_id: docking
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: thermal_shift
+    locator: Figure 2I-J
+    assay: UNRESOLVED:cellular thermal shift assay
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: isothermal_stabilization
+    locator: Figure 2K-L
+    assay: UNRESOLVED:isothermal dose response cellular thermal shift assay
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f3_tubes_control
+    locator: Figure 3D-G — VEGF-A versus unstimulated vector control
+    assay: UNRESOLVED:endothelial tube formation assay
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: protein
+        label: VEGF-A (VEGFA)
+        id: ENSG00000112715
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f3_tubes_ht
+    locator: Figure 3D-G — HT-AC effect in stimulated vector controls
+    assay: UNRESOLVED:endothelial tube formation assay
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      dose:
+        value: 50
+        unit: μM
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f3_tubes_g3bp1
+    locator: Figure 3D-G — G3BP1 overexpression versus control in the presence of HT-AC and VEGF-A
+    assay: UNRESOLVED:endothelial tube formation assay
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: G3BP1
+        id: ENSG00000145907
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f3_closure_control
+    locator: Figure 3H-J — VEGF-A versus unstimulated vector control
+    assay: OBI:0003820
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: protein
+        label: VEGF-A (VEGFA)
+        id: ENSG00000112715
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f3_closure_ht
+    locator: Figure 3H-J — HT-AC effect in stimulated vector controls
+    assay: OBI:0003820
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      dose:
+        value: 50
+        unit: μM
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f3_closure_g3bp1
+    locator: Figure 3H-J — G3BP1 overexpression versus control in the presence of HT-AC and VEGF-A
+    assay: OBI:0003820
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: G3BP1
+        id: ENSG00000145907
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f3_migration_control
+    locator: Figure 3K-L — VEGF-A versus unstimulated vector control
+    assay: OBI:0003820
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: protein
+        label: VEGF-A (VEGFA)
+        id: ENSG00000112715
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f3_migration_ht
+    locator: Figure 3K-L — HT-AC effect in stimulated vector controls
+    assay: OBI:0003820
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      dose:
+        value: 50
+        unit: μM
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f3_migration_g3bp1
+    locator: Figure 3K-L — G3BP1 overexpression versus control in the presence of HT-AC and VEGF-A
+    assay: OBI:0003820
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: G3BP1
+        id: ENSG00000145907
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f3_invasion_control
+    locator: Figure 3K,M — VEGF-A versus unstimulated vector control
+    assay: UNRESOLVED:Transwell cell invasion assay
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: protein
+        label: VEGF-A (VEGFA)
+        id: ENSG00000112715
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f3_invasion_ht
+    locator: Figure 3K,M — HT-AC effect in stimulated vector controls
+    assay: UNRESOLVED:Transwell cell invasion assay
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      dose:
+        value: 50
+        unit: μM
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f3_invasion_g3bp1
+    locator: Figure 3K,M — G3BP1 overexpression versus control in the presence of HT-AC and VEGF-A
+    assay: UNRESOLVED:Transwell cell invasion assay
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: G3BP1
+        id: ENSG00000145907
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f3_pcr_control
+    locator: Figure 3N,Q — VEGF-A versus unstimulated vector control
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: protein
+        label: VEGF-A (VEGFA)
+        id: ENSG00000112715
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f3_pcr_ht
+    locator: Figure 3N,Q — HT-AC effect in stimulated vector controls
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      dose:
+        value: 50
+        unit: μM
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f3_pcr_g3bp1
+    locator: Figure 3N,Q — G3BP1 overexpression versus control in the presence of HT-AC and VEGF-A
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: G3BP1
+        id: ENSG00000145907
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f3_3P_control
+    locator: Figure 3O-P — VEGF-A versus unstimulated vector control
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: protein
+        label: VEGF-A (VEGFA)
+        id: ENSG00000112715
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f3_3P_ht
+    locator: Figure 3O-P — HT-AC effect in stimulated vector controls
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      dose:
+        value: 50
+        unit: μM
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f3_3P_g3bp1
+    locator: Figure 3O-P — G3BP1 overexpression versus control in the presence of HT-AC and VEGF-A
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: G3BP1
+        id: ENSG00000145907
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f3_3S_control
+    locator: Figure 3R-S — VEGF-A versus unstimulated vector control
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: protein
+        label: VEGF-A (VEGFA)
+        id: ENSG00000112715
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f3_3S_ht
+    locator: Figure 3R-S — HT-AC effect in stimulated vector controls
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      dose:
+        value: 50
+        unit: μM
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f3_3S_g3bp1
+    locator: Figure 3R-S — G3BP1 overexpression versus control in the presence of HT-AC and VEGF-A
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: G3BP1
+        id: ENSG00000145907
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f6_pcr_control
+    locator: Figure 6E — VEGF-A versus unstimulated vector control
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: protein
+        label: VEGF-A (VEGFA)
+        id: ENSG00000112715
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f6_pcr_ht
+    locator: Figure 6E — HT-AC effect in stimulated vector controls
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      dose:
+        value: 50
+        unit: μM
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f6_pcr_g3bp1
+    locator: Figure 6E — G3BP1 overexpression versus control in the presence of HT-AC and VEGF-A
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: G3BP1
+        id: ENSG00000145907
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f6_6G_control
+    locator: Figure 6F-G — VEGF-A versus unstimulated vector control
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: protein
+        label: VEGF-A (VEGFA)
+        id: ENSG00000112715
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f6_6G_ht
+    locator: Figure 6F-G — HT-AC effect in stimulated vector controls
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      dose:
+        value: 50
+        unit: μM
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f6_6G_g3bp1
+    locator: Figure 6F-G — G3BP1 overexpression versus control in the presence of HT-AC and VEGF-A
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: G3BP1
+        id: ENSG00000145907
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: weight_baseline
+    locator: Figure S1A — untreated arthritis group versus normal rats
+    assay: CHMO:0002827
+    design: controlled_laboratory_experiment
+    context_id: rat
+    reported_n: not reported for this panel
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: weight_ht
+    locator: Figure S1A — HT-AC versus untreated arthritic rats
+    assay: CHMO:0002827
+    design: controlled_laboratory_experiment
+    context_id: rat
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      delivery:
+        mode: systemic
+    reported_n: not reported for this panel
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: weight_egcg
+    locator: Figure S1A — EGCG versus untreated arthritic rats
+    assay: CHMO:0002827
+    design: controlled_laboratory_experiment
+    context_id: rat
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: (−)-epigallocatechin-3-gallate (EGCG)
+        id: CHEBI:4806
+      delivery:
+        mode: systemic
+    reported_n: not reported for this panel
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: ankle_signs_ht
+    locator: Figure 4A — HT-AC versus untreated arthritic rats
+    assay: UNRESOLVED:clinical assessment of ankle joint damage
+    design: controlled_laboratory_experiment
+    context_id: rat_joint
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      delivery:
+        mode: systemic
+    reported_n: not reported for this panel
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: ankle_signs_egcg
+    locator: Figure 4A — EGCG versus untreated arthritic rats
+    assay: UNRESOLVED:clinical assessment of ankle joint damage
+    design: controlled_laboratory_experiment
+    context_id: rat_joint
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: (−)-epigallocatechin-3-gallate (EGCG)
+        id: CHEBI:4806
+      delivery:
+        mode: systemic
+    reported_n: not reported for this panel
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: polyarthritis_ht
+    locator: Figure 4B — HT-AC versus untreated arthritic rats
+    assay: UNRESOLVED:polyarthritis index scoring
+    design: controlled_laboratory_experiment
+    context_id: rat
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      delivery:
+        mode: systemic
+    reported_n: 6 per group
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: polyarthritis_egcg
+    locator: Figure 4B — EGCG versus untreated arthritic rats
+    assay: UNRESOLVED:polyarthritis index scoring
+    design: controlled_laboratory_experiment
+    context_id: rat
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: (−)-epigallocatechin-3-gallate (EGCG)
+        id: CHEBI:4806
+      delivery:
+        mode: systemic
+    reported_n: 6 per group
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: polyarthritis_combination
+    locator: Figure 4B — HT-AC plus EGCG versus untreated arthritic rats
+    assay: UNRESOLVED:polyarthritis index scoring
+    design: controlled_laboratory_experiment
+    context_id: rat
+    variable:
+      components:
+        - action: treatment
+          entity:
+            kind: chemical
+            label: hydroxytyrosol acetate (HT-AC)
+        - action: treatment
+          entity:
+            kind: chemical
+            label: (−)-epigallocatechin-3-gallate (EGCG)
+            id: CHEBI:4806
+      delivery:
+        mode: systemic
+    reported_n: 6 per group
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: cartilage_ht
+    locator: Figure 4C — HT-AC versus untreated arthritic rats
+    assay: OBI:0600020
+    design: controlled_laboratory_experiment
+    context_id: rat_joint
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      delivery:
+        mode: systemic
+    reported_n: 6 per group
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: cartilage_egcg
+    locator: Figure 4C — EGCG versus untreated arthritic rats
+    assay: OBI:0600020
+    design: controlled_laboratory_experiment
+    context_id: rat_joint
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: (−)-epigallocatechin-3-gallate (EGCG)
+        id: CHEBI:4806
+      delivery:
+        mode: systemic
+    reported_n: 6 per group
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: histology_ht
+    locator: Figure 4D — HT-AC versus untreated arthritic rats
+    assay: OBI:0600020
+    design: controlled_laboratory_experiment
+    context_id: rat_joint
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      delivery:
+        mode: systemic
+    reported_n: 6 per group
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: histology_egcg
+    locator: Figure 4D — EGCG versus untreated arthritic rats
+    assay: OBI:0600020
+    design: controlled_laboratory_experiment
+    context_id: rat_joint
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: (−)-epigallocatechin-3-gallate (EGCG)
+        id: CHEBI:4806
+      delivery:
+        mode: systemic
+    reported_n: 6 per group
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: histology_combination
+    locator: Figure 4D — HT-AC plus EGCG versus untreated arthritic rats
+    assay: OBI:0600020
+    design: controlled_laboratory_experiment
+    context_id: rat_joint
+    variable:
+      components:
+        - action: treatment
+          entity:
+            kind: chemical
+            label: hydroxytyrosol acetate (HT-AC)
+        - action: treatment
+          entity:
+            kind: chemical
+            label: (−)-epigallocatechin-3-gallate (EGCG)
+            id: CHEBI:4806
+      delivery:
+        mode: systemic
+    reported_n: 6 per group
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: g3bp1_staining_baseline
+    locator: Figure 4F — untreated arthritis group versus normal rats
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: rat_synovium
+    reported_n: 3 per group
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: g3bp1_staining_ht
+    locator: Figure 4F — HT-AC versus untreated arthritic rats
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: rat_synovium
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      delivery:
+        mode: systemic
+    reported_n: 3 per group
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: g3bp1_staining_egcg
+    locator: Figure 4F — EGCG versus untreated arthritic rats
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: rat_synovium
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: (−)-epigallocatechin-3-gallate (EGCG)
+        id: CHEBI:4806
+      delivery:
+        mode: systemic
+    reported_n: 3 per group
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: g3bp1_staining_combination
+    locator: Figure 4F — HT-AC plus EGCG versus untreated arthritic rats
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: rat_synovium
+    variable:
+      components:
+        - action: treatment
+          entity:
+            kind: chemical
+            label: hydroxytyrosol acetate (HT-AC)
+        - action: treatment
+          entity:
+            kind: chemical
+            label: (−)-epigallocatechin-3-gallate (EGCG)
+            id: CHEBI:4806
+      delivery:
+        mode: systemic
+    reported_n: 3 per group
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: cd31_staining_baseline
+    locator: Figure 4G — untreated arthritis group versus normal rats
+    assay: OBI:0001986
+    design: controlled_laboratory_experiment
+    context_id: rat_synovium
+    reported_n: 3 per group for the associated microvessel count; no separate staining n specified
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: cd31_staining_ht
+    locator: Figure 4G — HT-AC versus untreated arthritic rats
+    assay: OBI:0001986
+    design: controlled_laboratory_experiment
+    context_id: rat_synovium
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      delivery:
+        mode: systemic
+    reported_n: 3 per group for the associated microvessel count; no separate staining n specified
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: cd31_staining_egcg
+    locator: Figure 4G — EGCG versus untreated arthritic rats
+    assay: OBI:0001986
+    design: controlled_laboratory_experiment
+    context_id: rat_synovium
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: (−)-epigallocatechin-3-gallate (EGCG)
+        id: CHEBI:4806
+      delivery:
+        mode: systemic
+    reported_n: 3 per group for the associated microvessel count; no separate staining n specified
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: cd31_staining_combination
+    locator: Figure 4G — HT-AC plus EGCG versus untreated arthritic rats
+    assay: OBI:0001986
+    design: controlled_laboratory_experiment
+    context_id: rat_synovium
+    variable:
+      components:
+        - action: treatment
+          entity:
+            kind: chemical
+            label: hydroxytyrosol acetate (HT-AC)
+        - action: treatment
+          entity:
+            kind: chemical
+            label: (−)-epigallocatechin-3-gallate (EGCG)
+            id: CHEBI:4806
+      delivery:
+        mode: systemic
+    reported_n: 3 per group for the associated microvessel count; no separate staining n specified
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: vegfa_staining_baseline
+    locator: Figure 4I — untreated arthritis group versus normal rats
+    assay: OBI:0001986
+    design: controlled_laboratory_experiment
+    context_id: rat_synovium
+    reported_n: 3 per group
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: vegfa_staining_ht
+    locator: Figure 4I — HT-AC versus untreated arthritic rats
+    assay: OBI:0001986
+    design: controlled_laboratory_experiment
+    context_id: rat_synovium
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      delivery:
+        mode: systemic
+    reported_n: 3 per group
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: vegfa_staining_egcg
+    locator: Figure 4I — EGCG versus untreated arthritic rats
+    assay: OBI:0001986
+    design: controlled_laboratory_experiment
+    context_id: rat_synovium
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: (−)-epigallocatechin-3-gallate (EGCG)
+        id: CHEBI:4806
+      delivery:
+        mode: systemic
+    reported_n: 3 per group
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: vegfa_staining_combination
+    locator: Figure 4I — HT-AC plus EGCG versus untreated arthritic rats
+    assay: OBI:0001986
+    design: controlled_laboratory_experiment
+    context_id: rat_synovium
+    variable:
+      components:
+        - action: treatment
+          entity:
+            kind: chemical
+            label: hydroxytyrosol acetate (HT-AC)
+        - action: treatment
+          entity:
+            kind: chemical
+            label: (−)-epigallocatechin-3-gallate (EGCG)
+            id: CHEBI:4806
+      delivery:
+        mode: systemic
+    reported_n: 3 per group
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mvd_baseline
+    locator: Figure 4H — untreated arthritis group versus normal rats
+    assay: OBI:0001986
+    design: controlled_laboratory_experiment
+    context_id: rat_synovium
+    reported_n: 3 per group
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mvd_ht
+    locator: Figure 4H — HT-AC versus untreated arthritic rats
+    assay: OBI:0001986
+    design: controlled_laboratory_experiment
+    context_id: rat_synovium
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      delivery:
+        mode: systemic
+    reported_n: 3 per group
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mvd_egcg
+    locator: Figure 4H — EGCG versus untreated arthritic rats
+    assay: OBI:0001986
+    design: controlled_laboratory_experiment
+    context_id: rat_synovium
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: (−)-epigallocatechin-3-gallate (EGCG)
+        id: CHEBI:4806
+      delivery:
+        mode: systemic
+    reported_n: 3 per group
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mvd_combination
+    locator: Figure 4H — HT-AC plus EGCG versus untreated arthritic rats
+    assay: OBI:0001986
+    design: controlled_laboratory_experiment
+    context_id: rat_synovium
+    variable:
+      components:
+        - action: treatment
+          entity:
+            kind: chemical
+            label: hydroxytyrosol acetate (HT-AC)
+        - action: treatment
+          entity:
+            kind: chemical
+            label: (−)-epigallocatechin-3-gallate (EGCG)
+            id: CHEBI:4806
+      delivery:
+        mode: systemic
+    reported_n: 3 per group
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: serum_vegfa_baseline
+    locator: Figure 4J — untreated arthritis group versus normal rats
+    assay: OBI:0000661
+    design: controlled_laboratory_experiment
+    context_id: rat_serum
+    reported_n: 6 per group
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: serum_vegfa_ht
+    locator: Figure 4J — HT-AC versus untreated arthritic rats
+    assay: OBI:0000661
+    design: controlled_laboratory_experiment
+    context_id: rat_serum
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      delivery:
+        mode: systemic
+    reported_n: 6 per group
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: serum_vegfa_egcg
+    locator: Figure 4J — EGCG versus untreated arthritic rats
+    assay: OBI:0000661
+    design: controlled_laboratory_experiment
+    context_id: rat_serum
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: (−)-epigallocatechin-3-gallate (EGCG)
+        id: CHEBI:4806
+      delivery:
+        mode: systemic
+    reported_n: 6 per group
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: serum_vegfa_combination
+    locator: Figure 4J — HT-AC plus EGCG versus untreated arthritic rats
+    assay: OBI:0000661
+    design: controlled_laboratory_experiment
+    context_id: rat_serum
+    variable:
+      components:
+        - action: treatment
+          entity:
+            kind: chemical
+            label: hydroxytyrosol acetate (HT-AC)
+        - action: treatment
+          entity:
+            kind: chemical
+            label: (−)-epigallocatechin-3-gallate (EGCG)
+            id: CHEBI:4806
+      delivery:
+        mode: systemic
+    reported_n: 6 per group
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: organ_histology_ht
+    locator: Figure S1B — HT-AC versus untreated arthritic rats
+    assay: OBI:0002564
+    design: controlled_laboratory_experiment
+    context_id: rat
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      delivery:
+        mode: systemic
+    reported_n: not reported for this panel
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: organ_histology_egcg
+    locator: Figure S1B — EGCG versus untreated arthritic rats
+    assay: OBI:0002564
+    design: controlled_laboratory_experiment
+    context_id: rat
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: (−)-epigallocatechin-3-gallate (EGCG)
+        id: CHEBI:4806
+      delivery:
+        mode: systemic
+    reported_n: not reported for this panel
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: expression_profile
+    locator: Figure 5A,C — G3BP1 overexpression versus control with HT-AC and VEGF-A
+    assay: OBI:0001177
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: G3BP1
+        id: ENSG00000145907
+      delivery:
+        mode: in_culture
+    reported_n: 3 per group
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: go
+    locator: Figure 5B — functional enrichment of the Figure 5A differential expression set
+    assay: UNRESOLVED:Gene Ontology over-representation analysis
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: G3BP1
+        id: ENSG00000145907
+      delivery:
+        mode: in_culture
+    reported_n: 3 per group in the underlying RNA sequencing experiment
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: kegg
+    locator: Figure 5D — functional enrichment of the Figure 5A differential expression set
+    assay: UNRESOLVED:KEGG pathway over-representation analysis
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: G3BP1
+        id: ENSG00000145907
+      delivery:
+        mode: in_culture
+    reported_n: 3 per group in the underlying RNA sequencing experiment
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: array_hmox1
+    locator: Figure 6A — rheumatoid arthritis versus healthy controls
+    assay: OBI:0001463
+    design: in_silico_reanalysis
+    context_id: synovial_array
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: deposited_accession
+      accession_or_file: GSE77298
+    datasets:
+      - dataset_id: GSE77298
+        repository: GEO
+        use: reused
+        described_as: expression microarray dataset (GSE77298)
+        source_kind: repository
+        locatable: true
+  - experiment_id: correlations_hmox1
+    locator: Figure 6B-D — bulk synovial transcript correlations
+    assay: OBI:0001463
+    design: in_silico_reanalysis
+    context_id: synovial_array
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: deposited_accession
+      accession_or_file: GSE77298
+    datasets:
+      - dataset_id: GSE77298
+        repository: GEO
+        use: reused
+        described_as: expression microarray dataset (GSE77298)
+        source_kind: repository
+        locatable: true
+  - experiment_id: endothelial_ho1_baseline
+    locator: Figure 6I — untreated arthritis group versus normal rats
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: rat_endothelium
+    reported_n: 3 independent experiments in the legend; number of animals for this panel not specified
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: endothelial_ho1_ht
+    locator: Figure 6I — HT-AC versus untreated arthritic rats
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: rat_endothelium
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      delivery:
+        mode: systemic
+    reported_n: 3 independent experiments in the legend; number of animals for this panel not specified
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: endothelial_ho1_egcg
+    locator: Figure 6I — EGCG versus untreated arthritic rats
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: rat_endothelium
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: (−)-epigallocatechin-3-gallate (EGCG)
+        id: CHEBI:4806
+      delivery:
+        mode: systemic
+    reported_n: 3 independent experiments in the legend; number of animals for this panel not specified
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: endothelial_ho1_combination
+    locator: Figure 6I — HT-AC plus EGCG versus untreated arthritic rats
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: rat_endothelium
+    variable:
+      components:
+        - action: treatment
+          entity:
+            kind: chemical
+            label: hydroxytyrosol acetate (HT-AC)
+        - action: treatment
+          entity:
+            kind: chemical
+            label: (−)-epigallocatechin-3-gallate (EGCG)
+            id: CHEBI:4806
+      delivery:
+        mode: systemic
+    reported_n: 3 independent experiments in the legend; number of animals for this panel not specified
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f7_tubes_stimulus
+    locator: Figure 7D-G — stimulus in the control siRNA group
+    assay: UNRESOLVED:endothelial tube formation assay
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: protein
+        label: VEGF-A (VEGFA)
+        id: ENSG00000112715
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f7_tubes_ht
+    locator: Figure 7D-G — HT-AC in the stimulated control siRNA group
+    assay: UNRESOLVED:endothelial tube formation assay
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      dose:
+        value: 50
+        unit: μM
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f7_tubes_knockdown
+    locator: Figure 7D-G — HO-1 knockdown versus control under VEGF-A stimulation
+    assay: UNRESOLVED:endothelial tube formation assay
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: HMOX1
+        id: ENSG00000100292
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f7_tubes_joint
+    locator: Figure 7D-G — joint intervention versus stimulated negative control
+    assay: UNRESOLVED:endothelial tube formation assay
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      components:
+        - action: knockdown
+          entity:
+            kind: gene
+            label: HMOX1
+            id: ENSG00000100292
+        - action: treatment
+          entity:
+            kind: chemical
+            label: hydroxytyrosol acetate (HT-AC)
+          dose:
+            value: 50
+            unit: μM
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f7_tubes_increment
+    locator: Figure 7D-G — incremental HT-AC effect with HO-1 silenced
+    assay: UNRESOLVED:endothelial tube formation assay
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      dose:
+        value: 50
+        unit: μM
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f7_migration_stimulus
+    locator: Figure 7H-I — stimulus in the control siRNA group
+    assay: OBI:0003820
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: protein
+        label: VEGF-A (VEGFA)
+        id: ENSG00000112715
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f7_migration_ht
+    locator: Figure 7H-I — HT-AC in the stimulated control siRNA group
+    assay: OBI:0003820
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      dose:
+        value: 50
+        unit: μM
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f7_migration_knockdown
+    locator: Figure 7H-I — HO-1 knockdown versus control under VEGF-A stimulation
+    assay: OBI:0003820
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: HMOX1
+        id: ENSG00000100292
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f7_migration_joint
+    locator: Figure 7H-I — joint intervention versus stimulated negative control
+    assay: OBI:0003820
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      components:
+        - action: knockdown
+          entity:
+            kind: gene
+            label: HMOX1
+            id: ENSG00000100292
+        - action: treatment
+          entity:
+            kind: chemical
+            label: hydroxytyrosol acetate (HT-AC)
+          dose:
+            value: 50
+            unit: μM
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f7_migration_increment
+    locator: Figure 7H-I — incremental HT-AC effect with HO-1 silenced
+    assay: OBI:0003820
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      dose:
+        value: 50
+        unit: μM
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f7_invasion_stimulus
+    locator: Figure 7H,J — stimulus in the control siRNA group
+    assay: UNRESOLVED:Transwell cell invasion assay
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: protein
+        label: VEGF-A (VEGFA)
+        id: ENSG00000112715
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f7_invasion_ht
+    locator: Figure 7H,J — HT-AC in the stimulated control siRNA group
+    assay: UNRESOLVED:Transwell cell invasion assay
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      dose:
+        value: 50
+        unit: μM
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f7_invasion_knockdown
+    locator: Figure 7H,J — HO-1 knockdown versus control under VEGF-A stimulation
+    assay: UNRESOLVED:Transwell cell invasion assay
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: HMOX1
+        id: ENSG00000100292
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f7_invasion_joint
+    locator: Figure 7H,J — joint intervention versus stimulated negative control
+    assay: UNRESOLVED:Transwell cell invasion assay
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      components:
+        - action: knockdown
+          entity:
+            kind: gene
+            label: HMOX1
+            id: ENSG00000100292
+        - action: treatment
+          entity:
+            kind: chemical
+            label: hydroxytyrosol acetate (HT-AC)
+          dose:
+            value: 50
+            unit: μM
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f7_invasion_increment
+    locator: Figure 7H,J — incremental HT-AC effect with HO-1 silenced
+    assay: UNRESOLVED:Transwell cell invasion assay
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      dose:
+        value: 50
+        unit: μM
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f7_pcr_stimulus
+    locator: Figure 7K-L — stimulus in the control siRNA group
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: protein
+        label: VEGF-A (VEGFA)
+        id: ENSG00000112715
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f7_pcr_ht
+    locator: Figure 7K-L — HT-AC in the stimulated control siRNA group
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      dose:
+        value: 50
+        unit: μM
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f7_pcr_knockdown
+    locator: Figure 7K-L — HO-1 knockdown versus control under VEGF-A stimulation
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: HMOX1
+        id: ENSG00000100292
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f7_pcr_joint
+    locator: Figure 7K-L — joint intervention versus stimulated negative control
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      components:
+        - action: knockdown
+          entity:
+            kind: gene
+            label: HMOX1
+            id: ENSG00000100292
+        - action: treatment
+          entity:
+            kind: chemical
+            label: hydroxytyrosol acetate (HT-AC)
+          dose:
+            value: 50
+            unit: μM
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f7_pcr_increment
+    locator: Figure 7K-L — incremental HT-AC effect with HO-1 silenced
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: huvec
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxytyrosol acetate (HT-AC)
+      dose:
+        value: 50
+        unit: μM
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
