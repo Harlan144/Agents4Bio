@@ -1123,7 +1123,11 @@ def test_gate_index_claim_identity_link_key_extra_modules_dup_ids_and_workflow_c
 
     # B3: workflow key and restore-keys hash the exact same file patterns.
     hf_re = re.compile(r"hashFiles\(([^)]*)\)")
-    for rel_wf in (".github/workflows/pages.yml", ".github/workflows/paper_gate.yml"):
+    for rel_wf in (
+        ".github/workflows/pages.yml",
+        ".github/workflows/paper_gate.yml",
+        ".github/workflows/refresh_gate_corpus_cache.yml",
+    ):
         doc = yaml.safe_load((REPO_ROOT / rel_wf).read_text(encoding="utf-8"))
         cache_steps = [
             step.get("with") or {}
@@ -1135,6 +1139,13 @@ def test_gate_index_claim_identity_link_key_extra_modules_dup_ids_and_workflow_c
         key_pats = hf_re.findall(str(cache_steps[0].get("key", "")))
         rk_pats = hf_re.findall(str(cache_steps[0].get("restore-keys", "")))
         assert key_pats and key_pats == rk_pats
+
+    refresh_doc = yaml.safe_load(
+        (REPO_ROOT / ".github/workflows/refresh_gate_corpus_cache.yml").read_text(encoding="utf-8")
+    )
+    assert refresh_doc["permissions"] == {}
+    assert refresh_doc["concurrency"]["cancel-in-progress"] is False
+    assert refresh_doc["jobs"]["refresh-corpus-cache"]["permissions"] == {"contents": "read"}
 
     # B2 + F2: PARP1 synonym 'pADPRT-1' triggers own-name cue suppression only when reg=reg is passed;
     # pmcid field and https://dx.doi.org/ DOIs are indexed identically to YAML duplicate scans.
