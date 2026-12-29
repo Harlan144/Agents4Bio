@@ -1,0 +1,937 @@
+schema_version: '0.4'
+paper_id: PMC13797185
+claims:
+- backed_by:
+  - e
+  subject:
+    kind: measured_outcome
+    label: disease recurrence
+    id: EFO:0004952
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: testicular cancer
+    id: MONDO:0005447
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  rests_on: text
+  locator:
+    section: Results
+    quote: In total, 1377 patients with CSI TC were included. During a median follow‐up of 6.3 years, 287 patients (21%) experienced
+      relapse.
+  reported_stats:
+    numerator: 287
+    denominator: 1377
+    percent: 21
+    median_follow_up_years: 6.3
+  notes: Verified marker, imaging or pathological relapse leading to treatment. Individual data require Danish authority approval.
+  claim_id: PMC13797185.c01
+  context_id: x
+- backed_by:
+  - e
+  subject:
+    kind: measured_outcome
+    label: disease recurrence
+    id: EFO:0004952
+  predicate: differs_between
+  object:
+    kind: disease
+    label: nonseminomatous germ cell tumor
+  direction: increase
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: The seminoma group comprised 924 patients, with 148 (16%) relapses, while the non‐seminoma group included 453 patients,
+      with 139 (31%) relapses.
+  comparison:
+    type: two_group
+    comparator:
+      label: seminoma
+  reported_stats:
+    nonseminoma_relapses: 139
+    nonseminoma_n: 453
+    nonseminoma_pct: 31
+    seminoma_relapses: 148
+    seminoma_n: 924
+    seminoma_pct: 16
+  notes: Descriptive rates. Table 1 confirms subtype sizes. Seminoma median age in Table 1 lies outside its printed IQR and
+    is omitted.
+  claim_id: PMC13797185.c02
+  context_id: x
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: CatBoost
+  task:
+    label: relapse during clinical stage I surveillance
+  comparison_outcome: mixed
+  metrics:
+  - name: ppv
+    method_value: 0.4
+    higher_is_better: true
+    comparator_value: 0.37
+  - name: npv
+    method_value: 0.88
+    higher_is_better: true
+    comparator_value: 0.88
+  - name: sensitivity
+    method_value: 0.59
+    higher_is_better: true
+    comparator_value: 0.64
+  - name: specificity
+    method_value: 0.76
+    higher_is_better: true
+    comparator_value: 0.71
+  - name: balanced_accuracy
+    method_value: 0.68
+    higher_is_better: true
+    comparator_value: 0.68
+  - name: mcc
+    method_value: 0.31
+    higher_is_better: true
+    comparator_value: 0.3
+  - name: roc_auc
+    method_value: 0.74
+    higher_is_better: true
+    comparator_value: 0.75
+  - name: pr_auc
+    method_value: 0.47
+    higher_is_better: true
+    comparator_value: 0.46
+  - name: brier_score
+    method_value: 0.21
+    higher_is_better: false
+    comparator_value: 0.19
+  significance: not_tested
+  evaluation_split: cross_validation
+  backed_by:
+  - model
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: The results of the 5‐fold stratified cross‐validation and external validation on the test set for the binary classification
+      models are shown in Table 2. CatBoost performed slightly better than LightGBM based on the average of MCC = 0.31, ROC‐AUC
+      = 0.74, and PR‐AUC = 0.47 on the training set. The CatBoost algorithm was therefore chosen as the final algorithm to
+      develop the prediction model using the training data and validating it on the test set.
+  rests_on: both
+  notes: Five-fold means. CatBoost selected by mean of MCC, ROC and PR AUC. LightGBM had higher sensitivity and ROC AUC and
+    a lower Brier score, with equal NPV and balanced accuracy. No superiority test.
+  comparator:
+    kind: method
+    label: LightGBM
+  claim_id: PMC13797185.c03
+  context_id: x
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: CatBoost
+  task:
+    label: relapse during clinical stage I surveillance
+  comparison_outcome: standalone
+  metrics:
+  - name: ppv
+    method_value: 0.4
+    higher_is_better: true
+  - name: npv
+    method_value: 0.86
+    higher_is_better: true
+  - name: sensitivity
+    method_value: 0.53
+    higher_is_better: true
+  - name: specificity
+    method_value: 0.78
+    higher_is_better: true
+  - name: balanced_accuracy
+    method_value: 0.66
+    higher_is_better: true
+  - name: mcc
+    method_value: 0.29
+    higher_is_better: true
+  - name: roc_auc
+    method_value: 0.71
+    higher_is_better: true
+  - name: pr_auc
+    method_value: 0.48
+    higher_is_better: true
+  - name: brier_score
+    method_value: 0.2
+    higher_is_better: false
+  significance: not_tested
+  evaluation_split: held_out_internal
+  backed_by:
+  - model
+  locator:
+    section: Results
+    figure_or_table: Table 2, Figure 1a
+    quote: The performance of the selected model on the test set, as well as on the non‐seminoma and seminoma subsets of the
+      test set, is shown in Figures 1a-c, respectively.
+  rests_on: figure
+  notes: Same-cohort 20% holdout despite external label. ROC 95% CI 0.62–0.80, NPV 0.81–0.91. Figure 1a gives 31 true positives,
+    27 missed, 171 true negatives and 47 false positives at 0.50.
+  claim_id: PMC13797185.c04
+  context_id: x
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: CatBoost
+  task:
+    label: relapse during clinical stage I surveillance in nonseminoma
+  comparison_outcome: standalone
+  metrics:
+  - name: roc_auc
+    method_value: 0.76
+    higher_is_better: true
+  - name: pr_auc
+    method_value: 0.63
+    higher_is_better: true
+  significance: not_tested
+  evaluation_split: held_out_internal
+  backed_by:
+  - model
+  locator:
+    section: Results
+    figure_or_table: Figure 1b
+    quote: Prediction performance of the CatBoost model on the test set (a), the non‐seminoma subset of the test set (b),
+      and the seminoma subset of the test set (c).
+  rests_on: figure
+  notes: Approximate plot labels. Threshold 0.50 gives 19 true positives, 9 missed, 37 true negatives and 26 false positives.
+    No formal subgroup test.
+  claim_id: PMC13797185.c05
+  context_id: x
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: CatBoost
+  task:
+    label: relapse during clinical stage I surveillance in seminoma
+  comparison_outcome: standalone
+  metrics:
+  - name: roc_auc
+    method_value: 0.61
+    higher_is_better: true
+  - name: pr_auc
+    method_value: 0.29
+    higher_is_better: true
+  significance: not_tested
+  evaluation_split: held_out_internal
+  backed_by:
+  - model
+  locator:
+    section: Results
+    figure_or_table: Figure 1c
+    quote: Prediction performance of the CatBoost model on the test set (a), the non‐seminoma subset of the test set (b),
+      and the seminoma subset of the test set (c).
+  rests_on: figure
+  notes: Approximate plot labels. Threshold 0.50 gives 12 true positives, 18 missed, 134 true negatives and 21 false positives.
+    No formal subgroup test.
+  claim_id: PMC13797185.c06
+  context_id: x
+- backed_by:
+  - model
+  subject:
+    kind: measured_outcome
+    label: elevated preoperative beta-hCG
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: model-predicted relapse probability
+  direction: increase
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: The summary SHAP plots rank the top 10 features by median absolute SHAP values, indicating their overall impact
+      on the prediction probabilities. Elevated pre‐orchiectomy β‐hCG levels were the strongest predictor, with the presence
+      (coded as 1) associated with higher relapse risk. Rete testis invasion and elevated LDH were the second and third most
+      important predictors, respectively.
+  comparison:
+    type: multi_level
+  reported_stats:
+    median_absolute_shap_rank: 1
+  notes: CatBoost test-set feature attribution. Direction summarizes the high or present group in the plot. No independent
+    or causal effect established.
+  claim_id: PMC13797185.c07
+  context_id: x
+- backed_by:
+  - model
+  subject:
+    kind: measured_outcome
+    label: rete testis invasion
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: model-predicted relapse probability
+  direction: increase
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: The summary SHAP plots rank the top 10 features by median absolute SHAP values, indicating their overall impact
+      on the prediction probabilities. Elevated pre‐orchiectomy β‐hCG levels were the strongest predictor, with the presence
+      (coded as 1) associated with higher relapse risk. Rete testis invasion and elevated LDH were the second and third most
+      important predictors, respectively.
+  comparison:
+    type: multi_level
+  reported_stats:
+    median_absolute_shap_rank: 2
+  notes: CatBoost test-set feature attribution. Direction summarizes the high or present group in the plot. No independent
+    or causal effect established.
+  claim_id: PMC13797185.c08
+  context_id: x
+- backed_by:
+  - model
+  subject:
+    kind: measured_outcome
+    label: elevated preoperative LDH
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: model-predicted relapse probability
+  direction: increase
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: The summary SHAP plots rank the top 10 features by median absolute SHAP values, indicating their overall impact
+      on the prediction probabilities. Elevated pre‐orchiectomy β‐hCG levels were the strongest predictor, with the presence
+      (coded as 1) associated with higher relapse risk. Rete testis invasion and elevated LDH were the second and third most
+      important predictors, respectively.
+  comparison:
+    type: multi_level
+  reported_stats:
+    median_absolute_shap_rank: 3
+  notes: CatBoost test-set feature attribution. Direction summarizes the high or present group in the plot. No independent
+    or causal effect established.
+  claim_id: PMC13797185.c09
+  context_id: x
+- backed_by:
+  - model
+  subject:
+    kind: measured_outcome
+    label: tumor necrosis percentage
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: model-predicted relapse probability
+  direction: increase
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: SHAP summary plot for the CatBoost model on the test set. In the SHAP plots, the midline is the neutral point (no
+      impact on model predictions), and positive and negative SHAP values represent positive and negative predicted probabilities.
+      Histopathological and clinical features are displayed, sorted from top to bottom by their median absolute SHAP values
+      displayed in front of each feature name.
+  comparison:
+    type: multi_level
+  reported_stats:
+    median_absolute_shap_rank: 4
+  notes: CatBoost test-set feature attribution. Direction summarizes the high or present group in the plot. No independent
+    or causal effect established.
+  claim_id: PMC13797185.c10
+  context_id: x
+- backed_by:
+  - model
+  subject:
+    kind: measured_outcome
+    label: lymphovascular invasion
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: model-predicted relapse probability
+  direction: increase
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: SHAP summary plot for the CatBoost model on the test set. In the SHAP plots, the midline is the neutral point (no
+      impact on model predictions), and positive and negative SHAP values represent positive and negative predicted probabilities.
+      Histopathological and clinical features are displayed, sorted from top to bottom by their median absolute SHAP values
+      displayed in front of each feature name.
+  comparison:
+    type: multi_level
+  reported_stats:
+    median_absolute_shap_rank: 5
+  notes: CatBoost test-set feature attribution. Direction summarizes the high or present group in the plot. No independent
+    or causal effect established.
+  claim_id: PMC13797185.c11
+  context_id: x
+- backed_by:
+  - model
+  subject:
+    kind: measured_outcome
+    label: tumor size
+    id: EFO:0004134
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: model-predicted relapse probability
+  direction: increase
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: SHAP summary plot for the CatBoost model on the test set. In the SHAP plots, the midline is the neutral point (no
+      impact on model predictions), and positive and negative SHAP values represent positive and negative predicted probabilities.
+      Histopathological and clinical features are displayed, sorted from top to bottom by their median absolute SHAP values
+      displayed in front of each feature name.
+  comparison:
+    type: multi_level
+  reported_stats:
+    median_absolute_shap_rank: 6
+  notes: CatBoost test-set feature attribution. Direction summarizes the high or present group in the plot. No independent
+    or causal effect established.
+  claim_id: PMC13797185.c12
+  context_id: x
+- backed_by:
+  - model
+  subject:
+    kind: measured_outcome
+    label: hilar lymphovascular invasion
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: model-predicted relapse probability
+  direction: increase
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: SHAP summary plot for the CatBoost model on the test set. In the SHAP plots, the midline is the neutral point (no
+      impact on model predictions), and positive and negative SHAP values represent positive and negative predicted probabilities.
+      Histopathological and clinical features are displayed, sorted from top to bottom by their median absolute SHAP values
+      displayed in front of each feature name.
+  comparison:
+    type: multi_level
+  reported_stats:
+    median_absolute_shap_rank: 7
+  notes: CatBoost test-set feature attribution. Direction summarizes the high or present group in the plot. No independent
+    or causal effect established.
+  claim_id: PMC13797185.c13
+  context_id: x
+- backed_by:
+  - model
+  subject:
+    kind: measured_outcome
+    label: embryonal carcinoma percentage
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: model-predicted relapse probability
+  direction: increase
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: SHAP summary plot for the CatBoost model on the test set. In the SHAP plots, the midline is the neutral point (no
+      impact on model predictions), and positive and negative SHAP values represent positive and negative predicted probabilities.
+      Histopathological and clinical features are displayed, sorted from top to bottom by their median absolute SHAP values
+      displayed in front of each feature name.
+  comparison:
+    type: multi_level
+  reported_stats:
+    median_absolute_shap_rank: 8
+  notes: CatBoost test-set feature attribution. Direction summarizes the high or present group in the plot. No independent
+    or causal effect established.
+  claim_id: PMC13797185.c14
+  context_id: x
+- backed_by:
+  - model
+  subject:
+    kind: measured_outcome
+    label: seminoma percentage
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: model-predicted relapse probability
+  direction: decrease
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: SHAP summary plot for the CatBoost model on the test set. In the SHAP plots, the midline is the neutral point (no
+      impact on model predictions), and positive and negative SHAP values represent positive and negative predicted probabilities.
+      Histopathological and clinical features are displayed, sorted from top to bottom by their median absolute SHAP values
+      displayed in front of each feature name.
+  comparison:
+    type: multi_level
+  reported_stats:
+    median_absolute_shap_rank: 9
+  notes: CatBoost test-set feature attribution. Direction summarizes the high or present group in the plot. No independent
+    or causal effect established.
+  claim_id: PMC13797185.c15
+  context_id: x
+- backed_by:
+  - model
+  subject:
+    kind: measured_outcome
+    label: intratesticular lymphovascular invasion
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: model-predicted relapse probability
+  direction: increase
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: SHAP summary plot for the CatBoost model on the test set. In the SHAP plots, the midline is the neutral point (no
+      impact on model predictions), and positive and negative SHAP values represent positive and negative predicted probabilities.
+      Histopathological and clinical features are displayed, sorted from top to bottom by their median absolute SHAP values
+      displayed in front of each feature name.
+  comparison:
+    type: multi_level
+  reported_stats:
+    median_absolute_shap_rank: 10
+  notes: CatBoost test-set feature attribution. Direction summarizes the high or present group in the plot. No independent
+    or causal effect established.
+  claim_id: PMC13797185.c16
+  context_id: x
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: random survival forest
+  task:
+    label: time to relapse
+  comparison_outcome: standalone
+  metrics:
+  - name: concordance_index
+    method_value: 0.74
+    higher_is_better: true
+  - name: integrated_brier_score
+    method_value: 0.13
+    higher_is_better: false
+  significance: not_tested
+  evaluation_split: cross_validation
+  backed_by:
+  - model
+  locator:
+    section: Results
+    quote: Using the same training dataset with 5‐fold cross‐validation, the RSF model achieved a CI of 0.74 ± 0.02 and an
+      IBS of 0.13 ± 0.01.
+  rests_on: text
+  notes: Five-fold validation SDs 0.02 and 0.01 respectively.
+  claim_id: PMC13797185.c17
+  context_id: x
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: random survival forest
+  task:
+    label: time to relapse
+  comparison_outcome: standalone
+  metrics:
+  - name: concordance_index
+    method_value: 0.71
+    higher_is_better: true
+  - name: integrated_brier_score
+    method_value: 0.13
+    higher_is_better: false
+  significance: not_tested
+  evaluation_split: held_out_internal
+  backed_by:
+  - model
+  locator:
+    section: Results
+    quote: On the test set, the model demonstrated a CI of 0.71 and an IBS of 0.13.
+  rests_on: text
+  notes: Same internal holdout as binary classification.
+  claim_id: PMC13797185.c18
+  context_id: x
+- backed_by:
+  - model
+  subject:
+    kind: measured_outcome
+    label: random survival forest predicted risk score
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: disease recurrence
+    id: EFO:0004952
+  direction: increase
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3
+    quote: Predicted cumulative hazard curves (median and interquartile range) from the random survival forest (RSF) model
+      for patients with verified relapse (relapse class) and patients without verified relapse within the observation period.
+      A Mann‐Whitney U test comparing predicted risk scores revealed a statistically significant difference between groups
+      (p < 0.001). The table below summarizes the number of patients at risk, events, and censored cases across time intervals
+      relative to the baseline.
+  comparison:
+    type: two_group
+    comparator:
+      label: no verified relapse
+  reported_stats:
+    p_value:
+      relation: below
+      value: 0.001
+    test_n: 276
+    events_year_one: 53
+    events_years_one_to_three: 4
+    events_years_three_to_five: 1
+  notes: Mann–Whitney test on predicted scores. Higher median predicted cumulative hazard in relapsing cases with overlapping
+    IQRs.
+  claim_id: PMC13797185.c19
+  context_id: x
+- backed_by:
+  - model
+  subject:
+    kind: measured_outcome
+    label: lymphovascular invasion
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: random survival forest relapse prediction
+  direction: increase
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4
+    quote: In line with the binary model, the RSF model's predictions on the test set were interpreted using a SHAP summary
+      plot (Figure 4). LVI emerged as the most significant factor, followed by embryonal carcinoma (EC) percentage.
+  comparison:
+    type: multi_level
+  reported_stats:
+    shap_display_rank: 1
+  notes: Test-set SHAP ordering. High values overlap low values for some features. Rank measures model contribution, not statistical
+    significance.
+  claim_id: PMC13797185.c20
+  context_id: x
+- backed_by:
+  - model
+  subject:
+    kind: measured_outcome
+    label: embryonal carcinoma percentage
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: random survival forest relapse prediction
+  direction: increase
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4
+    quote: In line with the binary model, the RSF model's predictions on the test set were interpreted using a SHAP summary
+      plot (Figure 4). LVI emerged as the most significant factor, followed by embryonal carcinoma (EC) percentage.
+  comparison:
+    type: multi_level
+  reported_stats:
+    shap_display_rank: 2
+  notes: Test-set SHAP ordering. High values overlap low values for some features. Rank measures model contribution, not statistical
+    significance.
+  claim_id: PMC13797185.c21
+  context_id: x
+- backed_by:
+  - model
+  subject:
+    kind: measured_outcome
+    label: hilar lymphovascular invasion
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: random survival forest relapse prediction
+  direction: increase
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 4
+    quote: SHAP summary plot displaying the top contributing features to relapse prediction by the random survival forest
+      (RSF) model on the test set.
+  comparison:
+    type: multi_level
+  reported_stats:
+    shap_display_rank: 3
+  notes: Test-set SHAP ordering. High values overlap low values for some features. Rank measures model contribution, not statistical
+    significance.
+  claim_id: PMC13797185.c22
+  context_id: x
+- backed_by:
+  - model
+  subject:
+    kind: measured_outcome
+    label: intratesticular lymphovascular invasion
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: random survival forest relapse prediction
+  direction: increase
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 4
+    quote: SHAP summary plot displaying the top contributing features to relapse prediction by the random survival forest
+      (RSF) model on the test set.
+  comparison:
+    type: multi_level
+  reported_stats:
+    shap_display_rank: 4
+  notes: Test-set SHAP ordering. High values overlap low values for some features. Rank measures model contribution, not statistical
+    significance.
+  claim_id: PMC13797185.c23
+  context_id: x
+- backed_by:
+  - model
+  subject:
+    kind: measured_outcome
+    label: serum hCG
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: random survival forest relapse prediction
+  direction: not_stated
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 4
+    quote: SHAP summary plot displaying the top contributing features to relapse prediction by the random survival forest
+      (RSF) model on the test set.
+  comparison:
+    type: multi_level
+  reported_stats:
+    shap_display_rank: 5
+  notes: Test-set SHAP ordering. High values overlap low values for some features. Rank measures model contribution, not statistical
+    significance.
+  claim_id: PMC13797185.c24
+  context_id: x
+- backed_by:
+  - model
+  subject:
+    kind: measured_outcome
+    label: tumor size
+    id: EFO:0004134
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: random survival forest relapse prediction
+  direction: increase
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 4
+    quote: SHAP summary plot displaying the top contributing features to relapse prediction by the random survival forest
+      (RSF) model on the test set.
+  comparison:
+    type: multi_level
+  reported_stats:
+    shap_display_rank: 6
+  notes: Test-set SHAP ordering. High values overlap low values for some features. Rank measures model contribution, not statistical
+    significance.
+  claim_id: PMC13797185.c25
+  context_id: x
+- backed_by:
+  - model
+  subject:
+    kind: measured_outcome
+    label: rete testis invasion
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: random survival forest relapse prediction
+  direction: increase
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 4
+    quote: SHAP summary plot displaying the top contributing features to relapse prediction by the random survival forest
+      (RSF) model on the test set.
+  comparison:
+    type: multi_level
+  reported_stats:
+    shap_display_rank: 7
+  notes: Test-set SHAP ordering. High values overlap low values for some features. Rank measures model contribution, not statistical
+    significance.
+  claim_id: PMC13797185.c26
+  context_id: x
+- backed_by:
+  - model
+  subject:
+    kind: measured_outcome
+    label: tumor necrosis percentage
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: random survival forest relapse prediction
+  direction: not_stated
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 4
+    quote: SHAP summary plot displaying the top contributing features to relapse prediction by the random survival forest
+      (RSF) model on the test set.
+  comparison:
+    type: multi_level
+  reported_stats:
+    shap_display_rank: 8
+  notes: Test-set SHAP ordering. High values overlap low values for some features. Rank measures model contribution, not statistical
+    significance.
+  claim_id: PMC13797185.c27
+  context_id: x
+- backed_by:
+  - model
+  subject:
+    kind: measured_outcome
+    label: serum LDH
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: random survival forest relapse prediction
+  direction: not_stated
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 4
+    quote: SHAP summary plot displaying the top contributing features to relapse prediction by the random survival forest
+      (RSF) model on the test set.
+  comparison:
+    type: multi_level
+  reported_stats:
+    shap_display_rank: 9
+  notes: Test-set SHAP ordering. High values overlap low values for some features. Rank measures model contribution, not statistical
+    significance.
+  claim_id: PMC13797185.c28
+  context_id: x
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: random survival forest hazard distance classifier
+  task:
+    label: relapse during clinical stage I surveillance
+  comparison_outcome: standalone
+  metrics:
+  - name: sensitivity
+    method_value: 0.57
+    higher_is_better: true
+  - name: specificity
+    method_value: 0.79
+    higher_is_better: true
+  - name: ppv
+    method_value: 0.42
+    higher_is_better: true
+  - name: npv
+    method_value: 0.87
+    higher_is_better: true
+  - name: balanced_accuracy
+    method_value: 0.68
+    higher_is_better: true
+  - name: mcc
+    method_value: 0.33
+    higher_is_better: true
+  significance: not_tested
+  evaluation_split: held_out_internal
+  backed_by:
+  - model
+  locator:
+    section: Results
+    quote: The RSF model's performance on the test set was evaluated by converting predicted cumulative hazard values to their
+      Euclidean distance from the median hazard in the training set [18]. The model achieved a sensitivity of 0.57, specificity
+      of 0.79, PPV of 0.42, NPV of 0.87, balanced accuracy of 0.68, and MCC of 0.33, indicating moderate discrimination between
+      relapse and non‐relapse cases. This performance was comparable to that of the CatBoost model.
+  rests_on: text
+  notes: Distance from median training hazard. Descriptively similar to CatBoost without a formal equivalence test.
+  claim_id: PMC13797185.c29
+  context_id: x
+discrepancies:
+- discrepancy_id: d1
+  kind: within_paper
+  statements:
+  - locator:
+      section: Methods
+    quote: The dataset was randomly split into a training set (80%) and a validation set (20%) with stratification based on
+      the outcome variable (relapse) and the tumor subtype (seminoma vs non‐seminoma) for balanced distributions.
+  - locator:
+      section: Results
+    quote: The results of the 5‐fold stratified cross‐validation and external validation on the test set for the binary classification
+      models are shown in Table 2.
+  claim_ids:
+  - PMC13797185.c04
+  - PMC13797185.c05
+  - PMC13797185.c06
