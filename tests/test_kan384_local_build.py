@@ -933,7 +933,7 @@ def test_systemd_units_and_script_hygiene() -> None:
         "ProtectHome=read-only",
         "ReadWritePaths=%h/a4b-site",
         "Conflicts=a4b-deploy.service a4b-deploy.timer",
-        "MemoryMax=24G",
+        "MemoryMax=48G",
         "TimeoutStartSec=7200",
         "InaccessiblePaths=",
         "submit-flush.env",
