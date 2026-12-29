@@ -1,0 +1,1877 @@
+"""Incremental builder and updater for serving SQLite databases (`a4b_map.sqlite` and `a4b_map_fts.sqlite`)."""
+
+from __future__ import annotations
+
+import collections
+from collections.abc import Mapping, Sequence
+from contextlib import contextmanager
+import json
+import os
+from pathlib import Path
+import tempfile
+from typing import Any, Iterator
+
+from a4b._release import sha256_file
+from a4b._sqlite import sqlite3
+from a4b.claim_identity import (
+    build_two_paper_edge_record,
+    claim_end,
+    claim_link_key,
+    claim_node,
+    evaluate_group_independence,
+)
+from a4b.concepts import load_concept_cards
+from a4b.map_sqlite import (
+    DATA_LICENSE_NOTE,
+    MAP_SQLITE_FILENAME,
+    MAP_SQLITE_SCHEMA_VERSION,
+    MAP_SQLITE_SHA256_FILENAME,
+    OPEN_CORE_LAYER,
+    _DEMO_PAPER_IDS,
+    _DOI_RE,
+    _MONDO_ID_RE,
+    _PMCID_RE,
+    _SAFE_ENTRY_REL_RE,
+    _PrivateStringChecker,
+    _assert_no_private_strings,
+    _clean_opt_text,
+    _create_schema,
+    _ctx_list,
+    _insert_batches,
+    _load_leak_matcher,
+    _namespace_for_registry_id,
+    _open_core_sources,
+    _paper_extras_from_doc,
+    _project_claim_feed_meta,
+    _require_open_core_source,
+    _resolve_build_commit,
+    _runtime_forbidden_tokens,
+    _safe_contributor_handle,
+    _utc_timestamp_iso,
+)
+from a4b.normaliser import entry_version, read_entry
+from a4b.registry import Registry, find_repo_root
+from a4b.schema_v02 import fixed_list, qualified_id, safe_yaml_load
+from a4b.server import read_health_payload
+from a4b.server.fts import (
+    API_VERSION,
+    FTS_DB_FILENAME,
+    _build_link_payload,
+    assert_no_quote_fields,
+    build_fts_index,
+    validate_fts_db,
+    validate_map_sqlite_no_quotes,
+)
+from a4b.site import (
+    CLAIM_VERIFICATION_CODE,
+    CLAIM_VERIFICATION_LABELS,
+    FAMILIES,
+    PREDICATES,
+    _Sources,
+    _as_recorded,
+    _clean_title,
+    _entry_claims_map_rows,
+    _entry_contributor_key,
+    _entry_rel_path,
+    _paper_url,
+    _source_table,
+    drug_name,
+    plain,
+)
+from a4b.verification import (
+    DEFAULT_VERIFICATION_STATUS,
+    resolve_papers_verification_statuses,
+    verification_label,
+)
+
+REQUIRED_SERVE_TABLES: frozenset[str] = frozenset(
+    {
+        "meta",
+        "papers",
+        "nodes",
+        "links",
+        "claims",
+        "claim_diseases",
+        "method_performance_claims",
+        "open_targets_derived",
+        "two_paper_edges",
+    }
+)
+
+_SQL_IN_BATCH = 500
+_FAMILY_LABELS: dict[str, str] = {**PREDICATES, **FAMILIES}
+
+
+def _chunks(items: Sequence[Any], size: int = _SQL_IN_BATCH) -> Iterator[Sequence[Any]]:
+    for i in range(0, len(items), size):
+        yield items[i : i + size]
+
+
+def _ensure_not_symlink(path: Path, label: str) -> None:
+    if path.is_symlink():
+        raise ValueError(f"refusing to use symlink for {label}: {path}")
+
+
+def _sqlite_backup_file(src_path: Path, dst_path: Path, *, set_delete_journal: bool = True) -> None:
+    """Copy a SQLite database via `.backup()` to a temp file and atomically replace `dst_path`."""
+    _ensure_not_symlink(src_path, str(src_path))
+    _ensure_not_symlink(dst_path, str(dst_path))
+    if not src_path.is_file():
+        raise FileNotFoundError(f"SQLite source file not found: {src_path}")
+
+    dst_path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_str = tempfile.mkstemp(dir=dst_path.parent, prefix=f".{dst_path.name}.")
+    os.close(fd)
+    tmp_path = Path(tmp_str)
+    try:
+        src_uri = f"{src_path.resolve(strict=True).as_uri()}?mode=ro"
+        src_conn = sqlite3.connect(src_uri, uri=True)
+        try:
+            dst_conn = sqlite3.connect(tmp_path)
+            try:
+                src_conn.backup(dst_conn)
+                if set_delete_journal:
+                    dst_conn.execute("PRAGMA journal_mode = DELETE")
+                dst_conn.commit()
+            finally:
+                dst_conn.close()
+        finally:
+            src_conn.close()
+        os.chmod(tmp_path, 0o644)
+        os.replace(tmp_path, dst_path)
+    finally:
+        if tmp_path.exists():
+            tmp_path.unlink()
+
+
+def _create_incremental_meta_table(conn: sqlite3.Connection) -> None:
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS _incremental_meta (
+            key TEXT PRIMARY KEY,
+            value TEXT NOT NULL
+        )
+        """
+    )
+
+
+def _set_incremental_meta(conn: sqlite3.Connection, values: Mapping[str, str]) -> None:
+    _create_incremental_meta_table(conn)
+    conn.executemany(
+        "INSERT INTO _incremental_meta(key, value) VALUES (?, ?) "
+        "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+        [(str(k), str(v)) for k, v in values.items()],
+    )
+
+
+def _validate_map_tables(conn: sqlite3.Connection, label: str) -> None:
+    tables = {
+        str(r[0])
+        for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+        if r[0]
+    }
+    missing = REQUIRED_SERVE_TABLES - tables
+    if missing:
+        raise ValueError(f"{label} missing required v0.3 tables: {', '.join(sorted(missing))}")
+    validate_map_sqlite_no_quotes(conn)
+
+
+def _table_exists(conn: sqlite3.Connection, name: str) -> bool:
+    row = conn.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name=? LIMIT 1",
+        (name,),
+    ).fetchone()
+    return row is not None
+
+
+def _ensure_fts_key_table(conn: sqlite3.Connection) -> None:
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS _fts_doc_keys (
+            item_type TEXT NOT NULL,
+            item_key TEXT NOT NULL,
+            doc_id INTEGER NOT NULL UNIQUE,
+            PRIMARY KEY (item_type, item_key)
+        )
+        """
+    )
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_fts_doc_keys_doc ON _fts_doc_keys(doc_id)")
+
+
+def _build_fts_with_keys(
+    map_db_path: Path,
+    fts_db_path: Path,
+    *,
+    concepts_dir: Path | None = None,
+) -> dict[str, Any]:
+    """Build `a4b_map_fts.sqlite` via `build_fts_index` and attach `_fts_doc_keys` atomically."""
+    _ensure_not_symlink(map_db_path, "map_db_path")
+    _ensure_not_symlink(fts_db_path, "fts_db_path")
+    fts_db_path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_str = tempfile.mkstemp(dir=fts_db_path.parent, prefix=f".{fts_db_path.name}.")
+    os.close(fd)
+    tmp_path = Path(tmp_str)
+    try:
+        tmp_path.unlink()
+        res = build_fts_index(map_db_path, tmp_path, concepts_dir=concepts_dir)
+
+        map_uri = f"{map_db_path.resolve(strict=True).as_uri()}?mode=ro"
+        map_conn = sqlite3.connect(map_uri, uri=True)
+        try:
+            node_ids = [str(r[0]) for r in map_conn.execute("SELECT node_id FROM nodes ORDER BY node_id").fetchall()]
+            link_keys = [str(r[0]) for r in map_conn.execute("SELECT link_key FROM links ORDER BY link_id").fetchall()]
+        finally:
+            map_conn.close()
+
+        fts_conn = sqlite3.connect(tmp_path)
+        try:
+            _ensure_fts_key_table(fts_conn)
+            fts_conn.execute("DELETE FROM _fts_doc_keys")
+            doc_count = int(fts_conn.execute("SELECT COUNT(*) FROM search_docs").fetchone()[0])
+            expected_count = len(node_ids) + len(link_keys)
+            if doc_count != expected_count:
+                raise ValueError(
+                    f"FTS doc count mismatch while indexing keys: search_docs={doc_count} vs expected={expected_count}"
+                )
+            key_rows: list[tuple[str, str, int]] = []
+            doc_id = 1
+            for nid in node_ids:
+                key_rows.append(("node", nid, doc_id))
+                doc_id += 1
+            for lk in link_keys:
+                key_rows.append(("link", lk, doc_id))
+                doc_id += 1
+            _insert_batches(fts_conn, "INSERT INTO _fts_doc_keys(item_type, item_key, doc_id) VALUES (?,?,?)", key_rows)
+            fts_conn.commit()
+        finally:
+            fts_conn.close()
+
+        os.chmod(tmp_path, 0o644)
+        os.replace(tmp_path, fts_db_path)
+        res["fts_path"] = str(fts_db_path)
+        return res
+    finally:
+        if tmp_path.exists():
+            tmp_path.unlink()
+
+
+def _node_fts_row(
+    nd: sqlite3.Row,
+    concept_meta_by_id: Mapping[str, Mapping[str, Any]],
+) -> tuple[str, str, int | None, str, str, int, str, str, str]:
+    payload = {
+        "node_id": str(nd["node_id"]),
+        "registry_id": str(nd["registry_id"]) if nd["registry_id"] is not None else None,
+        "label": str(nd["label"]),
+        "kind": str(nd["kind"]),
+        "kind_label": str(nd["kind_label"]),
+        "namespace": str(nd["namespace"]) if nd["namespace"] is not None else None,
+        "taxon": str(nd["taxon"]) if nd["taxon"] is not None else None,
+        "has_registry_id": bool(nd["has_registry_id"]),
+        "n_claims": int(nd["claim_count"]),
+        "n_papers": int(nd["paper_count"]),
+    }
+    assert_no_quote_fields(payload)
+    rank_score = int(nd["paper_count"]) * 1000 + int(nd["claim_count"])
+    title_text = " ".join(x for x in (str(nd["label"]), str(nd["registry_id"] or ""), str(nd["node_id"])) if x)
+    cc_meta = concept_meta_by_id.get(str(nd["registry_id"] or "")) if str(nd["kind"]) == "concept" else None
+    meta_parts = [
+        str(nd["kind"]),
+        str(nd["kind_label"]),
+        str(nd["namespace"] or ""),
+        str(nd["taxon"] or ""),
+    ]
+    if cc_meta is not None:
+        meta_parts.append(str(cc_meta.get("short_definition") or ""))
+        meta_parts.extend(str(s) for s in (cc_meta.get("synonyms") or ()))
+    meta_text = " ".join(x for x in meta_parts if x)
+    return (
+        "node",
+        str(nd["kind"]),
+        None,
+        str(nd["kind"]),
+        "",
+        rank_score,
+        json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
+        title_text,
+        meta_text,
+    )
+
+
+def _populate_open_targets_from_views(
+    conn: sqlite3.Connection,
+    views_dir: Path,
+    *,
+    repo_root: Path,
+    leak_checker: _PrivateStringChecker,
+) -> int:
+    """Populate `open_targets_derived` directly from `views_dir/edges_open_core.sqlite` with licence guards."""
+    _ensure_not_symlink(views_dir, "views_dir")
+    if not views_dir.is_dir():
+        raise FileNotFoundError(f"views_dir not found: {views_dir}")
+    edge_db = views_dir / f"edges_{OPEN_CORE_LAYER}.sqlite"
+    _ensure_not_symlink(edge_db, str(edge_db))
+    if not edge_db.is_file():
+        raise FileNotFoundError(f"required open-core edge view missing: {edge_db}")
+
+    licence_table = _open_core_sources(repo_root)
+    sources = _Sources(_source_table())
+
+    vconn = sqlite3.connect(f"{edge_db.resolve(strict=True).as_uri()}?mode=ro", uri=True)
+    vconn.row_factory = sqlite3.Row
+    try:
+        edge_rows = vconn.execute("SELECT * FROM edges").fetchall()
+    finally:
+        vconn.close()
+
+    for r in edge_rows:
+        src_id = str(r["original_source"])
+        layer = r["licence_layer"]
+        _require_open_core_source(src_id, layer, licence_table, f"edges_{OPEN_CORE_LAYER}.sqlite")
+
+    diseases: dict[str, str] = {}
+    gene_rows_by_disease: dict[str, list[sqlite3.Row]] = collections.defaultdict(list)
+    dd_rows_by_disease: dict[str, list[sqlite3.Row]] = collections.defaultdict(list)
+    dt_rows: list[sqlite3.Row] = []
+
+    for r in edge_rows:
+        stype = str(r["subject_type"])
+        otype = str(r["object_type"])
+        if otype == "disease" and stype in ("gene", "drug"):
+            did = str(r["object_id"])
+            diseases.setdefault(did, str(r["object_name"] or did))
+            if stype == "gene":
+                gene_rows_by_disease[did].append(r)
+            else:
+                dd_rows_by_disease[did].append(r)
+        elif stype == "drug" and otype == "gene":
+            dt_rows.append(r)
+
+    candidates: list[tuple[Any, ...]] = []
+    for did in sorted(diseases):
+        dname = diseases[did]
+        genes_grouped: dict[str, list[sqlite3.Row]] = collections.defaultdict(list)
+        for r in gene_rows_by_disease.get(did, ()):
+            genes_grouped[str(r["subject_id"])].append(r)
+
+        gene_order: list[tuple[tuple[bool, float, str], str]] = []
+        for gid, grows in genes_grouped.items():
+            non_agg_scores = [
+                float(r["score"])
+                for r in grows
+                if r["original_source"] != "open_targets" and r["score"] is not None
+            ]
+            best_score = max(non_agg_scores) if non_agg_scores else None
+            gene_order.append(((best_score is None, -(best_score or 0.0), gid), gid))
+        gene_order.sort()
+        rank_by_gene = {gid: idx for idx, (_, gid) in enumerate(gene_order, start=1)}
+
+        for gid, grows in genes_grouped.items():
+            gsym = str(grows[0]["subject_name"] or "no symbol given")
+            rank = rank_by_gene[gid]
+            for r in grows:
+                src_id = str(r["original_source"])
+                _require_open_core_source(src_id, r["licence_layer"], licence_table, f"{did} gene {gid}")
+                candidates.append(
+                    (
+                        did,
+                        dname,
+                        "gene",
+                        gid,
+                        gsym,
+                        None,
+                        r["relationship_type"] or "associated_with_disease",
+                        src_id,
+                        sources.name(src_id),
+                        sources.terms(src_id),
+                        OPEN_CORE_LAYER,
+                        float(r["score"]) if r["score"] is not None else None,
+                        r["release"],
+                        rank,
+                    )
+                )
+
+        linked_drugs: set[str] = set()
+        gene_ids = set(genes_grouped)
+        for r in dd_rows_by_disease.get(did, ()):
+            drug_id = str(r["subject_id"])
+            linked_drugs.add(drug_id)
+            src_id = str(r["original_source"])
+            _require_open_core_source(src_id, r["licence_layer"], licence_table, f"{did} drug {drug_id}")
+            candidates.append(
+                (
+                    did,
+                    dname,
+                    "drug",
+                    drug_id,
+                    drug_name(r["subject_name"]),
+                    None,
+                    "drug_disease",
+                    src_id,
+                    sources.name(src_id),
+                    sources.terms(src_id),
+                    OPEN_CORE_LAYER,
+                    None,
+                    None,
+                    None,
+                )
+            )
+
+        for r in dt_rows:
+            drug_id = str(r["subject_id"])
+            target_gid = str(r["object_id"])
+            if drug_id not in linked_drugs and target_gid not in gene_ids:
+                continue
+            src_id = str(r["original_source"])
+            _require_open_core_source(src_id, r["licence_layer"], licence_table, f"{did} drug {drug_id} targets")
+            candidates.append(
+                (
+                    did,
+                    dname,
+                    "drug_target",
+                    drug_id,
+                    drug_name(r["subject_name"]),
+                    target_gid,
+                    str(r["relationship_source"] or "target"),
+                    src_id,
+                    sources.name(src_id),
+                    sources.terms(src_id),
+                    OPEN_CORE_LAYER,
+                    None,
+                    None,
+                    None,
+                )
+            )
+
+    candidates.sort(key=lambda row: (row[0], row[2], row[3], row[5] or "", row[6] or "", row[7]))
+
+    def _iter_rows() -> Iterator[tuple[Any, ...]]:
+        for idx, cand in enumerate(candidates, start=1):
+            row = (idx, *cand)
+            leak_checker.check_row(row, f"open_targets_derived[{idx}]")
+            yield row
+
+    return _insert_batches(
+        conn,
+        "INSERT INTO open_targets_derived VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        _iter_rows(),
+    )
+
+
+def _discover_paper_dirs(papers_root: Path) -> list[Path]:
+    _ensure_not_symlink(papers_root, "papers_root")
+    if not papers_root.is_dir():
+        raise FileNotFoundError(f"papers_root not found: {papers_root}")
+    dirs: list[Path] = []
+    for p_yaml in sorted(papers_root.rglob("paper.yaml")):
+        _ensure_not_symlink(p_yaml, str(p_yaml))
+        dirs.append(p_yaml.parent)
+    return dirs
+
+
+def _common_papers_root(paper_dirs: Sequence[Path]) -> Path | None:
+    if not paper_dirs:
+        return None
+    resolved = [Path(d).resolve() for d in paper_dirs]
+    if all(len(p.name) > 7 and p.parent.name == p.name[:7] for p in resolved):
+        grandparents = {p.parent.parent for p in resolved}
+        if len(grandparents) == 1:
+            return next(iter(grandparents))
+    if len(resolved) == 1:
+        parent = resolved[0].parent
+        if len(resolved[0].name) >= 7 and parent.name == resolved[0].name[:7]:
+            return parent.parent
+        return parent
+    try:
+        common = Path(os.path.commonpath([str(p) for p in resolved]))
+    except ValueError:
+        return None
+    return common
+
+
+def _entry_dataset_ids_local(entry: Mapping[str, Any]) -> list[str]:
+    from a4b.claim_identity import dataset_ids_seen
+
+    return dataset_ids_seen([dict(entry)])[entry["paper_id"]]
+
+
+def _ctx_out_from_sig(sig_obj: Mapping[str, Any], strains: set[str]) -> dict[str, Any]:
+    ctx_out = dict(sig_obj)
+    clean_strains = sorted(s.strip() for s in strains if isinstance(s, str) and s.strip())
+    if clean_strains:
+        ctx_out["strain_or_population"] = clean_strains[0] if len(clean_strains) == 1 else clean_strains
+    elif "strain_or_population" in ctx_out:
+        ctx_out.pop("strain_or_population", None)
+    return ctx_out
+
+
+def _extract_strains_from_context_json(raw_json: str | None) -> set[str]:
+    if not raw_json:
+        return set()
+    obj = json.loads(raw_json)
+    if not isinstance(obj, dict):
+        return set()
+    val = obj.get("strain_or_population")
+    if isinstance(val, str) and val.strip():
+        return {val.strip()}
+    if isinstance(val, list):
+        return {str(x).strip() for x in val if isinstance(x, str) and x.strip()}
+    return set()
+
+
+def _parse_context_fields(ctx: Mapping[str, Any]) -> tuple[str | None, str | None, str | None, str | None, list[str]]:
+    taxon = ctx.get("taxon") if isinstance(ctx.get("taxon"), str) else None
+    disease_vals = _ctx_list(dict(ctx), "disease")
+    diseases_ctx = ", ".join(disease_vals) or None
+    tissues_ctx = ", ".join(_ctx_list(dict(ctx), "anatomy")) or None
+    cells_ctx = ", ".join(_ctx_list(dict(ctx), "cell_type")) or None
+    ctx_mondos = [d_ctx for d_ctx in disease_vals if _MONDO_ID_RE.fullmatch(d_ctx)]
+    return taxon, diseases_ctx, tissues_ctx, cells_ctx, ctx_mondos
+
+
+class IncrementalServeDB:
+    """Incrementally maintains serving `a4b_map.sqlite` (v0.3) and `a4b_map_fts.sqlite`."""
+
+    def __init__(
+        self,
+        map_db_path: Path | str,
+        fts_db_path: Path | str,
+        *,
+        repo_root: Path | None = None,
+    ) -> None:
+        self.map_db_path = Path(map_db_path)
+        self.fts_db_path = Path(fts_db_path)
+        self.repo_root = find_repo_root(Path(repo_root) if repo_root else None)
+        self._leak_matcher = _load_leak_matcher(self.repo_root)
+        self._forbidden_tokens = _runtime_forbidden_tokens()
+        self._leak_checker = _PrivateStringChecker(self._forbidden_tokens, self._leak_matcher)
+        self._suppress_fts = False
+
+    @contextmanager
+    def _without_fts_updates(self) -> Iterator[None]:
+        prev = self._suppress_fts
+        self._suppress_fts = True
+        try:
+            yield
+        finally:
+            self._suppress_fts = prev
+
+    def _concepts_dir(self) -> Path | None:
+        cdir = self.repo_root / "concepts"
+        return cdir if cdir.is_dir() else None
+
+    def _load_concept_meta(self) -> dict[str, dict[str, Any]]:
+        cdir = self._concepts_dir()
+        if cdir is None:
+            return {}
+        return {cc["concept_id"]: cc for cc in load_concept_cards(cdir)}
+
+    def _check_demo_paper(self, paper_id: str, paper_doc: Mapping[str, Any], pdir: Path) -> None:
+        if paper_id in _DEMO_PAPER_IDS or paper_id.startswith("PMC_DEMO"):
+            raise ValueError(f"demo paper {paper_id!r} must never enter {MAP_SQLITE_FILENAME}")
+        contrib = (paper_doc.get("provenance") or {}).get("contributor")
+        if contrib == "demo_seed":
+            raise ValueError(f"demo entry {pdir} must never enter {MAP_SQLITE_FILENAME}")
+
+    def seed_from_existing(
+        self,
+        src_map_db: Path | str,
+        *,
+        seed_commit: str,
+        src_fts_db: Path | str | None = None,
+    ) -> dict[str, Any]:
+        """Seed serving DBs from an existing valid `a4b_map.sqlite` (and optional `a4b_map_fts.sqlite`)."""
+        src_map = Path(src_map_db)
+        commit = _resolve_build_commit(self.repo_root, seed_commit)
+        _ensure_not_symlink(src_map, "src_map_db")
+        _ensure_not_symlink(self.map_db_path, "map_db_path")
+        _ensure_not_symlink(self.fts_db_path, "fts_db_path")
+        if not src_map.is_file():
+            raise FileNotFoundError(f"src_map_db not found: {src_map}")
+
+        src_conn = sqlite3.connect(f"{src_map.resolve(strict=True).as_uri()}?mode=ro", uri=True)
+        try:
+            _validate_map_tables(src_conn, str(src_map))
+            meta_rows = src_conn.execute("SELECT COUNT(*) FROM meta").fetchall()
+            if int(meta_rows[0][0]) != 1:
+                raise ValueError(f"expected 1 row in meta table of {src_map}, got {meta_rows[0][0]}")
+        finally:
+            src_conn.close()
+
+        _sqlite_backup_file(src_map, self.map_db_path, set_delete_journal=True)
+
+        conn = sqlite3.connect(self.map_db_path)
+        conn.row_factory = sqlite3.Row
+        try:
+            _set_incremental_meta(
+                conn,
+                {
+                    "seed_commit": commit,
+                    "schema_version": MAP_SQLITE_SCHEMA_VERSION,
+                },
+            )
+            conn.commit()
+            meta_row = conn.execute("SELECT * FROM meta").fetchone()
+        finally:
+            conn.close()
+
+        if src_fts_db is not None:
+            src_fts = Path(src_fts_db)
+            _sqlite_backup_file(src_fts, self.fts_db_path, set_delete_journal=True)
+            fts_info = validate_fts_db(self.fts_db_path)
+        else:
+            fts_info = _build_fts_with_keys(
+                self.map_db_path,
+                self.fts_db_path,
+                concepts_dir=self._concepts_dir(),
+            )
+
+        return {
+            "map_db_path": str(self.map_db_path),
+            "fts_db_path": str(self.fts_db_path),
+            "seed_commit": commit,
+            "schema_version": MAP_SQLITE_SCHEMA_VERSION,
+            "paper_count": int(meta_row["paper_count"]),
+            "claim_count": int(meta_row["claim_count"]),
+            "node_count": int(meta_row["node_count"]),
+            "link_count": int(meta_row["link_count"]),
+            "edge_count": int(meta_row["edge_count"]),
+            "single_claim_link_count": int(meta_row["single_claim_link_count"]),
+            "method_performance_claim_count": int(meta_row["method_performance_claim_count"]),
+            "open_targets_row_count": int(meta_row["open_targets_row_count"]),
+            "fts": fts_info,
+        }
+
+    def bootstrap_streaming(
+        self,
+        papers_root: Path | str,
+        *,
+        registry: Registry,
+        build_commit: str,
+        built_at: str,
+        views_dir: Path | str | None = None,
+        verifications_dir: Path | str | None = None,
+        batch_size: int = 200,
+    ) -> dict[str, Any]:
+        """Create an empty v0.3 DB, optionally load Open Targets rows, and stream paper batches."""
+        if isinstance(batch_size, bool) or not isinstance(batch_size, int) or batch_size < 1:
+            raise ValueError(f"batch_size must be a positive integer, got {batch_size!r}")
+        p_root = Path(papers_root)
+        paper_dirs = _discover_paper_dirs(p_root)
+        commit = _resolve_build_commit(self.repo_root, build_commit)
+        stamp = _utc_timestamp_iso(built_at, self.repo_root)
+        _ensure_not_symlink(self.map_db_path, "map_db_path")
+        _ensure_not_symlink(self.fts_db_path, "fts_db_path")
+
+        self.map_db_path.parent.mkdir(parents=True, exist_ok=True)
+        fd, tmp_str = tempfile.mkstemp(dir=self.map_db_path.parent, prefix=f".{self.map_db_path.name}.")
+        os.close(fd)
+        tmp_path = Path(tmp_str)
+        try:
+            conn = sqlite3.connect(tmp_path)
+            try:
+                conn.execute("PRAGMA journal_mode = DELETE")
+                conn.execute("PRAGMA synchronous = NORMAL")
+                _create_schema(conn)
+                _create_incremental_meta_table(conn)
+                ot_count = 0
+                if views_dir is not None:
+                    ot_count = _populate_open_targets_from_views(
+                        conn,
+                        Path(views_dir),
+                        repo_root=self.repo_root,
+                        leak_checker=self._leak_checker,
+                    )
+                meta_row = (
+                    MAP_SQLITE_SCHEMA_VERSION,
+                    stamp,
+                    commit,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    ot_count,
+                    DATA_LICENSE_NOTE,
+                )
+                _assert_no_private_strings(meta_row, "meta", self._forbidden_tokens, leak_matcher=self._leak_matcher)
+                conn.execute("INSERT INTO meta VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", meta_row)
+                _set_incremental_meta(
+                    conn,
+                    {
+                        "seed_commit": commit,
+                        "schema_version": MAP_SQLITE_SCHEMA_VERSION,
+                    },
+                )
+                conn.commit()
+            finally:
+                conn.close()
+            os.chmod(tmp_path, 0o644)
+            os.replace(tmp_path, self.map_db_path)
+        finally:
+            if tmp_path.exists():
+                tmp_path.unlink()
+
+        seen_paper_ids: set[str] = set()
+        batches_applied = 0
+        with self._without_fts_updates():
+            for batch in _chunks(paper_dirs, batch_size):
+                batch_pids: list[str] = []
+                for pdir in batch:
+                    p_doc = safe_yaml_load((pdir / "paper.yaml").read_text(encoding="utf-8"))
+                    if not isinstance(p_doc, dict) or not isinstance(p_doc.get("paper_id"), str):
+                        raise ValueError(f"{pdir / 'paper.yaml'}: missing string paper_id")
+                    pid = p_doc["paper_id"]
+                    if pid in seen_paper_ids:
+                        raise ValueError(f"{p_root}: paper_id {pid} is carried by more than one entry folder")
+                    seen_paper_ids.add(pid)
+                    batch_pids.append(pid)
+                self.apply_paper_delta(
+                    upsert_paper_dirs=batch,
+                    delete_paper_ids=(),
+                    registry=registry,
+                    build_commit=commit,
+                    built_at=stamp,
+                    verifications_dir=verifications_dir,
+                    _papers_root=p_root,
+                )
+                batches_applied += 1
+
+        fts_info = _build_fts_with_keys(
+            self.map_db_path,
+            self.fts_db_path,
+            concepts_dir=self._concepts_dir(),
+        )
+        health = read_health_payload(self.map_db_path)
+        return {
+            "map_db_path": str(self.map_db_path),
+            "fts_db_path": str(self.fts_db_path),
+            "build_commit": commit,
+            "built_at": stamp,
+            "batches_applied": batches_applied,
+            "paper_count": health["counts"]["papers"],
+            "claim_count": health["counts"]["claims"],
+            "node_count": health["counts"]["nodes"],
+            "link_count": health["counts"]["links"],
+            "edge_count": health["counts"]["edges"],
+            "single_claim_link_count": health["counts"]["single_claim_links"],
+            "method_performance_claim_count": health["counts"]["method_performance_claims"],
+            "open_targets_row_count": health["counts"]["open_targets_rows"],
+            "fts": fts_info,
+        }
+
+    def apply_paper_delta(
+        self,
+        *,
+        upsert_paper_dirs: Sequence[Path],
+        delete_paper_ids: Sequence[str],
+        registry: Registry,
+        build_commit: str,
+        built_at: str,
+        verifications_dir: Path | None = None,
+        paper_added_at: Mapping[str, str] | None = None,
+        _papers_root: Path | None = None,
+    ) -> dict[str, Any]:
+        """Apply paper upserts and deletes incrementally to `a4b_map.sqlite` and `a4b_map_fts.sqlite`."""
+        _ensure_not_symlink(self.map_db_path, "map_db_path")
+        if not self.map_db_path.is_file():
+            raise FileNotFoundError(f"map_db_path not found: {self.map_db_path}")
+
+        commit = _resolve_build_commit(self.repo_root, build_commit)
+        stamp = _utc_timestamp_iso(built_at, self.repo_root)
+        added_at_map = dict(paper_added_at or {})
+        association = set(fixed_list("association_predicates", self.repo_root))
+
+        upsert_dirs = [Path(p) for p in upsert_paper_dirs]
+        for pdir in upsert_dirs:
+            _ensure_not_symlink(pdir, str(pdir))
+            if not pdir.is_dir():
+                raise FileNotFoundError(f"paper directory not found: {pdir}")
+            pyaml = pdir / "paper.yaml"
+            _ensure_not_symlink(pyaml, str(pyaml))
+            if not pyaml.is_file():
+                raise FileNotFoundError(f"paper.yaml missing in {pdir}")
+
+        parsed_entries: list[dict[str, Any]] = []
+        upsert_pids: set[str] = set()
+        for pdir in upsert_dirs:
+            paper_doc = safe_yaml_load((pdir / "paper.yaml").read_text(encoding="utf-8"))
+            entry_version(pdir, paper_doc=paper_doc)
+            entry = read_entry(pdir, registry, self.repo_root, paper_doc=paper_doc)
+            pid = str(entry["paper_id"])
+            self._check_demo_paper(pid, entry["paper"], pdir)
+            if pid in upsert_pids:
+                raise ValueError(f"duplicate paper_id {pid!r} in upsert_paper_dirs")
+            upsert_pids.add(pid)
+            parsed_entries.append(entry)
+
+        delete_pids: set[str] = set()
+        for raw_pid in delete_paper_ids:
+            if not isinstance(raw_pid, str) or not raw_pid.strip():
+                raise ValueError(f"invalid paper_id in delete_paper_ids: {raw_pid!r}")
+            delete_pids.add(raw_pid.strip())
+
+        affected_pids = sorted(upsert_pids | delete_pids)
+        papers_root_guess = (
+            Path(_papers_root).resolve() if _papers_root is not None else _common_papers_root(upsert_dirs)
+        )
+
+        # Resolve verification statuses for upserted entries.
+        claim_statuses: dict[str, str] = {}
+        if parsed_entries:
+            v_root = papers_root_guess if papers_root_guess is not None else upsert_dirs[0].parent
+            claim_statuses = resolve_papers_verification_statuses(
+                v_root,
+                parsed_entries,
+                verifications_dir=verifications_dir,
+                repo_root=self.repo_root,
+                only_dirs={Path(e["dir"]).resolve() for e in parsed_entries if e.get("dir")},
+                access_statuses={
+                    str(e["paper_id"]): str(e["paper"].get("access_status") or "")
+                    for e in parsed_entries
+                },
+            )
+
+        # Build canonical claim rows and node descriptors for upserted entries before touching SQLite.
+        new_paper_rows: list[tuple[Any, ...]] = []
+        new_mp_rows: list[tuple[Any, ...]] = []
+        new_claim_items: list[dict[str, Any]] = []
+        new_node_descriptors: dict[str, dict[str, Any]] = {}
+        new_node_labels_seen: dict[str, set[str]] = collections.defaultdict(set)
+        new_link_keys: set[str] = set()
+        new_groups: set[tuple[str, str, str]] = set()
+        new_strains_by_link: dict[str, set[str]] = collections.defaultdict(set)
+        new_link_paper_ds: dict[tuple[str, str], list[list[str] | None]] = collections.defaultdict(list)
+        new_claim_dataset_meta: dict[str, tuple[list[str] | None, list[str], list[str]]] = {}
+
+        for entry in parsed_entries:
+            pid = str(entry["paper_id"])
+            p_doc = entry["paper"]
+            pdir = Path(entry["dir"])
+            seen_ds = _entry_dataset_ids_local(entry)
+            rows = _entry_claims_map_rows(entry, seen_ds, claim_statuses)
+
+            # Build claim locator & study design metadata.
+            design_by_exp: dict[str, str] = {}
+            for exp in entry.get("experiments") or ():
+                if isinstance(exp, dict) and isinstance(exp.get("experiment_id"), str):
+                    d_val = _clean_opt_text(exp.get("design"))
+                    if d_val:
+                        design_by_exp[exp["experiment_id"]] = d_val
+            feed_meta_by_cid: dict[str, tuple[str | None, str | None, str | None]] = {}
+            for item in entry.get("claims") or ():
+                if isinstance(item, dict) and isinstance(item.get("claim_id"), str):
+                    claim_obj = item.get("stored") or item.get("normal") or {}
+                    if isinstance(claim_obj, dict):
+                        feed_meta_by_cid[item["claim_id"]] = _project_claim_feed_meta(claim_obj, design_by_exp)
+
+            claims_in_paper = 0
+            for r in rows:
+                if r.get("claim_type") != "open_question":
+                    claims_in_paper += 1
+                family, _, signature, comparison, conditions = json.loads(r["claim_key"])
+                subj_p = json.loads(r["subject_json"])
+                obj_p = json.loads(r["object_json"])
+                subj_thing = claim_node(registry, subj_p, pid, resolve_concept_labels=True)
+                obj_thing = claim_node(registry, obj_p, pid, resolve_concept_labels=True)
+                for thing in (subj_thing, obj_thing):
+                    nid = str(thing["id"])
+                    new_node_labels_seen[nid].add(str(thing["label"]))
+                    prev = new_node_descriptors.get(nid)
+                    if prev is None:
+                        new_node_descriptors[nid] = dict(thing)
+                    elif str(thing["label"]) != str(prev["label"]):
+                        prev["label"] = min(
+                            str(prev["label"]),
+                            str(thing["label"]),
+                            key=lambda s: (s.casefold(), s),
+                        )
+
+                sa = {"node_id": subj_thing["id"], "end_key": claim_end(subj_p, subj_thing["id"], reg=registry)}
+                oa = {"node_id": obj_thing["id"], "end_key": claim_end(obj_p, obj_thing["id"], reg=registry)}
+                link_key, nids = claim_link_key(
+                    family,
+                    sa,
+                    oa,
+                    signature,
+                    comparison,
+                    conditions,
+                    association_preds=association,
+                )
+                src_id, tgt_id = str(nids[0]), str(nids[1])
+                new_link_keys.add(link_key)
+                new_groups.add((src_id, tgt_id, family))
+
+                strain = r.get("strain_or_population")
+                if isinstance(strain, str) and strain.strip():
+                    new_strains_by_link[link_key].add(strain.strip())
+
+                ds_list = json.loads(r["dataset_ids"]) if r.get("dataset_ids") is not None else None
+                named_ds = json.loads(r["named_dataset_ids"]) if r.get("named_dataset_ids") else []
+                entry_ds = json.loads(r["entry_dataset_ids"]) if r.get("entry_dataset_ids") else []
+                new_link_paper_ds[(link_key, pid)].append(ds_list)
+                new_claim_dataset_meta[str(r["claim_id"])] = (ds_list, named_ds, entry_ds)
+
+                vstat = str(r.get("verification_status") or CLAIM_VERIFICATION_CODE)
+                vlabel = plain(CLAIM_VERIFICATION_LABELS, vstat, "verification status")
+                as_rec = _as_recorded(r)
+                loc_sec, loc_fig, study_design = feed_meta_by_cid.get(str(r["claim_id"]), (None, None, None))
+                new_claim_items.append(
+                    {
+                        "claim_id": str(r["claim_id"]),
+                        "paper_id": pid,
+                        "claim_type": str(r.get("claim_type") or "finding"),
+                        "subject_id": src_id,
+                        "predicate": str(r["predicate"]),
+                        "predicate_label": plain(PREDICATES, r["predicate"], "predicate"),
+                        "predicate_family": family,
+                        "direction": str(as_rec["direction"]),
+                        "direction_label": str(as_rec["direction_label"]),
+                        "object_id": tgt_id,
+                        "significance": as_rec["significance"],
+                        "significance_label": str(as_rec["significance_label"]),
+                        "link_key": link_key,
+                        "signature_obj": json.loads(signature),
+                        "verification_status": vstat,
+                        "verification_status_label": vlabel,
+                        "locator_section": loc_sec,
+                        "locator_figure_or_table": loc_fig,
+                        "study_design": study_design,
+                    }
+                )
+
+            # Paper row.
+            stored_ver = entry.get("stored_schema_version")
+            ext = _paper_extras_from_doc(
+                p_doc,
+                stored_schema_version=str(stored_ver) if stored_ver is not None else None,
+            )
+            raw_contrib = _entry_contributor_key({"dir": pdir, "paper_id": pid, "paper": p_doc})
+            handle = _safe_contributor_handle(raw_contrib, f"papers[{pid}].contributor")
+            entry_rel = _entry_rel_path(pdir, papers_root_guess)
+            if entry_rel is not None and not _SAFE_ENTRY_REL_RE.fullmatch(entry_rel):
+                raise ValueError(f"unsafe entry_rel {entry_rel!r} for {pid}")
+            raw_title = p_doc.get("title")
+            title = _clean_title(raw_title) if isinstance(raw_title, str) and raw_title.strip() else "untitled paper"
+            raw_journal = p_doc.get("journal")
+            journal = _clean_title(raw_journal) if isinstance(raw_journal, str) and raw_journal.strip() else None
+            year = p_doc.get("year") if isinstance(p_doc.get("year"), int) and not isinstance(p_doc.get("year"), bool) else None
+            url = _paper_url(p_doc)
+            pmcid = ext.get("pmcid") or (pid if _PMCID_RE.fullmatch(pid) else None)
+            doi = ext.get("doi")
+            if doi is None and isinstance(url, str) and url.startswith("https://doi.org/"):
+                cand_doi = url[len("https://doi.org/") :]
+                if _DOI_RE.fullmatch(cand_doi):
+                    doi = cand_doi
+            if pid in added_at_map:
+                added_at = str(added_at_map[pid])
+            elif year is not None and 1 <= year <= 9999:
+                added_at = f"{year:04d}-01-01T00:00:00Z"
+            else:
+                added_at = stamp
+            p_row = (
+                pid,
+                title,
+                journal,
+                year,
+                doi,
+                ext.get("pmid"),
+                pmcid,
+                url,
+                ext.get("schema_version"),
+                ext.get("access_status"),
+                ext.get("license"),
+                1 if p_doc.get("retracted") is True else 0,
+                handle,
+                entry_rel,
+                claims_in_paper,
+                added_at,
+            )
+            self._leak_checker.check_row(p_row, f"papers[{pid}]")
+            new_paper_rows.append(p_row)
+
+            # Method-performance claims.
+            for item in entry.get("method_performance_claims") or ():
+                st = item["stored"]
+                method = st["method"]
+                comp = st.get("comparator") or {}
+                task = st["task"]
+                target = task.get("target_entity") or {}
+                mcid = str(item["claim_id"])
+                vstat = claim_statuses.get(
+                    qualified_id(pid, mcid), claim_statuses.get(mcid, DEFAULT_VERIFICATION_STATUS)
+                )
+                m_row = (
+                    mcid,
+                    pid,
+                    str(method["label"]),
+                    method.get("version"),
+                    comp.get("label"),
+                    comp.get("version"),
+                    str(st["comparison_outcome"]),
+                    str(task["label"]),
+                    target.get("id"),
+                    target.get("label"),
+                    task.get("assay_ref"),
+                    str(st["significance"]),
+                    str(st["evaluation_split"]),
+                    str(st["context_id"]),
+                    st.get("dataset_count"),
+                    vstat,
+                    verification_label(vstat),
+                )
+                self._leak_checker.check_row(m_row, f"method_performance_claims[{mcid}]")
+                new_mp_rows.append(m_row)
+
+        # Compute per-(link_key, paper_id) aggregated dataset_ids_json matching claims_map.
+        per_link_paper_ds_json: dict[tuple[str, str], str | None] = {}
+        for key_pair, ds_lists in new_link_paper_ds.items():
+            if any(ds is None for ds in ds_lists):
+                per_link_paper_ds_json[key_pair] = None
+            else:
+                merged = sorted({d for ds in ds_lists if ds is not None for d in ds})
+                per_link_paper_ds_json[key_pair] = json.dumps(merged, ensure_ascii=False)
+
+        # Mutate a4b_map.sqlite inside a single transaction.
+        conn = sqlite3.connect(self.map_db_path)
+        conn.row_factory = sqlite3.Row
+        changed_node_label_ids: set[str] = set()
+        touched_link_keys: set[str] = set(new_link_keys)
+        touched_node_ids: set[str] = set(new_node_descriptors)
+        touched_groups: set[tuple[str, str, str]] = set(new_groups)
+        try:
+            _validate_map_tables(conn, str(self.map_db_path))
+            _create_incremental_meta_table(conn)
+
+            # 1. Collect old link_keys, node_ids, and (source_id, target_id, predicate_family) groups for affected papers.
+            old_link_keys: set[str] = set()
+            old_claim_ids: list[str] = []
+            for chunk in _chunks(affected_pids):
+                ph = ",".join("?" for _ in chunk)
+                for row in conn.execute(
+                    f"SELECT claim_id, link_key, subject_id, object_id, predicate_family "
+                    f"FROM claims WHERE paper_id IN ({ph})",
+                    list(chunk),
+                ).fetchall():
+                    old_claim_ids.append(str(row["claim_id"]))
+                    old_link_keys.add(str(row["link_key"]))
+                    touched_node_ids.add(str(row["subject_id"]))
+                    touched_node_ids.add(str(row["object_id"]))
+                    touched_groups.add((str(row["subject_id"]), str(row["object_id"]), str(row["predicate_family"])))
+            touched_link_keys |= old_link_keys
+
+            # Preserve existing node rows for touched nodes (to keep metadata/tie-break if not re-parsed).
+            existing_nodes: dict[str, dict[str, Any]] = {}
+            for chunk in _chunks(sorted(touched_node_ids)):
+                ph = ",".join("?" for _ in chunk)
+                for row in conn.execute(f"SELECT * FROM nodes WHERE node_id IN ({ph})", list(chunk)).fetchall():
+                    existing_nodes[str(row["node_id"])] = dict(row)
+
+            # 2. Delete old rows for affected papers.
+            for chunk in _chunks(old_claim_ids):
+                ph = ",".join("?" for _ in chunk)
+                conn.execute(f"DELETE FROM claim_diseases WHERE claim_id IN ({ph})", list(chunk))
+            for chunk in _chunks(affected_pids):
+                ph = ",".join("?" for _ in chunk)
+                conn.execute(f"DELETE FROM claims WHERE paper_id IN ({ph})", list(chunk))
+                conn.execute(f"DELETE FROM method_performance_claims WHERE paper_id IN ({ph})", list(chunk))
+                conn.execute(f"DELETE FROM papers WHERE paper_id IN ({ph})", list(chunk))
+
+            # 3. Insert updated papers and method_performance_claims.
+            _insert_batches(
+                conn,
+                "INSERT INTO papers VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                sorted(new_paper_rows, key=lambda r: r[0]),
+            )
+            _insert_batches(
+                conn,
+                "INSERT INTO method_performance_claims VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                sorted(new_mp_rows, key=lambda r: r[0]),
+            )
+
+            # 4. Collect existing strains on touched links from remaining claims before inserting new claims.
+            existing_strains_by_link: dict[str, set[str]] = collections.defaultdict(set)
+            for chunk in _chunks(sorted(touched_link_keys)):
+                ph = ",".join("?" for _ in chunk)
+                for row in conn.execute(
+                    f"SELECT DISTINCT link_key, context_json FROM claims WHERE link_key IN ({ph})",
+                    list(chunk),
+                ).fetchall():
+                    existing_strains_by_link[str(row["link_key"])].update(
+                        _extract_strains_from_context_json(row["context_json"])
+                    )
+
+            # Precompute node MONDO registry IDs for claim_diseases (from existing + new nodes).
+            mondo_by_node_id: dict[str, str] = {}
+            for nid, nd in existing_nodes.items():
+                reg_id = nd.get("registry_id")
+                if isinstance(reg_id, str) and _MONDO_ID_RE.fullmatch(reg_id):
+                    mondo_by_node_id[nid] = reg_id
+            for nid, nd in new_node_descriptors.items():
+                has_reg = bool(nd["has_registry_id"])
+                raw_key = str(nd["key"])
+                if has_reg and nid.startswith("perturbation:") and " " in raw_key:
+                    target_part = raw_key.split(" ", 1)[1]
+                    reg_id = target_part.split(":", 1)[1] if ":" in target_part else target_part
+                else:
+                    reg_id = raw_key if has_reg else None
+                if reg_id and _MONDO_ID_RE.fullmatch(reg_id):
+                    mondo_by_node_id[nid] = reg_id
+
+            # 5. Insert updated claims (with merged link context_json) and claim_diseases.
+            claim_insert_rows: list[tuple[Any, ...]] = []
+            claim_disease_pairs: set[tuple[str, str]] = set()
+            for item in sorted(new_claim_items, key=lambda c: c["claim_id"]):
+                lk = item["link_key"]
+                merged_strains = existing_strains_by_link.get(lk, set()) | new_strains_by_link.get(lk, set())
+                ctx_out = _ctx_out_from_sig(item["signature_obj"], merged_strains)
+                ctx_json = json.dumps(ctx_out, ensure_ascii=False, sort_keys=True)
+                taxon, diseases_ctx, tissues_ctx, cells_ctx, ctx_mondos = _parse_context_fields(ctx_out)
+                ds_json = per_link_paper_ds_json[(lk, item["paper_id"])]
+                c_row = (
+                    item["claim_id"],
+                    item["paper_id"],
+                    "biological",
+                    item["claim_type"],
+                    item["subject_id"],
+                    item["predicate"],
+                    item["predicate_label"],
+                    item["predicate_family"],
+                    item["direction"],
+                    item["direction_label"],
+                    item["object_id"],
+                    item["significance"],
+                    item["significance_label"],
+                    lk,
+                    taxon,
+                    diseases_ctx,
+                    tissues_ctx,
+                    cells_ctx,
+                    ctx_json,
+                    ds_json,
+                    None,
+                    item["verification_status"],
+                    item["verification_status_label"],
+                    item["locator_section"],
+                    item["locator_figure_or_table"],
+                    item["study_design"],
+                )
+                self._leak_checker.check_row(
+                    (
+                        c_row[0],
+                        c_row[1],
+                        c_row[3],
+                        c_row[5],
+                        c_row[6],
+                        c_row[8],
+                        c_row[9],
+                        c_row[11],
+                        c_row[12],
+                        c_row[14],
+                        c_row[15],
+                        c_row[16],
+                        c_row[17],
+                        c_row[19],
+                        c_row[21],
+                        c_row[22],
+                        c_row[23],
+                        c_row[24],
+                        c_row[25],
+                    ),
+                    f"claims[{item['claim_id']}]",
+                )
+                claim_insert_rows.append(c_row)
+                src_mondo = mondo_by_node_id.get(item["subject_id"])
+                tgt_mondo = mondo_by_node_id.get(item["object_id"])
+                if src_mondo:
+                    claim_disease_pairs.add((item["claim_id"], src_mondo))
+                if tgt_mondo:
+                    claim_disease_pairs.add((item["claim_id"], tgt_mondo))
+                for d_ctx in ctx_mondos:
+                    claim_disease_pairs.add((item["claim_id"], d_ctx))
+
+            _insert_batches(
+                conn,
+                "INSERT INTO claims VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                claim_insert_rows,
+            )
+            _insert_batches(conn, "INSERT INTO claim_diseases VALUES (?,?)", sorted(claim_disease_pairs))
+
+            # 6. Recompute ONLY touched nodes (deleting orphaned nodes with 0 remaining claims).
+            remaining_node_rows: dict[str, dict[str, Any]] = {}
+            deleted_node_ids: set[str] = set()
+            for nid in sorted(touched_node_ids):
+                total_refs = int(
+                    conn.execute(
+                        "SELECT COUNT(*) FROM claims WHERE subject_id = ? OR object_id = ?",
+                        (nid, nid),
+                    ).fetchone()[0]
+                )
+                if total_refs == 0:
+                    conn.execute("DELETE FROM nodes WHERE node_id = ?", (nid,))
+                    deleted_node_ids.add(nid)
+                    continue
+
+                agg = conn.execute(
+                    "SELECT COUNT(DISTINCT claim_id) AS nc, COUNT(DISTINCT paper_id) AS np "
+                    "FROM claims WHERE (subject_id = ? OR object_id = ?) AND claim_type != 'open_question'",
+                    (nid, nid),
+                ).fetchone()
+                nc, np_cnt = int(agg["nc"]), int(agg["np"])
+                old_nd = existing_nodes.get(nid)
+                new_nd = new_node_descriptors.get(nid)
+                if new_nd is not None:
+                    has_reg = bool(new_nd["has_registry_id"])
+                    raw_key = str(new_nd["key"])
+                    if has_reg and nid.startswith("perturbation:") and " " in raw_key:
+                        target_part = raw_key.split(" ", 1)[1]
+                        reg_id = target_part.split(":", 1)[1] if ":" in target_part else target_part
+                    else:
+                        reg_id = raw_key if has_reg else None
+                    term = registry.get(reg_id) if reg_id else None
+                    label = str(new_nd["label"])
+                    if old_nd is not None and str(old_nd["label"]) != label:
+                        label = min(str(old_nd["label"]), label, key=lambda s: (s.casefold(), s))
+                    if old_nd is not None and (
+                        str(old_nd["label"]) != label or old_nd["registry_id"] != reg_id
+                    ):
+                        changed_node_label_ids.add(nid)
+                    row = (
+                        nid,
+                        reg_id,
+                        label,
+                        str(new_nd["kind"]),
+                        str(new_nd["kind_label"]),
+                        _namespace_for_registry_id(reg_id),
+                        term.get("taxon") if term else None,
+                        1 if has_reg else 0,
+                        nc,
+                        np_cnt,
+                        term.get("source") if term else None,
+                        term.get("type") if term else None,
+                    )
+                elif old_nd is not None:
+                    row = (
+                        nid,
+                        old_nd["registry_id"],
+                        str(old_nd["label"]),
+                        str(old_nd["kind"]),
+                        str(old_nd["kind_label"]),
+                        old_nd["namespace"],
+                        old_nd["taxon"],
+                        int(old_nd["has_registry_id"]),
+                        nc,
+                        np_cnt,
+                        old_nd["registry_source"],
+                        old_nd["registry_type"],
+                    )
+                else:
+                    raise RuntimeError(f"missing node descriptor for referenced node {nid!r}")
+
+                self._leak_checker.check_row(row, f"nodes[{nid}]")
+                conn.execute(
+                    "INSERT INTO nodes VALUES (?,?,?,?,?,?,?,?,?,?,?,?) "
+                    "ON CONFLICT(node_id) DO UPDATE SET "
+                    "registry_id=excluded.registry_id, label=excluded.label, kind=excluded.kind, "
+                    "kind_label=excluded.kind_label, namespace=excluded.namespace, taxon=excluded.taxon, "
+                    "has_registry_id=excluded.has_registry_id, claim_count=excluded.claim_count, "
+                    "paper_count=excluded.paper_count, registry_source=excluded.registry_source, "
+                    "registry_type=excluded.registry_type",
+                    row,
+                )
+                remaining_node_rows[nid] = {
+                    "node_id": row[0],
+                    "registry_id": row[1],
+                    "label": row[2],
+                    "kind": row[3],
+                    "kind_label": row[4],
+                    "namespace": row[5],
+                    "taxon": row[6],
+                    "has_registry_id": bool(row[7]),
+                    "claim_count": row[8],
+                    "paper_count": row[9],
+                }
+
+            # 7. Recompute touched links and update context_json on existing claims on touched links.
+            # Expand link set for touched groups so two_paper_edges is always exact per group.
+            group_link_keys: set[str] = set()
+            for src_id, tgt_id, family in sorted(touched_groups):
+                conn.execute(
+                    "DELETE FROM two_paper_edges WHERE source_id = ? AND target_id = ? AND predicate_family = ?",
+                    (src_id, tgt_id, family),
+                )
+                for r in conn.execute(
+                    "SELECT link_key FROM links WHERE source_id = ? AND target_id = ? AND predicate_family = ?",
+                    (src_id, tgt_id, family),
+                ).fetchall():
+                    group_link_keys.add(str(r[0]))
+            recompute_link_keys = sorted(touched_link_keys | group_link_keys)
+
+            # Collect any extra node labels referenced by recomputed links.
+            extra_node_ids: set[str] = set()
+            for lk in recompute_link_keys:
+                for r in conn.execute(
+                    "SELECT DISTINCT subject_id, object_id FROM claims WHERE link_key = ?",
+                    (lk,),
+                ).fetchall():
+                    for nid in (str(r[0]), str(r[1])):
+                        if nid not in remaining_node_rows:
+                            extra_node_ids.add(nid)
+            for chunk in _chunks(sorted(extra_node_ids)):
+                ph = ",".join("?" for _ in chunk)
+                for r in conn.execute(f"SELECT * FROM nodes WHERE node_id IN ({ph})", list(chunk)).fetchall():
+                    remaining_node_rows[str(r["node_id"])] = dict(r)
+
+            tpe_rows_to_insert: list[tuple[Any, ...]] = []
+            deleted_link_keys: set[str] = set()
+            for lk in recompute_link_keys:
+                c_rows = conn.execute(
+                    "SELECT c.*, p.retracted AS paper_retracted, p.year AS paper_year "
+                    "FROM claims c JOIN papers p ON p.paper_id = c.paper_id "
+                    "WHERE c.link_key = ? ORDER BY c.claim_id ASC",
+                    (lk,),
+                ).fetchall()
+                if not c_rows:
+                    conn.execute("DELETE FROM links WHERE link_key = ?", (lk,))
+                    conn.execute("DELETE FROM two_paper_edges WHERE edge_key = ?", (lk,))
+                    deleted_link_keys.add(lk)
+                    continue
+
+                family, _, signature, _, _ = json.loads(lk)
+                sig_obj = json.loads(signature)
+                directed = family not in association
+                src_id = str(c_rows[0]["subject_id"])
+                tgt_id = str(c_rows[0]["object_id"])
+
+                strains: set[str] = set(new_strains_by_link.get(lk, set()))
+                for cr in c_rows:
+                    if str(cr["paper_id"]) not in upsert_pids:
+                        strains.update(_extract_strains_from_context_json(cr["context_json"]))
+                ctx_out = _ctx_out_from_sig(sig_obj, strains)
+                ctx_json = json.dumps(ctx_out, ensure_ascii=False, sort_keys=True)
+                taxon, diseases_ctx, tissues_ctx, cells_ctx, _ = _parse_context_fields(ctx_out)
+                conn.execute(
+                    "UPDATE claims SET taxon = ?, disease_context = ?, tissue_context = ?, "
+                    "cell_type_context = ?, context_json = ? WHERE link_key = ?",
+                    (taxon, diseases_ctx, tissues_ctx, cells_ctx, ctx_json, lk),
+                )
+
+                claims_eval: list[dict[str, Any]] = []
+                years_map: dict[str, int | None] = {}
+                for cr in c_rows:
+                    cid = str(cr["claim_id"])
+                    pid = str(cr["paper_id"])
+                    years_map[pid] = int(cr["paper_year"]) if cr["paper_year"] is not None else None
+                    if cid in new_claim_dataset_meta:
+                        ds_list, named_ds, entry_ds = new_claim_dataset_meta[cid]
+                    else:
+                        ds_list = json.loads(cr["dataset_ids_json"]) if cr["dataset_ids_json"] is not None else None
+                        named_ds = list(ds_list) if ds_list is not None else []
+                        entry_ds = []
+                    claims_eval.append(
+                        {
+                            "claim_id": cid,
+                            "paper_id": pid,
+                            "claim_type": str(cr["claim_type"]),
+                            "direction": str(cr["direction"]),
+                            "verification_status": str(cr["verification_status"]),
+                            "paper_retracted": bool(cr["paper_retracted"]),
+                            "dataset_ids": ds_list,
+                            "named_dataset_ids": named_ds,
+                            "entry_dataset_ids": entry_ds,
+                        }
+                    )
+
+                finding_claims = [c for c in claims_eval if c["claim_type"] != "open_question"]
+                finding_pids = sorted({c["paper_id"] for c in finding_claims})
+                is_conceptual = (
+                    remaining_node_rows[src_id]["kind"] == "concept"
+                    or remaining_node_rows[tgt_id]["kind"] == "concept"
+                )
+                promotable_findings = [
+                    c for c in finding_claims if not c["paper_retracted"] and c["verification_status"] != "disputed"
+                ]
+                ind_eval = evaluate_group_independence(promotable_findings)
+                best_rule = ind_eval["best_agreeing_rule"]
+                if is_conceptual:
+                    promotable_results = [
+                        c for c in promotable_findings if c["claim_type"] in ("quantitative_result", "qualitative_result")
+                    ]
+                    tp_ind_eval = evaluate_group_independence(promotable_results)
+                    tp_findings = promotable_results
+                    edge_rule = tp_ind_eval["best_agreeing_rule"]
+                else:
+                    tp_ind_eval = ind_eval
+                    tp_findings = promotable_findings
+                    edge_rule = best_rule
+
+                has_named_dataset = ind_eval["any_named_dataset"] or any(
+                    c["named_dataset_ids"] for c in finding_claims
+                )
+                rule = (
+                    best_rule
+                    if best_rule is not None
+                    else ("different_datasets" if has_named_dataset else "different_paper_ids")
+                )
+                directions = sorted({c["direction"] for c in (finding_claims or claims_eval)})
+                directions_agree = len(directions) == 1
+                consensus = directions[0] if directions_agree else "disagree"
+                status = "edge" if edge_rule is not None else "claim"
+                pred_family_label = plain(_FAMILY_LABELS, family, "predicate family")
+
+                l_row = (
+                    lk,
+                    src_id,
+                    tgt_id,
+                    1 if directed else 0,
+                    family,
+                    pred_family_label,
+                    status,
+                    consensus,
+                    1 if directions_agree else 0,
+                    json.dumps(directions, ensure_ascii=False),
+                    rule,
+                    len(finding_claims),
+                    len(finding_pids),
+                    json.dumps(finding_pids, ensure_ascii=False),
+                    ctx_json,
+                )
+                self._leak_checker.check_row(l_row, f"links[{lk}]")
+
+                existing_link = conn.execute("SELECT link_id FROM links WHERE link_key = ?", (lk,)).fetchone()
+                if existing_link is not None:
+                    conn.execute(
+                        "UPDATE links SET source_id=?, target_id=?, directed=?, predicate_family=?, "
+                        "predicate_family_label=?, status=?, direction_consensus=?, directions_agree=?, "
+                        "directions_json=?, independence_rule=?, claim_count=?, paper_count=?, "
+                        "supporting_papers=?, context_json=? WHERE link_key=?",
+                        (*l_row[1:], lk),
+                    )
+                else:
+                    conn.execute(
+                        "INSERT INTO links (link_key, source_id, target_id, directed, predicate_family, "
+                        "predicate_family_label, status, direction_consensus, directions_agree, "
+                        "directions_json, independence_rule, claim_count, paper_count, "
+                        "supporting_papers, context_json) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                        l_row,
+                    )
+
+                if len(tp_findings) >= 2 and tp_ind_eval["has_independent_pair"]:
+                    tpe = build_two_paper_edge_record(
+                        key=lk,
+                        source=src_id,
+                        target=tgt_id,
+                        nodes_by_id=remaining_node_rows,
+                        family=family,
+                        directed=directed,
+                        signature_obj=sig_obj,
+                        finding_claims=tp_findings,
+                        ind_eval=tp_ind_eval,
+                        years=years_map,
+                        predicate_family_labels=_FAMILY_LABELS,
+                    )
+                    recomp = tpe.get("recomputed_support") or {}
+                    t_row = (
+                        str(tpe["key"]),
+                        str(tpe["edge_kind"]),
+                        str(tpe["source"]),
+                        str(tpe["target"]),
+                        str(tpe["source_label"]),
+                        str(tpe["target_label"]),
+                        int(bool(tpe["directed"])),
+                        str(tpe["predicate_family"]),
+                        str(tpe["predicate_family_label"]),
+                        json.dumps(tpe["context"], sort_keys=True),
+                        int(tpe["n_claims"]),
+                        int(tpe["n_papers"]),
+                        int(tpe["n_independent_papers"]),
+                        json.dumps(tpe["paper_ids"]),
+                        json.dumps(tpe["papers"], sort_keys=True),
+                        json.dumps(tpe["directions"]),
+                        int(bool(tpe["directions_agree"])),
+                        str(tpe["direction_status"]),
+                        json.dumps(tpe["direction_counts"], sort_keys=True),
+                        str(tpe["independence_rule"]),
+                        json.dumps(tpe.get("shared_authors") or ()),
+                        int(bool(recomp.get("supported", False))),
+                        str(recomp.get("status", "none")),
+                        json.dumps(recomp, sort_keys=True),
+                    )
+                    self._leak_checker.check_row(t_row, f"two_paper_edges[{tpe['key']}]")
+                    tpe_rows_to_insert.append(t_row)
+
+            # Re-insert recomputed two_paper_edges (also remove any stale edge_key from touched links).
+            for chunk in _chunks(recompute_link_keys):
+                ph = ",".join("?" for _ in chunk)
+                conn.execute(f"DELETE FROM two_paper_edges WHERE edge_key IN ({ph})", list(chunk))
+            _insert_batches(
+                conn,
+                "INSERT INTO two_paper_edges VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                sorted(tpe_rows_to_insert, key=lambda r: r[0]),
+            )
+
+            # 8. Update meta row counts from indexed SQLite counts.
+            paper_count = int(conn.execute("SELECT COUNT(*) FROM papers").fetchone()[0])
+            claim_count = int(conn.execute("SELECT COUNT(*) FROM claims").fetchone()[0])
+            node_count = int(conn.execute("SELECT COUNT(*) FROM nodes").fetchone()[0])
+            link_count = int(conn.execute("SELECT COUNT(*) FROM links").fetchone()[0])
+            edge_count = int(conn.execute("SELECT COUNT(*) FROM links WHERE status = 'edge'").fetchone()[0])
+            single_claim_count = link_count - edge_count
+            mp_count = int(conn.execute("SELECT COUNT(*) FROM method_performance_claims").fetchone()[0])
+            ot_count = int(conn.execute("SELECT COUNT(*) FROM open_targets_derived").fetchone()[0])
+
+            meta_row = (
+                MAP_SQLITE_SCHEMA_VERSION,
+                stamp,
+                commit,
+                paper_count,
+                claim_count,
+                node_count,
+                link_count,
+                edge_count,
+                single_claim_count,
+                mp_count,
+                ot_count,
+                DATA_LICENSE_NOTE,
+            )
+            _assert_no_private_strings(meta_row, "meta", self._forbidden_tokens, leak_matcher=self._leak_matcher)
+            conn.execute("DELETE FROM meta")
+            conn.execute("INSERT INTO meta VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", meta_row)
+            _set_incremental_meta(conn, {"last_commit": commit, "last_built_at": stamp})
+            conn.commit()
+        finally:
+            conn.close()
+
+        # 9. Incrementally update FTS5 index (unless suppressed during bootstrap).
+        fts_mode = "skipped"
+        if not self._suppress_fts:
+            fts_mode = self._update_fts_incremental(
+                touched_node_ids=touched_node_ids,
+                deleted_node_ids=deleted_node_ids,
+                changed_node_label_ids=changed_node_label_ids,
+                touched_link_keys=set(recompute_link_keys),
+                deleted_link_keys=deleted_link_keys,
+                build_commit=commit,
+                built_at=stamp,
+                node_count=node_count,
+                link_count=link_count,
+            )
+
+        return {
+            "build_commit": commit,
+            "built_at": stamp,
+            "upserted_papers": sorted(upsert_pids),
+            "deleted_papers": sorted(delete_pids),
+            "touched_nodes": len(touched_node_ids),
+            "deleted_nodes": len(deleted_node_ids),
+            "touched_links": len(recompute_link_keys),
+            "deleted_links": len(deleted_link_keys),
+            "paper_count": paper_count,
+            "claim_count": claim_count,
+            "node_count": node_count,
+            "link_count": link_count,
+            "edge_count": edge_count,
+            "single_claim_link_count": single_claim_count,
+            "method_performance_claim_count": mp_count,
+            "open_targets_row_count": ot_count,
+            "fts_mode": fts_mode,
+        }
+
+    def _update_fts_incremental(
+        self,
+        *,
+        touched_node_ids: set[str],
+        deleted_node_ids: set[str],
+        changed_node_label_ids: set[str],
+        touched_link_keys: set[str],
+        deleted_link_keys: set[str],
+        build_commit: str,
+        built_at: str,
+        node_count: int,
+        link_count: int,
+    ) -> str:
+        """Incrementally update `a4b_map_fts.sqlite`; rebuild only if absent, invalid, or unkeyed."""
+        _ensure_not_symlink(self.fts_db_path, "fts_db_path")
+        needs_rebuild = False
+        if not self.fts_db_path.is_file():
+            needs_rebuild = True
+        else:
+            try:
+                validate_fts_db(self.fts_db_path)
+            except Exception:
+                needs_rebuild = True
+            if not needs_rebuild:
+                check_conn = sqlite3.connect(f"{self.fts_db_path.resolve(strict=True).as_uri()}?mode=ro", uri=True)
+                try:
+                    if not _table_exists(check_conn, "_fts_doc_keys"):
+                        needs_rebuild = True
+                    else:
+                        n_keys = int(check_conn.execute("SELECT COUNT(*) FROM _fts_doc_keys").fetchone()[0])
+                        n_docs = int(check_conn.execute("SELECT COUNT(*) FROM search_docs").fetchone()[0])
+                        if n_keys != n_docs:
+                            needs_rebuild = True
+                finally:
+                    check_conn.close()
+
+        if needs_rebuild:
+            _build_fts_with_keys(
+                self.map_db_path,
+                self.fts_db_path,
+                concepts_dir=self._concepts_dir(),
+            )
+            return "rebuilt"
+
+        concept_meta_by_id = self._load_concept_meta()
+        map_conn = sqlite3.connect(f"{self.map_db_path.resolve(strict=True).as_uri()}?mode=ro", uri=True)
+        map_conn.row_factory = sqlite3.Row
+        try:
+            refresh_links = set(touched_link_keys)
+            if changed_node_label_ids:
+                for chunk in _chunks(sorted(changed_node_label_ids)):
+                    ph = ",".join("?" for _ in chunk)
+                    for r in map_conn.execute(
+                        f"SELECT link_key FROM links WHERE source_id IN ({ph}) OR target_id IN ({ph})",
+                        [*chunk, *chunk],
+                    ).fetchall():
+                        refresh_links.add(str(r[0]))
+
+            # Load node rows for touched nodes.
+            live_nodes: dict[str, sqlite3.Row] = {}
+            for chunk in _chunks(sorted(touched_node_ids - deleted_node_ids)):
+                ph = ",".join("?" for _ in chunk)
+                for r in map_conn.execute(f"SELECT * FROM nodes WHERE node_id IN ({ph})", list(chunk)).fetchall():
+                    live_nodes[str(r["node_id"])] = r
+
+            # Load link rows to refresh.
+            live_links: dict[str, sqlite3.Row] = {}
+            for chunk in _chunks(sorted(refresh_links - deleted_link_keys)):
+                ph = ",".join("?" for _ in chunk)
+                for r in map_conn.execute(f"SELECT * FROM links WHERE link_key IN ({ph})", list(chunk)).fetchall():
+                    live_links[str(r["link_key"])] = r
+
+            # Also ensure endpoint nodes and context-label lookup for live_links are available.
+            needed_node_ids: set[str] = set()
+            ctx_ids: set[str] = set()
+            for lk_row in live_links.values():
+                needed_node_ids.add(str(lk_row["source_id"]))
+                needed_node_ids.add(str(lk_row["target_id"]))
+                if lk_row["context_json"]:
+                    ctx_obj = json.loads(lk_row["context_json"])
+                    if isinstance(ctx_obj, dict):
+                        for key in ("disease", "anatomy", "cell_type"):
+                            for val in _ctx_list(ctx_obj, key):
+                                ctx_ids.add(val)
+
+            endpoint_nodes: dict[str, sqlite3.Row] = dict(live_nodes)
+            missing_endpoints = sorted(needed_node_ids - set(endpoint_nodes))
+            for chunk in _chunks(missing_endpoints):
+                ph = ",".join("?" for _ in chunk)
+                for r in map_conn.execute(f"SELECT * FROM nodes WHERE node_id IN ({ph})", list(chunk)).fetchall():
+                    endpoint_nodes[str(r["node_id"])] = r
+
+            labels_by_id: dict[str, str] = {}
+            for nid, nd in endpoint_nodes.items():
+                lbl = str(nd["label"] or "")
+                labels_by_id[nid] = lbl
+                if nd["registry_id"]:
+                    labels_by_id[str(nd["registry_id"])] = lbl
+            missing_ctx_ids = sorted(cid for cid in ctx_ids if cid not in labels_by_id)
+            for chunk in _chunks(missing_ctx_ids):
+                ph = ",".join("?" for _ in chunk)
+                for r in map_conn.execute(
+                    f"SELECT node_id, registry_id, label FROM nodes "
+                    f"WHERE node_id IN ({ph}) OR registry_id IN ({ph})",
+                    [*chunk, *chunk],
+                ).fetchall():
+                    lbl = str(r["label"] or "")
+                    labels_by_id[str(r["node_id"])] = lbl
+                    if r["registry_id"]:
+                        labels_by_id[str(r["registry_id"])] = lbl
+
+            # Claims & paper years for live links.
+            claims_by_link: dict[str, list[sqlite3.Row]] = collections.defaultdict(list)
+            paper_ids_needed: set[str] = set()
+            for chunk in _chunks(sorted(live_links)):
+                ph = ",".join("?" for _ in chunk)
+                for cl in map_conn.execute(
+                    "SELECT claim_id, paper_id, link_key, predicate_label, direction, direction_label, "
+                    "significance_label, dataset_ids_json "
+                    f"FROM claims WHERE link_key IN ({ph}) ORDER BY claim_id ASC",
+                    list(chunk),
+                ).fetchall():
+                    claims_by_link[str(cl["link_key"])].append(cl)
+                    paper_ids_needed.add(str(cl["paper_id"]))
+            for lk_row in live_links.values():
+                for pid in json.loads(lk_row["supporting_papers"]):
+                    paper_ids_needed.add(str(pid))
+
+            paper_years: dict[str, int | None] = {}
+            for chunk in _chunks(sorted(paper_ids_needed)):
+                ph = ",".join("?" for _ in chunk)
+                for pr in map_conn.execute(
+                    f"SELECT paper_id, year FROM papers WHERE paper_id IN ({ph})", list(chunk)
+                ).fetchall():
+                    paper_years[str(pr["paper_id"])] = pr["year"]
+
+            # Variant counts per (source_id, predicate_family, target_id).
+            pair_keys = {
+                (str(lk_row["source_id"]), str(lk_row["predicate_family"]), str(lk_row["target_id"]))
+                for lk_row in live_links.values()
+            }
+            pair_counts: dict[tuple[str, str, str], int] = {}
+            for src_id, fam, tgt_id in pair_keys:
+                cnt = int(
+                    map_conn.execute(
+                        "SELECT COUNT(*) FROM links WHERE source_id = ? AND predicate_family = ? AND target_id = ?",
+                        (src_id, fam, tgt_id),
+                    ).fetchone()[0]
+                )
+                pair_counts[(src_id, fam, tgt_id)] = cnt
+        finally:
+            map_conn.close()
+
+        fts_conn = sqlite3.connect(self.fts_db_path)
+        try:
+            _ensure_fts_key_table(fts_conn)
+
+            # Reuse doc_id for updated items and remove deleted items.
+            existing_node_doc_ids: dict[str, int] = {}
+            for chunk in _chunks(sorted(touched_node_ids)):
+                ph = ",".join("?" for _ in chunk)
+                for item_key, doc_id in fts_conn.execute(
+                    f"SELECT item_key, doc_id FROM _fts_doc_keys WHERE item_type = 'node' AND item_key IN ({ph})",
+                    list(chunk),
+                ).fetchall():
+                    existing_node_doc_ids[str(item_key)] = int(doc_id)
+
+            existing_link_doc_ids: dict[str, int] = {}
+            for chunk in _chunks(sorted(refresh_links | deleted_link_keys)):
+                ph = ",".join("?" for _ in chunk)
+                for item_key, doc_id in fts_conn.execute(
+                    f"SELECT item_key, doc_id FROM _fts_doc_keys WHERE item_type = 'link' AND item_key IN ({ph})",
+                    list(chunk),
+                ).fetchall():
+                    existing_link_doc_ids[str(item_key)] = int(doc_id)
+
+            doc_ids_to_delete = list(existing_node_doc_ids.values()) + list(existing_link_doc_ids.values())
+            for chunk in _chunks(doc_ids_to_delete):
+                ph = ",".join("?" for _ in chunk)
+                fts_conn.execute(f"DELETE FROM search_fts WHERE rowid IN ({ph})", list(chunk))
+                fts_conn.execute(f"DELETE FROM search_docs WHERE doc_id IN ({ph})", list(chunk))
+                fts_conn.execute(f"DELETE FROM _fts_doc_keys WHERE doc_id IN ({ph})", list(chunk))
+
+            next_doc_id = int(fts_conn.execute("SELECT COALESCE(MAX(doc_id), 0) FROM search_docs").fetchone()[0]) + 1
+
+            new_doc_rows: list[tuple[int, str, str, int | None, str, str, int, str]] = []
+            new_fts_rows: list[tuple[int, str, str]] = []
+            new_key_rows: list[tuple[str, str, int]] = []
+
+            for nid in sorted(live_nodes):
+                doc_id = existing_node_doc_ids.get(nid)
+                if doc_id is None:
+                    doc_id = next_doc_id
+                    next_doc_id += 1
+                item_type, subtype, directed, node_kind, status, rank_score, payload_json, title_text, meta_text = (
+                    _node_fts_row(live_nodes[nid], concept_meta_by_id)
+                )
+                new_doc_rows.append((doc_id, item_type, subtype, directed, node_kind, status, rank_score, payload_json))
+                new_fts_rows.append((doc_id, title_text, meta_text))
+                new_key_rows.append(("node", nid, doc_id))
+
+            for lk in sorted(live_links):
+                lk_row = live_links[lk]
+                src_nd = endpoint_nodes[str(lk_row["source_id"])]
+                tgt_nd = endpoint_nodes[str(lk_row["target_id"])]
+                pk = (str(lk_row["source_id"]), str(lk_row["predicate_family"]), str(lk_row["target_id"]))
+                rec, title_text, meta_text = _build_link_payload(
+                    lk_row,
+                    src_nd,
+                    tgt_nd,
+                    claims_by_link.get(lk, []),
+                    paper_years,
+                    labels_by_id,
+                    has_variants=pair_counts[pk] > 1,
+                )
+                assert_no_quote_fields(rec)
+                is_edge = lk_row["status"] == "edge"
+                rank_score = (
+                    (1_000_000 if is_edge else 0)
+                    + int(lk_row["paper_count"]) * 1000
+                    + int(lk_row["claim_count"])
+                )
+                doc_id = existing_link_doc_ids.get(lk)
+                if doc_id is None:
+                    doc_id = next_doc_id
+                    next_doc_id += 1
+                new_doc_rows.append(
+                    (
+                        doc_id,
+                        "link",
+                        str(lk_row["status"]),
+                        1 if lk_row["directed"] else 0,
+                        "",
+                        str(lk_row["status"]),
+                        rank_score,
+                        json.dumps(rec, ensure_ascii=False, separators=(",", ":")),
+                    )
+                )
+                new_fts_rows.append((doc_id, title_text, meta_text))
+                new_key_rows.append(("link", lk, doc_id))
+
+            _insert_batches(fts_conn, "INSERT INTO search_docs VALUES (?,?,?,?,?,?,?,?)", new_doc_rows)
+            _insert_batches(fts_conn, "INSERT INTO search_fts(rowid, title_text, meta_text) VALUES (?,?,?)", new_fts_rows)
+            _insert_batches(fts_conn, "INSERT INTO _fts_doc_keys(item_type, item_key, doc_id) VALUES (?,?,?)", new_key_rows)
+
+            fts_conn.execute("DELETE FROM fts_meta")
+            fts_conn.execute(
+                "INSERT INTO fts_meta VALUES (?,?,?,?,?)",
+                (API_VERSION, build_commit, built_at, node_count, link_count),
+            )
+            fts_conn.commit()
+        finally:
+            fts_conn.close()
+
+        return "incremental"
+
+    def snapshot_for_release(self, dst_map_dir: Path | str) -> dict[str, Any]:
+        """Write WAL-clean release snapshots (`a4b_map.sqlite`, `.sha256`, `a4b_map_fts.sqlite`) atomically."""
+        dst_dir = Path(dst_map_dir)
+        _ensure_not_symlink(dst_dir, "dst_map_dir")
+        dst_dir.mkdir(parents=True, exist_ok=True)
+
+        dst_map_db = dst_dir / MAP_SQLITE_FILENAME
+        dst_sha_path = dst_dir / MAP_SQLITE_SHA256_FILENAME
+        dst_fts_db = dst_dir / FTS_DB_FILENAME
+
+        _sqlite_backup_file(self.map_db_path, dst_map_db, set_delete_journal=True)
+        sha256_hex = sha256_file(dst_map_db)
+        size_bytes = dst_map_db.stat().st_size
+
+        fd, tmp_sha_str = tempfile.mkstemp(dir=dst_dir, prefix=f".{MAP_SQLITE_SHA256_FILENAME}.")
+        os.close(fd)
+        tmp_sha = Path(tmp_sha_str)
+        try:
+            tmp_sha.write_text(f"{sha256_hex}  {MAP_SQLITE_FILENAME}\n", encoding="utf-8")
+            os.chmod(tmp_sha, 0o644)
+            os.replace(tmp_sha, dst_sha_path)
+        finally:
+            if tmp_sha.exists():
+                tmp_sha.unlink()
+
+        _sqlite_backup_file(self.fts_db_path, dst_fts_db, set_delete_journal=True)
+
+        health = read_health_payload(dst_map_db)
+        fts_info = validate_fts_db(dst_fts_db, expected_commit=health["build_commit"])
+
+        return {
+            "dst_map_dir": str(dst_dir),
+            "map_db_path": str(dst_map_db),
+            "sha256_path": str(dst_sha_path),
+            "fts_db_path": str(dst_fts_db),
+            "sha256": sha256_hex,
+            "size_bytes": size_bytes,
+            "health": health,
+            "fts": fts_info,
+        }

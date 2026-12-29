@@ -468,14 +468,121 @@
     });
   }
 
+  function normalizeApiPaper(apiData, fallbackId) {
+    if (!apiData || typeof apiData !== 'object') return null;
+    var pid = String(apiData.paper_id || apiData.pmcid || fallbackId || '').trim();
+    if (!pid) return null;
+    var nodes = (apiData.nodes && typeof apiData.nodes === 'object') ? apiData.nodes : {};
+    var rawClaims = Array.isArray(apiData.claims) ? apiData.claims : [];
+    var claims = [];
+    for (var i = 0; i < rawClaims.length; i++) {
+      var cl = rawClaims[i];
+      if (!cl || typeof cl !== 'object') continue;
+      var subjId = String(cl.subject_id || '');
+      var objId = String(cl.object_id || '');
+      var subjNode = Object.prototype.hasOwnProperty.call(nodes, subjId) ? nodes[subjId] : null;
+      var objNode = Object.prototype.hasOwnProperty.call(nodes, objId) ? nodes[objId] : null;
+      var subjLabel = (subjNode && subjNode.label) ? String(subjNode.label) : subjId;
+      var objLabel = (objNode && objNode.label) ? String(objNode.label) : objId;
+      var predLabel = cl.predicate_label ? String(cl.predicate_label) : String(cl.predicate || 'relates_to').replace(/_/g, ' ');
+      var locParts = [];
+      if (cl.locator_section) locParts.push(String(cl.locator_section));
+      if (cl.locator_figure_or_table) locParts.push(String(cl.locator_figure_or_table));
+      var ctxParts = [];
+      if (cl.disease_context) ctxParts.push(String(cl.disease_context));
+      if (cl.tissue_context) ctxParts.push(String(cl.tissue_context));
+      if (cl.cell_type_context) ctxParts.push(String(cl.cell_type_context));
+      if (cl.taxon) ctxParts.push(String(cl.taxon));
+      claims.push({
+        id: cl.claim_id ? String(cl.claim_id) : '',
+        sentence: [subjLabel, predLabel, objLabel].filter(Boolean).join(' '),
+        direction: cl.direction ? String(cl.direction) : 'not_stated',
+        significance: cl.significance ? String(cl.significance) : 'not_reported',
+        claim_type: cl.claim_type ? String(cl.claim_type) : '',
+        author_certainty: '',
+        verification_status: cl.verification_status ? String(cl.verification_status) : 'unverified',
+        qualifiers: '',
+        context: ctxParts.join(' \u00b7 '),
+        locator: locParts.join(' \u00b7 '),
+        stats: ''
+      });
+    }
+    var pmcidVal = (apiData.pmcid && PMCID_RE.test(String(apiData.pmcid)))
+      ? String(apiData.pmcid)
+      : (PMCID_RE.test(pid) ? pid : '');
+    return {
+      paper_id: pid,
+      title: apiData.title ? String(apiData.title) : pid,
+      authors: '',
+      year: (apiData.year !== null && apiData.year !== undefined) ? apiData.year : null,
+      journal: apiData.journal ? String(apiData.journal) : '',
+      doi: apiData.doi ? String(apiData.doi) : '',
+      access_status: apiData.access_status ? String(apiData.access_status) : '',
+      license: apiData.license ? String(apiData.license) : '',
+      retracted: apiData.retracted === true,
+      entry_rel: '',
+      github_url: '',
+      epmc_url: pmcidVal ? ('https://europepmc.org/article/PMC/' + encodeURIComponent(pmcidVal)) : '',
+      contributor: apiData.contributor_handle ? String(apiData.contributor_handle) : '',
+      agent: '',
+      model: '',
+      depth: '',
+      reviews: null,
+      claims: claims
+    };
+  }
+
+  function loadPaperFromApi(apiBase, paperId, shardStatus, root, opts) {
+    if (!apiBase || (window.location && window.location.protocol === 'file:')) {
+      if (shardStatus === 404) {
+        renderNotice(root, 'Paper not found.', 'No entry for ' + paperId + ' was found in this site build.', opts.papersHref);
+      } else {
+        renderNotice(root, 'Unable to load paper record.', 'Could not load shard data for ' + paperId + '.', opts.papersHref);
+      }
+      return;
+    }
+    var apiUrl = apiBase.replace(/\/+$/, '') + '/' + encodeURIComponent(paperId);
+    fetch(apiUrl, { headers: { 'Accept': 'application/json' } })
+      .then(function (apiRes) {
+        if (apiRes.status === 404) {
+          return { missing: true, rec: null };
+        }
+        if (!apiRes.ok) throw new Error('HTTP ' + apiRes.status);
+        return apiRes.json().then(function (apiData) {
+          var norm = normalizeApiPaper(apiData, paperId);
+          return { missing: !norm, rec: norm };
+        });
+      })
+      .then(function (out) {
+        if (out && out.rec) {
+          renderPaper(root, out.rec, opts);
+          return;
+        }
+        renderNotice(root, 'Paper not found.', 'No entry for ' + paperId + ' was found in this site build.', opts.papersHref);
+      })
+      .catch(function () {
+        if (shardStatus === 404) {
+          renderNotice(root, 'Paper not found.', 'No entry for ' + paperId + ' was found in this site build.', opts.papersHref);
+        } else {
+          renderNotice(root, 'Unable to load paper record.', 'Could not load shard data for ' + paperId + '.', opts.papersHref);
+        }
+      });
+  }
+
   function init() {
     var root = document.querySelector('[data-paper-viewer]');
     if (!root) return;
 
     var shardsBase = root.getAttribute('data-shards-base') || '../papers/shards/';
+    var apiBase = root.getAttribute('data-api-base') || '/api/paper';
     var mapHref = root.getAttribute('data-map-href') || '../map/index.html';
     var papersHref = root.getAttribute('data-papers-href') || '../papers/index.html';
     var siteUrl = root.getAttribute('data-site-url') || 'https://agents4bio.com';
+    var opts = {
+      mapHref: mapHref,
+      papersHref: papersHref,
+      siteUrl: siteUrl
+    };
 
     var paperId = extractPaperId();
     if (!paperId) {
@@ -489,8 +596,10 @@
     }
 
     var shardUrl = shardsBase.replace(/\/+$/, '') + '/' + paperShardKey(paperId) + '.json';
+    var shardStatus = 0;
     fetch(shardUrl)
       .then(function (res) {
+        shardStatus = res.status;
         if (res.status === 404) {
           return null;
         }
@@ -499,17 +608,13 @@
       })
       .then(function (data) {
         if (!data || !data.papers || !Object.prototype.hasOwnProperty.call(data.papers, paperId)) {
-          renderNotice(root, 'Paper not found.', 'No entry for ' + paperId + ' was found in this site build.', papersHref);
+          loadPaperFromApi(apiBase, paperId, shardStatus || 404, root, opts);
           return;
         }
-        renderPaper(root, data.papers[paperId], {
-          mapHref: mapHref,
-          papersHref: papersHref,
-          siteUrl: siteUrl
-        });
+        renderPaper(root, data.papers[paperId], opts);
       })
       .catch(function () {
-        renderNotice(root, 'Unable to load paper record.', 'Could not load shard data for ' + paperId + '.', papersHref);
+        loadPaperFromApi(apiBase, paperId, shardStatus, root, opts);
       });
   }
 

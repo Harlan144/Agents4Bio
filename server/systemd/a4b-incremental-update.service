@@ -14,7 +14,7 @@ ProtectHome=read-only
 ReadWritePaths=%h/a4b-site
 InaccessiblePaths=-%h/.config/a4b/submit-flush.env -%h/a4b-submit/repo -%h/.git-credentials -%h/.netrc -%h/.ssh
 RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
-TimeoutStartSec=300
+TimeoutStartSec=600
 TimeoutStopSec=60
 MemoryMax=4G
 TasksMax=128
@@ -23,7 +23,8 @@ Environment=A4B_BUILD_REPO_ROOT=%h/a4b-repo
 Environment=A4B_DEPLOY_ROOT=%h/a4b-site
 Environment=A4B_STATE_DIR=%h/a4b-site/incremental_state
 Environment=A4B_BUILD_PYTHON=%h/a4b-build-venv/bin/python
+Environment=A4B_REGISTRY_INDEX=/var/lib/a4b-submit/registry_v1.sqlite
 Environment=A4B_SITE_URL=https://agents4bio.com
 Environment=A4B_GITHUB_REPO=Harlan144/Agents4Bio
 EnvironmentFile=-%h/.config/a4b/incremental-update.env
-ExecStart="${A4B_BUILD_PYTHON}" -P "${A4B_INCREMENTAL_SCRIPT}" --repo-root "${A4B_BUILD_REPO_ROOT}" --deploy-root "${A4B_DEPLOY_ROOT}" --state-dir "${A4B_STATE_DIR}" --python "${A4B_BUILD_PYTHON}" --site-url "${A4B_SITE_URL}" --github-repo "${A4B_GITHUB_REPO}"
+ExecStart="${A4B_BUILD_PYTHON}" -P "${A4B_INCREMENTAL_SCRIPT}" --repo-root "${A4B_BUILD_REPO_ROOT}" --deploy-root "${A4B_DEPLOY_ROOT}" --state-dir "${A4B_STATE_DIR}" --python "${A4B_BUILD_PYTHON}" --registry-index "${A4B_REGISTRY_INDEX}" --site-url "${A4B_SITE_URL}" --github-repo "${A4B_GITHUB_REPO}"

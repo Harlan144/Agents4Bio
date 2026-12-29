@@ -10,11 +10,14 @@ one updater flips `<deploy-root>/current`.
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import errno
 import fcntl
 import hashlib
+import http.client
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -22,12 +25,13 @@ import re
 import shlex
 import shutil
 import signal
+import socket
 import subprocess
 import sys
 import tempfile
 import threading
 import time
-from typing import Any
+from typing import Any, Iterator
 
 LOCK_FILENAME = ".deploy.lock"
 DEFAULT_STATE_DIRNAME = "incremental_state"
@@ -36,9 +40,13 @@ MAP_DB_FILENAME = "incremental_map.sqlite"
 REVIEWS_DB_FILENAME = "incremental_reviews.sqlite"
 LAYOUT_DB_FILENAME = "map_layout.sqlite"
 TILES_DIRNAME = "tiles"
+SERVE_MAP_DB_FILENAME = "a4b_map.sqlite"
+SERVE_MAP_SHA256_FILENAME = "a4b_map.sqlite.sha256"
+SERVE_FTS_DB_FILENAME = "a4b_map_fts.sqlite"
 
 DEFAULT_KEEP_RELEASES = 3
 DEFAULT_STEP_TIMEOUT = 120
+DEFAULT_SMOKE_TIMEOUT = 30
 DEFAULT_RESTART_CMD = ("systemctl", "--user", "restart", "a4b-server.service")
 DEFAULT_SITE_URL = "https://agents4bio.com"
 DEFAULT_GITHUB_REPO = "Harlan144/Agents4Bio"
@@ -55,6 +63,7 @@ _MAX_REVIEW_BYTES = 256 * 1024
 _MAX_VERIF_BYTES = 1 * 1024 * 1024
 
 _COMMIT_40_RE = re.compile(r"^[0-9a-f]{40}$")
+_COMMIT_PREFIX_RE = re.compile(r"^[0-9a-f]{7,40}$")
 _HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
 _SLUG_BAD_RE = re.compile(r"[^a-z0-9._-]+")
 _ALLOWED_TOP_DIRS = frozenset({"papers", "reviews", "trusted_verifications"})
@@ -69,6 +78,19 @@ _REQUIRED_MAP_TABLES = frozenset(
         "nodes",
         "bundle_keys",
         "cross_paper_edges",
+    }
+)
+_REQUIRED_SERVE_TABLES = frozenset(
+    {
+        "meta",
+        "papers",
+        "nodes",
+        "links",
+        "claims",
+        "claim_diseases",
+        "method_performance_claims",
+        "open_targets_derived",
+        "two_paper_edges",
     }
 )
 _REQUIRED_REVIEWS_TABLES = frozenset(
@@ -299,6 +321,622 @@ def _git_head_commit(repo_root: Path, *, timeout: int) -> str:
     if not _COMMIT_40_RE.fullmatch(sha):
         raise IncrementalUpdateError(f"git rev-parse HEAD returned invalid SHA: {sha!r}")
     return sha
+
+
+def _git_resolve_commit(repo_root: Path, rev: str, *, timeout: int) -> str:
+    clean = rev.strip().lower()
+    if not _COMMIT_PREFIX_RE.fullmatch(clean):
+        raise IncrementalUpdateError(f"invalid commit reference: {rev!r}")
+    proc = _run_git(repo_root, ["rev-parse", "--verify", f"{clean}^{{commit}}"], timeout=timeout)
+    if proc.returncode != 0:
+        err = proc.stderr.strip() or proc.stdout.strip() or f"rc={proc.returncode}"
+        raise IncrementalUpdateError(f"git rev-parse --verify {clean} failed: {err[:400]}")
+    sha = proc.stdout.strip().lower()
+    if not _COMMIT_40_RE.fullmatch(sha):
+        raise IncrementalUpdateError(f"git rev-parse returned invalid SHA: {sha!r}")
+    return sha
+
+
+def _script_repo_root() -> Path:
+    return Path(__file__).resolve().parents[1]
+
+
+def _validate_registry_index(raw: str | Path | None) -> Path | None:
+    if raw is None or not str(raw).strip():
+        return None
+    p = Path(str(raw).strip())
+    if p.is_symlink():
+        raise IncrementalUpdateError(f"refusing symlinked registry index: {p}")
+    if p.is_dir():
+        raise IncrementalUpdateError(f"registry index must be a file, not a directory: {p}")
+    return p
+
+
+def _validate_port(port: int, label: str) -> int:
+    if isinstance(port, bool) or not isinstance(port, int) or not (1 <= port <= 65535):
+        raise IncrementalUpdateError(f"invalid {label}: {port!r}")
+    return port
+
+
+def _pick_ephemeral_port() -> int:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.bind(("127.0.0.1", 0))
+        return int(sock.getsockname()[1])
+
+
+def _subprocess_env(
+    *,
+    code_repo_root: Path,
+    registry_index: Path | None,
+    include_pythonpath: bool = True,
+) -> dict[str, str]:
+    env = {
+        "PATH": os.environ.get("PATH", ""),
+        "HOME": os.environ.get("HOME", ""),
+        "LANG": os.environ.get("LANG", "C.UTF-8"),
+        "LC_ALL": os.environ.get("LC_ALL", "C.UTF-8"),
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONNOUSERSITE": "1",
+    }
+    if include_pythonpath:
+        env["PYTHONPATH"] = str(code_repo_root / "src")
+    if os.environ.get("TMPDIR"):
+        env["TMPDIR"] = os.environ["TMPDIR"]
+    if registry_index is not None:
+        env["A4B_REGISTRY_INDEX"] = str(registry_index)
+    tax_dir = os.environ.get("A4B_TAXONOMY_DIR", "").strip()
+    if tax_dir:
+        env["A4B_TAXONOMY_DIR"] = tax_dir
+    return env
+
+
+@contextmanager
+def _temp_env_var(name: str, value: str | None) -> Iterator[None]:
+    if value is None:
+        yield
+        return
+    prev = os.environ.get(name)
+    os.environ[name] = value
+    try:
+        yield
+    finally:
+        if prev is None:
+            os.environ.pop(name, None)
+        else:
+            os.environ[name] = prev
+
+
+def _resolve_serve_python(serve_python: str | Path | None, active_release: Path | None) -> Path | None:
+    if serve_python is not None and str(serve_python).strip():
+        cand = Path(str(serve_python).strip())
+        if not cand.is_file() or not os.access(cand, os.X_OK):
+            raise IncrementalUpdateError(f"serve python not found or not executable: {cand}")
+        return cand
+    if active_release is not None:
+        venv_py = active_release / "venv" / "bin" / "python"
+        if venv_py.is_file() and os.access(venv_py, os.X_OK):
+            return venv_py
+    return None
+
+
+def _resolve_reusable_venv(active_release: Path | None, serve_python: Path | None) -> Path | None:
+    if active_release is not None:
+        cur_venv = active_release / "venv"
+        if cur_venv.exists():
+            real_venv = cur_venv.resolve(strict=True)
+            venv_py = real_venv / "bin" / "python"
+            if real_venv.is_dir() and venv_py.is_file() and os.access(venv_py, os.X_OK):
+                return real_venv
+    if serve_python is not None and serve_python.parent.name == "bin":
+        cand_venv = serve_python.parent.parent
+        if (cand_venv / "pyvenv.cfg").is_file():
+            return cand_venv.resolve(strict=True)
+    return None
+
+
+def _link_venv(stage_dir: Path, real_venv: Path) -> Path:
+    dest = stage_dir / "venv"
+    if dest.exists() or dest.is_symlink():
+        raise IncrementalUpdateError(f"refusing to overwrite existing venv path: {dest}")
+    os.symlink(str(real_venv), dest)
+    return dest / "bin" / "python"
+
+
+def _link_or_copy_file(src: Path, dst: Path) -> None:
+    _refuse_symlink(src, src.name)
+    _refuse_symlink(dst, dst.name)
+    if not src.is_file():
+        raise IncrementalUpdateError(f"required file missing: {src}")
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    if dst.exists():
+        dst.unlink()
+    if src.stat().st_dev == dst.parent.stat().st_dev:
+        os.link(src, dst)
+    else:
+        shutil.copyfile(src, dst)
+        os.chmod(dst, 0o644)
+
+
+def _same_interpreter(a: Path, b: Path) -> bool:
+    try:
+        return a.resolve(strict=True) == b.resolve(strict=True)
+    except OSError:
+        return False
+
+
+def _python_can_import(py_bin: Path, module_name: str, *, env: dict[str, str], timeout: int) -> bool:
+    if _same_interpreter(py_bin, Path(sys.executable)):
+        return importlib.util.find_spec(module_name) is not None
+    code = "import importlib.util, sys; raise SystemExit(0 if importlib.util.find_spec(sys.argv[1]) else 1)"
+    try:
+        proc = subprocess.run(
+            [str(py_bin), "-P", "-c", code, module_name],
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=min(timeout, 30),
+            check=False,
+        )
+        return proc.returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def _run_python_json_step(
+    label: str,
+    py_bin: Path,
+    code: str,
+    payload: dict[str, Any],
+    *,
+    cwd: Path,
+    env: dict[str, str],
+    timeout: int,
+) -> dict[str, Any]:
+    cmd = [str(py_bin), "-P", "-c", code]
+    try:
+        proc = subprocess.run(
+            cmd,
+            input=json.dumps(payload),
+            cwd=str(cwd),
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            check=False,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise IncrementalUpdateError(f"step {label} timed out after {timeout}s") from exc
+    except OSError as exc:
+        raise IncrementalUpdateError(f"step {label} failed to launch: {exc}") from exc
+    if proc.returncode != 0:
+        detail = proc.stderr.strip() or proc.stdout.strip() or f"exit code {proc.returncode}"
+        if len(detail) > 1200:
+            detail = f"...{detail[-1200:]}"
+        raise IncrementalUpdateError(f"step {label} failed (rc={proc.returncode}): {detail}")
+    raw = proc.stdout.strip()
+    if not raw:
+        raise IncrementalUpdateError(f"step {label} produced empty output")
+    last_line = raw.splitlines()[-1]
+    parsed = _loads_strict_json(last_line, label)
+    if not isinstance(parsed, dict):
+        raise IncrementalUpdateError(f"step {label} returned non-object JSON")
+    return parsed
+
+
+def _probe_seed_source(sqlite3_mod: Any, active_release: Path | None) -> tuple[Path, Path | None, str] | None:
+    """Return `(src_map_db, src_fts_db_or_none, seed_commit)` if `current/map/a4b_map.sqlite` is valid."""
+    if active_release is None:
+        return None
+    src_map = active_release / "map" / SERVE_MAP_DB_FILENAME
+    if src_map.is_symlink() or not src_map.is_file() or src_map.stat().st_size <= 0:
+        return None
+    try:
+        conn = sqlite3_mod.connect(f"{src_map.resolve(strict=True).as_uri()}?mode=ro&immutable=1", uri=True)
+    except sqlite3_mod.Error:
+        return None
+    try:
+        tables = {str(r[0]) for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
+        if not _REQUIRED_SERVE_TABLES.issubset(tables):
+            return None
+        for tbl in tables:
+            esc = tbl.replace('"', '""')
+            cols = {str(r[1]).lower() for r in conn.execute(f'PRAGMA table_info("{esc}")').fetchall()}
+            if "quote" in cols:
+                return None
+        meta_rows = conn.execute("SELECT build_commit FROM meta").fetchall()
+        if len(meta_rows) != 1:
+            return None
+        meta_commit = str(meta_rows[0][0] or "").strip().lower()
+        inc_commit = ""
+        if "_incremental_meta" in tables:
+            for k, v in conn.execute("SELECT key, value FROM _incremental_meta WHERE key IN ('last_commit', 'seed_commit')"):
+                if str(k) == "last_commit" and str(v).strip():
+                    inc_commit = str(v).strip().lower()
+                    break
+                if str(k) == "seed_commit" and str(v).strip() and not inc_commit:
+                    inc_commit = str(v).strip().lower()
+    except sqlite3_mod.Error:
+        return None
+    finally:
+        conn.close()
+
+    seed_commit = ""
+    bundle_meta_path = active_release / "meta" / "bundle_meta.json"
+    if bundle_meta_path.is_file() and not bundle_meta_path.is_symlink():
+        try:
+            bmeta = _loads_strict_json(bundle_meta_path.read_text(encoding="utf-8"), str(bundle_meta_path))
+            if isinstance(bmeta, dict):
+                cand = str(bmeta.get("build_commit") or "").strip().lower()
+                if _COMMIT_PREFIX_RE.fullmatch(cand):
+                    seed_commit = cand
+        except IncrementalUpdateError:
+            pass
+    if not seed_commit:
+        for cand in (meta_commit, inc_commit):
+            if _COMMIT_PREFIX_RE.fullmatch(cand):
+                seed_commit = cand
+                break
+    if not seed_commit:
+        return None
+
+    src_fts = active_release / "map" / SERVE_FTS_DB_FILENAME
+    fts_opt = src_fts if (src_fts.is_file() and not src_fts.is_symlink() and src_fts.stat().st_size > 0) else None
+    return src_map, fts_opt, seed_commit
+
+
+def _smoke_check_server(
+    stage_dir: Path,
+    head_commit: str,
+    *,
+    venv_python: Path,
+    smoke_port: int,
+    timeout: int,
+    env: dict[str, str],
+) -> None:
+    cmd = [
+        str(venv_python),
+        "-P",
+        "-m",
+        "a4b.server",
+        "--bundle",
+        str(stage_dir),
+        "--host",
+        "127.0.0.1",
+        "--port",
+        str(smoke_port),
+        "--disable-api",
+    ]
+    with tempfile.TemporaryFile(mode="w+", encoding="utf-8") as stderr_fh:
+        proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=stderr_fh, env=env, text=True)
+        deadline = time.monotonic() + max(1.0, float(timeout))
+        last_err = "health endpoint did not respond"
+        try:
+            while True:
+                if proc.poll() is not None:
+                    stderr_fh.seek(0)
+                    stderr_txt = stderr_fh.read(4096).strip()
+                    raise IncrementalUpdateError(
+                        f"smoke server exited prematurely ({proc.returncode}): {stderr_txt[:400]}"
+                    )
+                conn: http.client.HTTPConnection | None = None
+                try:
+                    conn = http.client.HTTPConnection("127.0.0.1", smoke_port, timeout=2)
+                    conn.request("GET", "/health")
+                    resp = conn.getresponse()
+                    raw = resp.read(1 << 20)
+                    if resp.status == 200:
+                        doc = _loads_strict_json(raw.decode("utf-8"), "/health")
+                        reported = str(doc.get("build_commit") or "").strip().lower() if isinstance(doc, dict) else ""
+                        if (
+                            isinstance(doc, dict)
+                            and doc.get("status") == "ok"
+                            and _COMMIT_PREFIX_RE.fullmatch(reported)
+                            and head_commit.startswith(reported)
+                        ):
+                            return
+                        last_err = f"unexpected /health payload: {doc!r}"
+                    else:
+                        last_err = f"/health returned HTTP {resp.status}"
+                except (OSError, http.client.HTTPException, ValueError, IncrementalUpdateError) as exc:
+                    last_err = str(exc)
+                finally:
+                    if conn is not None:
+                        conn.close()
+                if time.monotonic() >= deadline:
+                    raise IncrementalUpdateError(f"smoke check failed on 127.0.0.1:{smoke_port}/health: {last_err}")
+                time.sleep(0.15)
+        finally:
+            if proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait(timeout=5)
+
+
+_SERVE_DB_SUBPROCESS_CODE = r"""
+import json, sys
+from pathlib import Path
+from a4b.incremental_serve_db import IncrementalServeDB
+from a4b.registry import Registry
+
+p = json.loads(sys.stdin.read())
+db = IncrementalServeDB(p["map_db"], p["fts_db"], repo_root=Path(p["data_repo_root"]))
+reg = None
+need_reg = p["op"] in ("bootstrap_streaming", "incremental") or (
+    p["op"] == "seed" and (p.get("apply_delta") or p.get("upsert_dirs") or p.get("delete_ids"))
+)
+if need_reg:
+    reg = Registry.load(Path(p["data_repo_root"]))
+
+verif_dir = Path(p["verifications_dir"]) if p.get("verifications_dir") else None
+papers_root = Path(p["papers_root"]) if p.get("papers_root") else None
+views_dir = Path(p["views_dir"]) if p.get("views_dir") else None
+
+if p["op"] == "seed":
+    src_fts = Path(p["src_fts_db"]) if p.get("src_fts_db") else None
+    out = {"seed": db.seed_from_existing(p["src_map_db"], seed_commit=p["seed_commit"], src_fts_db=src_fts)}
+    if p.get("apply_delta"):
+        out["delta"] = db.apply_paper_delta(
+            upsert_paper_dirs=[Path(d) for d in p["upsert_dirs"]],
+            delete_paper_ids=p["delete_ids"],
+            registry=reg,
+            build_commit=p["build_commit"],
+            built_at=p["built_at"],
+            verifications_dir=verif_dir,
+            _papers_root=papers_root,
+        )
+elif p["op"] == "bootstrap_streaming":
+    out = {
+        "bootstrap": db.bootstrap_streaming(
+            papers_root,
+            registry=reg,
+            build_commit=p["build_commit"],
+            built_at=p["built_at"],
+            views_dir=views_dir,
+            verifications_dir=verif_dir,
+        )
+    }
+elif p["op"] == "incremental":
+    out = {
+        "delta": db.apply_paper_delta(
+            upsert_paper_dirs=[Path(d) for d in p["upsert_dirs"]],
+            delete_paper_ids=p["delete_ids"],
+            registry=reg,
+            build_commit=p["build_commit"],
+            built_at=p["built_at"],
+            verifications_dir=verif_dir,
+            _papers_root=papers_root,
+        )
+    }
+else:
+    raise ValueError(f"unknown serve db op: {p['op']!r}")
+
+out["snapshot"] = db.snapshot_for_release(p["stage_map_dir"])
+print(json.dumps(out))
+"""
+
+_THIN_SHELL_SUBPROCESS_CODE = r"""
+import json, sys
+from pathlib import Path
+from a4b.server.shell_pages import build_thin_shell_site
+
+p = json.loads(sys.stdin.read())
+res = build_thin_shell_site(
+    Path(p["repo_root"]),
+    Path(p["map_db_path"]),
+    Path(p["out_site_dir"]),
+    reviews_db_path=Path(p["reviews_db_path"]) if p.get("reviews_db_path") else None,
+    site_url=p["site_url"],
+    github_repo=p["github_repo"],
+)
+print(json.dumps(res))
+"""
+
+
+def _select_server_python(
+    *,
+    serve_py: Path | None,
+    python_bin: str | Path | None,
+    code_repo_root: Path,
+    registry_index: Path | None,
+    timeout: int,
+    label: str,
+) -> Path:
+    env = _subprocess_env(code_repo_root=code_repo_root, registry_index=registry_index)
+    if serve_py is not None:
+        return serve_py
+    if python_bin is not None and str(python_bin).strip():
+        py_cand = Path(str(python_bin).strip())
+        if py_cand.is_file() and os.access(py_cand, os.X_OK) and _python_can_import(
+            py_cand, "fastapi", env=env, timeout=timeout
+        ):
+            return py_cand
+    if importlib.util.find_spec("fastapi") is not None:
+        return Path(sys.executable)
+    raise IncrementalUpdateError(
+        f"cannot run {label}: no interpreter with fastapi available (pass --serve-python or ensure current/venv exists)"
+    )
+
+
+def _run_serve_db_update(
+    *,
+    serve_py: Path | None,
+    python_bin: str | Path | None,
+    code_repo_root: Path,
+    data_repo_root: Path,
+    repo_root: Path,
+    work_serve_map_db: Path,
+    work_serve_fts_db: Path,
+    stage_map_dir: Path,
+    op: str,
+    build_commit: str,
+    built_at: str,
+    upsert_dirs: list[Path],
+    delete_ids: list[str],
+    registry_index: Path | None,
+    views_dir: Path | None,
+    timeout: int,
+    src_map_db: Path | None = None,
+    src_fts_db: Path | None = None,
+    seed_commit: str = "",
+    apply_delta: bool = False,
+) -> dict[str, Any]:
+    papers_root = repo_root / "papers"
+    verif_dir = repo_root / "trusted_verifications"
+    chosen_py = _select_server_python(
+        serve_py=serve_py,
+        python_bin=python_bin,
+        code_repo_root=code_repo_root,
+        registry_index=registry_index,
+        timeout=timeout,
+        label="IncrementalServeDB",
+    )
+    payload: dict[str, Any] = {
+        "op": op,
+        "map_db": str(work_serve_map_db),
+        "fts_db": str(work_serve_fts_db),
+        "stage_map_dir": str(stage_map_dir),
+        "data_repo_root": str(data_repo_root),
+        "papers_root": str(papers_root) if papers_root.is_dir() else None,
+        "verifications_dir": str(verif_dir) if verif_dir.is_dir() else None,
+        "views_dir": str(views_dir) if views_dir is not None else None,
+        "build_commit": build_commit,
+        "built_at": built_at,
+        "upsert_dirs": [str(p) for p in upsert_dirs],
+        "delete_ids": list(delete_ids),
+        "src_map_db": str(src_map_db) if src_map_db is not None else None,
+        "src_fts_db": str(src_fts_db) if src_fts_db is not None else None,
+        "seed_commit": seed_commit,
+        "apply_delta": bool(apply_delta),
+    }
+
+    if not _same_interpreter(chosen_py, Path(sys.executable)):
+        env = _subprocess_env(code_repo_root=code_repo_root, registry_index=registry_index)
+        return _run_python_json_step(
+            f"serve-db:{op}",
+            chosen_py,
+            _SERVE_DB_SUBPROCESS_CODE,
+            payload,
+            cwd=repo_root,
+            env=env,
+            timeout=timeout,
+        )
+
+    from a4b.incremental_serve_db import IncrementalServeDB
+    from a4b.registry import Registry
+
+    with _temp_env_var("A4B_REGISTRY_INDEX", str(registry_index) if registry_index is not None else None):
+        db = IncrementalServeDB(work_serve_map_db, work_serve_fts_db, repo_root=data_repo_root)
+        need_reg = op in ("bootstrap_streaming", "incremental") or (
+            op == "seed" and (apply_delta or upsert_dirs or delete_ids)
+        )
+        reg = Registry.load(data_repo_root) if need_reg else None
+        verif_opt = verif_dir if verif_dir.is_dir() else None
+        papers_opt = papers_root if papers_root.is_dir() else None
+        if op == "seed":
+            if src_map_db is None:
+                raise IncrementalUpdateError("seed operation requires src_map_db")
+            out: dict[str, Any] = {
+                "seed": db.seed_from_existing(src_map_db, seed_commit=seed_commit, src_fts_db=src_fts_db)
+            }
+            if apply_delta:
+                if reg is None:
+                    raise IncrementalUpdateError("seed delta requires loaded registry")
+                out["delta"] = db.apply_paper_delta(
+                    upsert_paper_dirs=upsert_dirs,
+                    delete_paper_ids=delete_ids,
+                    registry=reg,
+                    build_commit=build_commit,
+                    built_at=built_at,
+                    verifications_dir=verif_opt,
+                    _papers_root=papers_opt,
+                )
+        elif op == "bootstrap_streaming":
+            if reg is None or papers_opt is None:
+                raise IncrementalUpdateError("bootstrap_streaming requires registry and papers directory")
+            out = {
+                "bootstrap": db.bootstrap_streaming(
+                    papers_opt,
+                    registry=reg,
+                    build_commit=build_commit,
+                    built_at=built_at,
+                    views_dir=views_dir,
+                    verifications_dir=verif_opt,
+                )
+            }
+        elif op == "incremental":
+            if reg is None:
+                raise IncrementalUpdateError("incremental update requires loaded registry")
+            out = {
+                "delta": db.apply_paper_delta(
+                    upsert_paper_dirs=upsert_dirs,
+                    delete_paper_ids=delete_ids,
+                    registry=reg,
+                    build_commit=build_commit,
+                    built_at=built_at,
+                    verifications_dir=verif_opt,
+                    _papers_root=papers_opt,
+                )
+            }
+        else:
+            raise IncrementalUpdateError(f"unknown serve db op: {op!r}")
+        out["snapshot"] = db.snapshot_for_release(stage_map_dir)
+        return out
+
+
+def _run_build_thin_shell(
+    *,
+    serve_py: Path | None,
+    python_bin: str | Path | None,
+    code_repo_root: Path,
+    repo_root: Path,
+    map_db_path: Path,
+    reviews_db_path: Path | None,
+    out_site_dir: Path,
+    site_url: str,
+    github_repo: str,
+    registry_index: Path | None,
+    timeout: int,
+) -> dict[str, Any]:
+    chosen_py = _select_server_python(
+        serve_py=serve_py,
+        python_bin=python_bin,
+        code_repo_root=code_repo_root,
+        registry_index=registry_index,
+        timeout=timeout,
+        label="thin shell site",
+    )
+    if not _same_interpreter(chosen_py, Path(sys.executable)):
+        env = _subprocess_env(code_repo_root=code_repo_root, registry_index=registry_index)
+        return _run_python_json_step(
+            "build-thin-shell",
+            chosen_py,
+            _THIN_SHELL_SUBPROCESS_CODE,
+            {
+                "repo_root": str(repo_root),
+                "map_db_path": str(map_db_path),
+                "out_site_dir": str(out_site_dir),
+                "reviews_db_path": str(reviews_db_path) if reviews_db_path is not None else None,
+                "site_url": site_url,
+                "github_repo": github_repo,
+            },
+            cwd=repo_root,
+            env=env,
+            timeout=timeout,
+        )
+
+    from a4b.server.shell_pages import build_thin_shell_site
+
+    return build_thin_shell_site(
+        repo_root,
+        map_db_path,
+        out_site_dir,
+        reviews_db_path=reviews_db_path,
+        site_url=site_url,
+        github_repo=github_repo,
+    )
 
 
 def _git_is_ancestor(repo_root: Path, ancestor: str, desc: str, *, timeout: int) -> bool:
@@ -1115,6 +1753,85 @@ def _validate_stage_release(
     finally:
         conn.close()
 
+    # 4. Serving map/FTS/layout/shell/bundle_meta validation.
+    serve_map_dir = stage_dir / "map"
+    _validate_real_dir(serve_map_dir, "release map directory")
+    serve_map_db = serve_map_dir / SERVE_MAP_DB_FILENAME
+    serve_fts_db = serve_map_dir / SERVE_FTS_DB_FILENAME
+    serve_layout_db = serve_map_dir / LAYOUT_DB_FILENAME
+    serve_map_sha = _verify_sha256_sidecar(serve_map_db)
+
+    conn = sqlite3_mod.connect(f"{serve_map_db.resolve().as_uri()}?mode=ro&immutable=1", uri=True)
+    try:
+        tables = {str(r[0]) for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
+        missing = sorted(_REQUIRED_SERVE_TABLES - tables)
+        if missing:
+            raise IncrementalUpdateError(f"smoke validation failed: map/{SERVE_MAP_DB_FILENAME} missing tables {missing}")
+        for tbl in tables:
+            esc = tbl.replace('"', '""')
+            cols = {str(r[1]).lower() for r in conn.execute(f'PRAGMA table_info("{esc}")').fetchall()}
+            if "quote" in cols:
+                raise IncrementalUpdateError(
+                    f"smoke validation failed: map/{SERVE_MAP_DB_FILENAME} table {tbl!r} contains forbidden quote column"
+                )
+            if tbl == "claims" and "evidence_summary" in cols:
+                non_empty = conn.execute(
+                    "SELECT 1 FROM claims WHERE evidence_summary IS NOT NULL AND TRIM(evidence_summary) != '' LIMIT 1"
+                ).fetchone()
+                if non_empty is not None:
+                    raise IncrementalUpdateError(
+                        f"smoke validation failed: map/{SERVE_MAP_DB_FILENAME} claims.evidence_summary must be empty"
+                    )
+        smeta_rows = conn.execute("SELECT build_commit, paper_count, claim_count FROM meta").fetchall()
+        if len(smeta_rows) != 1:
+            raise IncrementalUpdateError(
+                f"smoke validation failed: expected 1 meta row in map/{SERVE_MAP_DB_FILENAME}, got {len(smeta_rows)}"
+            )
+        s_commit = str(smeta_rows[0][0] or "").strip().lower()
+        if not _COMMIT_PREFIX_RE.fullmatch(s_commit) or not head_commit.startswith(s_commit):
+            raise IncrementalUpdateError(
+                f"smoke validation failed: map/{SERVE_MAP_DB_FILENAME} build_commit {s_commit!r} does not match {head_commit!r}"
+            )
+        s_papers = int(smeta_rows[0][1])
+        s_claims = int(smeta_rows[0][2])
+    finally:
+        conn.close()
+
+    _refuse_symlink(serve_fts_db, f"map/{SERVE_FTS_DB_FILENAME}")
+    if not serve_fts_db.is_file() or serve_fts_db.stat().st_size <= 0:
+        raise IncrementalUpdateError(f"smoke validation failed: map/{SERVE_FTS_DB_FILENAME} missing or empty")
+    fconn = sqlite3_mod.connect(f"{serve_fts_db.resolve().as_uri()}?mode=ro&immutable=1", uri=True)
+    try:
+        fts_meta_rows = fconn.execute("SELECT schema_version, build_commit FROM fts_meta").fetchall()
+        if len(fts_meta_rows) != 1 or str(fts_meta_rows[0][0]) != "1":
+            raise IncrementalUpdateError(f"smoke validation failed: malformed fts_meta in map/{SERVE_FTS_DB_FILENAME}")
+        fconn.execute("SELECT count(*) FROM search_docs").fetchone()
+        fconn.execute("SELECT rowid FROM search_fts WHERE search_fts MATCH '\"a4b_smoke_probe\"' LIMIT 1").fetchall()
+    except sqlite3_mod.Error as exc:
+        raise IncrementalUpdateError(f"smoke validation failed: map/{SERVE_FTS_DB_FILENAME} query error: {exc}") from exc
+    finally:
+        fconn.close()
+
+    _refuse_symlink(serve_layout_db, f"map/{LAYOUT_DB_FILENAME}")
+    if not serve_layout_db.is_file() or serve_layout_db.stat().st_size <= 0:
+        raise IncrementalUpdateError(f"smoke validation failed: map/{LAYOUT_DB_FILENAME} missing or empty")
+
+    site_dir = stage_dir / "site"
+    _validate_real_dir(site_dir, "release site directory")
+    for rel_site in ("index.html", "join.txt"):
+        sp = site_dir / rel_site
+        _refuse_symlink(sp, f"site/{rel_site}")
+        if not sp.is_file() or sp.stat().st_size <= 0:
+            raise IncrementalUpdateError(f"smoke validation failed: site/{rel_site} missing or empty")
+
+    bundle_meta_path = stage_dir / "meta" / "bundle_meta.json"
+    _refuse_symlink(bundle_meta_path, "meta/bundle_meta.json")
+    if not bundle_meta_path.is_file() or bundle_meta_path.stat().st_size <= 0:
+        raise IncrementalUpdateError("smoke validation failed: meta/bundle_meta.json missing or empty")
+    bmeta = _loads_strict_json(bundle_meta_path.read_text(encoding="utf-8"), str(bundle_meta_path))
+    if not isinstance(bmeta, dict) or bmeta.get("build_commit") != head_commit:
+        raise IncrementalUpdateError("smoke validation failed: meta/bundle_meta.json build_commit mismatch")
+
     return {
         "build_commit": head_commit,
         "generation": generation,
@@ -1122,12 +1839,15 @@ def _validate_stage_release(
             MAP_DB_FILENAME: map_sha,
             REVIEWS_DB_FILENAME: rev_sha,
             LAYOUT_DB_FILENAME: lay_sha,
+            f"map/{SERVE_MAP_DB_FILENAME}": serve_map_sha,
         },
         "counts": {
             "papers": int(m_papers),
             "claims": int(m_claims),
             "nodes": int(m_nodes),
             "edges": int(m_edges),
+            "serve_papers": s_papers,
+            "serve_claims": s_claims,
             "entered_papers": entered_cnt,
             "paper_reviews": reviews_cnt,
             "paper_verifications": verif_cnt,
@@ -1215,6 +1935,7 @@ def _run_restart(cmd: list[str]) -> None:
 
 
 def _prune_old_releases(releases_dir: Path, *, active_target: Path, keep: int) -> list[str]:
+    rel_res = releases_dir.resolve()
     active_res = active_target.resolve()
     candidates = [
         entry
@@ -1222,7 +1943,20 @@ def _prune_old_releases(releases_dir: Path, *, active_target: Path, keep: int) -
         if not entry.name.startswith(".") and entry.is_dir() and not entry.is_symlink()
     ]
     candidates.sort(key=lambda p: (p.stat().st_mtime_ns, p.name), reverse=True)
-    protected = {active_res, *(p.resolve() for p in candidates[:keep])}
+    kept = candidates[:keep]
+    protected = {active_res, *(p.resolve() for p in kept)}
+
+    for keep_dir in [active_target, *kept]:
+        venv_path = keep_dir / "venv"
+        if venv_path.is_symlink() or venv_path.exists():
+            try:
+                venv_res = venv_path.resolve(strict=True)
+            except OSError:
+                continue
+            if venv_res.is_relative_to(rel_res) and venv_res != rel_res:
+                owner = rel_res / venv_res.relative_to(rel_res).parts[0]
+                protected.add(owner.resolve())
+
     removed: list[str] = []
     for cand in candidates[keep:]:
         if cand.resolve() in protected:
@@ -1300,6 +2034,7 @@ def _invoke_full_fallback(
     restart_cmd: list[str] | None,
     no_restart: bool,
     force_full: bool,
+    registry_index: Path | None = None,
 ) -> tuple[int, dict[str, Any]]:
     server_dir = str(Path(__file__).resolve().parent)
     if server_dir not in sys.path:
@@ -1313,10 +2048,13 @@ def _invoke_full_fallback(
         python_bin=python_bin,
         site_url=site_url,
         github_repo=github_repo,
-        registry_index=None,
+        cache_dir=None,
+        registry_index=registry_index,
         in_progress_json=None,
         keep_releases=keep_releases,
         step_timeout=max(step_timeout, build_local_site.DEFAULT_STEP_TIMEOUT),
+        fts_timeout=build_local_site.DEFAULT_FTS_TIMEOUT,
+        skip_fts=False,
         smoke_port=None,
         smoke_timeout=build_local_site.DEFAULT_SMOKE_TIMEOUT,
         restart_cmd=restart_cmd,
@@ -1330,7 +2068,13 @@ def _invoke_full_fallback(
 
 
 def _replace_state_tree(src_dir: Path, state_dir: Path) -> None:
-    for name in (MAP_DB_FILENAME, REVIEWS_DB_FILENAME, LAYOUT_DB_FILENAME):
+    for name in (
+        MAP_DB_FILENAME,
+        REVIEWS_DB_FILENAME,
+        LAYOUT_DB_FILENAME,
+        SERVE_MAP_DB_FILENAME,
+        SERVE_FTS_DB_FILENAME,
+    ):
         src_db = src_dir / name
         dst_db = state_dir / name
         _refuse_db_symlinks(dst_db, f"state db {name}")
@@ -1599,6 +2343,13 @@ def _incremental_update_locked(
     force_full: bool,
     allow_full_fallback: bool,
     python_bin: str | Path | None,
+    registry_index: Path | None,
+    skip_venv_link: bool,
+    no_smoke_test: bool,
+    smoke_port: int | None,
+    smoke_timeout: int,
+    views_dir: Path | None,
+    serve_python: str | Path | None,
     site_url: str,
     github_repo: str,
     keep_releases: int,
@@ -1617,11 +2368,15 @@ def _incremental_update_locked(
     reviews_db = state_dir / REVIEWS_DB_FILENAME
     layout_db = state_dir / LAYOUT_DB_FILENAME
     tiles_dir = state_dir / TILES_DIRNAME
+    serve_map_db = state_dir / SERVE_MAP_DB_FILENAME
+    serve_fts_db = state_dir / SERVE_FTS_DB_FILENAME
 
     for db_p, lbl in (
         (map_db, MAP_DB_FILENAME),
         (reviews_db, REVIEWS_DB_FILENAME),
         (layout_db, LAYOUT_DB_FILENAME),
+        (serve_map_db, SERVE_MAP_DB_FILENAME),
+        (serve_fts_db, SERVE_FTS_DB_FILENAME),
     ):
         _refuse_db_symlinks(db_p, lbl)
     _refuse_symlink(tiles_dir, TILES_DIRNAME)
@@ -1662,6 +2417,7 @@ def _incremental_update_locked(
                 restart_cmd=restart_cmd,
                 no_restart=no_restart,
                 force_full=True,
+                registry_index=registry_index,
             )
         msg = "full build requested via --force-full without --allow-full-fallback"
         _record_failure("fallback_full_build_required", msg)
@@ -1679,6 +2435,8 @@ def _incremental_update_locked(
         and reviews_db.is_file()
         and layout_db.is_file()
         and tiles_dir.is_dir()
+        and serve_map_db.is_file()
+        and serve_fts_db.is_file()
     )
     active_release = _current_release_dir(deploy_root, releases_dir)
     if (
@@ -1689,6 +2447,11 @@ def _incremental_update_locked(
         and (active_release / MAP_DB_FILENAME).is_file()
         and (active_release / REVIEWS_DB_FILENAME).is_file()
         and (active_release / LAYOUT_DB_FILENAME).is_file()
+        and (active_release / "map" / SERVE_MAP_DB_FILENAME).is_file()
+        and (active_release / "map" / SERVE_FTS_DB_FILENAME).is_file()
+        and (active_release / "map" / LAYOUT_DB_FILENAME).is_file()
+        and (active_release / "site" / "index.html").is_file()
+        and (active_release / "meta" / "bundle_meta.json").is_file()
     ):
         return 0, {
             "status": "noop",
@@ -1731,6 +2494,7 @@ def _incremental_update_locked(
                     restart_cmd=restart_cmd,
                     no_restart=no_restart,
                     force_full=False,
+                    registry_index=registry_index,
                 )
             _record_failure("fallback_full_build_required", msg)
             return 2, {
@@ -1760,6 +2524,7 @@ def _incremental_update_locked(
                     restart_cmd=restart_cmd,
                     no_restart=no_restart,
                     force_full=False,
+                    registry_index=registry_index,
                 )
             _record_failure("fallback_full_build_required", msg)
             return 2, {
@@ -1795,6 +2560,16 @@ def _incremental_update_locked(
     bootstrap_tmp_dir: Path | None = None
     activated = False
 
+    script_root = _script_repo_root()
+    code_repo_root = repo_root if (repo_root / "src" / "a4b" / "incremental_serve_db.py").is_file() else script_root
+    data_repo_root = (
+        repo_root
+        if (repo_root / "scripts" / "check_path_leaks.py").is_file() and (repo_root / "registry").is_dir()
+        else code_repo_root
+    )
+    serve_py = _resolve_serve_python(serve_python, active_release)
+    reusable_venv = None if skip_venv_link else _resolve_reusable_venv(active_release, serve_py)
+
     try:
         _cleanup_stale_staging_dirs(releases_dir)
 
@@ -1804,11 +2579,15 @@ def _incremental_update_locked(
             work_reviews_db = bootstrap_tmp_dir / REVIEWS_DB_FILENAME
             work_layout_db = bootstrap_tmp_dir / LAYOUT_DB_FILENAME
             work_tiles_dir = bootstrap_tmp_dir / TILES_DIRNAME
+            work_serve_map_db = bootstrap_tmp_dir / SERVE_MAP_DB_FILENAME
+            work_serve_fts_db = bootstrap_tmp_dir / SERVE_FTS_DB_FILENAME
         else:
             work_map_db = map_db
             work_reviews_db = reviews_db
             work_layout_db = layout_db
             work_tiles_dir = tiles_dir
+            work_serve_map_db = serve_map_db
+            work_serve_fts_db = serve_fts_db
 
         store_summary = _apply_delta_to_stores(
             mods,
@@ -1829,15 +2608,134 @@ def _incremental_update_locked(
 
         stage_dir = Path(tempfile.mkdtemp(prefix=f".staging-{short_sha}-{new_gen}-", dir=releases_dir))
         os.chmod(stage_dir, 0o755)
+        stage_map_dir = stage_dir / "map"
+        stage_map_dir.mkdir(parents=True, exist_ok=True)
+        os.chmod(stage_map_dir, 0o755)
 
         _snapshot_sqlite(sqlite3_mod, work_map_db, stage_dir / MAP_DB_FILENAME)
         _snapshot_sqlite(sqlite3_mod, work_reviews_db, stage_dir / REVIEWS_DB_FILENAME)
         _snapshot_sqlite(sqlite3_mod, work_layout_db, stage_dir / LAYOUT_DB_FILENAME)
         tiles_copied = _snapshot_tiles(work_tiles_dir, stage_dir / TILES_DIRNAME)
 
+        deployed_at = _utc_now_iso()
+        serve_src_map: Path | None = None
+        serve_src_fts: Path | None = None
+        serve_seed_commit = ""
+        serve_apply_delta = False
+        serve_upsert_dirs: list[Path] = []
+        serve_delete_ids: list[str] = []
+        if is_bootstrap:
+            seed_info = _probe_seed_source(sqlite3_mod, active_release) if not serve_map_db.is_file() else None
+            if seed_info is not None:
+                serve_src_map, serve_src_fts, serve_seed_commit = seed_info
+                seed_full_sha = _git_resolve_commit(repo_root, serve_seed_commit, timeout=min(step_timeout, 60))
+                serve_op = "seed"
+                if seed_full_sha != head_sha:
+                    if not _git_is_ancestor(repo_root, seed_full_sha, head_sha, timeout=min(step_timeout, 60)):
+                        raise IncrementalUpdateError(
+                            f"seed commit {seed_full_sha[:12]} is not an ancestor of HEAD {head_sha[:12]}"
+                        )
+                    seed_raw = _git_diff_name_status(repo_root, seed_full_sha, head_sha, timeout=min(step_timeout, 60))
+                    seed_cls = classify_git_delta(repo_root, seed_raw)
+                    serve_upsert_dirs = [repo_root / rel for _, rel in seed_cls.changed_paper_dirs]
+                    serve_delete_ids = list(seed_cls.deleted_paper_ids)
+                    serve_apply_delta = True
+                    serve_mode = "seed_plus_delta"
+                else:
+                    serve_mode = "seed"
+            else:
+                serve_op = "bootstrap_streaming"
+                serve_mode = "bootstrap_streaming"
+        else:
+            serve_op = "incremental"
+            serve_mode = "incremental"
+            serve_upsert_dirs = [repo_root / rel for _, rel in paper_dirs]
+            serve_delete_ids = list(deleted_papers)
+
+        serve_summary = _run_serve_db_update(
+            serve_py=serve_py,
+            python_bin=python_bin,
+            code_repo_root=code_repo_root,
+            data_repo_root=data_repo_root,
+            repo_root=repo_root,
+            work_serve_map_db=work_serve_map_db,
+            work_serve_fts_db=work_serve_fts_db,
+            stage_map_dir=stage_map_dir,
+            op=serve_op,
+            build_commit=head_sha,
+            built_at=deployed_at,
+            upsert_dirs=serve_upsert_dirs,
+            delete_ids=serve_delete_ids,
+            registry_index=registry_index,
+            views_dir=views_dir,
+            timeout=step_timeout,
+            src_map_db=serve_src_map,
+            src_fts_db=serve_src_fts,
+            seed_commit=serve_seed_commit,
+            apply_delta=serve_apply_delta,
+        )
+        store_summary["serve"] = {"mode": serve_mode, **serve_summary}
+
+        _link_or_copy_file(stage_dir / LAYOUT_DB_FILENAME, stage_map_dir / LAYOUT_DB_FILENAME)
+        _link_or_copy_file(
+            stage_dir / f"{LAYOUT_DB_FILENAME}.sha256",
+            stage_map_dir / f"{LAYOUT_DB_FILENAME}.sha256",
+        )
+
+        _run_build_thin_shell(
+            serve_py=serve_py,
+            python_bin=python_bin,
+            code_repo_root=code_repo_root,
+            repo_root=repo_root,
+            map_db_path=stage_map_dir / SERVE_MAP_DB_FILENAME,
+            reviews_db_path=stage_dir / REVIEWS_DB_FILENAME,
+            out_site_dir=stage_dir / "site",
+            site_url=site_url,
+            github_repo=github_repo,
+            registry_index=registry_index,
+            timeout=step_timeout,
+        )
+
+        stage_meta_dir = stage_dir / "meta"
+        stage_meta_dir.mkdir(parents=True, exist_ok=True)
+        os.chmod(stage_meta_dir, 0o755)
+        bundle_meta = {
+            "build_commit": head_sha,
+            "built_at": deployed_at,
+            "generation": new_gen,
+            "schema_version": RELEASE_SCHEMA_VERSION,
+            "mode": delta_summary["mode"],
+        }
+        _atomic_write_text(
+            stage_meta_dir / "bundle_meta.json",
+            json.dumps(bundle_meta, indent=2, sort_keys=True) + "\n",
+            mode=0o644,
+        )
+
         val_info = _validate_stage_release(sqlite3_mod, stage_dir, head_commit=head_sha, generation=new_gen)
 
-        deployed_at = _utc_now_iso()
+        smoke_python: Path | None = None
+        if reusable_venv is not None:
+            smoke_python = _link_venv(stage_dir, reusable_venv)
+        elif serve_py is not None:
+            smoke_python = serve_py
+
+        if not no_smoke_test and smoke_python is not None:
+            target_port = smoke_port if smoke_port is not None else _pick_ephemeral_port()
+            smoke_env = _subprocess_env(
+                code_repo_root=code_repo_root,
+                registry_index=registry_index,
+                include_pythonpath=not (stage_dir / "venv").is_symlink(),
+            )
+            _smoke_check_server(
+                stage_dir,
+                head_sha,
+                venv_python=smoke_python,
+                smoke_port=target_port,
+                timeout=smoke_timeout,
+                env=smoke_env,
+            )
+
         final_dir = _unique_release_dir(releases_dir, f"{short_sha}-{new_gen}")
         release_meta = {
             "schema_version": RELEASE_SCHEMA_VERSION,
@@ -1850,6 +2748,7 @@ def _incremental_update_locked(
             "counts": val_info["counts"],
             "tiles_snapshotted": tiles_copied,
             "delta": delta_summary,
+            "serve_mode": serve_mode,
         }
         _atomic_write_text(
             stage_dir / "release_meta.json",
@@ -1943,6 +2842,13 @@ def run_incremental_update(
     force_full: bool = False,
     allow_full_fallback: bool = False,
     python_bin: str | Path | None = None,
+    registry_index: str | Path | None = None,
+    skip_venv_link: bool = False,
+    no_smoke_test: bool = False,
+    smoke_port: int | None = None,
+    smoke_timeout: int = DEFAULT_SMOKE_TIMEOUT,
+    views_dir: str | Path | None = None,
+    serve_python: str | Path | None = None,
     site_url: str = DEFAULT_SITE_URL,
     github_repo: str = DEFAULT_GITHUB_REPO,
     keep_releases: int = DEFAULT_KEEP_RELEASES,
@@ -1957,11 +2863,17 @@ def run_incremental_update(
         raise IncrementalUpdateError(f"invalid --keep-releases: {keep_releases!r}")
     if isinstance(step_timeout, bool) or step_timeout < 1:
         raise IncrementalUpdateError(f"invalid --step-timeout: {step_timeout!r}")
+    if isinstance(smoke_timeout, bool) or smoke_timeout < 1:
+        raise IncrementalUpdateError(f"invalid --smoke-timeout: {smoke_timeout!r}")
+    if smoke_port is not None:
+        _validate_port(smoke_port, "--smoke-port")
 
     rpath = _validate_real_dir(Path(repo_root), "repo root")
     dpath = _validate_real_dir(Path(deploy_root), "deploy root", must_exist=False)
     sdir_raw = Path(state_dir) if state_dir is not None else (dpath / DEFAULT_STATE_DIRNAME)
     sdir = _validate_real_dir(sdir_raw, "state directory", must_exist=False)
+    reg_idx = _validate_registry_index(registry_index)
+    vdir = _validate_real_dir(Path(views_dir), "views directory") if views_dir is not None else None
 
     dpath.mkdir(parents=True, exist_ok=True)
     releases_dir = _validate_real_dir(dpath / "releases", "releases directory", must_exist=False)
@@ -1990,6 +2902,13 @@ def run_incremental_update(
             force_full=force_full,
             allow_full_fallback=allow_full_fallback,
             python_bin=python_bin,
+            registry_index=reg_idx,
+            skip_venv_link=skip_venv_link,
+            no_smoke_test=no_smoke_test,
+            smoke_port=smoke_port,
+            smoke_timeout=smoke_timeout,
+            views_dir=vdir,
+            serve_python=serve_python,
             site_url=site_url,
             github_repo=github_repo,
             keep_releases=keep_releases,
@@ -2035,6 +2954,35 @@ def _build_parser() -> argparse.ArgumentParser:
         default=os.environ.get("A4B_BUILD_PYTHON", ""),
         help="Explicit build venv Python interpreter used only for --allow-full-fallback",
     )
+    parser.add_argument(
+        "--registry-index",
+        default=os.environ.get("A4B_REGISTRY_INDEX", ""),
+        help="Optional path to registry_v1.sqlite (env A4B_REGISTRY_INDEX)",
+    )
+    parser.add_argument("--skip-venv-link", action="store_true", help="Skip linking venv into staged release")
+    parser.add_argument("--no-smoke-test", action="store_true", help="Skip loopback a4b.server /health smoke check")
+    parser.add_argument(
+        "--smoke-port",
+        type=int,
+        default=None,
+        help="Optional loopback port for /health smoke check (default: ephemeral port)",
+    )
+    parser.add_argument(
+        "--smoke-timeout",
+        type=int,
+        default=DEFAULT_SMOKE_TIMEOUT,
+        help=f"Smoke check timeout in seconds (default: {DEFAULT_SMOKE_TIMEOUT})",
+    )
+    parser.add_argument(
+        "--views-dir",
+        default=os.environ.get("A4B_VIEWS_DIR", ""),
+        help="Optional open-core views directory for cold streaming bootstrap open_targets_derived",
+    )
+    parser.add_argument(
+        "--serve-python",
+        default=os.environ.get("A4B_SERVE_PYTHON", ""),
+        help="Optional server venv Python interpreter (auto-discovers <current>/venv/bin/python when absent)",
+    )
     parser.add_argument("--site-url", default=os.environ.get("A4B_SITE_URL", DEFAULT_SITE_URL))
     parser.add_argument("--github-repo", default=os.environ.get("A4B_GITHUB_REPO", DEFAULT_GITHUB_REPO))
     parser.add_argument("--keep-releases", type=int, default=DEFAULT_KEEP_RELEASES)
@@ -2064,6 +3012,13 @@ def main(argv: list[str] | None = None) -> int:
             force_full=args.force_full,
             allow_full_fallback=args.allow_full_fallback,
             python_bin=args.python or None,
+            registry_index=args.registry_index or None,
+            skip_venv_link=args.skip_venv_link,
+            no_smoke_test=args.no_smoke_test,
+            smoke_port=args.smoke_port,
+            smoke_timeout=args.smoke_timeout,
+            views_dir=args.views_dir or None,
+            serve_python=args.serve_python or None,
             site_url=args.site_url,
             github_repo=args.github_repo,
             keep_releases=args.keep_releases,

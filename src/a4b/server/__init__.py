@@ -15,7 +15,7 @@ import weakref
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.staticfiles import StaticFiles
@@ -93,6 +93,12 @@ from a4b.server.paper_api import (
     get_paper,
     list_papers,
     validate_substring_query,
+)
+from a4b.server.shell_pages import (
+    HANDLE_RE,
+    PAPER_ID_RE,
+    render_dynamic_contributor_html,
+    render_dynamic_paper_html,
 )
 from a4b.server.tiles_api import (
     TILES_DB_FILENAME,
@@ -276,6 +282,8 @@ class _PathAndMethodGuardMiddleware:
                 or "//" in unquoted
             ):
                 return "bad_request", None
+            if any(p in {".", ".."} for p in unquoted.split("/")):
+                return "forbidden", None
 
         if not path_str.startswith("/"):
             return "bad_request", None
@@ -292,6 +300,22 @@ class _PathAndMethodGuardMiddleware:
             try:
                 resolved_cur = cur.resolve(strict=True)
             except OSError:
+                if (
+                    len(raw_parts) == 2
+                    and raw_parts[0] in {"papers", "contributors"}
+                    and not path_str.endswith("/")
+                ):
+                    slug = raw_parts[1]
+                    pattern = PAPER_ID_RE if raw_parts[0] == "papers" else HANDLE_RE
+                    if pattern.fullmatch(slug):
+                        canonical = f"/{raw_parts[0]}/{urllib.parse.quote(slug, safe='')}/"
+                        qs_bytes = scope.get("query_string") or b""
+                        if isinstance(qs_bytes, (bytes, bytearray)) and qs_bytes:
+                            qs_str = bytes(qs_bytes).decode("latin-1")
+                            if not qs_str.isascii() or "\r" in qs_str or "\n" in qs_str or "\x00" in qs_str:
+                                return "bad_request", None
+                            canonical = f"{canonical}?{qs_str}"
+                        return "redirect", canonical
                 return "pass", None
             if resolved_cur == self.site_dir or not resolved_cur.is_relative_to(self.site_dir):
                 return "forbidden", None
@@ -1292,6 +1316,87 @@ def create_app(
             lambda: build_disease_feed_xml(db_path, clean_mondo),
             exists_check=lambda: disease_feed_exists(db_path, clean_mondo),
         )
+
+    def _lookup_static_index_html(section: str, slug: str) -> Path | str | None:
+        if slug in {"", ".", ".."} or "/" in slug or "\\" in slug or "\x00" in slug:
+            return "forbidden"
+        cur = site_dir
+        for part in (section, slug):
+            cur = cur / part
+            if cur.is_symlink():
+                return "forbidden"
+            if not cur.exists() or not cur.is_dir():
+                return None
+            resolved_cur = cur.resolve(strict=True)
+            if resolved_cur == site_dir or not resolved_cur.is_relative_to(site_dir):
+                return "forbidden"
+        candidate = cur / "index.html"
+        if candidate.is_symlink():
+            return "forbidden"
+        if not candidate.is_file():
+            return None
+        resolved = candidate.resolve(strict=True)
+        if resolved == site_dir or not resolved.is_relative_to(site_dir):
+            return "forbidden"
+        return resolved
+
+    def _dynamic_html_response(request: Request, status_code: int, html_body: str) -> Response:
+        cache_control = "public, max-age=60" if status_code == 200 else "no-store"
+        headers = {
+            "Cache-Control": cache_control,
+            "X-Content-Type-Options": "nosniff",
+        }
+        if request.method == "HEAD":
+            encoded_len = len(html_body.encode("utf-8"))
+            return Response(
+                content=b"",
+                status_code=status_code,
+                media_type="text/html; charset=utf-8",
+                headers={**headers, "Content-Length": str(encoded_len)},
+            )
+        return HTMLResponse(content=html_body, status_code=status_code, headers=headers)
+
+    @fastapi_app.api_route("/papers/{pmcid}/", methods=["GET", "HEAD"])
+    @fastapi_app.api_route("/papers/{pmcid}/index.html", methods=["GET", "HEAD"])
+    def paper_html_page(request: Request, pmcid: str) -> Response:
+        static_file = _lookup_static_index_html("papers", pmcid)
+        if static_file == "forbidden":
+            return _api_json(403, {"error": "forbidden path"})
+        if isinstance(static_file, Path):
+            return FileResponse(
+                static_file,
+                media_type="text/html; charset=utf-8",
+                headers={"X-Content-Type-Options": "nosniff"},
+            )
+        try:
+            status_code, html_body = render_dynamic_paper_html(db_path, pmcid)
+        except QueryTimeoutError:
+            return _api_json(503, {"error": "query timed out"})
+        except Exception:
+            _LOGGER.exception("unexpected error rendering paper page for %s", pmcid)
+            return _api_json(500, {"error": "internal server error"})
+        return _dynamic_html_response(request, status_code, html_body)
+
+    @fastapi_app.api_route("/contributors/{handle}/", methods=["GET", "HEAD"])
+    @fastapi_app.api_route("/contributors/{handle}/index.html", methods=["GET", "HEAD"])
+    def contributor_html_page(request: Request, handle: str) -> Response:
+        static_file = _lookup_static_index_html("contributors", handle)
+        if static_file == "forbidden":
+            return _api_json(403, {"error": "forbidden path"})
+        if isinstance(static_file, Path):
+            return FileResponse(
+                static_file,
+                media_type="text/html; charset=utf-8",
+                headers={"X-Content-Type-Options": "nosniff"},
+            )
+        try:
+            status_code, html_body = render_dynamic_contributor_html(db_path, handle)
+        except QueryTimeoutError:
+            return _api_json(503, {"error": "query timed out"})
+        except Exception:
+            _LOGGER.exception("unexpected error rendering contributor page for %s", handle)
+            return _api_json(500, {"error": "internal server error"})
+        return _dynamic_html_response(request, status_code, html_body)
 
     fastapi_app.mount("/", StaticFiles(directory=site_dir, html=True, follow_symlink=False), name="site")
     return _PathAndMethodGuardMiddleware(fastapi_app, site_dir=site_dir, enable_submit=submit_enabled)
