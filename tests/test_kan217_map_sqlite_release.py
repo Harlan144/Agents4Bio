@@ -585,6 +585,56 @@ def test_runtime_forbidden_tokens_skips_generic_home_allows_runner_blocks_privat
         )
 
 
+def test_runtime_forbidden_tokens_skips_plain_word_hostname_keeps_structured_hostnames(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Plain alphabetic hostnames collide with biology terms; structured hostnames remain blocked."""
+    monkeypatch.setenv("USER", "runner")
+    monkeypatch.setenv("LOGNAME", "runner")
+    monkeypatch.setenv("HOME", "/ho" + "me/runner")
+    monkeypatch.setattr(getpass, "getuser", lambda: "runner")
+
+    monkeypatch.setattr(socket, "gethostname", lambda: "atlas")
+    tokens = _runtime_forbidden_tokens()
+    assert "atlas" not in tokens
+    _assert_no_private_strings(
+        "Human Cell Atlas study",
+        "papers[PMC0000997][1]",
+        extra_tokens=tokens,
+        leak_matcher=lambda *_a: None,
+    )
+
+    monkeypatch.setattr(socket, "gethostname", lambda: "helix.example.org")
+    tokens = _runtime_forbidden_tokens()
+    assert "helix.example.org" in tokens
+    assert "helix" not in tokens
+    _assert_no_private_strings(
+        "DNA helix stability",
+        "papers[PMC0000997][1]",
+        extra_tokens=tokens,
+        leak_matcher=lambda *_a: None,
+    )
+    with pytest.raises(ValueError, match="local account/host identifier"):
+        _assert_no_private_strings(
+            "built on helix.example.org",
+            "papers[PMC0000997][1]",
+            extra_tokens=tokens,
+            leak_matcher=lambda *_a: None,
+        )
+
+    monkeypatch.setattr(socket, "gethostname", lambda: "node-01.example.org")
+    tokens = _runtime_forbidden_tokens()
+    assert "node-01.example.org" in tokens
+    assert "node-01" in tokens
+    with pytest.raises(ValueError, match="local account/host identifier"):
+        _assert_no_private_strings(
+            "built on node-01",
+            "papers[PMC0000997][1]",
+            extra_tokens=tokens,
+            leak_matcher=lambda *_a: None,
+        )
+
+
 def test_open_targets_licence_guards_fail_closed_on_restricted_share_alike_and_unknown(
     tmp_path: Path, views: Path, reg: Registry
 ) -> None:

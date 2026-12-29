@@ -76,6 +76,11 @@ def _load_leak_matcher(repo_root: Path) -> Any:
     return mod._match_text
 
 
+def _is_structured_hostname_token(val: str) -> bool:
+    """Return True when a hostname token has non-alphabetic structure (dot, hyphen, underscore, or digit)."""
+    return bool(val) and any(ch.isdigit() or ch in ".-_" for ch in val)
+
+
 def _runtime_forbidden_tokens() -> list[str]:
     tokens: list[str] = []
     candidates = [
@@ -87,10 +92,13 @@ def _runtime_forbidden_tokens() -> list[str]:
     except Exception:
         pass
     try:
-        host = socket.gethostname()
-        candidates.append(host)
+        host = socket.gethostname().strip()
+        if _is_structured_hostname_token(host):
+            candidates.append(host)
         if "." in host:
-            candidates.append(host.split(".", 1)[0])
+            short_host = host.split(".", 1)[0].strip()
+            if _is_structured_hostname_token(short_host):
+                candidates.append(short_host)
     except Exception:
         pass
     try:
