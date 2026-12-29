@@ -1,0 +1,1026 @@
+schema_version: '0.4'
+paper_id: PMC13761021
+claims:
+- backed_by:
+  - e1
+  subject:
+    kind: measured_outcome
+    label: positive histological response as labeled
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: Ewing sarcoma
+    id: MONDO:0012817
+  direction: present
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  claim_type: quantitative_result
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: The histological response was available for 60 of the 96 patients, as the remaining patients did not undergo surgery
+      (Table S3 contains the list of patients with available histological response per MR imaging sequence). Out of these,
+      22 (36.67%) had a positive histological response.
+  rests_on: both
+  significance: not_tested
+  reported_stats:
+    numerator: 22
+    denominator: 60
+    percent: 36.67
+    unavailable: 36
+  notes: Table 1 lists 22 at or above 10%. Methods refer to change in vital cells. Neither conventional viability direction
+    nor response in the other 36 is inferred. Text reports 41 women and table reports 40.
+  claim_id: PMC13761021.c01
+  context_id: c1
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: Relative delta T1fsgd logistic regression
+  task:
+    label: Classify histological response after neoadjuvant chemotherapy
+  comparison_outcome: outperforms
+  metrics:
+  - name: AUROC
+    method_value: 0.62
+    higher_is_better: true
+    comparator_value: 0.53
+    p_value:
+      relation: below
+      value: 0.001
+  - name: balanced accuracy
+    method_value: 0.57
+    higher_is_better: true
+    comparator_value: 0.53
+  - name: F1
+    method_value: 0.48
+    higher_is_better: true
+    comparator_value: 0.39
+  - name: MCC
+    method_value: 0.15
+    higher_is_better: true
+    comparator_value: 0.06
+  - name: sensitivity
+    method_value: 0.47
+    higher_is_better: true
+    comparator_value: 0.4
+  - name: specificity
+    method_value: 0.66
+    higher_is_better: true
+    comparator_value: 0.65
+  significance: significant
+  evaluation_split: cross_validation
+  backed_by:
+  - e2
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2 and Figure 3
+    quote: Three radiomics models performed better than the baseline model based on clinical features (AUROC of 0.53 ± 0.02).
+      The relative delta of the T1fsgd imaging modality performed best of all assessed models with an AUROC of 0.62 ± 0.03
+      when trained with LogReg. The best baseline and post-ct models achieved respective AUROCs of 0.61 ± 0.03 and 0.58 ±
+      0.02, trained with RFCs. Interestingly, each of these models belongs to the different scan time points defined (baseline,
+      post-ct, and absolute / relative delta) that is statistically better than the model based on clinical features.
+  notes: Clinical AUROC 0.53 ±0.02, significance for AUROC only. Exact paired n not stated. AUROC 95% margin ±0.03. Repeated
+    nested threefold validation with sequence-specific availability. Normalization preceded splitting.
+  comparator:
+    kind: method
+    label: Clinical random forest
+  claim_id: PMC13761021.c02
+  context_id: c1
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: Baseline T2w random forest
+  task:
+    label: Classify histological response after neoadjuvant chemotherapy
+  comparison_outcome: outperforms
+  metrics:
+  - name: AUROC
+    method_value: 0.61
+    higher_is_better: true
+    comparator_value: 0.53
+    p_value:
+      relation: below
+      value: 0.001
+  - name: balanced accuracy
+    method_value: 0.6
+    higher_is_better: true
+    comparator_value: 0.53
+  - name: F1
+    method_value: 0.49
+    higher_is_better: true
+    comparator_value: 0.39
+  - name: MCC
+    method_value: 0.22
+    higher_is_better: true
+    comparator_value: 0.06
+  - name: sensitivity
+    method_value: 0.48
+    higher_is_better: true
+    comparator_value: 0.4
+  - name: specificity
+    method_value: 0.72
+    higher_is_better: true
+    comparator_value: 0.65
+  significance: significant
+  evaluation_split: cross_validation
+  backed_by:
+  - e3
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2 and Figure 3
+    quote: Three radiomics models performed better than the baseline model based on clinical features (AUROC of 0.53 ± 0.02).
+      The relative delta of the T1fsgd imaging modality performed best of all assessed models with an AUROC of 0.62 ± 0.03
+      when trained with LogReg. The best baseline and post-ct models achieved respective AUROCs of 0.61 ± 0.03 and 0.58 ±
+      0.02, trained with RFCs. Interestingly, each of these models belongs to the different scan time points defined (baseline,
+      post-ct, and absolute / relative delta) that is statistically better than the model based on clinical features.
+  notes: Clinical AUROC 0.53 ±0.02, significance for AUROC only. 37 available at baseline. AUROC 95% margin ±0.03. Repeated
+    nested threefold validation with sequence-specific availability. Normalization preceded splitting.
+  comparator:
+    kind: method
+    label: Clinical random forest
+  claim_id: PMC13761021.c03
+  context_id: c1
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: Post-cycle T1fsgd random forest
+  task:
+    label: Classify histological response after neoadjuvant chemotherapy
+  comparison_outcome: outperforms
+  metrics:
+  - name: AUROC
+    method_value: 0.58
+    higher_is_better: true
+    comparator_value: 0.53
+    p_value:
+      relation: below
+      value: 0.001
+  - name: balanced accuracy
+    method_value: 0.57
+    higher_is_better: true
+    comparator_value: 0.53
+  - name: F1
+    method_value: 0.43
+    higher_is_better: true
+    comparator_value: 0.39
+  - name: MCC
+    method_value: 0.14
+    higher_is_better: true
+    comparator_value: 0.06
+  - name: sensitivity
+    method_value: 0.42
+    higher_is_better: true
+    comparator_value: 0.4
+  - name: specificity
+    method_value: 0.71
+    higher_is_better: true
+    comparator_value: 0.65
+  significance: significant
+  evaluation_split: cross_validation
+  backed_by:
+  - e4
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2 and Figure 3
+    quote: Three radiomics models performed better than the baseline model based on clinical features (AUROC of 0.53 ± 0.02).
+      The relative delta of the T1fsgd imaging modality performed best of all assessed models with an AUROC of 0.62 ± 0.03
+      when trained with LogReg. The best baseline and post-ct models achieved respective AUROCs of 0.61 ± 0.03 and 0.58 ±
+      0.02, trained with RFCs. Interestingly, each of these models belongs to the different scan time points defined (baseline,
+      post-ct, and absolute / relative delta) that is statistically better than the model based on clinical features.
+  notes: Clinical AUROC 0.53 ±0.02, significance for AUROC only. 53 available after the first cycle. AUROC 95% margin ±0.02.
+    Repeated nested threefold validation with sequence-specific availability. Normalization preceded splitting.
+  comparator:
+    kind: method
+    label: Clinical random forest
+  claim_id: PMC13761021.c04
+  context_id: c1
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: Best Baseline T1w model
+  task:
+    label: Classify histological response after neoadjuvant chemotherapy
+  comparison_outcome: standalone
+  metrics:
+  - name: AUROC
+    method_value: 0.49
+    higher_is_better: true
+  significance: not_reported
+  evaluation_split: cross_validation
+  backed_by:
+  - e2
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3 and Table S4
+    quote: None of the models utilizing T1w image features could outperform the clinical baseline models. The same is true
+      for all the models utilizing T1fsgd features at baseline and T2w features at post-ct.
+  notes: No marked superiority to 0.53 clinical benchmark. No equivalence inferred. AUROC 95% margin ±0.02. Repeated nested
+    threefold validation with sequence-specific availability. Normalization preceded splitting.
+  claim_id: PMC13761021.c05
+  context_id: c1
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: Best Post-cycle T1w model
+  task:
+    label: Classify histological response after neoadjuvant chemotherapy
+  comparison_outcome: standalone
+  metrics:
+  - name: AUROC
+    method_value: 0.47
+    higher_is_better: true
+  significance: not_reported
+  evaluation_split: cross_validation
+  backed_by:
+  - e2
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3 and Table S4
+    quote: None of the models utilizing T1w image features could outperform the clinical baseline models. The same is true
+      for all the models utilizing T1fsgd features at baseline and T2w features at post-ct.
+  notes: No marked superiority to 0.53 clinical benchmark. No equivalence inferred. AUROC 95% margin ±0.02. Repeated nested
+    threefold validation with sequence-specific availability. Normalization preceded splitting.
+  claim_id: PMC13761021.c06
+  context_id: c1
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: Best Absolute change T1w model
+  task:
+    label: Classify histological response after neoadjuvant chemotherapy
+  comparison_outcome: standalone
+  metrics:
+  - name: AUROC
+    method_value: 0.42
+    higher_is_better: true
+  significance: not_reported
+  evaluation_split: cross_validation
+  backed_by:
+  - e2
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3 and Table S4
+    quote: None of the models utilizing T1w image features could outperform the clinical baseline models. The same is true
+      for all the models utilizing T1fsgd features at baseline and T2w features at post-ct.
+  notes: No marked superiority to 0.53 clinical benchmark. No equivalence inferred. AUROC 95% margin ±0.02. Repeated nested
+    threefold validation with sequence-specific availability. Normalization preceded splitting.
+  claim_id: PMC13761021.c07
+  context_id: c1
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: Best Relative change T1w model
+  task:
+    label: Classify histological response after neoadjuvant chemotherapy
+  comparison_outcome: standalone
+  metrics:
+  - name: AUROC
+    method_value: 0.49
+    higher_is_better: true
+  significance: not_reported
+  evaluation_split: cross_validation
+  backed_by:
+  - e2
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3 and Table S4
+    quote: None of the models utilizing T1w image features could outperform the clinical baseline models. The same is true
+      for all the models utilizing T1fsgd features at baseline and T2w features at post-ct.
+  notes: No marked superiority to 0.53 clinical benchmark. No equivalence inferred. AUROC 95% margin ±0.02. Repeated nested
+    threefold validation with sequence-specific availability. Normalization preceded splitting.
+  claim_id: PMC13761021.c08
+  context_id: c1
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: Best Baseline T1fsgd model
+  task:
+    label: Classify histological response after neoadjuvant chemotherapy
+  comparison_outcome: standalone
+  metrics:
+  - name: AUROC
+    method_value: 0.51
+    higher_is_better: true
+  significance: not_reported
+  evaluation_split: cross_validation
+  backed_by:
+  - e2
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3 and Table S4
+    quote: None of the models utilizing T1w image features could outperform the clinical baseline models. The same is true
+      for all the models utilizing T1fsgd features at baseline and T2w features at post-ct.
+  notes: No marked superiority to 0.53 clinical benchmark. No equivalence inferred. AUROC 95% margin ±0.02. Repeated nested
+    threefold validation with sequence-specific availability. Normalization preceded splitting.
+  claim_id: PMC13761021.c09
+  context_id: c1
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: Best Post-cycle T2w model
+  task:
+    label: Classify histological response after neoadjuvant chemotherapy
+  comparison_outcome: standalone
+  metrics:
+  - name: AUROC
+    method_value: 0.46
+    higher_is_better: true
+  significance: not_reported
+  evaluation_split: cross_validation
+  backed_by:
+  - e2
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3 and Table S4
+    quote: None of the models utilizing T1w image features could outperform the clinical baseline models. The same is true
+      for all the models utilizing T1fsgd features at baseline and T2w features at post-ct.
+  notes: No marked superiority to 0.53 clinical benchmark. No equivalence inferred. AUROC 95% margin ±0.02. Repeated nested
+    threefold validation with sequence-specific availability. Normalization preceded splitting.
+  claim_id: PMC13761021.c10
+  context_id: c1
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: Best Absolute change T1fsgd model
+  task:
+    label: Classify histological response after neoadjuvant chemotherapy
+  comparison_outcome: standalone
+  metrics:
+  - name: AUROC
+    method_value: 0.54
+    higher_is_better: true
+  significance: not_reported
+  evaluation_split: cross_validation
+  backed_by:
+  - e2
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3 and Table S4
+    quote: An AUROC overview from best models per MR imaging sequence and time point can be found in Fig. 3.
+  notes: No marked superiority to 0.53 clinical benchmark. No equivalence inferred. AUROC 95% margin ±0.02. Repeated nested
+    threefold validation with sequence-specific availability. Normalization preceded splitting.
+  claim_id: PMC13761021.c11
+  context_id: c1
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: Best Absolute change T2w model
+  task:
+    label: Classify histological response after neoadjuvant chemotherapy
+  comparison_outcome: standalone
+  metrics:
+  - name: AUROC
+    method_value: 0.53
+    higher_is_better: true
+  significance: not_reported
+  evaluation_split: cross_validation
+  backed_by:
+  - e2
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3 and Table S4
+    quote: An AUROC overview from best models per MR imaging sequence and time point can be found in Fig. 3.
+  notes: No marked superiority to 0.53 clinical benchmark. No equivalence inferred. AUROC 95% margin ±0.03. Repeated nested
+    threefold validation with sequence-specific availability. Normalization preceded splitting.
+  claim_id: PMC13761021.c12
+  context_id: c1
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: Best Relative change T2w model
+  task:
+    label: Classify histological response after neoadjuvant chemotherapy
+  comparison_outcome: standalone
+  metrics:
+  - name: AUROC
+    method_value: 0.55
+    higher_is_better: true
+  significance: not_reported
+  evaluation_split: cross_validation
+  backed_by:
+  - e2
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3 and Table S4
+    quote: An AUROC overview from best models per MR imaging sequence and time point can be found in Fig. 3.
+  notes: No marked superiority to 0.53 clinical benchmark. No equivalence inferred. AUROC 95% margin ±0.03. Repeated nested
+    threefold validation with sequence-specific availability. Normalization preceded splitting.
+  claim_id: PMC13761021.c13
+  context_id: c1
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: Delta T1fsgd plus clinical regression
+  task:
+    label: Classify histological response after neoadjuvant chemotherapy
+  comparison_outcome: underperforms
+  metrics:
+  - name: AUROC
+    method_value: 0.55
+    higher_is_better: true
+    comparator_value: 0.62
+  significance: not_reported
+  evaluation_split: cross_validation
+  backed_by:
+  - e2
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table S5
+    quote: Furthermore, while we evaluated comprehensive feature fusion strategies (all baseline sequences, all relative delta-radiomics
+      features, and the combination of radiomics features with clinical information or semantic features extracted from radiology
+      readings clinical variables), these models yielded inferior predictive performance (Table S5).
+  notes: Numerically inferior to leading standalone model. AUROC 95% margin ±0.03. Repeated nested threefold validation with
+    sequence-specific availability. Normalization preceded splitting.
+  comparator:
+    kind: method
+    label: Relative delta T1fsgd logistic regression
+  claim_id: PMC13761021.c14
+  context_id: c1
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: Readings plus clinical regression
+  task:
+    label: Classify histological response after neoadjuvant chemotherapy
+  comparison_outcome: underperforms
+  metrics:
+  - name: AUROC
+    method_value: 0.52
+    higher_is_better: true
+    comparator_value: 0.62
+  significance: not_reported
+  evaluation_split: cross_validation
+  backed_by:
+  - e2
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table S5
+    quote: Furthermore, while we evaluated comprehensive feature fusion strategies (all baseline sequences, all relative delta-radiomics
+      features, and the combination of radiomics features with clinical information or semantic features extracted from radiology
+      readings clinical variables), these models yielded inferior predictive performance (Table S5).
+  notes: Numerically inferior to leading standalone model. AUROC 95% margin ±0.04. Repeated nested threefold validation with
+    sequence-specific availability. Normalization preceded splitting.
+  comparator:
+    kind: method
+    label: Relative delta T1fsgd logistic regression
+  claim_id: PMC13761021.c15
+  context_id: c1
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: Delta T1fsgd plus readings regression
+  task:
+    label: Classify histological response after neoadjuvant chemotherapy
+  comparison_outcome: underperforms
+  metrics:
+  - name: AUROC
+    method_value: 0.46
+    higher_is_better: true
+    comparator_value: 0.62
+  significance: not_reported
+  evaluation_split: cross_validation
+  backed_by:
+  - e2
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table S5
+    quote: Furthermore, while we evaluated comprehensive feature fusion strategies (all baseline sequences, all relative delta-radiomics
+      features, and the combination of radiomics features with clinical information or semantic features extracted from radiology
+      readings clinical variables), these models yielded inferior predictive performance (Table S5).
+  notes: Numerically inferior to leading standalone model. AUROC 95% margin ±0.06. Repeated nested threefold validation with
+    sequence-specific availability. Normalization preceded splitting.
+  comparator:
+    kind: method
+    label: Relative delta T1fsgd logistic regression
+  claim_id: PMC13761021.c16
+  context_id: c1
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: Combined baseline random forest
+  task:
+    label: Classify histological response after neoadjuvant chemotherapy
+  comparison_outcome: underperforms
+  metrics:
+  - name: AUROC
+    method_value: 0.52
+    higher_is_better: true
+    comparator_value: 0.62
+  significance: not_reported
+  evaluation_split: cross_validation
+  backed_by:
+  - e2
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table S5
+    quote: Furthermore, while we evaluated comprehensive feature fusion strategies (all baseline sequences, all relative delta-radiomics
+      features, and the combination of radiomics features with clinical information or semantic features extracted from radiology
+      readings clinical variables), these models yielded inferior predictive performance (Table S5).
+  notes: Numerically inferior to leading standalone model. AUROC 95% margin ±0.03. Repeated nested threefold validation with
+    sequence-specific availability. Normalization preceded splitting.
+  comparator:
+    kind: method
+    label: Relative delta T1fsgd logistic regression
+  claim_id: PMC13761021.c17
+  context_id: c1
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: Combined delta LASSO
+  task:
+    label: Classify histological response after neoadjuvant chemotherapy
+  comparison_outcome: underperforms
+  metrics:
+  - name: AUROC
+    method_value: 0.41
+    higher_is_better: true
+    comparator_value: 0.62
+  significance: not_reported
+  evaluation_split: cross_validation
+  backed_by:
+  - e2
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table S5
+    quote: Furthermore, while we evaluated comprehensive feature fusion strategies (all baseline sequences, all relative delta-radiomics
+      features, and the combination of radiomics features with clinical information or semantic features extracted from radiology
+      readings clinical variables), these models yielded inferior predictive performance (Table S5).
+  notes: Numerically inferior to leading standalone model. AUROC 95% margin ±0.03. Repeated nested threefold validation with
+    sequence-specific availability. Normalization preceded splitting.
+  comparator:
+    kind: method
+    label: Relative delta T1fsgd logistic regression
+  claim_id: PMC13761021.c18
+  context_id: c1
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: Relative change semantic logistic regression
+  task:
+    label: Classify histological response after neoadjuvant chemotherapy
+  comparison_outcome: standalone
+  metrics:
+  - name: AUROC
+    method_value: 0.58
+    higher_is_better: true
+  - name: balanced accuracy
+    method_value: 0.53
+    higher_is_better: true
+  - name: F1
+    method_value: 0.02
+    higher_is_better: true
+  - name: MCC
+    method_value: 0.09
+    higher_is_better: true
+  - name: sensitivity
+    method_value: 0.15
+    higher_is_better: true
+  - name: specificity
+    method_value: 0.09
+    higher_is_better: true
+  significance: not_reported
+  evaluation_split: cross_validation
+  backed_by:
+  - e2
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: The point that provided the most insightful semantic features from radiological readings was the relative delta
+      time point, yielding an AUROC of 0.58 ± 0.02 at a BA of 0.53 ± 0.02. Other clinically important metrics from this model
+      performed insufficiently with an F1 score of 0.02, sensitivity of 0.15 and specificity of 0.09.
+  notes: Discrete features changed little. Extratumoral soft tissue maximum diameter led continuous predictors. Balanced accuracy
+    and sensitivity/specificity as printed despite apparent inconsistency. AUROC 95% margin ±0.02. Repeated nested threefold
+    validation with sequence-specific availability. Normalization preceded splitting.
+  claim_id: PMC13761021.c19
+  context_id: c1
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: Relative delta T1fsgd logistic regression
+  task:
+    label: Classify histological response after neoadjuvant chemotherapy
+  comparison_outcome: outperforms
+  metrics:
+  - name: AUROC
+    method_value: 0.62
+    higher_is_better: true
+    comparator_value: 0.58
+  significance: not_reported
+  evaluation_split: cross_validation
+  backed_by:
+  - e2
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S2 and Tables 2–3
+    quote: Additionally, Figure S2 shows an AUROC comparison of the best performing radiomics and radiological feature models.
+  notes: Numerical comparison with a model of reader features. S2 caption generalizes T1fsgd to baseline but Table 2 identifies
+    T2w. AUROC 95% margin ±0.03. Repeated nested threefold validation with sequence-specific availability. Normalization preceded
+    splitting.
+  comparator:
+    kind: method
+    label: Relative change semantic logistic regression
+  claim_id: PMC13761021.c20
+  context_id: c1
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: Baseline semantic logistic regression
+  task:
+    label: Classify histological response after neoadjuvant chemotherapy
+  comparison_outcome: standalone
+  metrics:
+  - name: AUROC
+    method_value: 0.53
+    higher_is_better: true
+  - name: balanced accuracy
+    method_value: 0.52
+    higher_is_better: true
+  - name: F1
+    method_value: 0.31
+    higher_is_better: true
+  - name: MCC
+    method_value: 0.07
+    higher_is_better: true
+  - name: sensitivity
+    method_value: 0.03
+    higher_is_better: true
+  - name: specificity
+    method_value: 0.75
+    higher_is_better: true
+  significance: not_reported
+  evaluation_split: cross_validation
+  backed_by:
+  - e2
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: The predictive performance of radiological models trained on features from the baseline and post-ct time points
+      scored with an AUROC of 0.53 ± 0.02 and 0.49 ± 0.02, respectively.
+  notes: Discrete features changed little. Extratumoral soft tissue maximum diameter led continuous predictors. Balanced accuracy
+    and sensitivity/specificity as printed despite apparent inconsistency. AUROC 95% margin ±0.02. Repeated nested threefold
+    validation with sequence-specific availability. Normalization preceded splitting.
+  claim_id: PMC13761021.c21
+  context_id: c1
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: Baseline T2w random forest
+  task:
+    label: Classify histological response after neoadjuvant chemotherapy
+  comparison_outcome: outperforms
+  metrics:
+  - name: AUROC
+    method_value: 0.61
+    higher_is_better: true
+    comparator_value: 0.53
+  significance: not_reported
+  evaluation_split: cross_validation
+  backed_by:
+  - e3
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S2 and Tables 2–3
+    quote: Additionally, Figure S2 shows an AUROC comparison of the best performing radiomics and radiological feature models.
+  notes: Numerical comparison with a model of reader features. S2 caption generalizes T1fsgd to baseline but Table 2 identifies
+    T2w. AUROC 95% margin ±0.03. Repeated nested threefold validation with sequence-specific availability. Normalization preceded
+    splitting.
+  comparator:
+    kind: method
+    label: Baseline semantic logistic regression
+  claim_id: PMC13761021.c22
+  context_id: c1
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: Post-cycle semantic logistic regression
+  task:
+    label: Classify histological response after neoadjuvant chemotherapy
+  comparison_outcome: standalone
+  metrics:
+  - name: AUROC
+    method_value: 0.49
+    higher_is_better: true
+  - name: balanced accuracy
+    method_value: 0.51
+    higher_is_better: true
+  - name: F1
+    method_value: 0.35
+    higher_is_better: true
+  - name: MCC
+    method_value: 0.01
+    higher_is_better: true
+  - name: sensitivity
+    method_value: 0.42
+    higher_is_better: true
+  - name: specificity
+    method_value: 0.59
+    higher_is_better: true
+  significance: not_reported
+  evaluation_split: cross_validation
+  backed_by:
+  - e2
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: The predictive performance of radiological models trained on features from the baseline and post-ct time points
+      scored with an AUROC of 0.53 ± 0.02 and 0.49 ± 0.02, respectively.
+  notes: Discrete features changed little. Extratumoral soft tissue maximum diameter led continuous predictors. Balanced accuracy
+    and sensitivity/specificity as printed despite apparent inconsistency. AUROC 95% margin ±0.02. Repeated nested threefold
+    validation with sequence-specific availability. Normalization preceded splitting.
+  claim_id: PMC13761021.c23
+  context_id: c1
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: Post-cycle T1fsgd random forest
+  task:
+    label: Classify histological response after neoadjuvant chemotherapy
+  comparison_outcome: outperforms
+  metrics:
+  - name: AUROC
+    method_value: 0.58
+    higher_is_better: true
+    comparator_value: 0.49
+  significance: not_reported
+  evaluation_split: cross_validation
+  backed_by:
+  - e4
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S2 and Tables 2–3
+    quote: Additionally, Figure S2 shows an AUROC comparison of the best performing radiomics and radiological feature models.
+  notes: Numerical comparison with a model of reader features. S2 caption generalizes T1fsgd to baseline but Table 2 identifies
+    T2w. AUROC 95% margin ±0.02. Repeated nested threefold validation with sequence-specific availability. Normalization preceded
+    splitting.
+  comparator:
+    kind: method
+    label: Post-cycle semantic logistic regression
+  claim_id: PMC13761021.c24
+  context_id: c1
+- backed_by:
+  - e2
+  subject:
+    kind: measured_outcome
+    label: small dependence low gray level emphasis selection
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: Ewing sarcoma
+    id: MONDO:0012817
+  direction: present
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  claim_type: quantitative_result
+  locator:
+    section: Results
+    figure_or_table: Table 4
+    quote: Considering the 10 most important features for the best performing model, 7 of them were based on gray level values
+      and their textural distribution. The most predictive feature was Small Dependence Low Gray Level Emphasis with an occurrence
+      in 80.7% of the cases and an average importance of 0.11, for a final score of 0.09.
+  rests_on: both
+  significance: not_tested
+  reported_stats:
+    percent: 80.7
+    mean_importance: 0.11
+    score: 0.09
+    gray_level_features_in_top_ten: 7
+  notes: Feature selection frequency in the leading logistic model. No histologic mechanism inferred.
+  claim_id: PMC13761021.c25
+  context_id: c1
+- backed_by:
+  - e2
+  subject:
+    kind: measured_outcome
+    label: small dependence low gray level emphasis
+  predicate: differs_between
+  object:
+    kind: exposure
+    label: after first cycle
+  direction: not_stated
+  asserted_strength: associational
+  author_certainty: demonstrated
+  claim_type: quantitative_result
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S3
+    quote: A patient-specific comparison of the 6 most predictive features between baseline and post-ct time points is illustrated
+      in Figure S3. In all cases, features were significantly different between the baseline and post-ct distributions (Wilcoxon
+      signed-rank test p-values < 0.05 [27]), showing a noticeable response to treatment in the histological response.
+  rests_on: both
+  significance: significant
+  reported_stats:
+    read_from_figure: true
+    p_value: 2.76e-07
+  comparison:
+    type: two_group
+    comparator:
+      label: baseline MRI
+  notes: Paired Wilcoxon test, paired n unspecified. S3 gives one exception to the statement that all six differed.
+  claim_id: PMC13761021.c26
+  context_id: c1
+- backed_by:
+  - e2
+  subject:
+    kind: measured_outcome
+    label: long run low gray level emphasis
+  predicate: not_associated_with
+  object:
+    kind: exposure
+    label: after first cycle
+  direction: 'null'
+  asserted_strength: associational
+  author_certainty: demonstrated
+  claim_type: quantitative_result
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S3
+    quote: A patient-specific comparison of the 6 most predictive features between baseline and post-ct time points is illustrated
+      in Figure S3. In all cases, features were significantly different between the baseline and post-ct distributions (Wilcoxon
+      signed-rank test p-values < 0.05 [27]), showing a noticeable response to treatment in the histological response.
+  rests_on: figure
+  significance: not_significant
+  reported_stats:
+    read_from_figure: true
+    p_value: 0.34
+  comparison:
+    type: two_group
+    comparator:
+      label: baseline MRI
+  notes: Paired Wilcoxon test, paired n unspecified. S3 gives one exception to the statement that all six differed.
+  claim_id: PMC13761021.c27
+  context_id: c1
+- backed_by:
+  - e2
+  subject:
+    kind: measured_outcome
+    label: size zone nonuniformity
+  predicate: differs_between
+  object:
+    kind: exposure
+    label: after first cycle
+  direction: not_stated
+  asserted_strength: associational
+  author_certainty: demonstrated
+  claim_type: quantitative_result
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S3
+    quote: A patient-specific comparison of the 6 most predictive features between baseline and post-ct time points is illustrated
+      in Figure S3. In all cases, features were significantly different between the baseline and post-ct distributions (Wilcoxon
+      signed-rank test p-values < 0.05 [27]), showing a noticeable response to treatment in the histological response.
+  rests_on: both
+  significance: significant
+  reported_stats:
+    read_from_figure: true
+    p_value: 0.0189
+  comparison:
+    type: two_group
+    comparator:
+      label: baseline MRI
+  notes: Paired Wilcoxon test, paired n unspecified. S3 gives one exception to the statement that all six differed.
+  claim_id: PMC13761021.c28
+  context_id: c1
+- backed_by:
+  - e2
+  subject:
+    kind: measured_outcome
+    label: normalized gray level nonuniformity
+  predicate: differs_between
+  object:
+    kind: exposure
+    label: after first cycle
+  direction: not_stated
+  asserted_strength: associational
+  author_certainty: demonstrated
+  claim_type: quantitative_result
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S3
+    quote: A patient-specific comparison of the 6 most predictive features between baseline and post-ct time points is illustrated
+      in Figure S3. In all cases, features were significantly different between the baseline and post-ct distributions (Wilcoxon
+      signed-rank test p-values < 0.05 [27]), showing a noticeable response to treatment in the histological response.
+  rests_on: both
+  significance: significant
+  reported_stats:
+    read_from_figure: true
+    p_value: 0.0432
+  comparison:
+    type: two_group
+    comparator:
+      label: baseline MRI
+  notes: Paired Wilcoxon test, paired n unspecified. S3 gives one exception to the statement that all six differed.
+  claim_id: PMC13761021.c29
+  context_id: c1
+- backed_by:
+  - e2
+  subject:
+    kind: measured_outcome
+    label: joint entropy
+  predicate: differs_between
+  object:
+    kind: exposure
+    label: after first cycle
+  direction: not_stated
+  asserted_strength: associational
+  author_certainty: demonstrated
+  claim_type: quantitative_result
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S3
+    quote: A patient-specific comparison of the 6 most predictive features between baseline and post-ct time points is illustrated
+      in Figure S3. In all cases, features were significantly different between the baseline and post-ct distributions (Wilcoxon
+      signed-rank test p-values < 0.05 [27]), showing a noticeable response to treatment in the histological response.
+  rests_on: both
+  significance: significant
+  reported_stats:
+    read_from_figure: true
+    p_value: 8.36e-06
+  comparison:
+    type: two_group
+    comparator:
+      label: baseline MRI
+  notes: Paired Wilcoxon test, paired n unspecified. S3 gives one exception to the statement that all six differed.
+  claim_id: PMC13761021.c30
+  context_id: c1
+- backed_by:
+  - e2
+  subject:
+    kind: measured_outcome
+    label: first order uniformity
+  predicate: differs_between
+  object:
+    kind: exposure
+    label: after first cycle
+  direction: not_stated
+  asserted_strength: associational
+  author_certainty: demonstrated
+  claim_type: quantitative_result
+  locator:
+    section: Results
+    figure_or_table: Supplementary Figure S3
+    quote: A patient-specific comparison of the 6 most predictive features between baseline and post-ct time points is illustrated
+      in Figure S3. In all cases, features were significantly different between the baseline and post-ct distributions (Wilcoxon
+      signed-rank test p-values < 0.05 [27]), showing a noticeable response to treatment in the histological response.
+  rests_on: both
+  significance: significant
+  reported_stats:
+    read_from_figure: true
+    p_value: 5.48e-05
+  comparison:
+    type: two_group
+    comparator:
+      label: baseline MRI
+  notes: Paired Wilcoxon test, paired n unspecified. S3 gives one exception to the statement that all six differed.
+  claim_id: PMC13761021.c31
+  context_id: c1
+discrepancies:
+- discrepancy_id: PMC13761021.d01
+  kind: within_paper
+  statements:
+  - locator:
+      section: Results
+    quote: In total, 96 patients with Ewing sarcoma were included (age 19.9 ± 11.7; 41 women) into this study.
+  - locator:
+      section: Results
+      figure_or_table: Table 1
+    read_from_figure: true
+    quote: Women 40
+  claim_ids:
+  - PMC13761021.c01
+- discrepancy_id: PMC13761021.d02
+  kind: within_paper
+  statements:
+  - locator:
+      section: Results
+    quote: In all cases, features were significantly different between the baseline and post-ct distributions (Wilcoxon signed-rank
+      test p-values < 0.05 [27]), showing a noticeable response to treatment in the histological response.
+  - locator:
+      section: Results
+      figure_or_table: Supplementary Figure S3
+    read_from_figure: true
+    quote: 'Wilcoxon p-value: 3.40e-01'
+  claim_ids:
+  - PMC13761021.c27
