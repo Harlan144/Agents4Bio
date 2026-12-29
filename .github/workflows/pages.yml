@@ -144,7 +144,7 @@ jobs:
             a4b-gate-corpus-${{ hashFiles('src/a4b/*.py', 'schema/**/*.json', 'web/*.py', 'registry/registry_v1_*.gz', 'registry/species/*.tsv.gz', 'registry/seed_terms.yaml', 'registry/curated_synonyms.yaml') }}-
       - name: Update gate corpus index for main
         run: |
-          python -I -m a4b.gate_index --repo-root .
+          python -I -m a4b.gate_index --repo-root . --workers 4
       - name: Verify stored open-core Open Targets views checksums
         run: |
           DISEASES="$(a4b diseases)"

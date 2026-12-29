@@ -705,9 +705,28 @@ def paper_confirmation_verdicts(
         return out
 
     history_cache: dict[Path, dict[str, tuple[bytes, Any] | None]] = {}
-    for cdir in sorted(root.glob(f"*/*/{CONFIRMATIONS_DIRNAME}")):
+    if only_dirs is not None:
+        resolved_root = root.resolve()
+        resolved_only = {Path(p).resolve() for p in only_dirs}
+        seen_cdirs: set[Path] = set()
+        candidates: list[Path] = []
+        for resolved_pdir in resolved_only:
+            if resolved_pdir.parent.parent != resolved_root:
+                continue
+            local_dir = root / resolved_pdir.relative_to(resolved_root)
+            cdir = local_dir / CONFIRMATIONS_DIRNAME
+            if cdir in seen_cdirs:
+                continue
+            seen_cdirs.add(cdir)
+            if cdir.is_symlink() or cdir.exists():
+                candidates.append(cdir)
+        candidates.sort()
+    else:
+        resolved_only = None
+        candidates = sorted(root.glob(f"*/*/{CONFIRMATIONS_DIRNAME}"))
+    for cdir in candidates:
         paper_dir = cdir.parent
-        if only_dirs is not None and paper_dir.resolve() not in only_dirs:
+        if resolved_only is not None and paper_dir.resolve() not in resolved_only:
             continue
         if cdir.is_symlink():
             err = ConfirmationError(f"{cdir}: confirmations directory must not be a symbolic link")

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import collections
+import concurrent.futures
 import hashlib
 import json
 import os
@@ -27,8 +28,10 @@ from a4b.normaliser import CURRENT_VERSIONS, _UNSET, entry_version, read_entry
 from a4b.registry import Registry, find_repo_root
 from a4b.schema_v02 import ENTRY_FILES as V02_ENTRY_FILES, fixed_list, qualified_id, safe_yaml_load
 from a4b.site import _entry_claims_map_rows
+from a4b.confirmations import paper_confirmation_verdicts
 from a4b.verification import (
     DEFAULT_VERIFICATION_STATUS,
+    paper_claim_verdicts,
     read_machine_verifications,
     resolve_papers_verification_statuses,
     resolve_verifications_dir,
@@ -529,6 +532,219 @@ def _create_schema(conn: sqlite3.Connection) -> None:
     )
 
 
+def _entry_has_reviews_or_confirmations(entry_dir: Path) -> tuple[bool, bool]:
+    rev_dir = entry_dir / "reviews"
+    conf_dir = entry_dir / "confirmations"
+    has_reviews = rev_dir.is_symlink() or (rev_dir.is_dir() and any(rev_dir.glob("*.yaml")))
+    has_confirmations = conf_dir.is_symlink() or (conf_dir.is_dir() and any(conf_dir.iterdir()))
+    return has_reviews, has_confirmations
+
+
+def _precompute_batch_verdicts(
+    papers_root: Path,
+    target_dirs: list[Path],
+) -> tuple[
+    dict[str, dict[str, list[dict[str, Any]]]],
+    dict[str, dict[str, list[dict[str, Any]]]],
+    dict[Path, Any],
+    set[Path],
+]:
+    """Compute review and confirmation verdicts once across all reviewed/confirmed entries in a batch."""
+    reviewed_dirs: set[Path] = set()
+    confirmed_dirs: set[Path] = set()
+    for entry_dir in target_dirs:
+        has_rev, has_conf = _entry_has_reviews_or_confirmations(entry_dir)
+        if has_rev:
+            reviewed_dirs.add(entry_dir.resolve())
+        if has_conf:
+            confirmed_dirs.add(entry_dir.resolve())
+    history_cache: dict[Path, Any] = {}
+    verdicts_by_paper: dict[str, dict[str, list[dict[str, Any]]]] = {}
+    confirmations_by_paper: dict[str, dict[str, list[dict[str, Any]]]] = {}
+    if reviewed_dirs:
+        verdicts_by_paper = paper_claim_verdicts(
+            papers_root,
+            only_dirs=reviewed_dirs,
+            invalid_reviews=[],
+            history_cache=history_cache,
+        )
+    if confirmed_dirs:
+        confirmations_by_paper = paper_confirmation_verdicts(
+            papers_root,
+            only_dirs=confirmed_dirs,
+            invalid_confirmations=[],
+        )
+    return verdicts_by_paper, confirmations_by_paper, history_cache, (reviewed_dirs | confirmed_dirs)
+
+
+_WORKER_STATE: dict[str, Any] = {}
+
+
+def _worker_init(repo_root_str: str, vdir_str: str | None) -> None:
+    repo_root = Path(repo_root_str)
+    reg = Registry.load(repo_root)
+    _WORKER_STATE["repo_root"] = repo_root
+    _WORKER_STATE["reg"] = reg
+    _WORKER_STATE["vdir"] = Path(vdir_str) if vdir_str is not None else None
+    _WORKER_STATE["association"] = set(fixed_list("association_predicates"))
+
+
+def _worker_index_batch(batch: list[tuple[str, str, str, str]]) -> list[dict[str, Any]]:
+    repo_root: Path = _WORKER_STATE["repo_root"]
+    reg: Registry = _WORKER_STATE["reg"]
+    vdir: Path | None = _WORKER_STATE["vdir"]
+    association: set[str] = _WORKER_STATE["association"]
+    out: list[dict[str, Any]] = []
+    for entry_dir_str, rel_dir, tree_sha, vsha in batch:
+        verif_map = {Path(entry_dir_str).name: vsha} if vsha else {}
+        item = _REAL_INDEX_SINGLE_ENTRY(
+            Path(entry_dir_str),
+            rel_dir,
+            tree_sha,
+            reg,
+            repo_root,
+            vdir,
+            association,
+            verif_shas=verif_map,
+        )
+        # Ensure paper_id lookup uses the exact precomputed verif_sha even when paper_id != folder name.
+        if vsha:
+            folder_list = list(item["folder"])
+            folder_list[17] = vsha
+            item["folder"] = tuple(folder_list)
+        out.append(item)
+    return out
+
+
+_INSERT_CHUNK_SIZE = 250
+_WORKER_BATCH_SIZE = 40
+
+
+def _iter_indexed_chunks(
+    items: list[tuple[Path, str, str]],
+    reg: Registry,
+    repo_root: Path,
+    vdir: Path | None,
+    association: set[str],
+    *,
+    verif_shas: dict[str, str] | None,
+    papers_root: Path,
+    workers: int,
+) -> Any:
+    """Yield chunks of indexed entry dicts, batching review/confirmation verdicts once and optionally using processes."""
+    if not items:
+        return
+    use_batch = _index_single_entry is _REAL_INDEX_SINGLE_ENTRY
+    if not use_batch:
+        buf: list[dict[str, Any]] = []
+        for entry_dir, rel_dir, tree_sha in items:
+            buf.append(
+                _index_single_entry(
+                    entry_dir,
+                    rel_dir,
+                    tree_sha,
+                    reg,
+                    repo_root,
+                    vdir,
+                    association,
+                    verif_shas=verif_shas,
+                )
+            )
+            if len(buf) >= _INSERT_CHUNK_SIZE:
+                yield buf
+                buf = []
+        if buf:
+            yield buf
+        return
+
+    verdicts_by_paper, confirmations_by_paper, history_cache, special_dirs = _precompute_batch_verdicts(
+        papers_root,
+        [entry_dir for entry_dir, _rel, _sha in items],
+    )
+    plain_items: list[tuple[Path, str, str]] = []
+    special_items: list[tuple[Path, str, str]] = []
+    for entry in items:
+        if entry[0].resolve() in special_dirs:
+            special_items.append(entry)
+        else:
+            plain_items.append(entry)
+
+    buf = []
+    for entry_dir, rel_dir, tree_sha in special_items:
+        buf.append(
+            _index_single_entry(
+                entry_dir,
+                rel_dir,
+                tree_sha,
+                reg,
+                repo_root,
+                vdir,
+                association,
+                verif_shas=verif_shas,
+                verdicts_by_paper=verdicts_by_paper,
+                confirmations_by_paper=confirmations_by_paper,
+                history_cache=history_cache,
+            )
+        )
+        if len(buf) >= _INSERT_CHUNK_SIZE:
+            yield buf
+            buf = []
+
+    if workers > 1 and len(plain_items) >= 2:
+        worker_batches: list[list[tuple[str, str, str, str]]] = []
+        cur: list[tuple[str, str, str, str]] = []
+        for entry_dir, rel_dir, tree_sha in plain_items:
+            vsha = verif_shas.get(entry_dir.name, "") if verif_shas is not None else ""
+            cur.append((str(entry_dir), rel_dir, tree_sha, vsha))
+            if len(cur) >= _WORKER_BATCH_SIZE:
+                worker_batches.append(cur)
+                cur = []
+        if cur:
+            worker_batches.append(cur)
+        n_workers = min(workers, len(worker_batches))
+        vdir_str = str(vdir) if vdir is not None else None
+        with concurrent.futures.ProcessPoolExecutor(
+            max_workers=n_workers,
+            initializer=_worker_init,
+            initargs=(str(repo_root), vdir_str),
+        ) as ex:
+            for batch_out in ex.map(_worker_index_batch, worker_batches):
+                if verif_shas:
+                    for item in batch_out:
+                        pid = str(item["folder"][2])
+                        vsha = verif_shas.get(pid, "")
+                        if vsha != item["folder"][17]:
+                            folder_list = list(item["folder"])
+                            folder_list[17] = vsha
+                            item["folder"] = tuple(folder_list)
+                buf.extend(batch_out)
+                if len(buf) >= _INSERT_CHUNK_SIZE:
+                    yield buf
+                    buf = []
+    else:
+        for entry_dir, rel_dir, tree_sha in plain_items:
+            buf.append(
+                _index_single_entry(
+                    entry_dir,
+                    rel_dir,
+                    tree_sha,
+                    reg,
+                    repo_root,
+                    vdir,
+                    association,
+                    verif_shas=verif_shas,
+                    verdicts_by_paper=verdicts_by_paper,
+                    confirmations_by_paper=confirmations_by_paper,
+                    history_cache=history_cache,
+                )
+            )
+            if len(buf) >= _INSERT_CHUNK_SIZE:
+                yield buf
+                buf = []
+    if buf:
+        yield buf
+
+
 def _index_single_entry(
     entry_dir: Path,
     rel_dir: str,
@@ -539,6 +755,9 @@ def _index_single_entry(
     association: set[str],
     *,
     verif_shas: dict[str, str] | None = None,
+    verdicts_by_paper: dict[str, dict[str, list[dict[str, Any]]]] | None = None,
+    confirmations_by_paper: dict[str, dict[str, list[dict[str, Any]]]] | None = None,
+    history_cache: dict[Path, Any] | None = None,
 ) -> dict[str, Any]:
     """Read and extract index rows for one paper entry directory."""
     paper_yaml = entry_dir / "paper.yaml"
@@ -589,9 +808,8 @@ def _index_single_entry(
         if cpath.is_file() and not cpath.is_symlink():
             claims_raw = cpath.read_bytes()
         acc_status = p_doc.get("access_status") if isinstance(p_doc.get("access_status"), str) else ""
-        rev_dir = entry_dir / "reviews"
-        has_reviews = rev_dir.is_symlink() or (rev_dir.is_dir() and any(rev_dir.glob("*.yaml")))
-        if has_reviews:
+        has_reviews, has_confirmations = _entry_has_reviews_or_confirmations(entry_dir)
+        if has_reviews or has_confirmations:
             papers_root_for_reviews = (
                 repo_root / "papers"
                 if entry_dir.resolve().parent.parent == (repo_root / "papers").resolve()
@@ -603,6 +821,9 @@ def _index_single_entry(
                 verifications_dir=vdir,
                 repo_root=repo_root,
                 only_dirs={entry_dir.resolve()},
+                history_cache=history_cache,
+                verdicts_by_paper=verdicts_by_paper,
+                confirmations_by_paper=confirmations_by_paper,
                 access_statuses={read_doc["paper_id"]: acc_status},
             )
         else:
@@ -751,6 +972,9 @@ def _insert_indexed_entries(conn: sqlite3.Connection, indexed: list[dict[str, An
         )
 
 
+_REAL_INDEX_SINGLE_ENTRY = _index_single_entry
+
+
 class CorpusIndex:
     """Query handle for the pre-computed SQLite corpus index of merged papers."""
 
@@ -783,6 +1007,7 @@ class CorpusIndex:
         exclude_rel_dir: str | None = None,
         backup_dir: Path | None = None,
         allow_create: bool = True,
+        workers: int = 1,
     ) -> "CorpusIndex":
         """Open an up-to-date corpus index or build/update it incrementally from `repo_root / 'papers'`."""
         papers_root = repo_root / "papers"
@@ -874,7 +1099,7 @@ class CorpusIndex:
                     if removed or changed:
                         if verif_shas is None:
                             verif_shas = _git_verif_file_shas(repo_root) or {}
-                        indexed: list[dict[str, Any]] = []
+                        work_items: list[tuple[Path, str, str]] = []
                         for rel in changed:
                             entry_dir = (
                                 backup_dir
@@ -882,21 +1107,22 @@ class CorpusIndex:
                                 else (repo_root / rel)
                             )
                             if entry_dir.is_dir():
-                                indexed.append(
-                                    _index_single_entry(
-                                        entry_dir,
-                                        rel,
-                                        folder_shas[rel],
-                                        reg,
-                                        repo_root,
-                                        vdir,
-                                        association,
-                                        verif_shas=verif_shas,
-                                    )
-                                )
+                                work_items.append((entry_dir, rel, folder_shas[rel]))
                         with existing_conn:
                             _delete_rel_dirs(existing_conn, removed + changed)
-                            _insert_indexed_entries(existing_conn, indexed)
+                        for chunk in _iter_indexed_chunks(
+                            work_items,
+                            reg,
+                            repo_root,
+                            vdir,
+                            association,
+                            verif_shas=verif_shas,
+                            papers_root=papers_root,
+                            workers=workers,
+                        ):
+                            with existing_conn:
+                                _insert_indexed_entries(existing_conn, chunk)
+                        with existing_conn:
                             existing_conn.execute(
                                 "INSERT OR REPLACE INTO meta (key, value) VALUES (?,?)",
                                 ("papers_tree_sha", head_papers_tree),
@@ -954,22 +1180,22 @@ class CorpusIndex:
                 if old is None or old[0] != sha or old[2] != verif_shas.get(old[1], ""):
                     changed.append(rel)
             if removed or changed or existing_meta.get("mode") != mode:
-                indexed = [
-                    _index_single_entry(
-                        fs_dirs[rel],
-                        rel,
-                        folder_shas[rel],
-                        reg,
-                        repo_root,
-                        vdir,
-                        association,
-                        verif_shas=verif_shas,
-                    )
-                    for rel in changed
-                ]
+                work_items = [(fs_dirs[rel], rel, folder_shas[rel]) for rel in changed]
                 with existing_conn:
                     _delete_rel_dirs(existing_conn, removed + changed)
-                    _insert_indexed_entries(existing_conn, indexed)
+                for chunk in _iter_indexed_chunks(
+                    work_items,
+                    reg,
+                    repo_root,
+                    vdir,
+                    association,
+                    verif_shas=verif_shas,
+                    papers_root=papers_root,
+                    workers=workers,
+                ):
+                    with existing_conn:
+                        _insert_indexed_entries(existing_conn, chunk)
+                with existing_conn:
                     existing_conn.execute(
                         "INSERT OR REPLACE INTO meta (key, value) VALUES (?,?)", ("mode", mode)
                     )
@@ -996,21 +1222,20 @@ class CorpusIndex:
                 conn.execute("PRAGMA journal_mode = DELETE")
                 conn.execute("PRAGMA synchronous = NORMAL")
                 _create_schema(conn)
-                indexed_all = [
-                    _index_single_entry(
-                        fs_dirs[rel],
-                        rel,
-                        folder_shas[rel],
-                        reg,
-                        repo_root,
-                        vdir,
-                        association,
-                        verif_shas=verif_shas,
-                    )
-                    for rel in sorted(fs_dirs)
-                ]
+                work_items = [(fs_dirs[rel], rel, folder_shas[rel]) for rel in sorted(fs_dirs)]
+                for chunk in _iter_indexed_chunks(
+                    work_items,
+                    reg,
+                    repo_root,
+                    vdir,
+                    association,
+                    verif_shas=verif_shas,
+                    papers_root=papers_root,
+                    workers=workers,
+                ):
+                    with conn:
+                        _insert_indexed_entries(conn, chunk)
                 with conn:
-                    _insert_indexed_entries(conn, indexed_all)
                     conn.executemany(
                         "INSERT INTO meta (key, value) VALUES (?,?)",
                         [
@@ -1348,11 +1573,20 @@ def _main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Build or update the paper-gate SQLite corpus index.")
     parser.add_argument("--repo-root", type=Path, default=Path("."))
     parser.add_argument("--index-path", type=Path, default=None)
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=0,
+        help="Worker processes for indexing (0 = auto, capped at 4).",
+    )
     args = parser.parse_args(argv)
+    if args.workers < 0:
+        raise ValueError("--workers must be >= 0")
+    workers = min(os.cpu_count() or 1, 4) if args.workers == 0 else args.workers
     root = args.repo_root.resolve()
     reg = Registry.load(root)
     try:
-        idx = CorpusIndex.open_or_build(root, reg, index_path=args.index_path)
+        idx = CorpusIndex.open_or_build(root, reg, index_path=args.index_path, workers=workers)
         idx.close()
     finally:
         reg.close()
