@@ -2,136 +2,725 @@ schema_version: '0.4'
 paper_id: PMC13778011
 claims:
 - claim_id: PMC13778011.c01
-  context_id: context_01
   subject:
-    kind: exposure
-    label: government quota funding
-  predicate: differs_between
-  object:
     kind: measured_outcome
-    label: hospital length of stay (LOS)
+    label: hospital length of stay
+  object:
+    kind: exposure
+    label: government-quota funding
+  predicate: differs_between
   direction: increase
   comparison:
     type: two_group
     comparator:
-      kind: phenotype
       label: commercial insurance
+    adjusted_for:
+    - label: age
+    - label: sex
+    - label: primary or recurrent hernia
+    - label: unilateral or bilateral hernia
+    - label: Charlson Comorbidity Index
   claim_type: quantitative_result
-  significance: significant
+  context_id: context_01
   asserted_strength: associational
   author_certainty: demonstrated
   backed_by:
   - exp_01
   locator:
     section: Results
-    figure_or_table: Figure 1
-    quote: Government-quota funding was associated with an adjusted length of stay ratio (Rate Ratio, RR) of 1.29 (95% CI 1.18 to 1.41; p < 0.001) compared to commercial funding
-  rests_on: both
+    sentence_sha256: 0ae3bdad2f43a6d3e55e0e00371ee074b97976239de7042a79369f41905e721a
+    short_anchor: Government-quota funding was associated with
+  rests_on: text
+  notes: Ratio of expected lengths of stay. The effective sample size after weighting was 1642.
+  significance: significant
   reported_stats:
-    risk_ratio: 1.29
+    rate_ratio: 1.29
     ci:
+      level: 95
       low: 1.18
       high: 1.41
-      level: 95
     p_value:
       value: 0.001
       relation: below
 - claim_id: PMC13778011.c02
-  context_id: context_01
   subject:
-    kind: exposure
-    label: government quota funding
-  predicate: differs_between
-  object:
     kind: measured_outcome
-    label: hospital length of stay (days)
+    label: adjusted mean hospital length of stay in days
+  object:
+    kind: exposure
+    label: government-quota funding
+  predicate: differs_between
   direction: increase
   comparison:
     type: two_group
     comparator:
-      kind: phenotype
       label: commercial insurance
+    adjusted_for:
+    - label: age
+    - label: sex
+    - label: primary or recurrent hernia
+    - label: unilateral or bilateral hernia
+    - label: Charlson Comorbidity Index
   claim_type: quantitative_result
-  significance: significant
+  context_id: context_01
   asserted_strength: associational
   author_certainty: demonstrated
   backed_by:
   - exp_01
   locator:
     section: Results
+    sentence_sha256: 96f14e3ed3dbe7651efe6c04bfaf4768efe52a304aa3f4da73f0f4709d1c9ac5
+    short_anchor: To express this multiplicative effect
     figure_or_table: Figure 1
-    quote: 'corresponding to a standardized adjusted mean difference of +2.05 days (95% CI: 1.68–2.42)'
   rests_on: both
+  notes: Pooled standardized difference in days. Each marginal mean also has a 95% interval.
+  significance: significant
   reported_stats:
     mean_difference: 2.05
     ci:
+      level: 95
       low: 1.68
       high: 2.42
-      level: 95
+    quota_mean: 8.95
+    quota_low: 8.62
+    quota_high: 9.28
+    commercial_mean: 6.9
+    commercial_low: 6.54
+    commercial_high: 7.26
     p_value:
       value: 0.001
       relation: below
 - claim_id: PMC13778011.c03
-  context_id: context_01
   subject:
-    kind: exposure
-    label: resident-led laparoscopic exposure
-  predicate: differs_between
+    kind: measured_outcome
+    label: resident-led laparoscopic repair proportion
   object:
-    kind: phenotype
-    label: 2018 cohort
+    kind: exposure
+    label: 2020 resident audit
+  predicate: differs_between
+  direction: decrease
   comparison:
     type: two_group
     comparator:
-      kind: phenotype
-      label: 2020 cohort
-  direction: increase
+      label: 2018 resident audit
   claim_type: quantitative_result
-  significance: not_significant
+  context_id: audit
   asserted_strength: associational
-  author_certainty: suggested
+  author_certainty: demonstrated
   backed_by:
   - exp_02
   locator:
     section: Results
+    sentence_sha256: 774368f1dc5837a56fe640992d6dfdd487ce96cedfaf5a997cd3d45e4268ad8f
+    short_anchor: While this represents a numerical
     figure_or_table: Figure 2B
-    quote: Resident-led laparoscopic exposure was 8.6% (3/35) in 2018 and 2.4% (1/42) in 2020
   rests_on: both
+  notes: The authors describe a numerical decline from 8.6% to 2.4% in the abstract. The Fisher test did not reach significance. Counts also appear in Table 2.
+  significance: not_significant
   reported_stats:
     risk_ratio: 0.28
     ci:
+      level: 95
       low: 0.03
       high: 2.55
-      level: 95
-    p_value:
-      value: 0.325
-      relation: above
+    later_numerator: 1
+    later_denominator: 42
+    earlier_numerator: 3
+    earlier_denominator: 35
+    p_value: 0.325
 - claim_id: PMC13778011.c04
-  context_id: context_01
   subject:
-    kind: exposure
-    label: proportion of ambulatory surgery
-  predicate: associated_with
+    kind: measured_outcome
+    label: calendar year
   object:
     kind: measured_outcome
     label: proportion of ambulatory procedures
+  predicate: not_associated_with
+  direction: 'null'
   comparison:
-    type: time_course
-    time:
-      min: 2017
-      max: 2021
-      unit: year
-  direction: not_stated
-  claim_type: qualitative_result
-  significance: not_significant
+    type: continuous
+  claim_type: quantitative_result
+  context_id: context_01
   asserted_strength: associational
-  author_certainty: suggested
+  author_certainty: demonstrated
   backed_by:
   - exp_03
   locator:
     section: Results
+    sentence_sha256: db21f2f989d337cc361cdd76174ed175c46d363e65fbfc396107af0e445b5e79
+    short_anchor: (A) Surgical setting distribution of
     figure_or_table: Figure 2A
-    quote: A Cochran-Armitage trend test confirmed no statistically significant transition toward ambulatory surgery over the five-year study period (p = 0.54)
   rests_on: both
+  notes: Ordered trend test from 2017 to 2021. More than 99% of repairs were inpatient each year.
+  significance: not_significant
   reported_stats:
+    ambulatory_2017_pct: 0.3
+    ambulatory_2018_pct: 0.6
+    ambulatory_2019_pct: 0.8
+    ambulatory_2020_pct: 0.6
+    ambulatory_2021_pct: 0.7
+    read_from_figure: true
     p_value: 0.54
+- claim_id: PMC13778011.c05
+  subject:
+    kind: measured_outcome
+    label: unadjusted median length of stay in days
+  object:
+    kind: exposure
+    label: government-quota funding
+  predicate: differs_between
+  direction: increase
+  comparison:
+    type: two_group
+    comparator:
+      label: commercial insurance
+  claim_type: quantitative_result
+  context_id: context_01
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - des
+  locator:
+    section: Abstract
+    sentence_sha256: 34c8fc1a33979981c003ba171cb6ac59eb6e37ec4f95df20af2c9ab8b6ca613b
+    short_anchor: Median LOS was significantly longer
+  rests_on: text
+  notes: The abstract calls this significant. No separate test or p value is specified for these unadjusted medians.
+  significance: asserted_without_test
+  reported_stats:
+    median: 8
+    q1: 6
+    q3: 10
+    reference_median: 5
+    reference_q1: 4
+    reference_q3: 7
+- claim_id: PMC13778011.c06
+  subject:
+    kind: measured_outcome
+    label: mean hospital stay in days in 2017
+  object:
+    kind: exposure
+    label: government-quota funding
+  predicate: differs_between
+  direction: increase
+  comparison:
+    type: two_group
+    comparator:
+      label: commercial insurance
+    adjusted_for:
+    - label: age
+    - label: sex
+    - label: primary or recurrent hernia
+    - label: unilateral or bilateral hernia
+    - label: Charlson Comorbidity Index
+  claim_type: quantitative_result
+  context_id: context_01
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - year2017
+  locator:
+    section: Results
+    figure_or_table: Figure 1
+  rests_on: figure
+  notes: The estimate and interval are printed in the annual panel. No annual p value was provided.
+  significance: not_reported
+  reported_stats:
+    mean_difference: 1.4
+    ci:
+      level: 95
+      low: 0.99
+      high: 1.81
+    quota_n: 250
+    commercial_n: 62
+    read_from_figure: true
+- claim_id: PMC13778011.c07
+  subject:
+    kind: measured_outcome
+    label: mean hospital stay in days in 2018
+  object:
+    kind: exposure
+    label: government-quota funding
+  predicate: differs_between
+  direction: increase
+  comparison:
+    type: two_group
+    comparator:
+      label: commercial insurance
+    adjusted_for:
+    - label: age
+    - label: sex
+    - label: primary or recurrent hernia
+    - label: unilateral or bilateral hernia
+    - label: Charlson Comorbidity Index
+  claim_type: quantitative_result
+  context_id: context_01
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - year2018
+  locator:
+    section: Results
+    figure_or_table: Figure 1
+  rests_on: figure
+  notes: The estimate and interval are printed in the annual panel. No annual p value was provided.
+  significance: not_reported
+  reported_stats:
+    mean_difference: 1.91
+    ci:
+      level: 95
+      low: 1.53
+      high: 2.29
+    quota_n: 278
+    commercial_n: 69
+    read_from_figure: true
+- claim_id: PMC13778011.c08
+  subject:
+    kind: measured_outcome
+    label: mean hospital stay in days in 2019
+  object:
+    kind: exposure
+    label: government-quota funding
+  predicate: differs_between
+  direction: increase
+  comparison:
+    type: two_group
+    comparator:
+      label: commercial insurance
+    adjusted_for:
+    - label: age
+    - label: sex
+    - label: primary or recurrent hernia
+    - label: unilateral or bilateral hernia
+    - label: Charlson Comorbidity Index
+  claim_type: quantitative_result
+  context_id: context_01
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - year2019
+  locator:
+    section: Results
+    figure_or_table: Figure 1
+  rests_on: figure
+  notes: The estimate and interval are printed in the annual panel. No annual p value was provided.
+  significance: not_reported
+  reported_stats:
+    mean_difference: 2.93
+    ci:
+      level: 95
+      low: 2.57
+      high: 3.29
+    quota_n: 321
+    commercial_n: 80
+    read_from_figure: true
+- claim_id: PMC13778011.c09
+  subject:
+    kind: measured_outcome
+    label: mean hospital stay in days in 2020
+  object:
+    kind: exposure
+    label: government-quota funding
+  predicate: differs_between
+  direction: increase
+  comparison:
+    type: two_group
+    comparator:
+      label: commercial insurance
+    adjusted_for:
+    - label: age
+    - label: sex
+    - label: primary or recurrent hernia
+    - label: unilateral or bilateral hernia
+    - label: Charlson Comorbidity Index
+  claim_type: quantitative_result
+  context_id: context_01
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - year2020
+  locator:
+    section: Results
+    figure_or_table: Figure 1
+  rests_on: figure
+  notes: The estimate and interval are printed in the annual panel. No annual p value was provided.
+  significance: not_reported
+  reported_stats:
+    mean_difference: 1.8
+    ci:
+      level: 95
+      low: 1.44
+      high: 2.16
+    quota_n: 310
+    commercial_n: 78
+    read_from_figure: true
+- claim_id: PMC13778011.c10
+  subject:
+    kind: measured_outcome
+    label: mean hospital stay in days in 2021
+  object:
+    kind: exposure
+    label: government-quota funding
+  predicate: differs_between
+  direction: increase
+  comparison:
+    type: two_group
+    comparator:
+      label: commercial insurance
+    adjusted_for:
+    - label: age
+    - label: sex
+    - label: primary or recurrent hernia
+    - label: unilateral or bilateral hernia
+    - label: Charlson Comorbidity Index
+  claim_type: quantitative_result
+  context_id: context_01
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - year2021
+  locator:
+    section: Results
+    figure_or_table: Figure 1
+  rests_on: figure
+  notes: The estimate and interval are printed in the annual panel. No annual p value was provided.
+  significance: not_reported
+  reported_stats:
+    mean_difference: 2.2
+    ci:
+      level: 95
+      low: 1.86
+      high: 2.54
+    quota_n: 332
+    commercial_n: 83
+    read_from_figure: true
+- claim_id: PMC13778011.c11
+  subject:
+    kind: measured_outcome
+    label: postoperative complication rate
+  predicate: occurs_in
+  object:
+    kind: concept
+    label: resident-led operative cohorts
+  direction: present
+  context_id: audit
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - safety
+  reported_stats:
+    events_2018: 0
+    total_2018: 35
+    events_2020: 0
+    total_2020: 42
+    risk_difference_pct: 0
+    ci:
+      level: 95
+      low: -8.4
+      high: 9.9
+  locator:
+    section: Results
+    sentence_sha256: cc702aa6b1c074d05fc6d0cdd7e85df4efa412f22a943615d9a174431947f873
+    short_anchor: Postoperative complications, n 0 0
+    figure_or_table: Table 2
+  rests_on: both
+  notes: No events during the index admission in either audit. The Newcombe interval is given in percentage points in the accompanying text. No equivalence inference.
+- claim_id: PMC13778011.c12
+  subject:
+    kind: measured_outcome
+    label: in-hospital mortality rate
+  predicate: occurs_in
+  object:
+    kind: concept
+    label: resident-led operative cohorts
+  direction: present
+  context_id: audit
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - safety
+  reported_stats:
+    events_2018: 0
+    total_2018: 35
+    events_2020: 0
+    total_2020: 42
+    risk_difference_pct: 0
+    ci:
+      level: 95
+      low: -8.4
+      high: 9.9
+  locator:
+    section: Results
+    sentence_sha256: 1b080d9d7dc4f39426afd9263e370ea0b7384e9f40252bfde436df42000df52c
+    short_anchor: In-hospital mortality, n 0 0
+    figure_or_table: Table 2
+  rests_on: both
+  notes: No events during the index admission in either audit. The Newcombe interval is given in percentage points in the accompanying text. No equivalence inference.
+- claim_id: PMC13778011.c13
+  subject:
+    kind: measured_outcome
+    label: government quota coverage
+  predicate: occurs_in
+  object:
+    kind: concept
+    label: resident-led cases
+  direction: present
+  context_id: audit
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - audit_mix
+  reported_stats:
+    numerator: 74
+    denominator: 77
+    commercial_n: 3
+  locator:
+    section: Results
+    sentence_sha256: 28894eb65809e819da6c9c8cdcc5b6b413685d70b6652f170c1f7db0f91b0384
+    short_anchor: When evaluated by financing pathway,
+  rests_on: text
+  notes: Pooled across the two audit years.
+- claim_id: PMC13778011.c14
+  subject:
+    kind: measured_outcome
+    label: open mesh repair
+  predicate: occurs_in
+  object:
+    kind: concept
+    label: resident-led operative cohorts
+  direction: present
+  context_id: audit
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - audit_mix
+  reported_stats:
+    cases_2018: 30
+    total_2018: 35
+    cases_2020: 40
+    total_2020: 42
+  locator:
+    section: Results
+    sentence_sha256: b357477e201e0f83364850156d45688eb630f643e8f8d47cd88793dc935bfc7b
+    short_anchor: '- Open mesh repair, n'
+    figure_or_table: Table 2
+  rests_on: both
+- claim_id: PMC13778011.c15
+  subject:
+    kind: measured_outcome
+    label: open non-mesh repair
+  predicate: occurs_in
+  object:
+    kind: concept
+    label: resident-led operative cohorts
+  direction: present
+  context_id: audit
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - audit_mix
+  reported_stats:
+    cases_2018: 2
+    total_2018: 35
+    cases_2020: 1
+    total_2020: 42
+  locator:
+    section: Results
+    sentence_sha256: be187cd0bb73929ef89fff3fe7ad8b471941b95d624a386423f3936939800319
+    short_anchor: '- Open non-mesh repair, n'
+    figure_or_table: Table 2
+  rests_on: both
+- claim_id: PMC13778011.c16
+  subject:
+    kind: measured_outcome
+    label: laparoscopic repair
+  predicate: occurs_in
+  object:
+    kind: concept
+    label: overall operative cohorts
+  direction: present
+  context_id: context_01
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - hospital_mix
+  reported_stats:
+    cases_2018: 35
+    total_2018: 347
+    cases_2020: 31
+    total_2020: 388
+  locator:
+    section: Results
+    sentence_sha256: b5ce47020e4805e00773ba5f5879d292683805d86fb682089f52c3a2299a3052
+    short_anchor: '- Laparoscopic repair, n (%)'
+    figure_or_table: Table 2
+  rests_on: both
+- claim_id: PMC13778011.c17
+  subject:
+    kind: measured_outcome
+    label: open repair
+  predicate: occurs_in
+  object:
+    kind: concept
+    label: overall operative cohorts
+  direction: present
+  context_id: context_01
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - hospital_mix
+  reported_stats:
+    cases_2018: 312
+    total_2018: 347
+    cases_2020: 357
+    total_2020: 388
+  locator:
+    section: Results
+    sentence_sha256: b2401e920d180e0730257b3aa3e8b40105caa06fec5410ac8634ac4945fd0fd8
+    short_anchor: '- Open repair, n (%)'
+    figure_or_table: Table 2
+  rests_on: both
+- claim_id: PMC13778011.c18
+  subject:
+    kind: measured_outcome
+    label: standardized mean difference for age
+  predicate: occurs_in
+  object:
+    kind: concept
+    label: elective repair patients by financing pathway
+  direction: present
+  context_id: context_01
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - des
+  reported_stats:
+    smd_before_weighting: 0.25
+    smd_after_weighting: 0.03
+  locator:
+    section: Results
+    sentence_sha256: ce8fcc043df1b80ab8c1523fdbdca1ac41e2c077b8c006e1e4db1135cfc71a4f
+    short_anchor: Age (years), mean ± SD
+    figure_or_table: Table 1
+  rests_on: both
+  notes: Covariate balance for 1491 quota and 372 commercial cases. No hypothesis test.
+- claim_id: PMC13778011.c19
+  subject:
+    kind: measured_outcome
+    label: standardized mean difference for male sex
+  predicate: occurs_in
+  object:
+    kind: concept
+    label: elective repair patients by financing pathway
+  direction: present
+  context_id: context_01
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - des
+  reported_stats:
+    smd_before_weighting: 0.003
+    smd_after_weighting: 0.01
+  locator:
+    section: Results
+    sentence_sha256: 88c2c283c3a5794b63f34ce62841bb074d44647e2bba90ee2204bec9eedead87
+    short_anchor: Male sex, n (%) 1345
+    figure_or_table: Table 1
+  rests_on: both
+  notes: Covariate balance for 1491 quota and 372 commercial cases. No hypothesis test.
+- claim_id: PMC13778011.c20
+  subject:
+    kind: measured_outcome
+    label: standardized mean difference for primary hernia
+  predicate: occurs_in
+  object:
+    kind: concept
+    label: elective repair patients by financing pathway
+  direction: present
+  context_id: context_01
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - des
+  reported_stats:
+    smd_before_weighting: 0.1
+    smd_after_weighting: 0.02
+  locator:
+    section: Results
+    sentence_sha256: 1f911fa0516daaa72bd04b08b58c5c552412ded542652d6b3c87873c03e10bcc
+    short_anchor: Primary hernia, n (%) 1312
+    figure_or_table: Table 1
+  rests_on: both
+  notes: Covariate balance for 1491 quota and 372 commercial cases. No hypothesis test.
+- claim_id: PMC13778011.c21
+  subject:
+    kind: measured_outcome
+    label: standardized mean difference for bilateral hernia
+  predicate: occurs_in
+  object:
+    kind: concept
+    label: elective repair patients by financing pathway
+  direction: present
+  context_id: context_01
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - des
+  reported_stats:
+    smd_before_weighting: 0.03
+    smd_after_weighting: 0.01
+  locator:
+    section: Results
+    sentence_sha256: 6e5c383dfc14268a766ea177d0c3452ad0c79799fa5853d5ec14c12d53354240
+    short_anchor: Bilateral hernia, n (%) 179
+    figure_or_table: Table 1
+  rests_on: both
+  notes: Covariate balance for 1491 quota and 372 commercial cases. No hypothesis test.
+- claim_id: PMC13778011.c22
+  subject:
+    kind: measured_outcome
+    label: standardized mean difference for Charlson Comorbidity Index
+  predicate: occurs_in
+  object:
+    kind: concept
+    label: elective repair patients by financing pathway
+  direction: present
+  context_id: context_01
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - des
+  reported_stats:
+    smd_before_weighting: 0.17
+    smd_after_weighting: 0.02
+  locator:
+    section: Results
+    sentence_sha256: 4d87fbd928e905850e4003c17737367a481cec4b1b93425c413c1fd8159d360c
+    short_anchor: CCI score, mean ± SD
+    figure_or_table: Table 1
+  rests_on: both
+  notes: Covariate balance for 1491 quota and 372 commercial cases. No hypothesis test.
