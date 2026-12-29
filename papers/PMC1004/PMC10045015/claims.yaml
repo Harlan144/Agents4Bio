@@ -1,0 +1,151 @@
+schema_version: '0.4'
+paper_id: PMC10045015
+claims:
+- claim_id: PMC10045015.c001
+  subject:
+    kind: measured_outcome
+    label: EP300 mutational frequency
+    measures:
+      kind: gene
+      label: EP300
+      id: ENSG00000100393
+  predicate: differs_between
+  object:
+    kind: exposure
+    label: Small-cell lung cancer
+  direction: increase
+  context_id: ep
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - ep
+  rests_on: both
+  locator:
+    section: Results
+    quote: Among these genes, the mutational frequency in the EP300 gene was substantially different across three public SCLC and seven NSCLC datasets (Figure 3B).
+    figure_or_table: Figure 3B
+  notes: Higher bars for all three small-cell series. No pooled percentage or test supplied.
+  comparison:
+    type: two_group
+    comparator:
+      label: Non-small-cell lung cancer
+- claim_id: PMC10045015.c002
+  subject:
+    kind: other
+    label: Shared driver mutation frequencies
+    description: The 52 driver genes shared by lung adenocarcinoma and lung squamous cell carcinoma as defined in Figure 3C.
+  predicate: differs_between
+  object:
+    kind: exposure
+    label: Lung adenocarcinoma
+  direction: not_stated
+  context_id: tcga
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - tcga
+  rests_on: both
+  locator:
+    section: Results
+    quote: By examining the mutational frequency separately in LUAD and LUSC, we found that these 52 cancer driver genes have a distinct mutational frequency in the two subtypes of NSCLC (Figure
+      4A).
+    figure_or_table: Figure 4A
+  notes: Collective mutation frequency profiles. Direction varies by gene. No per-gene tests or individual profiles entered.
+  comparison:
+    type: two_group
+    comparator:
+      label: Lung squamous cell carcinoma
+- claim_id: PMC10045015.c003
+  subject:
+    kind: gene_set
+    label: First prognostic cluster
+    defined_as: The 18 genes in the first cluster of Figure 5, including TP53, TP63, EGFR, KRAS and STAT3.
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: Survival time
+    id: EFO:0000714
+  direction: increase
+  context_id: ad
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  significance: significant
+  backed_by:
+  - ad
+  rests_on: both
+  locator:
+    section: Results
+    quote: The first cluster of 18 genes (e.g., TP53, TP63, EGFR, KRAS, and STAT3) had a prognostic Z-score less than −1.96 (equivalent to a two-tailed p < 0.05) in the 11 LUAD datasets, indicating
+      significantly favorable survival.
+    figure_or_table: Figure 5
+  reported_stats:
+    threshold_p: 0.05
+  notes: The PRECOG overview displays 51 genes across 44 datasets. This is a collective favorable association with higher expression, without an individual effect estimate or pooled hazard ratio.
+    The text applies Z below −1.96 as a two-sided 0.05 cutoff. No claim that every heatmap cell passed it.
+  comparison:
+    type: survival
+    comparator:
+      label: Lower expression of the indicated cluster genes
+- claim_id: PMC10045015.c004
+  subject:
+    kind: gene_set
+    label: Two additional prognostic clusters
+    defined_as: The two highlighted clusters in the squamous series of Figure 5, including MYC, PIK3CA, BRCA2, CDKN1A and MTOR.
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: Survival time
+    id: EFO:0000714
+  direction: increase
+  context_id: sq
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  significance: not_reported
+  backed_by:
+  - sq
+  rests_on: both
+  locator:
+    section: Results
+    quote: For 9 LUSC datasets, the other two clusters containing MYC, PIK3CA, BRCA2, CDKN1A, and MTOR were favorable towards survival.
+    figure_or_table: Figure 5
+  notes: The PRECOG overview displays 51 genes across 44 datasets. This is a collective favorable association with higher expression, without an individual effect estimate or pooled hazard ratio.
+    No cluster-specific threshold or P reported.
+  comparison:
+    type: survival
+    comparator:
+      label: Lower expression of the indicated cluster genes
+- claim_id: PMC10045015.c005
+  subject:
+    kind: exposure
+    label: Altered group for the 52 shared driver genes
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: Overall survival
+    id: EFO:0000638
+  direction: decrease
+  context_id: overall
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  significance: significant
+  backed_by:
+  - overall
+  rests_on: both
+  locator:
+    section: Results
+    quote: 'Figure S1 depicts 52 genes, including TP53 and KRAS, that are significantly associated with survival outcome (log rank test p-value: 1.130 × 10−4, Figure S1).'
+    figure_or_table: Figure S1
+  reported_stats:
+    p_value: 0.000113
+  notes: Altered group has shorter overall survival in the supplemental Kaplan–Meier panel. The paper gives a single log-rank P for the panel, not individual tests of 52 genes.
+  comparison:
+    type: survival
+    comparator:
+      label: Unaltered group
