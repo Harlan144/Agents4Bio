@@ -353,28 +353,28 @@ def _verify_folder_rules_on_main(
         else:
             title = f"Add sample-sheet audit for {cls.pmcid} by {author_login.lower()} (#{pr_number})"
             message = f"Automated trusted paper gate merge for {cls.pmcid} sample-sheet audit (PR #{pr_number})."
-    elif cls.kind == "blind_pass_add":
-        bp_rel = next(iter(cls.files_by_name))
-        if Path(bp_rel).stem != author_login.lower():
-            raise GateError(f"merge refused: blind pass filename {bp_rel!r} does not match {author_login.lower()!r}")
-        main_verdict, main_reasons, _ = _blind_pass_main_side(api, repo_root, cls, author_login, author_id)
-        if main_verdict != "ok":
-            raise GateError(f"merge refused: {'; '.join(main_reasons)}")
-        bp_probs = _blind_pass_identity_problems(
-            raw_blobs[bp_rel].decode("utf-8"), label=bp_rel, pmcid=cls.pmcid,
-            author_login=author_login, author_id=author_id, claims_raw=raw_blobs["claims.yaml"],
-        )
-        if bp_probs:
-            raise GateError(f"merge refused: {'; '.join(bp_probs)}")
-        title = f"Add blind second-pass audit for {cls.pmcid} by {author_login.lower()} (#{pr_number})"
-        message = f"Automated trusted paper gate merge for {cls.pmcid} blind second-pass audit (PR #{pr_number})."
-    elif cls.kind in ("review_amend", "confirmation_add", "review_add"):
+    elif cls.kind in ("blind_pass_add", "review_amend", "confirmation_add", "review_add"):
         if expected_claims_hash is not None:
             set_checked_claims(expected_claims_hash)
         if expected_reviews_hash is not None:
             set_checked_reviews(expected_reviews_hash)
         try:
-            if cls.kind == "review_amend":
+            if cls.kind == "blind_pass_add":
+                bp_rel = next(iter(cls.files_by_name))
+                if Path(bp_rel).stem != author_login.lower():
+                    raise GateError(f"merge refused: blind pass filename {bp_rel!r} does not match {author_login.lower()!r}")
+                main_verdict, main_reasons, _ = _blind_pass_main_side(api, repo_root, cls, author_login, author_id)
+                if main_verdict != "ok":
+                    raise GateError(f"merge refused: {'; '.join(main_reasons)}")
+                bp_probs = _blind_pass_identity_problems(
+                    raw_blobs[bp_rel].decode("utf-8"), label=bp_rel, pmcid=cls.pmcid,
+                    author_login=author_login, author_id=author_id, claims_raw=raw_blobs["claims.yaml"],
+                )
+                if bp_probs:
+                    raise GateError(f"merge refused: {'; '.join(bp_probs)}")
+                title = f"Add blind second-pass audit for {cls.pmcid} by {author_login.lower()} (#{pr_number})"
+                message = f"Automated trusted paper gate merge for {cls.pmcid} blind second-pass audit (PR #{pr_number})."
+            elif cls.kind == "review_amend":
                 review_rel = next(iter(cls.files_by_name))
                 amend_verdict, amend_reasons = _amendment_main_side(repo_root, cls, author_id)
                 if amend_verdict != "ok":

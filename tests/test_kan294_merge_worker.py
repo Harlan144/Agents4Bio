@@ -1928,3 +1928,361 @@ def test_run_check_verdict_out_on_early_returns(
         assert art["approval_comment_id"] is None
     else:
         assert not verdict_file.exists()
+
+
+def _make_blind_pass_yaml(pmcid: str, author_login: str, author_id: int, claims_raw: bytes) -> str:
+    raw_sha = gate._common.hashlib.sha256(claims_raw).hexdigest()
+    content_sha = gate.claims_content_sha256(claims_raw)
+    return (
+        f"schema_version: '0.1'\n"
+        f"paper_id: {pmcid}\n"
+        f"claims_sha256: {raw_sha}\n"
+        f"claims_content_sha256: {content_sha}\n"
+        f"provenance:\n"
+        f"  blind_author: {author_login}\n"
+        f"  blind_author_id: {author_id}\n"
+        f"claims: []\n"
+    )
+
+
+def _seed_paper_on_origin(
+    seed: Path, origin: Path, pmcid: str, *, contributor: str, pmid: str, doi: str
+) -> tuple[str, dict[str, bytes], str]:
+    folder = f"papers/{pmcid[:7]}/{pmcid}"
+    blobs = _sample_yaml_blobs(pmcid=pmcid, contributor=contributor, pmid=pmid, doi=doi)
+    (seed / folder).mkdir(parents=True, exist_ok=True)
+    for k, v in blobs.items():
+        (seed / folder / k).write_bytes(v)
+    _git(seed, "add", "-A")
+    _git(seed, "commit", "-qm", f"Seed {pmcid}")
+    _git(seed, "push", "-q", str(origin), "HEAD:refs/heads/main")
+    return folder, blobs, _git(seed, "rev-parse", "HEAD")
+
+
+def test_blind_pass_single_merge_without_pyyaml_uses_checked_claims(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seed, origin, checkout = _setup_real_git_pr_repo(tmp_path)
+    pmcid = "PMC7000701"
+    folder, seed_blobs, base_sha = _seed_paper_on_origin(
+        seed, origin, pmcid, contributor="alice-bio", pmid="70000701", doi="10.1234/p701"
+    )
+    claims_raw = seed_blobs["claims.yaml"]
+    claims_hash = f"{gate._common.hashlib.sha256(claims_raw).hexdigest()}:{gate.claims_content_sha256(claims_raw)}"
+
+    work = tmp_path / "work_bp_single"
+    subprocess.run(["git", "clone", "-q", str(origin), str(work)], check=True)
+    _git(work, "config", "user.name", "Auditor")
+    _git(work, "config", "user.email", "user@example.org")
+    _git(work, "checkout", "-qb", "pr-701")
+    bp_dir = work / folder / "blind_passes"
+    bp_dir.mkdir(parents=True)
+    (bp_dir / "carol-audit.yaml").write_text(
+        _make_blind_pass_yaml(pmcid, "carol-audit", 7002, claims_raw), encoding="utf-8"
+    )
+    _git(work, "add", "-A")
+    _git(work, "commit", "-qm", "Add blind pass")
+    head_sha = _git(work, "rev-parse", "HEAD")
+    _git(work, "push", "-q", str(origin), "HEAD:refs/pull/701/head")
+    pr_files = [
+        {
+            "filename": f"{folder}/blind_passes/carol-audit.yaml",
+            "status": "added",
+            "sha": _git(work, "rev-parse", f"HEAD:{folder}/blind_passes/carol-audit.yaml"),
+        }
+    ]
+    pr = {
+        "number": 701,
+        "state": "open",
+        "draft": False,
+        "merged": False,
+        "base": {"ref": "main", "sha": base_sha},
+        "head": {"sha": head_sha},
+        "user": {"login": "carol-audit", "id": 7002},
+        "commits": 1,
+        "changed_files": 1,
+        "body": f"Paper: {pmcid}\nBlocked: none\n",
+        "mergeable": True,
+        "mergeable_state": "clean",
+        "labels": [{"name": "checked"}],
+    }
+
+    class _SingleBPAPI(_StatefulMockGitHubAPI):
+        def list_pr_files(self, pr_number: int, max_files: int = 3000) -> list[dict[str, Any]]:
+            return pr_files
+
+        def list_commit_pulls(self, commit_sha: str) -> list[dict[str, Any]]:
+            return [
+                {
+                    "state": "closed",
+                    "merged_at": "2026-12-11T00:00:00Z",
+                    "merge_commit_sha": commit_sha,
+                    "base": {"ref": "main"},
+                    "user": {"login": "alice-bio", "id": 5001},
+                }
+            ]
+
+        def merge_pr(self, pr_number: int, sha: str, title: str, message: str) -> dict[str, Any]:
+            for f in self.list_pr_files(pr_number):
+                rel = f["filename"]
+                raw = subprocess.run(
+                    ["git", "-C", str(origin), "show", f"{sha}:{rel}"], check=True, capture_output=True
+                ).stdout
+                dest = seed / rel
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                dest.write_bytes(raw)
+            _git(seed, "add", "-A")
+            _git(seed, "commit", "-qm", title)
+            new_main = _git(seed, "rev-parse", "HEAD")
+            _git(seed, "push", "-q", str(origin), "HEAD:refs/heads/main")
+            self.main_sha = new_main
+            self.prs[pr_number]["state"] = "closed"
+            self.prs[pr_number]["merged"] = True
+            return {"merged": True, "sha": new_main}
+
+        def get_commit(self, commit_sha: str) -> dict[str, Any]:
+            names = subprocess.run(
+                ["git", "-C", str(seed), "diff-tree", "--no-commit-id", "--name-only", "-r", commit_sha],
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout.splitlines()
+            return {"sha": commit_sha, "files": [{"filename": n} for n in names if n]}
+
+    api = _SingleBPAPI(main_sha=base_sha, prs={701: pr})
+    api.add_gate_artifact_run(
+        7010,
+        701,
+        head_sha,
+        _make_gate_artifact_payload(
+            701,
+            head_sha,
+            checker_main_sha=base_sha,
+            pmcid=pmcid,
+            mode="blind_pass_add",
+            body=pr["body"],
+            claims_hash=claims_hash,
+            checked_at="2026-12-11T10:00:00Z",
+        ),
+    )
+
+    monkeypatch.setitem(sys.modules, "yaml", None)
+    summary = mw.run_merge_worker(
+        api,
+        repo_root=checkout,
+        refresh_main=True,
+        remote_url=str(origin),
+        allow_local_remote=True,
+        owner_login="Harlan144",
+    )
+    assert [m["pr_number"] for m in summary["merged"]] == [701]
+
+
+def test_blind_pass_batch_merge_without_pyyaml_and_refuses_stale_claims(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    seed, origin, checkout = _setup_real_git_pr_repo(tmp_path)
+    p1, p2 = "PMC7000711", "PMC7000712"
+    folder1, blobs1, _ = _seed_paper_on_origin(
+        seed, origin, p1, contributor="alice-bio", pmid="70000711", doi="10.1234/p711"
+    )
+    folder2, blobs2, _ = _seed_paper_on_origin(
+        seed, origin, p2, contributor="alice-bio", pmid="70000712", doi="10.1234/p712"
+    )
+    claims_raw1 = blobs1["claims.yaml"]
+    claims_hash1 = f"{gate._common.hashlib.sha256(claims_raw1).hexdigest()}:{gate.claims_content_sha256(claims_raw1)}"
+    old_claims_raw2 = blobs2["claims.yaml"]
+    old_claims_hash2 = (
+        f"{gate._common.hashlib.sha256(old_claims_raw2).hexdigest()}:{gate.claims_content_sha256(old_claims_raw2)}"
+    )
+    fresh_claims_hash2 = old_claims_hash2
+    bp_yaml_p2 = _make_blind_pass_yaml(p2, "carol-audit", 7002, old_claims_raw2)
+
+    # Build a 2-paper batch blind-pass PR against the current main.
+    work = tmp_path / "work_bp_batch"
+    subprocess.run(["git", "clone", "-q", str(origin), str(work)], check=True)
+    _git(work, "config", "user.name", "Auditor")
+    _git(work, "config", "user.email", "user@example.org")
+    _git(work, "checkout", "-qb", "pr-702")
+    for folder, pmcid, craw in ((folder1, p1, claims_raw1), (folder2, p2, old_claims_raw2)):
+        bp_dir = work / folder / "blind_passes"
+        bp_dir.mkdir(parents=True)
+        (bp_dir / "carol-audit.yaml").write_text(
+            _make_blind_pass_yaml(pmcid, "carol-audit", 7002, craw), encoding="utf-8"
+        )
+    _git(work, "add", "-A")
+    _git(work, "commit", "-qm", "Add two blind passes")
+    head_sha = _git(work, "rev-parse", "HEAD")
+    _git(work, "push", "-q", str(origin), "HEAD:refs/pull/702/head")
+    base_sha = _git(seed, "rev-parse", "HEAD")
+
+    pr_files = [
+        {
+            "filename": f"{folder1}/blind_passes/carol-audit.yaml",
+            "status": "added",
+            "sha": _git(work, "rev-parse", f"HEAD:{folder1}/blind_passes/carol-audit.yaml"),
+        },
+        {
+            "filename": f"{folder2}/blind_passes/carol-audit.yaml",
+            "status": "added",
+            "sha": _git(work, "rev-parse", f"HEAD:{folder2}/blind_passes/carol-audit.yaml"),
+        },
+    ]
+    pr = {
+        "number": 702,
+        "state": "open",
+        "draft": False,
+        "merged": False,
+        "base": {"ref": "main", "sha": base_sha},
+        "head": {"sha": head_sha},
+        "user": {"login": "carol-audit", "id": 7002},
+        "commits": 1,
+        "changed_files": 2,
+        "body": f"Papers: {p1}, {p2}\nBlocked: none\n",
+        "mergeable": True,
+        "mergeable_state": "clean",
+        "labels": [{"name": "checked"}],
+    }
+
+    class _BatchBPAPI(_StatefulMockGitHubAPI):
+        def list_pr_files(self, pr_number: int, max_files: int = 3000) -> list[dict[str, Any]]:
+            return pr_files
+
+        def list_commit_pulls(self, commit_sha: str) -> list[dict[str, Any]]:
+            return [
+                {
+                    "state": "closed",
+                    "merged_at": "2026-12-11T00:00:00Z",
+                    "merge_commit_sha": commit_sha,
+                    "base": {"ref": "main"},
+                    "user": {"login": "alice-bio", "id": 5001},
+                }
+            ]
+
+    api = _BatchBPAPI(main_sha=base_sha, prs={702: pr})
+    verdict_payload = {
+        "schema_version": 2,
+        "pr_number": 702,
+        "checked_sha": head_sha,
+        "checker_main_sha": base_sha,
+        "verdict": "merge",
+        "mode": "batch",
+        "body_hash": gate.compute_body_hash(pr["body"]),
+        "event": "pull_request_target",
+        "claims_hash": "",
+        "results": [
+            {"pmcid": p1, "folder": folder1, "kind": "blind_pass_add", "verdict": "pass", "claims_hash": claims_hash1},
+            {"pmcid": p2, "folder": folder2, "kind": "blind_pass_add", "verdict": "pass", "claims_hash": fresh_claims_hash2},
+        ],
+    }
+
+    # Both papers verify cleanly in batch mode with PyYAML blocked.
+    monkeypatch.setitem(sys.modules, "yaml", None)
+    ver_ok = gate._verify_batch_for_merge(
+        api,
+        checkout,
+        702,
+        head_sha,
+        "pull_request_target",
+        verdict_payload,
+        remote_url=str(origin),
+        allow_local_remote=True,
+        owner_login="Harlan144",
+        refresh_main=True,
+    )
+    assert ver_ok.status == "ok"
+    assert [c.pmcid for c in ver_ok.merge_subset] == [p1, p2]
+    assert ver_ok.dropped_pmcids == []
+    assert gate._validation._CONTENT_SHA_HINTS == {}
+
+    # Now mutate paper 2's claims.yaml bytes on main AND rebase the PR branch onto it so blob/merge-base
+    # checks pass, while the check-stage claims_hash still names the old bytes -> paper 2 MUST be refused.
+    new_claims_raw2 = old_claims_raw2 + b"\n# modified after check\n"
+    (seed / folder2 / "claims.yaml").write_bytes(new_claims_raw2)
+    _git(seed, "add", "-A")
+    _git(seed, "commit", "-qm", f"Modify {p2} claims")
+    _git(seed, "push", "-q", str(origin), "HEAD:refs/heads/main")
+    new_base_sha = _git(seed, "rev-parse", "HEAD")
+
+    _git(work, "fetch", "-q", str(origin), "refs/heads/main")
+    _git(work, "rebase", "-q", "FETCH_HEAD")
+    new_head_sha = _git(work, "rev-parse", "HEAD")
+    _git(work, "push", "-q", "--force", str(origin), "HEAD:refs/pull/702/head")
+    pr["base"]["sha"] = new_base_sha
+    pr["head"]["sha"] = new_head_sha
+    api.main_sha = new_base_sha
+    verdict_payload["checked_sha"] = new_head_sha
+    verdict_payload["checker_main_sha"] = new_base_sha
+
+    ver_stale = gate._verify_batch_for_merge(
+        api,
+        checkout,
+        702,
+        new_head_sha,
+        "pull_request_target",
+        verdict_payload,
+        remote_url=str(origin),
+        allow_local_remote=True,
+        owner_login="Harlan144",
+        refresh_main=True,
+    )
+    assert ver_stale.status == "ok"
+    assert [c.pmcid for c in ver_stale.merge_subset] == [p1]
+    assert ver_stale.dropped_pmcids == [p2]
+    assert any("PyYAML is required" in r for r in ver_stale.dropped_reasons[p2])
+    assert gate._validation._CONTENT_SHA_HINTS == {}
+
+    # Single-paper blind-pass PR with stale check-stage claims_hash MUST also refuse merge.
+    work_single = tmp_path / "work_bp_stale_single"
+    subprocess.run(["git", "clone", "-q", str(origin), str(work_single)], check=True)
+    _git(work_single, "config", "user.name", "Auditor")
+    _git(work_single, "config", "user.email", "user@example.org")
+    _git(work_single, "checkout", "-qb", "pr-703")
+    bp_dir2 = work_single / folder2 / "blind_passes"
+    bp_dir2.mkdir(parents=True)
+    (bp_dir2 / "carol-audit.yaml").write_text(bp_yaml_p2, encoding="utf-8")
+    _git(work_single, "add", "-A")
+    _git(work_single, "commit", "-qm", "Add single stale blind pass")
+    stale_single_head = _git(work_single, "rev-parse", "HEAD")
+    _git(work_single, "push", "-q", str(origin), "HEAD:refs/pull/703/head")
+    p2_only_files = [pr_files[1]]
+    pr_single = {
+        **pr,
+        "number": 703,
+        "head": {"sha": stale_single_head},
+        "changed_files": 1,
+        "body": f"Paper: {p2}\nBlocked: none\n",
+    }
+
+    class _StaleSingleAPI(_BatchBPAPI):
+        def list_pr_files(self, pr_number: int, max_files: int = 3000) -> list[dict[str, Any]]:
+            return p2_only_files
+
+    stale_api = _StaleSingleAPI(main_sha=new_base_sha, prs={703: pr_single})
+    stale_api.add_gate_artifact_run(
+        7030,
+        703,
+        stale_single_head,
+        _make_gate_artifact_payload(
+            703,
+            stale_single_head,
+            checker_main_sha=new_base_sha,
+            pmcid=p2,
+            mode="blind_pass_add",
+            body=pr_single["body"],
+            claims_hash=old_claims_hash2,
+            checked_at="2026-12-11T10:00:00Z",
+        ),
+    )
+    stale_summary = mw.run_merge_worker(
+        stale_api,
+        repo_root=checkout,
+        refresh_main=True,
+        remote_url=str(origin),
+        allow_local_remote=True,
+        owner_login="Harlan144",
+    )
+    assert stale_summary["merged"] == []
+    assert stale_summary["skipped"][0]["pr_number"] == 703
+    assert stale_summary["skipped"][0]["reason"] == "verification_failed"
+    assert "PyYAML is required" in stale_summary["skipped"][0]["detail"]
