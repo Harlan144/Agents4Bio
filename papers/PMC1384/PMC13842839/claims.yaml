@@ -1,0 +1,1252 @@
+schema_version: '0.4'
+paper_id: PMC13842839
+claims:
+- backed_by:
+  - e3
+  subject:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: esophageal cancer
+    id: MONDO:0007576
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  rests_on: text
+  locator:
+    section: Results
+    quote: The median follow-up time was 48.6 months. During follow-up, 38 patients died (48.1%). The estimated 1- and 3-year
+      OS rates were 72.5% and 56.7%, respectively. Median OS for the entire cohort was 46.4 months.
+  reported_stats:
+    median_months: 46.4
+    one_year_percent: 72.5
+    three_year_percent: 56.7
+    deaths: 38
+    median_followup_months: 48.6
+  notes: Overall survival starts at resection.
+  claim_id: PMC13842839.c01
+  context_id: ctx1
+- backed_by:
+  - e1
+  subject:
+    kind: measured_outcome
+    label: tumor volume
+  predicate: differs_between
+  object:
+    kind: phenotype
+    label: post-neoadjuvant assessment
+  direction: decrease
+  significance: not_reported
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: Pre-therapeutic tumor volume 21.0 cm³ (IQR 26.7) Post-therapeutic tumor volume 8.0 cm³ (IQR 16.2) Tumor volume
+      difference -11.7 cm³ (IQR 16.8) Relative tumor volume change -53.2% (IQR 38.9)
+  comparison:
+    type: two_group
+    comparator:
+      label: before neoadjuvant therapy
+  reported_stats:
+    pre_median_cm3: 21
+    post_median_cm3: 8
+    median_change_cm3: -11.7
+    median_change_percent: -53.2
+  notes: Paired changes are summarized separately from the marginal medians. No paired test reported.
+  claim_id: PMC13842839.c02
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - e2
+  method:
+    kind: method
+    label: manual CT volumetry
+  task:
+    label: Repeatability of tumor volume measurements
+  comparison_outcome: standalone
+  metrics:
+  - name: interreader ICC
+    method_value: 0.812
+    higher_is_better: true
+    p_value:
+      value: 0.001
+      relation: below
+    uncertainty:
+      ci:
+        low: 0.495
+        high: 0.917
+        level: 95
+  - name: intrareader ICC
+    method_value: 0.842
+    higher_is_better: true
+    p_value:
+      value: 0.001
+      relation: below
+    uncertainty:
+      ci:
+        low: 0.624
+        high: 0.936
+        level: 95
+  significance: significant
+  evaluation_split: authors_own_data
+  rests_on: text
+  locator:
+    section: Results
+    quote: 'Analysis of interreader variability in a random subset of 20 patients demonstrated good reliability with an ICC
+      of 0.812 (95% CI: 0.495-0.917, p < 0.001). Intrareader agreement was also good, with an ICC of 0.842 (95% CI, 0.624-0.936;
+      p < 0.001).'
+  notes: Random 20-patient subset with repeat reading after more than six months.
+  claim_id: PMC13842839.c03
+  context_id: ctx1
+- backed_by:
+  - e1
+  subject:
+    kind: measured_outcome
+    label: pretreatment tumor volume
+  predicate: differs_between
+  object:
+    kind: disease
+    label: esophageal squamous cell carcinoma
+    id: MONDO:0005580
+  direction: decrease
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: text
+  locator:
+    section: Results
+    quote: 'The median pre-therapeutic tumor volume was significantly lower in patients with SCC (14.1 cm³) compared to those
+      with AC (23.9 cm³, Mann-Whitney U test: p = 0.003).'
+  comparison:
+    type: two_group
+    comparator:
+      label: esophageal adenocarcinoma
+  reported_stats:
+    SCC_median_cm3: 14.1
+    AC_median_cm3: 23.9
+    p_value: 0.003
+  notes: The authors leave the reason for the histology difference unresolved.
+  claim_id: PMC13842839.c04
+  context_id: ctx1
+- backed_by:
+  - e1
+  subject:
+    kind: measured_outcome
+    label: relative tumor volume change
+  predicate: not_associated_with
+  object:
+    kind: exposure
+    label: FLOT
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: text
+  locator:
+    section: Results
+    quote: 'Relative tumor volume change did not differ significantly between patients treated with FLOT (median − 53.3%)
+      and CROSS (median − 48.0%, Mann-Whitney U test: p = 0.662).'
+  comparison:
+    type: two_group
+    comparator:
+      label: CROSS
+  reported_stats:
+    FLOT_median_percent: -53.3
+    CROSS_median_percent: -48
+    p_value: 0.662
+  claim_id: PMC13842839.c05
+  context_id: ctx1
+- backed_by:
+  - e3
+  subject:
+    kind: measured_outcome
+    label: pretreatment CT tumor volume per 10 cm³
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: decrease
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: Pre-therapeutic tumor volume (per 10 cm³) 1.149 (1.030-1.293) 0.015
+  comparison:
+    type: survival
+  reported_stats:
+    hazard_ratio: 1.149
+    ci:
+      low: 1.03
+      high: 1.293
+      level: 95
+    p_value: 0.015
+  notes: Univariable Cox regression of mortality from surgery.
+  claim_id: PMC13842839.c06
+  context_id: ctx1
+- backed_by:
+  - e3
+  subject:
+    kind: phenotype
+    label: age
+    unit: years
+    id: EFO:0000246
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: decrease
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: Age (per year) 1.066 (1.028-1.104) < 0.001
+  comparison:
+    type: survival
+  reported_stats:
+    hazard_ratio: 1.066
+    ci:
+      low: 1.028
+      high: 1.104
+      level: 95
+    p_value:
+      value: 0.001
+      relation: below
+  notes: Univariable Cox regression of mortality from surgery.
+  claim_id: PMC13842839.c07
+  context_id: ctx1
+- backed_by:
+  - e3
+  subject:
+    kind: phenotype
+    label: ypT3
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: decrease
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: Post-therapeutic T Stage (ypT3 vs. ypT0-2) 2.445 (1.272-4.702) 0.007
+  comparison:
+    type: survival
+    comparator:
+      label: ypT0–2
+  reported_stats:
+    hazard_ratio: 2.445
+    ci:
+      low: 1.272
+      high: 4.702
+      level: 95
+    p_value: 0.007
+  notes: Univariable Cox regression of mortality from surgery.
+  claim_id: PMC13842839.c08
+  context_id: ctx1
+- backed_by:
+  - e3
+  subject:
+    kind: phenotype
+    label: ypN1–3
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: decrease
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: Post-therapeutic N Stage (ypN1-3 vs. ypN0) 1.958 (1.023-3.745) 0.042
+  comparison:
+    type: survival
+    comparator:
+      label: ypN0
+  reported_stats:
+    hazard_ratio: 1.958
+    ci:
+      low: 1.023
+      high: 3.745
+      level: 95
+    p_value: 0.042
+  notes: Univariable Cox regression of mortality from surgery.
+  claim_id: PMC13842839.c09
+  context_id: ctx1
+- backed_by:
+  - e3
+  subject:
+    kind: measured_outcome
+    label: post-treatment volume per 10 cm³
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: Post-therapeutic tumor volume (per 10 cm³) 1.105 (0.970-1.255) 0.128
+  comparison:
+    type: survival
+  reported_stats:
+    hazard_ratio: 1.105
+    ci:
+      low: 0.97
+      high: 1.255
+      level: 95
+    p_value: 0.128
+  notes: Univariable analysis restricted to surgical patients.
+  claim_id: PMC13842839.c10
+  context_id: ctx1
+- backed_by:
+  - e3
+  subject:
+    kind: measured_outcome
+    label: volume difference per 10 cm³
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: Tumor volume difference (per 10 cm³) 0.834 (0.665-1.041) 0.111
+  comparison:
+    type: survival
+  reported_stats:
+    hazard_ratio: 0.834
+    ci:
+      low: 0.665
+      high: 1.041
+      level: 95
+    p_value: 0.111
+  notes: Univariable analysis restricted to surgical patients.
+  claim_id: PMC13842839.c11
+  context_id: ctx1
+- backed_by:
+  - e3
+  subject:
+    kind: measured_outcome
+    label: relative volume change per percentage point
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: Relative tumor volume change (per %) 1.007 (0.999-1.016) 0.103
+  comparison:
+    type: survival
+  reported_stats:
+    hazard_ratio: 1.007
+    ci:
+      low: 0.999
+      high: 1.016
+      level: 95
+    p_value: 0.103
+  notes: Univariable analysis restricted to surgical patients.
+  claim_id: PMC13842839.c12
+  context_id: ctx1
+- backed_by:
+  - e3
+  subject:
+    kind: measured_outcome
+    label: volume reduction 30–60%
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: Relative tumor volume reduction (30-60% vs. <30%) 0.75 (0.33-1.70) 0.494
+  comparison:
+    type: survival
+    comparator:
+      label: below 30%
+  reported_stats:
+    hazard_ratio: 0.75
+    ci:
+      low: 0.33
+      high: 1.7
+      level: 95
+    p_value: 0.494
+  notes: Univariable analysis restricted to surgical patients.
+  claim_id: PMC13842839.c13
+  context_id: ctx1
+- backed_by:
+  - e3
+  subject:
+    kind: measured_outcome
+    label: volume reduction above 60%
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: Relative tumor volume reduction (> 60% vs. <30%) 0.56 (0.25-1.29) 0.174
+  comparison:
+    type: survival
+    comparator:
+      label: below 30%
+  reported_stats:
+    hazard_ratio: 0.56
+    ci:
+      low: 0.25
+      high: 1.29
+      level: 95
+    p_value: 0.174
+  notes: Univariable analysis restricted to surgical patients.
+  claim_id: PMC13842839.c14
+  context_id: ctx1
+- backed_by:
+  - e3
+  subject:
+    kind: phenotype
+    label: female sex
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: Sex (female vs. male) 1.770 (0.728-4.302) 0.208
+  comparison:
+    type: survival
+    comparator:
+      label: male
+  reported_stats:
+    hazard_ratio: 1.77
+    ci:
+      low: 0.728
+      high: 4.302
+      level: 95
+    p_value: 0.208
+  notes: Univariable analysis restricted to surgical patients.
+  claim_id: PMC13842839.c15
+  context_id: ctx1
+- backed_by:
+  - e3
+  subject:
+    kind: disease
+    label: esophageal adenocarcinoma
+    id: MONDO:0005028
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: Histological subtype (AC vs. SCC) 1.063 (0.526-2.148) 0.865
+  comparison:
+    type: survival
+    comparator:
+      label: squamous cell carcinoma
+  reported_stats:
+    hazard_ratio: 1.063
+    ci:
+      low: 0.526
+      high: 2.148
+      level: 95
+    p_value: 0.865
+  notes: Univariable analysis restricted to surgical patients.
+  claim_id: PMC13842839.c16
+  context_id: ctx1
+- backed_by:
+  - e8
+  subject:
+    kind: phenotype
+    label: grade G3
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: Tumor grade (G3 vs. G1/2) 1.367 (0.689-2.715) 0.371
+  comparison:
+    type: survival
+    comparator:
+      label: G1/2
+  reported_stats:
+    hazard_ratio: 1.367
+    ci:
+      low: 0.689
+      high: 2.715
+      level: 95
+    p_value: 0.371
+  notes: Grade missing in nine patients.
+  claim_id: PMC13842839.c17
+  context_id: ctx1
+- backed_by:
+  - e3
+  subject:
+    kind: phenotype
+    label: cT3/4
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: cT stage (T3/4 vs. T1/2) 1.222 (0.592-2.521) 0.588
+  comparison:
+    type: survival
+    comparator:
+      label: cT1/2
+  reported_stats:
+    hazard_ratio: 1.222
+    ci:
+      low: 0.592
+      high: 2.521
+      level: 95
+    p_value: 0.588
+  notes: Univariable analysis restricted to surgical patients.
+  claim_id: PMC13842839.c18
+  context_id: ctx1
+- backed_by:
+  - e3
+  subject:
+    kind: phenotype
+    label: cN1–3
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: cN stage (N1-3 vs. N0) 0.723 (0.357-1.462) 0.367
+  comparison:
+    type: survival
+    comparator:
+      label: cN0
+  reported_stats:
+    hazard_ratio: 0.723
+    ci:
+      low: 0.357
+      high: 1.462
+      level: 95
+    p_value: 0.367
+  notes: Univariable analysis restricted to surgical patients.
+  claim_id: PMC13842839.c19
+  context_id: ctx1
+- backed_by:
+  - e3
+  subject:
+    kind: exposure
+    label: CROSS
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: Neoadjuvant treatment (CROSS vs. FLOT) 1.124 (0.589-2.143) 0.723
+  comparison:
+    type: survival
+    comparator:
+      label: FLOT
+  reported_stats:
+    hazard_ratio: 1.124
+    ci:
+      low: 0.589
+      high: 2.143
+      level: 95
+    p_value: 0.723
+  notes: Univariable analysis restricted to surgical patients.
+  claim_id: PMC13842839.c20
+  context_id: ctx1
+- backed_by:
+  - e3
+  subject:
+    kind: exposure
+    label: minimally invasive esophagectomy
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: Surgical approach (MIE vs. open + hybrid) 0.45 (0.14-1.48) 0.191
+  comparison:
+    type: survival
+    comparator:
+      label: open or hybrid
+  reported_stats:
+    hazard_ratio: 0.45
+    ci:
+      low: 0.14
+      high: 1.48
+      level: 95
+    p_value: 0.191
+  notes: Univariable analysis restricted to surgical patients.
+  claim_id: PMC13842839.c21
+  context_id: ctx1
+- backed_by:
+  - e3
+  subject:
+    kind: phenotype
+    label: middle third tumor
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: Tumor location (middle third vs. lower third) 1.28 (0.56-2.92) 0.552
+  comparison:
+    type: survival
+    comparator:
+      label: lower third
+  reported_stats:
+    hazard_ratio: 1.28
+    ci:
+      low: 0.56
+      high: 2.92
+      level: 95
+    p_value: 0.552
+  notes: Univariable analysis restricted to surgical patients.
+  claim_id: PMC13842839.c22
+  context_id: ctx1
+- backed_by:
+  - e3
+  subject:
+    kind: measured_outcome
+    label: pretreatment CT tumor volume per 10 cm³
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: decrease
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: Pre-therapeutic tumor volume (per 10 cm³) 1.140 (1.007-1.289) 0.038
+  comparison:
+    type: survival
+    adjusted_for:
+    - label: ypT stage
+    - label: ypN stage
+    - label: age
+  reported_stats:
+    hazard_ratio: 1.14
+    ci:
+      low: 1.007
+      high: 1.289
+      level: 95
+    p_value: 0.038
+  notes: Four-variable model selected on univariable significance, 38 deaths.
+  claim_id: PMC13842839.c23
+  context_id: ctx1
+- backed_by:
+  - e3
+  subject:
+    kind: phenotype
+    label: ypT3
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: Post-therapeutic T Stage (ypT3 vs. ypT0-2) 1.595 (0.767-3.319) 0.212
+  comparison:
+    type: survival
+    comparator:
+      label: ypT0–2
+    adjusted_for:
+    - label: pretreatment CT tumor volume per 10 cm³
+    - label: ypN stage
+    - label: age
+  reported_stats:
+    hazard_ratio: 1.595
+    ci:
+      low: 0.767
+      high: 3.319
+      level: 95
+    p_value: 0.212
+  notes: Four-variable model selected on univariable significance, 38 deaths.
+  claim_id: PMC13842839.c24
+  context_id: ctx1
+- backed_by:
+  - e3
+  subject:
+    kind: phenotype
+    label: ypN1–3
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: Post-therapeutic N Stage (ypN1-3 vs. ypN0) 1.501 (0.719-3.132) 0.279
+  comparison:
+    type: survival
+    comparator:
+      label: ypN0
+    adjusted_for:
+    - label: pretreatment CT tumor volume per 10 cm³
+    - label: ypT stage
+    - label: age
+  reported_stats:
+    hazard_ratio: 1.501
+    ci:
+      low: 0.719
+      high: 3.132
+      level: 95
+    p_value: 0.279
+  notes: Four-variable model selected on univariable significance, 38 deaths.
+  claim_id: PMC13842839.c25
+  context_id: ctx1
+- backed_by:
+  - e3
+  subject:
+    kind: phenotype
+    label: age
+    unit: years
+    id: EFO:0000246
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: decrease
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: Age (per year) 1.058 (1.023-1.095) 0.001
+  comparison:
+    type: survival
+    adjusted_for:
+    - label: pretreatment CT tumor volume per 10 cm³
+    - label: ypT stage
+    - label: ypN stage
+  reported_stats:
+    hazard_ratio: 1.058
+    ci:
+      low: 1.023
+      high: 1.095
+      level: 95
+    p_value: 0.001
+  notes: Four-variable model selected on univariable significance, 38 deaths.
+  claim_id: PMC13842839.c26
+  context_id: ctx1
+- backed_by:
+  - e1
+  subject:
+    kind: measured_outcome
+    label: pretreatment tumor volume
+  predicate: positively_associated_with
+  object:
+    kind: phenotype
+    label: ypT stage
+  direction: increase
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: text
+  locator:
+    section: Results
+    quote: Pre-therapeutic tumor volume showed only a weak-to-moderate correlation with ypT stage (Spearman's ρ = 0.312; p
+      = 0.005).
+  comparison:
+    type: continuous
+  reported_stats:
+    spearman_rho: 0.312
+    p_value: 0.005
+  notes: 'Weak to moderate correlation. '
+  claim_id: PMC13842839.c27
+  context_id: ctx1
+- backed_by:
+  - e4
+  subject:
+    kind: measured_outcome
+    label: pretreatment CT tumor volume per 10 cm³
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: SCC 24 1.136 (0.916-1.410) 0.246
+  conditions:
+  - role: only_in
+    entity:
+      kind: phenotype
+      label: squamous cell carcinoma subgroup
+  comparison:
+    type: survival
+  reported_stats:
+    hazard_ratio: 1.136
+    ci:
+      low: 0.916
+      high: 1.41
+      level: 95
+    p_value: 0.246
+  notes: Exploratory squamous cell carcinoma subgroup. No interaction test reported.
+  claim_id: PMC13842839.c28
+  context_id: ctx1
+- backed_by:
+  - e5
+  subject:
+    kind: measured_outcome
+    label: pretreatment CT tumor volume per 10 cm³
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: decrease
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: AC 55 1.168 (1.021-1.337) 0.024
+  conditions:
+  - role: only_in
+    entity:
+      kind: phenotype
+      label: adenocarcinoma subgroup
+  comparison:
+    type: survival
+  reported_stats:
+    hazard_ratio: 1.168
+    ci:
+      low: 1.021
+      high: 1.337
+      level: 95
+    p_value: 0.024
+  notes: Exploratory adenocarcinoma subgroup. No interaction test reported.
+  claim_id: PMC13842839.c29
+  context_id: ctx1
+- backed_by:
+  - e6
+  subject:
+    kind: measured_outcome
+    label: pretreatment CT tumor volume per 10 cm³
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: FLOT 46 1.148 (0.988-1.333) 0.071
+  conditions:
+  - role: only_in
+    entity:
+      kind: exposure
+      label: FLOT
+  comparison:
+    type: survival
+  reported_stats:
+    hazard_ratio: 1.148
+    ci:
+      low: 0.988
+      high: 1.333
+      level: 95
+    p_value: 0.071
+  notes: Exploratory FLOT subgroup. No interaction test reported.
+  claim_id: PMC13842839.c30
+  context_id: ctx1
+- backed_by:
+  - e7
+  subject:
+    kind: measured_outcome
+    label: pretreatment CT tumor volume per 10 cm³
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: CROSS 33 1.162 (0.975-1.385) 0.094
+  conditions:
+  - role: only_in
+    entity:
+      kind: exposure
+      label: CROSS
+  comparison:
+    type: survival
+  reported_stats:
+    hazard_ratio: 1.162
+    ci:
+      low: 0.975
+      high: 1.385
+      level: 95
+    p_value: 0.094
+  notes: Exploratory CROSS subgroup. No interaction test reported.
+  claim_id: PMC13842839.c31
+  context_id: ctx1
+- backed_by:
+  - e3
+  subject:
+    kind: measured_outcome
+    label: pretreatment volume ≥10 cm³
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 4
+    quote: '10 52.0 (95% CI: 37.5 - /) 36.9 (95% CI: 24.9-59.5) 0.358'
+  comparison:
+    type: survival
+    comparator:
+      label: below 10 cm³
+  reported_stats:
+    p_value: 0.358
+    lower_volume_median_months: 52
+    higher_volume_median_months: 36.9
+  notes: Exploratory log-rank comparison among six thresholds, with incomplete upper confidence limits. No validated cutoff.
+  claim_id: PMC13842839.c32
+  context_id: ctx1
+- backed_by:
+  - e3
+  subject:
+    kind: measured_outcome
+    label: pretreatment volume ≥20 cm³
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: decrease
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 4 and Figure 2A
+    quote: '20 52.0 (95% CI: 36.9 - /) 30.0 (95% CI: 8.1-56.9) 0.023'
+  comparison:
+    type: survival
+    comparator:
+      label: below 20 cm³
+  reported_stats:
+    p_value: 0.023
+    lower_volume_median_months: 52
+    higher_volume_median_months: 30
+  notes: Exploratory log-rank comparison among six thresholds, with incomplete upper confidence limits. No validated cutoff.
+  claim_id: PMC13842839.c33
+  context_id: ctx1
+- backed_by:
+  - e3
+  subject:
+    kind: measured_outcome
+    label: pretreatment volume ≥30 cm³
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 4 and Figure 2B
+    quote: '30 52.0 (95% CI: 35.3 - /) 30.0 (95% CI: 6.4-56.9) 0.055'
+  comparison:
+    type: survival
+    comparator:
+      label: below 30 cm³
+  reported_stats:
+    p_value: 0.055
+    lower_volume_median_months: 52
+    higher_volume_median_months: 30
+  notes: Exploratory log-rank comparison among six thresholds, with incomplete upper confidence limits. No validated cutoff.
+  claim_id: PMC13842839.c34
+  context_id: ctx1
+- backed_by:
+  - e3
+  subject:
+    kind: measured_outcome
+    label: pretreatment volume ≥40 cm³
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: decrease
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 4 and Figure 2C
+    quote: '40 52.0 (95% CI: 35.3 - /) 30.0 (95% CI: 1.7-56.9) 0.023'
+  comparison:
+    type: survival
+    comparator:
+      label: below 40 cm³
+  reported_stats:
+    p_value: 0.023
+    lower_volume_median_months: 52
+    higher_volume_median_months: 30
+  notes: Exploratory log-rank comparison among six thresholds, with incomplete upper confidence limits. No validated cutoff.
+  claim_id: PMC13842839.c35
+  context_id: ctx1
+- backed_by:
+  - e3
+  subject:
+    kind: measured_outcome
+    label: pretreatment volume ≥50 cm³
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: decrease
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 4 and Figure 2D
+    quote: '50 49.4 (95% CI: 35.3 - /) 18.2 (95% CI: 1.5-41.1) 0.041'
+  comparison:
+    type: survival
+    comparator:
+      label: below 50 cm³
+  reported_stats:
+    p_value: 0.041
+    lower_volume_median_months: 49.4
+    higher_volume_median_months: 18.2
+  notes: Exploratory log-rank comparison among six thresholds, with incomplete upper confidence limits. No validated cutoff.
+  claim_id: PMC13842839.c36
+  context_id: ctx1
+- backed_by:
+  - e3
+  subject:
+    kind: measured_outcome
+    label: pretreatment volume ≥60 cm³
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 4
+    quote: '60 49.4 (95% CI: 31.5 -/) 41.1 (95% CI: 1.5-41.1) 0.162'
+  comparison:
+    type: survival
+    comparator:
+      label: below 60 cm³
+  reported_stats:
+    p_value: 0.162
+    lower_volume_median_months: 49.4
+    higher_volume_median_months: 41.1
+  notes: Exploratory log-rank comparison among six thresholds, with incomplete upper confidence limits. No validated cutoff.
+  claim_id: PMC13842839.c37
+  context_id: ctx1

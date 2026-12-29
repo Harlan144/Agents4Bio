@@ -1,0 +1,454 @@
+schema_version: '0.4'
+paper_id: PMC13204065
+claims:
+- claim_kind: method_performance
+  backed_by:
+  - e2
+  method:
+    kind: method
+    label: SAVE reconstruction
+  task:
+    label: Color fidelity across 24 chart patches
+  comparison_outcome: standalone
+  metrics:
+  - name: mean CIEDE2000 difference
+    method_value: 2.79
+    higher_is_better: false
+  - name: mean spectral RMSE
+    method_value: 0.0532
+    higher_is_better: false
+  - name: mean XYZ RMSE
+    method_value: 0.5355
+    higher_is_better: false
+  significance: not_tested
+  evaluation_split: authors_own_data
+  rests_on: text
+  locator:
+    section: Materials and Methods
+    quote: The simulated and authentic SAVE images were evaluated using an average 24-color Macbeth checker. The CIEDE 2000
+      color difference was calculated between the 24 color blocks, resulting in a minimized average color difference of 2.79.
+  notes: Calibration compares simulated and authentic colors. Separate coordinate and spectral errors are reported in the
+    same Methods section.
+  claim_id: PMC13204065.c01
+  context_id: ctx2
+- claim_kind: method_performance
+  backed_by:
+  - e1
+  method:
+    kind: method
+    label: CNN with SAVE
+  task:
+    label: Classify esophageal images as normal, dysplasia or SCC
+  comparison_outcome: outperforms
+  metrics:
+  - name: accuracy
+    method_value: 100
+    higher_is_better: true
+    p_value: 0.0004
+    unit: '%'
+    comparator_value: 93.2
+  - name: normal precision
+    method_value: 100
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 93
+  - name: normal recall
+    method_value: 100
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 96
+  - name: normal F1
+    method_value: 100
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 95
+  - name: dysplasia precision
+    method_value: 100
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 90
+  - name: dysplasia recall
+    method_value: 100
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 94
+  - name: dysplasia F1
+    method_value: 100
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 92
+  - name: SCC precision
+    method_value: 100
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 96
+  - name: SCC recall
+    method_value: 100
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 90
+  - name: SCC F1
+    method_value: 100
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 93
+  - name: macro F1
+    method_value: 100
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 93.2
+  - name: balanced accuracy
+    method_value: 100
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 93.6
+  - name: Cohen kappa
+    method_value: 1
+    higher_is_better: true
+    comparator_value: 0.898
+  significance: significant
+  evaluation_split: held_out_internal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: In the CNN model, SAVE images showed a statistically significant improvement over WLIs, with accuracy increasing
+      from 93.2% to 100.0% (p = 0.0004). The corresponding macro-F1 score, balanced accuracy, and Cohen kappa also increased
+      correspondingly to WLI 93.2, 93.6, and 0.898 to SAVE 100.0, 100.0, and 1.000, respectively.
+  notes: Perfect scores reported for this internal split conflict with off-diagonal cells in the workflow illustration. Figure
+    4 shows example attention maps over mucosa without histologic validation. Significance refers only to overall accuracy.
+    No prospective or external test.
+  split_notes: 85/5/10 internal split. Methods state patient separation and training-only augmentation but also describe shuffling
+    the augmented data. Patient independence cannot be verified.
+  comparator:
+    kind: method
+    label: CNN with white light
+  claim_id: PMC13204065.c02
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - e1
+  method:
+    kind: method
+    label: Random forest without tuning with SAVE
+  task:
+    label: Classify esophageal images as normal, dysplasia or SCC
+  comparison_outcome: outperforms
+  metrics:
+  - name: accuracy
+    method_value: 96
+    higher_is_better: true
+    p_value: 0.12
+    unit: '%'
+    comparator_value: 91
+  - name: normal precision
+    method_value: 93
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 91
+  - name: normal recall
+    method_value: 98
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 87
+  - name: normal F1
+    method_value: 96
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 89
+  - name: dysplasia precision
+    method_value: 96
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 91
+  - name: dysplasia recall
+    method_value: 91
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 89
+  - name: dysplasia F1
+    method_value: 94
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 89
+  - name: SCC precision
+    method_value: 97
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 89
+  - name: SCC recall
+    method_value: 98
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 94
+  - name: SCC F1
+    method_value: 98
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 93
+  - name: macro F1
+    method_value: 95.6
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 90.3
+  - name: balanced accuracy
+    method_value: 95.7
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 90.1
+  - name: Cohen kappa
+    method_value: 0.934
+    higher_is_better: true
+    comparator_value: 0.857
+  significance: not_significant
+  evaluation_split: held_out_internal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: The accuracy went from 91% in WLIs to 96% in SAVE images as shown in Table 2. The capability of detecting SCC also
+      saw a significant increase, with the precision, recall, and F1 score for WLIs being 89%, 94%, and 93%, respectively,
+      and rising to 97%, 98%, and 98%, respectively, for SAVE images.
+  notes: Rounded Table 2 accuracy. The later description of 4.6% and 5.6% increases has no clear reference. P = 0.120 comes
+    from that aggregate comparison. Significance refers only to overall accuracy. No prospective or external test.
+  split_notes: 85/15 internal split. Methods state patient separation and training-only augmentation but also describe shuffling
+    the augmented data. Patient independence cannot be verified.
+  comparator:
+    kind: method
+    label: Random forest without tuning with white light
+  claim_id: PMC13204065.c03
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - e1
+  method:
+    kind: method
+    label: Tuned random forest with SAVE
+  task:
+    label: Classify esophageal images as normal, dysplasia or SCC
+  comparison_outcome: outperforms
+  metrics:
+  - name: accuracy
+    method_value: 93.1
+    higher_is_better: true
+    p_value: 0.422
+    unit: '%'
+    comparator_value: 90
+    uncertainty:
+      ci:
+        low: 88.1
+        high: 96.1
+        level: 95
+  - name: normal precision
+    method_value: 93
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 91
+  - name: normal recall
+    method_value: 93
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 85
+  - name: normal F1
+    method_value: 93
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 88
+  - name: dysplasia precision
+    method_value: 94
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 91
+  - name: dysplasia recall
+    method_value: 91
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 89
+  - name: dysplasia F1
+    method_value: 93
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 90
+  - name: SCC precision
+    method_value: 92
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 89
+  - name: SCC recall
+    method_value: 95
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 94
+  - name: SCC F1
+    method_value: 93
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 91
+  significance: not_significant
+  evaluation_split: held_out_internal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: 'For Random Forest with hyperparameter tuning, accuracy increased from 90.0% [95% CI: 84.4-93.8%] for WLI to 93.1%
+      [95% CI: 88.1-96.1%] for SAVE [p = 0.422].'
+  notes: Numerically lower accuracy than the untuned forest for both image types. WLI accuracy 95% CI 84.4–93.8%. Significance
+    refers only to overall accuracy. No prospective or external test.
+  split_notes: 85/15 internal split. Methods state patient separation and training-only augmentation but also describe shuffling
+    the augmented data. Patient independence cannot be verified.
+  comparator:
+    kind: method
+    label: Tuned random forest with white light
+  claim_id: PMC13204065.c04
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - e1
+  method:
+    kind: method
+    label: Support vector machine with SAVE
+  task:
+    label: Classify esophageal images as normal, dysplasia or SCC
+  comparison_outcome: mixed
+  metrics:
+  - name: accuracy
+    method_value: 83.8
+    higher_is_better: true
+    p_value: 0.387
+    unit: '%'
+    comparator_value: 79.4
+    uncertainty:
+      ci:
+        low: 77.3
+        high: 88.7
+        level: 95
+  - name: normal precision
+    method_value: 86
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 83
+  - name: normal recall
+    method_value: 84
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 73
+  - name: normal F1
+    method_value: 85
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 78
+  - name: dysplasia precision
+    method_value: 81
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 84
+  - name: dysplasia recall
+    method_value: 84
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 77
+  - name: dysplasia F1
+    method_value: 83
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 80
+  - name: SCC precision
+    method_value: 85
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 73
+  - name: SCC recall
+    method_value: 83
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 88
+  - name: SCC F1
+    method_value: 84
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 80
+  - name: macro F1
+    method_value: 83.8
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 79.3
+  - name: balanced accuracy
+    method_value: 83.7
+    higher_is_better: true
+    unit: '%'
+    comparator_value: 79.1
+  - name: Cohen kappa
+    method_value: 0.756
+    higher_is_better: true
+    comparator_value: 0.689
+  significance: not_significant
+  evaluation_split: held_out_internal
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: 'Similarly, the SVM model showed an improvement in accuracy from 79.4% [95% CI: 72.5-84.9%] for WLI to 83.8% [95%
+      CI: 77.3-88.7%] for SAVE [p = 0.387], with macro-F1 score, balanced accuracy, and Cohen''s kappa increasing from 79.3%,
+      79.1%, and 0.689 to 83.8%, 83.7%, and 0.756, respectively.'
+  notes: Lower dysplasia precision and SCC recall despite greater overall accuracy. WLI accuracy 95% CI 72.5–84.9%. Significance
+    refers only to overall accuracy. No prospective or external test.
+  split_notes: 85/15 internal split. Methods state patient separation and training-only augmentation but also describe shuffling
+    the augmented data. Patient independence cannot be verified.
+  comparator:
+    kind: method
+    label: Support vector machine with white light
+  claim_id: PMC13204065.c05
+  context_id: ctx1
+discrepancies:
+- discrepancy_id: d01
+  kind: within_paper
+  claim_ids:
+  - PMC13204065.c02
+  statements:
+  - locator:
+      section: Experiment Results
+      figure_or_table: Table 2
+    quote: Normal 100% 100% 100% 100% Dysplasia 100% 100% 100% SCC 100% 100% 100%
+  - locator:
+      section: Results
+      figure_or_table: Figure 1
+    quote: The CNN SAVE matrix in the workflow diagram displays nonzero off-diagonal cells for all three classes. Its relationship
+      to the final test split is unspecified.
+    read_from_figure: true
+- discrepancy_id: d02
+  kind: within_paper
+  claim_ids:
+  - PMC13204065.c02
+  - PMC13204065.c03
+  - PMC13204065.c04
+  - PMC13204065.c05
+  statements:
+  - locator:
+      section: Abstract
+    quote: 'Methods: A total of 762 WLI images obtained from Kaohsiung Medical University were augmented to 1074 using the
+      Al bumentations library, employing vertical flipping, horizontal flipping, and rotations.'
+  - locator:
+      section: Materials and Methods
+    quote: The data utilized in this paper was obtained from the Ditmanson Medical Foundation Chia-Yi Christian Hospital utilizing
+      a CV-290 Olympus (Olympus Corporation, Tokyo, Japan), which is a conventional endoscope.
+- discrepancy_id: d03
+  kind: within_paper
+  claim_ids:
+  - PMC13204065.c02
+  - PMC13204065.c03
+  - PMC13204065.c04
+  - PMC13204065.c05
+  statements:
+  - locator:
+      section: Materials and Methods
+    quote: To mitigate the danger of data leaking, the dataset was partitioned at the patient level rather than at the image
+      level. Consequently, the training, validation, and testing datasets did not contain images from the same patient. Data
+      augmentation was implemented solely after the datasets were divided and was restricted to the training set; no augmented
+      versions of testing images were included in the training data.
+  - locator:
+      section: Experiment Results
+    quote: Once all the images were imported, they were split into training, validation, and testing datasets in a ratio of
+      85:05:10 for CNN and training and testing datasets of 85:15 for all other models. Since the pictures were shuffled while
+      loading the training and testing dataset, they differed every time the code was run. Pre-training augmentation has already
+      been performed on some images using the Albumentations library of Python 3.7, which includes horizontal flips, vertical
+      flips, 90-degree rotation, and 45-degree-range rotation, each with a ratio of 0.5.
