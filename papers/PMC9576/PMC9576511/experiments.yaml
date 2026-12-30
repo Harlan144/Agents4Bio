@@ -1,0 +1,106 @@
+schema_version: '0.4'
+paper_id: PMC9576511
+models:
+- model_id: diabetic
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Lepr
+      id: ENSMUSG00000057722
+    detail: Inherited db/db deficiency
+  delivery:
+    mode: germline
+  models_disease: []
+contexts:
+- context_id: human
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: Kidney
+    id: UBERON:0002113
+  cell_type: []
+  sex: not_reported
+  age_or_stage: not_reported
+  model_system: human_in_vivo
+  strain_or_population: Clinical biopsy group with diabetic kidney disease and nondiabetic surgical tissue controls without kidney disease
+- context_id: series
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: Kidney
+    id: UBERON:0002113
+  cell_type: []
+  sex: not_reported
+  age_or_stage: not_reported
+  model_system: human_in_vivo
+  strain_or_population: Human diabetic kidney disease dataset GSE142025, clinical tissue comparison
+  disease_state:
+    kind: disease
+    label: Diabetic kidney disease
+    id: MONDO:0005016
+- context_id: renal
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Renal glomerulus
+    id: UBERON:0000074
+  cell_type: []
+  sex: not_reported
+  age_or_stage: not_reported
+  model_system: animal_in_vivo
+  strain_or_population: Nephroseq glomerular expression series, db/db mice and db/m controls
+  model_id: diabetic
+- context_id: uacr
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Renal glomerulus
+    id: UBERON:0000074
+  cell_type: []
+  sex: not_reported
+  age_or_stage: not_reported
+  model_system: animal_in_vivo
+  strain_or_population: Nephroseq correlation cohort described in the Results as db/db. Panel lacks genotype labels for the points.
+  model_id: diabetic
+experiments:
+- experiment_id: human
+  context_id: human
+  locator: Figure 3L
+  assay: UNRESOLVED:Renal transcript abundance
+  reported_unit: patient
+  reported_n: 3 per group
+  design: cross_sectional
+  data_availability:
+    kind: not_deposited
+- experiment_id: profile
+  context_id: series
+  locator: Figure 3E and Supplementary Figure 2C
+  assay: UNRESOLVED:Renal transcript enrichment
+  reported_unit: donor
+  reported_n: No separate number for the expression strata
+  design: in_silico_reanalysis
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE142025
+- experiment_id: renal
+  context_id: renal
+  locator: Figure 3I
+  assay: UNRESOLVED:Glomerular transcript levels
+  reported_unit: animal
+  reported_n: 8 db/m and 9 db/db mice
+  design: in_silico_reanalysis
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: Nephroseq, db/db and db/m glomeruli
+- experiment_id: uacr
+  context_id: uacr
+  locator: Supplementary Figure 2G
+  assay: UNRESOLVED:Glomerular transcript and urinary albumin to creatinine ratio correlation
+  reported_unit: animal
+  reported_n: No separate numerical denominator stated. The plot appears to contain more points than the nine db/db animals in Figure 3I.
+  design: in_silico_reanalysis
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: Nephroseq, albuminuria correlation
