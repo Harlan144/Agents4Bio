@@ -1,0 +1,453 @@
+schema_version: '0.4'
+paper_id: PMC3501495
+models: []
+contexts:
+  - context_id: biopsies
+    taxon: NCBITaxon:9606
+    strain_or_population: Matched clear-cell renal cell carcinoma and non-cancerous renal cortex from the same six
+      patients.
+    anatomy:
+      - kind: anatomy
+        label: kidney
+        id: UBERON:0002113
+    cell_type: []
+    model_system: human_in_vivo
+    sex: not_reported
+    age_or_stage: not_reported
+    disease_state: null
+  - context_id: primary_pairs
+    taxon: NCBITaxon:9606
+    strain_or_population: Primary cells from clear-cell renal carcinoma and matched non-cancerous cortex. The primary
+      cell series came from ten additional patients; the unit of n is not defined in the individual panel legends.
+    anatomy:
+      - kind: anatomy
+        label: kidney
+        id: UBERON:0002113
+    cell_type: []
+    model_system: human_primary_ex_vivo
+    sex: not_reported
+    age_or_stage: not_reported
+    disease_state: null
+  - context_id: tumor_cells
+    taxon: NCBITaxon:9606
+    strain_or_population: Primary cells from clear-cell renal carcinoma in the separate primary cell series.
+    anatomy:
+      - kind: anatomy
+        label: kidney
+        id: UBERON:0002113
+    cell_type: []
+    model_system: human_primary_ex_vivo
+    sex: not_reported
+    age_or_stage: not_reported
+    disease_state:
+      kind: disease
+      label: clear cell renal cell carcinoma
+      id: MONDO:0005005
+  - context_id: control_cells
+    taxon: NCBITaxon:9606
+    strain_or_population: Primary cells from non-cancerous renal cortex of the patients in the primary cell series,
+      not from cancer-free donors.
+    anatomy:
+      - kind: anatomy
+        label: kidney cortex
+        id: UBERON:0001225
+    cell_type: []
+    model_system: human_primary_ex_vivo
+    sex: not_reported
+    age_or_stage: not_reported
+    disease_state: healthy
+experiments:
+  - experiment_id: f1a
+    locator: 'Figure 1A: tissue lipid staining'
+    assay: OBI:0600020
+    design: cross_sectional
+    context_id: biopsies
+    reported_n: 6 in the biopsy series; no separate n for the images
+    reported_unit: donor
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f1b
+    locator: 'Figure 1B: tissue VLDL-R immunostaining'
+    assay: OBI:0001986
+    design: cross_sectional
+    context_id: biopsies
+    reported_n: 6
+    reported_unit: donor
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f1c
+    locator: 'Figure 1C: lipid staining in primary cells'
+    assay: OBI:0002119
+    design: cross_sectional
+    context_id: primary_pairs
+    reported_n: 10
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f1d
+    locator: 'Figure 1D: VLDL-R mRNA'
+    assay: OBI:0000911
+    design: cross_sectional
+    context_id: primary_pairs
+    reported_n: 6
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f1e
+    locator: 'Figure 1E: VLDL-R protein'
+    assay: OBI:0000854
+    design: cross_sectional
+    context_id: primary_pairs
+    reported_n: 6
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: t1
+    locator: 'Table 1: tissue lipid class concentrations'
+    assay: OBI:0002761
+    design: cross_sectional
+    context_id: biopsies
+    reported_n: 6
+    reported_unit: donor
+    data_availability:
+      kind: not_deposited
+  - experiment_id: ts1
+    locator: 'Table S1: cholesteryl ester species, as described in the results'
+    assay: OBI:0002761
+    design: cross_sectional
+    context_id: biopsies
+    reported_n: 6 in the biopsy lipid analysis; no separate n in the text for Table S1
+    reported_unit: donor
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: Table S1 (pone.0048694.s003.doc)
+  - experiment_id: s1a
+    locator: 'Figure S1A: HIF-1α protein, tumor versus control cells'
+    assay: OBI:0000854
+    design: cross_sectional
+    context_id: primary_pairs
+    reported_n: 10
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: s1bcd
+    locator: 'Figure S1B–D: HIF-1α-responsive transcripts, tumor versus control cells'
+    assay: OBI:0000911
+    design: cross_sectional
+    context_id: primary_pairs
+    reported_n: 10
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f2a_paired
+    locator: 'Figure 2A: VLDL-R mRNA, matched tumor and non-cancerous cells in the control siRNA arms'
+    assay: OBI:0000911
+    design: cross_sectional
+    context_id: primary_pairs
+    reported_n: 10
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f2a_hif
+    locator: 'Figure 2A: VLDL-R mRNA, HIF1A knockdown versus control in tumor cells'
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: tumor_cells
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: HIF1A
+        id: ENSG00000100644
+      detail: partial knockdown
+      delivery:
+        mode: in_culture
+    reported_n: 10
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f2a_vldlr
+    locator: 'Figure 2A: VLDL-R mRNA, VLDLR knockdown versus control in tumor cells'
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: tumor_cells
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: VLDLR
+        id: ENSG00000147852
+      detail: partial knockdown
+      delivery:
+        mode: in_culture
+    reported_n: 10
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f2b_paired
+    locator: 'Figure 2B: VLDL-R protein, matched tumor and non-cancerous cells in the control siRNA arms'
+    assay: OBI:0000854
+    design: cross_sectional
+    context_id: primary_pairs
+    reported_n: 10
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f2b_hif
+    locator: 'Figure 2B: VLDL-R protein, HIF1A knockdown versus control in tumor cells'
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: tumor_cells
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: HIF1A
+        id: ENSG00000100644
+      detail: partial knockdown
+      delivery:
+        mode: in_culture
+    reported_n: 10
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f2b_vldlr
+    locator: 'Figure 2B: VLDL-R protein, VLDLR knockdown versus control in tumor cells'
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: tumor_cells
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: VLDLR
+        id: ENSG00000147852
+      detail: partial knockdown
+      delivery:
+        mode: in_culture
+    reported_n: 10
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f2c_paired
+    locator: 'Figure 2C: lipid staining, matched tumor and non-cancerous cells in the control siRNA arms'
+    assay: OBI:0002119
+    design: cross_sectional
+    context_id: primary_pairs
+    reported_n: 10
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f2c_hif
+    locator: 'Figure 2C: lipid staining, HIF1A knockdown versus control in tumor cells'
+    assay: OBI:0002119
+    design: controlled_laboratory_experiment
+    context_id: tumor_cells
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: HIF1A
+        id: ENSG00000100644
+      detail: partial knockdown
+      delivery:
+        mode: in_culture
+    reported_n: 10
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f2c_vldlr
+    locator: 'Figure 2C: lipid staining, VLDLR knockdown versus control in tumor cells'
+    assay: OBI:0002119
+    design: controlled_laboratory_experiment
+    context_id: tumor_cells
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: VLDLR
+        id: ENSG00000147852
+      detail: partial knockdown
+      delivery:
+        mode: in_culture
+    reported_n: 10
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f2d_paired
+    locator: 'Figure 2D: lipoprotein uptake, matched tumor and non-cancerous cells in the control siRNA arms'
+    assay: OBI:0003857
+    design: cross_sectional
+    context_id: primary_pairs
+    reported_n: 5
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f2d_hif
+    locator: 'Figure 2D: lipoprotein uptake, HIF1A knockdown versus control in tumor cells'
+    assay: OBI:0003857
+    design: controlled_laboratory_experiment
+    context_id: tumor_cells
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: HIF1A
+        id: ENSG00000100644
+      detail: partial knockdown
+      delivery:
+        mode: in_culture
+    reported_n: 5
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f2d_hif_normal
+    locator: 'Figure 2D: lipoprotein uptake, HIF1A knockdown versus control in non-cancerous cells'
+    assay: OBI:0003857
+    design: controlled_laboratory_experiment
+    context_id: control_cells
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: HIF1A
+        id: ENSG00000100644
+      detail: partial knockdown
+      delivery:
+        mode: in_culture
+    reported_n: 5
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f2d_vldlr
+    locator: 'Figure 2D: lipoprotein uptake, VLDLR knockdown versus control in tumor cells'
+    assay: OBI:0003857
+    design: controlled_laboratory_experiment
+    context_id: tumor_cells
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: VLDLR
+        id: ENSG00000147852
+      detail: partial knockdown
+      delivery:
+        mode: in_culture
+    reported_n: 5
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f2d_vldlr_normal
+    locator: 'Figure 2D: lipoprotein uptake, VLDLR knockdown versus control in non-cancerous cells'
+    assay: OBI:0003857
+    design: controlled_laboratory_experiment
+    context_id: control_cells
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: VLDLR
+        id: ENSG00000147852
+      detail: partial knockdown
+      delivery:
+        mode: in_culture
+    reported_n: 5
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: s2_rna
+    locator: 'Figure S2A, B, D–G: other lipid-related transcripts in tumor cells'
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: tumor_cells
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: VLDLR
+        id: ENSG00000147852
+      detail: partial knockdown
+      delivery:
+        mode: in_culture
+    reported_n: 10
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: s2h
+    locator: 'Figure S2H: cholesterol acyltransferase activity in tumor cells'
+    assay: EFO:0022947
+    design: controlled_laboratory_experiment
+    context_id: tumor_cells
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: VLDLR
+        id: ENSG00000147852
+      detail: partial knockdown
+      delivery:
+        mode: in_culture
+    reported_n: 4
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: s2bc
+    locator: 'Figure S2B–C: SCARB1 and LDL-R mRNA, tumor versus control cells'
+    assay: OBI:0000911
+    design: cross_sectional
+    context_id: primary_pairs
+    reported_n: 10
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: oe_expr
+    locator: 'Experiments: VLDL-R expression in primary control cells, comparison with control vector'
+    assay: UNRESOLVED:VLDL-R expression (molecular readout not specified for the vector comparison)
+    design: controlled_laboratory_experiment
+    context_id: control_cells
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: VLDLR
+        id: ENSG00000147852
+      delivery:
+        mode: in_culture
+    reported_n: 4
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: oe_lipid
+    locator: 'Experiments: lipid accumulation in primary control cells, comparison with control vector'
+    assay: OBI:0002119
+    design: controlled_laboratory_experiment
+    context_id: control_cells
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: VLDLR
+        id: ENSG00000147852
+      delivery:
+        mode: in_culture
+    reported_n: 4
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: oe_targets
+    locator: 'Experiments: HIF-1α-responsive transcripts in primary control cells (data not shown)'
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: control_cells
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: VLDLR
+        id: ENSG00000147852
+      delivery:
+        mode: in_culture
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited

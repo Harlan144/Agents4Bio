@@ -1,0 +1,488 @@
+schema_version: "0.4"
+paper_id: PMC3379995
+models:
+  - model_id: egfp
+    taxon: NCBITaxon:10090
+    perturbations:
+      - action: other
+        entity:
+          kind: variant
+          label: KLF4/EGFP reporter transgene
+        detail: EGFP reports activity of the KLF4 promoter.
+    delivery:
+      mode: germline
+    models_disease: []
+  - model_id: lineage
+    taxon: NCBITaxon:10090
+    perturbations:
+      - action: other
+        entity:
+          kind: variant
+          label: Rosa26R-LacZ lineage reporter allele
+        detail: Permanent label of cells expressing KLF4 at induction and their descendants.
+    delivery:
+      mode: conditional
+      driver:
+        label: KLF4/CreER
+        cell_type: []
+    models_disease: []
+  - model_id: conditional_loss
+    taxon: NCBITaxon:10090
+    perturbations:
+      - action: knockout
+        entity:
+          kind: gene
+          label: KLF4
+          id: ENSMUSG00000003032
+    delivery:
+      mode: conditional
+      driver:
+        label: KLF4/CreER
+        cell_type: []
+    models_disease: []
+  - model_id: a431_loss
+    taxon: NCBITaxon:9606
+    perturbations:
+      - action: knockdown
+        entity:
+          kind: gene
+          label: KLF4
+          id: ENSG00000136826
+    delivery:
+      mode: in_culture
+    models_disease: []
+  - model_id: a431_gain
+    taxon: NCBITaxon:9606
+    perturbations:
+      - action: overexpression
+        entity:
+          kind: gene
+          label: KLF4
+          id: ENSG00000136826
+    delivery:
+      mode: in_culture
+    models_disease: []
+contexts:
+  - context_id: wt_fractions
+    taxon: NCBITaxon:10090
+    strain_or_population: Wild-type C57BL/6
+    anatomy:
+      - kind: anatomy
+        label: skin of back
+        id: UBERON:0001068
+    cell_type:
+      - kind: cell_type
+        label: keratinocyte
+        id: CL:0000312
+    model_system: animal_primary_ex_vivo
+    sex: not_reported
+    age_or_stage: 6 weeks
+  - context_id: egfp_fractions
+    taxon: NCBITaxon:10090
+    model_id: egfp
+    strain_or_population: C57BL/6 background
+    anatomy:
+      - kind: anatomy
+        label: skin of back
+        id: UBERON:0001068
+    cell_type:
+      - kind: cell_type
+        label: keratinocyte
+        id: CL:0000312
+    model_system: animal_primary_ex_vivo
+    sex: not_reported
+    age_or_stage: 6 weeks
+  - context_id: label_flow
+    taxon: NCBITaxon:10090
+    model_id: egfp
+    strain_or_population: C57BL/6 background
+    anatomy:
+      - kind: anatomy
+        label: skin of back
+        id: UBERON:0001068
+    cell_type:
+      - kind: cell_type
+        label: keratinocyte
+        id: CL:0000312
+    model_system: animal_primary_ex_vivo
+    sex: not_reported
+    age_or_stage: Three-month label-retention endpoint
+  - context_id: label_skin
+    taxon: NCBITaxon:10090
+    model_id: egfp
+    strain_or_population: C57BL/6 background
+    anatomy:
+      - kind: anatomy
+        label: skin epidermis
+        id: UBERON:0001003
+      - kind: anatomy
+        label: hair follicle
+        id: UBERON:0002073
+    cell_type:
+      - kind: cell_type
+        label: keratinocyte
+        id: CL:0000312
+    model_system: animal_in_vivo
+    sex: not_reported
+    age_or_stage: Three-month label-retention endpoint
+  - context_id: lineage_skin
+    taxon: NCBITaxon:10090
+    model_id: lineage
+    anatomy:
+      - kind: anatomy
+        label: skin epidermis
+        id: UBERON:0001003
+      - kind: anatomy
+        label: hair follicle
+        id: UBERON:0002073
+    cell_type: []
+    model_system: animal_in_vivo
+    sex: not_reported
+    age_or_stage: 6 weeks at initial labeling in Figure 3; not separately specified for Figure S2
+  - context_id: loss_keratinocytes
+    taxon: NCBITaxon:10090
+    model_id: conditional_loss
+    anatomy:
+      - kind: anatomy
+        label: skin of back
+        id: UBERON:0001068
+    cell_type:
+      - kind: cell_type
+        label: keratinocyte
+        id: CL:0000312
+    model_system: animal_primary_ex_vivo
+    sex: not_reported
+    age_or_stage: 6–8 weeks for the marker analysis; age not separately specified for the colony assay
+  - context_id: loss_enriched
+    taxon: NCBITaxon:10090
+    model_id: conditional_loss
+    strain_or_population: CD34+/CD49f+ keratinocytes
+    anatomy:
+      - kind: anatomy
+        label: skin of back
+        id: UBERON:0001068
+    cell_type:
+      - kind: cell_type
+        label: keratinocyte
+        id: CL:0000312
+    model_system: animal_primary_ex_vivo
+    sex: not_reported
+    age_or_stage: Not separately specified for the colony assay
+  - context_id: loss_wound
+    taxon: NCBITaxon:10090
+    model_id: conditional_loss
+    anatomy:
+      - kind: anatomy
+        label: skin of back
+        id: UBERON:0001068
+    cell_type: []
+    model_system: animal_in_vivo
+    sex: not_reported
+    age_or_stage: Not reported separately for the wound comparison
+  - context_id: lineage_wound
+    taxon: NCBITaxon:10090
+    model_id: lineage
+    anatomy:
+      - kind: anatomy
+        label: skin of back
+        id: UBERON:0001068
+      - kind: anatomy
+        label: skin epidermis
+        id: UBERON:0001003
+      - kind: anatomy
+        label: hair follicle
+        id: UBERON:0002073
+    cell_type: []
+    model_system: animal_in_vivo
+    sex: not_reported
+    age_or_stage: Not reported separately for the wound series
+  - context_id: lineage_followup_3m
+    taxon: NCBITaxon:10090
+    model_id: lineage
+    anatomy:
+      - kind: anatomy
+        label: skin of body
+        id: UBERON:0002097
+    cell_type: []
+    model_system: animal_in_vivo
+    sex: not_reported
+    age_or_stage: 3 months after lineage labeling
+  - context_id: lineage_followup_8m
+    taxon: NCBITaxon:10090
+    model_id: lineage
+    anatomy:
+      - kind: anatomy
+        label: skin of body
+        id: UBERON:0002097
+    cell_type: []
+    model_system: animal_in_vivo
+    sex: not_reported
+    age_or_stage: 8 months after lineage labeling
+  - context_id: a431_kd
+    taxon: NCBITaxon:9606
+    model_id: a431_loss
+    strain_or_population: A431 epidermoid carcinoma cells
+    anatomy: []
+    cell_type: []
+    cell_line:
+      kind: cell_line
+      label: A431
+      id: CVCL_0037
+    model_system: human_cell_line
+    sex: not_reported
+    age_or_stage: not reported
+  - context_id: a431_oe
+    taxon: NCBITaxon:9606
+    model_id: a431_gain
+    strain_or_population: A431 epidermoid carcinoma cells
+    anatomy: []
+    cell_type: []
+    cell_line:
+      kind: cell_line
+      label: A431
+      id: CVCL_0037
+    model_system: human_cell_line
+    sex: not_reported
+    age_or_stage: not reported
+experiments:
+  - experiment_id: e01
+    locator: 'Figure 1A–B: transcript comparisons by CD34 status in CD49f+ keratinocytes'
+    assay: OBI:0000893
+    design: cross_sectional
+    context_id: wt_fractions
+    reported_n: 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e02
+    locator: 'Figure 1C: transcript comparisons in CD34+ keratinocyte subpopulations'
+    assay: OBI:0000893
+    design: cross_sectional
+    context_id: wt_fractions
+    reported_n: 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e03
+    locator: 'Figure 1D: CD34/CD49f and KLF4/EGFP frequencies'
+    assay: OBI:0000916
+    design: cross_sectional
+    context_id: egfp_fractions
+    reported_n: 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e04
+    locator: 'Figure 2A: label retention and KLF4/EGFP'
+    assay: OBI:0000916
+    design: cross_sectional
+    context_id: label_flow
+    reported_n: 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e05
+    locator: 'Figure 2B: KLF4, retained label and Ki67 in skin'
+    assay: OBI:0001986
+    design: cross_sectional
+    context_id: label_skin
+    reported_n: 3 separate experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e06
+    locator: 'Figure 3A–E: epidermal and follicular lineage distribution at four weeks'
+    assay: OBI:0600020
+    design: controlled_laboratory_experiment
+    context_id: lineage_skin
+    reported_n: 5 mice per treatment group
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e07
+    locator: 'Results, lineage tracing: sparse follicular labeling (Figure S2 cited)'
+    assay: OBI:0600020
+    design: cross_sectional
+    context_id: lineage_skin
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e08
+    locator: 'Figure 4A–B: frequency of CD34+/CD49f+ keratinocytes'
+    assay: OBI:0000916
+    design: controlled_laboratory_experiment
+    context_id: loss_keratinocytes
+    variable:
+      action: knockout
+      entity:
+        kind: gene
+        label: KLF4
+        id: ENSMUSG00000003032
+    reported_n: 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e09
+    locator: 'Figure 4C–D: colonies from total dorsal keratinocytes'
+    assay: UNRESOLVED:colony formation assay
+    design: controlled_laboratory_experiment
+    context_id: loss_keratinocytes
+    variable:
+      action: knockout
+      entity:
+        kind: gene
+        label: KLF4
+        id: ENSMUSG00000003032
+    reported_n: 3 separate experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e10
+    locator: 'Figure 4C,E: colonies from CD34+/CD49f+ keratinocytes'
+    assay: UNRESOLVED:colony formation assay
+    design: controlled_laboratory_experiment
+    context_id: loss_enriched
+    variable:
+      action: knockout
+      entity:
+        kind: gene
+        label: KLF4
+        id: ENSMUSG00000003032
+    reported_n: 3 separate experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e11
+    locator: 'Figure 5A: cutaneous wound closure over days 1, 5 and 10'
+    assay: OBI:0003764
+    design: controlled_laboratory_experiment
+    context_id: loss_wound
+    variable:
+      action: knockout
+      entity:
+        kind: gene
+        label: KLF4
+        id: ENSMUSG00000003032
+    reported_n: 3 independent experiments in Figure 5; animal count not stated
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e12
+    locator: 'Figure 5B–G: lineage distribution at the wound margin on days 5 and 10'
+    assay: OBI:0600020
+    design: controlled_laboratory_experiment
+    context_id: lineage_wound
+    reported_n: 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e13a
+    locator: 'Results: lineage labeling in injured skin at three months of follow-up (Figure S3 cited)'
+    assay: OBI:0600020
+    design: controlled_laboratory_experiment
+    context_id: lineage_followup_3m
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e13b
+    locator: 'Discussion: lineage labeling before and after injury at eight months of follow-up (Figure S3E–F
+      cited)'
+    assay: OBI:0600020
+    design: controlled_laboratory_experiment
+    context_id: lineage_followup_8m
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e14
+    locator: 'Figure 6A: KLF4 transcript abundance'
+    assay: OBI:0000893
+    design: controlled_laboratory_experiment
+    context_id: a431_kd
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: KLF4
+        id: ENSG00000136826
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e15
+    locator: 'Figure 6B: KLF4 and p21 protein abundance'
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: a431_kd
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: KLF4
+        id: ENSG00000136826
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e16
+    locator: 'Figure 6C: podoplanin/CD44 double positivity'
+    assay: OBI:0000916
+    design: controlled_laboratory_experiment
+    context_id: a431_kd
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: KLF4
+        id: ENSG00000136826
+    reported_n: 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e17
+    locator: 'Figure 6D–E: scratch closure and migration at 12 hours'
+    assay: OBI:0003820
+    design: controlled_laboratory_experiment
+    context_id: a431_kd
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: KLF4
+        id: ENSG00000136826
+    reported_n: 3 separate experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e18
+    locator: 'Results: migration in KLF4-overexpressing A431 cells (Figure S4 cited)'
+    assay: OBI:0003820
+    design: controlled_laboratory_experiment
+    context_id: a431_oe
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: KLF4
+        id: ENSG00000136826
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e19
+    locator: 'Results: podoplanin/CD44 population in KLF4-overexpressing A431 cells (data not shown)'
+    assay: OBI:0000916
+    design: controlled_laboratory_experiment
+    context_id: a431_oe
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: KLF4
+        id: ENSG00000136826
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited

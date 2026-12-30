@@ -1,0 +1,1451 @@
+schema_version: '0.4'
+paper_id: PMC3527293
+claims:
+- claim_id: PMC3527293.c01
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: RNA-seq
+  task:
+    label: Detection yield of circadian RefSeq genes in the adult zebrafish pineal gland at the authors’ 90% true-positive
+      rate criterion
+  comparator:
+    kind: method
+    label: Affymetrix DNA microarrays
+  comparison_outcome: outperforms
+  metrics:
+  - name: circadian_refseq_genes_detected
+    higher_is_better: true
+    method_value: 309
+    comparator_value: 66
+    unit: genes
+  significance: not_tested
+  evaluation_split: authors_own_data
+  split_notes: Independent time series from different sets of adult zebrafish, not a held-out accuracy benchmark.
+  context_id: adult_pineal
+  backed_by:
+  - seq
+  - array
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1
+    quote: 'The larger number of circadian genes identified using RNA-seq is due in part to the greater number of genes measured;
+      only about half of the RefSeq genes are represented on the DNA microarray (7634 out of 14263 RefSeq genes). In addition,
+      RNA-seq has a higher detection power due to better accuracy in expression measurement [24]: out of the 309 RefSeq genes
+      identified using RNA-seq, 180 were represented on the DNA microarray but only 30 of them (17%) were identified as circadian.
+      In contrast, about half (30 out of 66) of the RefSeq genes detected as circadian using DNA microarrays were also identified
+      as being circadian using RNA-seq, demonstrating better accuracy of the RNA-seq and overall reasonable agreement between
+      the two methods.'
+  notes: Of 112 rhythmic array probe sets, 82 represented GenBank mRNAs and 66 represented RefSeq genes. The array covered
+    7,634 of 14,263 RefSeq genes. Of 309 rhythmic RNA-seq hits, 180 were represented on the array and 30 were rhythmic on
+    both platforms (Table 1). Greater yield alone does not establish greater accuracy.
+- claim_id: PMC3527293.c02
+  subject:
+    kind: gene_set
+    label: Rhythmic pineal genes
+    defined_as: The 309 adult zebrafish pineal RefSeq genes classified as circadian by RNA-seq in Results (Table S2).
+  predicate: enriched_in
+  object:
+    kind: gene_set
+    label: Pineal-enhanced genes
+    defined_as: The 29 genes previously identified as more highly expressed in pineal tissue than in other tissues (reference
+      25).
+  direction: present
+  context_id: adult_pineal
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: Binomial expectation in the absence of enrichment; the precise background is not specified
+  reported_stats:
+    numerator: 3
+    denominator: 29
+    p_value:
+      value: 0.05
+      relation: below
+  backed_by:
+  - pineal_overlap
+  - seq
+  rests_on: text
+  locator:
+    section: Results
+    quote: Notably, the 309 circadian genes are enriched with pineal-enhanced genes, i.e. genes with higher expression in
+      the pineal gland compared to other tissues (3 out of the 29 pineal-enhanced genes identified in [25], P-value<0.05,
+      binomial cumulative distribution) and with genes which were previously reported to have notable expression in the pineal
+      gland (28 out of the 485 genes mentioned in the ZFIN database [26], P-value<10−3, binomial cumulative distribution).
+  notes: The denominator is the previously described pineal gene list, not the RNA-seq hit list.
+- claim_id: PMC3527293.c03
+  subject:
+    kind: gene_set
+    label: Rhythmic pineal genes
+    defined_as: The 309 adult zebrafish pineal RefSeq genes classified as circadian by RNA-seq in Results (Table S2).
+  predicate: enriched_in
+  object:
+    kind: gene_set
+    label: ZFIN pineal genes
+    defined_as: The 485 genes with previously reported notable pineal expression in ZFIN.
+  direction: present
+  context_id: adult_pineal
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: Binomial expectation in the absence of enrichment; the precise background is not specified
+  reported_stats:
+    numerator: 28
+    denominator: 485
+    p_value:
+      value: 0.001
+      relation: below
+  backed_by:
+  - pineal_overlap
+  - seq
+  rests_on: text
+  locator:
+    section: Results
+    quote: Notably, the 309 circadian genes are enriched with pineal-enhanced genes, i.e. genes with higher expression in
+      the pineal gland compared to other tissues (3 out of the 29 pineal-enhanced genes identified in [25], P-value<0.05,
+      binomial cumulative distribution) and with genes which were previously reported to have notable expression in the pineal
+      gland (28 out of the 485 genes mentioned in the ZFIN database [26], P-value<10−3, binomial cumulative distribution).
+  notes: The denominator is the previously described pineal gene list, not the RNA-seq hit list.
+- claim_id: PMC3527293.c04
+  subject:
+    kind: measured_outcome
+    label: Circadian variation in transcript abundance
+  predicate: occurs_in
+  object:
+    kind: gene_set
+    label: Known core clock genes
+    defined_as: The 16 known zebrafish core clock genes considered in Table S3. Figure 2 shows bmal1a, bmal1b, bmal2, clock1a,
+      clock1b, clock2, per1a, per1b, per3, cry1a, cry1b, cry2a, cry2b, cry3 and cry4. The remaining gene was per2.
+  direction: present
+  context_id: adult_pineal
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: constant darkness
+  reported_stats:
+    numerator: 15
+    denominator: 16
+    genes_with_phase_in_agreement_with_previous_reports: 14
+  backed_by:
+  - seq
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: Nearly all (15 out of 16) of the known zebrafish core clock genes were identified as circadian in the RNA-seq analysis
+      (Figure 2 and Table S3). The only exception was per2 which is known to be light-induced in the pineal gland and not
+      circadian under constant darkness [27]. Notably, the RNA-seq analysis is in agreement with the reported phases of 14
+      core clock genes (Table S3).
+  notes: The exception was per2. This is a count of rhythmic profiles among established core genes, not a claim of absent
+    per2 expression. Phase agreement was reported in the text.
+- claim_id: PMC3527293.c05
+  subject:
+    kind: measured_outcome
+    label: Circadian variation in transcript abundance
+  predicate: occurs_in
+  object:
+    kind: gene_set
+    label: Accessory clock loop genes
+    defined_as: The 14 zebrafish genes considered to participate in accessory loops of the circadian oscillator in Table S4.
+  direction: present
+  context_id: adult_pineal
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: constant darkness
+  reported_stats:
+    numerator: 12
+    denominator: 14
+  backed_by:
+  - seq
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table S4
+    quote: Similarly, most of the genes (12 out of 14) that are considered to form accessory loops of the molecular circadian
+      oscillator were identified as circadian and their phases are in agreement with previous experimental data (Table S4).
+  notes: The authors also report concordance with previously described phases.
+- claim_id: PMC3527293.c06
+  subject:
+    kind: measured_outcome
+    label: Previously recognized core or accessory clock role
+  predicate: occurs_in
+  object:
+    kind: gene_set
+    label: Rhythmic microarray genes
+    defined_as: The 82 circadian microarray hits representing zebrafish mRNAs, including genes without a RefSeq annotation
+      (Table S1).
+  direction: present
+  context_id: adult_array
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  reported_stats:
+    numerator: 8
+    denominator: 82
+    core_clock_genes: 3
+    accessory_loop_genes: 5
+  backed_by:
+  - array
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Tables S3 and S4
+    quote: Nevertheless, 8 known clock genes (3 core clock and 5 accessory loops-related) are included within the 82 circadian
+      genes identified in the DNA microarray experiment (Tables S3 and S4), thereby providing evidence that other results
+      generated by this analysis are reliable.
+  notes: The authors use the broader microarray list here, not the 66 RefSeq genes in the platform comparison.
+- claim_id: PMC3527293.c07
+  subject:
+    kind: gene_set
+    label: Circadian pineal genes in DAVID
+    defined_as: Adult pineal RefSeq genes identified as circadian by RNA-seq and analyzed for functional enrichment. Methods
+      reports 308 genes for this analysis; Results reports 309 screen hits.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: Circadian rhythms
+    id: GO:0007623
+  direction: present
+  context_id: adult_pineal
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: DAVID default zebrafish gene background
+  reported_stats:
+    p_adjust:
+      value: 1.0e-17
+      relation: below
+  backed_by:
+  - annotation
+  - seq
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table S5
+    quote: In accordance, functional annotation analysis using DAVID [28] reveals the pathway 'Circadian rhythms' as significantly
+      enriched (Benjamini-Hochberg adjusted P-value<1e-17) within the identified circadian genes (Table S5 and Methods).
+  notes: The reported probability bound is Benjamini–Hochberg adjusted.
+- claim_id: PMC3527293.c08
+  subject:
+    kind: gene_set
+    label: Circadian pineal genes in DAVID
+    defined_as: Adult pineal RefSeq genes identified as circadian by RNA-seq and analyzed for functional enrichment. Methods
+      reports 308 genes for this analysis; Results reports 309 screen hits.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: Glycolysis
+    id: GO:0006096
+  direction: present
+  context_id: adult_pineal
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: DAVID default zebrafish gene background
+  reported_stats:
+    numerator: 4
+    denominator: 10
+    threshold_p: 0.05
+  backed_by:
+  - annotation
+  - seq
+  rests_on: text
+  locator:
+    section: Discussion
+    figure_or_table: Tables S5 and S6a
+    quote: The 'Glycolysis' and 'Pyruvate metabolism' processes are also significantly enriched (Table S5), including 4 circadian
+      enzymes out of the 10 required for glycolysis (Table S6a).
+  notes: Four of the ten glycolytic enzymes were represented by rhythmic genes. The threshold is the Benjamini–Hochberg cutoff
+    for Table S5, not an exact P value.
+- claim_id: PMC3527293.c09
+  subject:
+    kind: gene_set
+    label: Circadian pineal genes in DAVID
+    defined_as: Adult pineal RefSeq genes identified as circadian by RNA-seq and analyzed for functional enrichment. Methods
+      reports 308 genes for this analysis; Results reports 309 screen hits.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: Pyruvate metabolism
+    id: GO:0006090
+  direction: present
+  context_id: adult_pineal
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: DAVID default zebrafish gene background
+  reported_stats:
+    threshold_p: 0.05
+  backed_by:
+  - annotation
+  - seq
+  rests_on: text
+  locator:
+    section: Discussion
+    figure_or_table: Table S5
+    quote: The 'Glycolysis' and 'Pyruvate metabolism' processes are also significantly enriched (Table S5), including 4 circadian
+      enzymes out of the 10 required for glycolysis (Table S6a).
+  notes: Table S5 used a Benjamini–Hochberg cutoff; the text gives no pathway-specific P value.
+- claim_id: PMC3527293.c10
+  subject:
+    kind: gene_set
+    label: Circadian pineal genes in DAVID
+    defined_as: Adult pineal RefSeq genes identified as circadian by RNA-seq and analyzed for functional enrichment. Methods
+      reports 308 genes for this analysis; Results reports 309 screen hits.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: Oxidation reduction
+  direction: present
+  context_id: adult_pineal
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: DAVID default zebrafish gene background
+  reported_stats:
+    circadian_genes: 25
+    cytochrome_P450_genes: 7
+    threshold_p: 0.05
+  backed_by:
+  - annotation
+  - seq
+  rests_on: text
+  locator:
+    section: Discussion
+    figure_or_table: Tables S5 and S6b
+    quote: Another interesting function which was found to be enriched is 'Oxidation reduction' (Table S5). Twenty-five circadian
+      genes belong to this pathway including catalase and 7 different cytochromes P-450 (Table S6b).
+  notes: The authors include catalase and seven cytochrome P450 genes in this category. The cutoff refers to Benjamini–Hochberg
+    adjustment for Table S5.
+- claim_id: PMC3527293.c11
+  subject:
+    kind: rna
+    label: aanat2
+    id: ENSDARG00000079802
+  predicate: expressed_in
+  object:
+    kind: anatomy
+    label: pineal gland
+    id: UBERON:0001905
+  direction: present
+  context_id: adult_pineal
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  comparison:
+    type: time_course
+    time:
+      label: two daily cycles
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: constant darkness
+  backed_by:
+  - seq
+  - array
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: Importantly, the extensively studied pineal gland clock-controlled gene, aanat2 (arylalkylamine N-acetyltransferase)
+      [29], was identified using both the DNA microarray and RNA-seq analyses.
+  notes: Both independent adult expression series identified circadian variation in aanat2 mRNA.
+- claim_id: PMC3527293.c12
+  subject:
+    kind: measured_outcome
+    label: Previous identification as a core clock or clock-controlled gene
+  predicate: occurs_in
+  object:
+    kind: gene_set
+    label: Genes detected by both platforms
+    defined_as: The 30 genes classified as circadian by both DNA microarrays and RNA-seq in the adult pineal gland (Table
+      1).
+  direction: present
+  context_id: adult_pineal
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  reported_stats:
+    numerator: 9
+    denominator: 30
+  backed_by:
+  - seq
+  - array
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: Thirty genes that were identified using both these two independent methods were considered for further functional
+      analysis (Table 1). Notably, about one third of these genes (9 out of 30) were previously reported as core clock or
+      clock-controlled genes (Table 1).
+  notes: Prior evidence is indicated by references in the known clock-controlled genes column.
+- claim_id: PMC3527293.c13
+  subject:
+    kind: measured_outcome
+    label: Confirmation of rhythmic expression with a similar phase
+  predicate: occurs_in
+  object:
+    kind: gene_set
+    label: Selected validation genes
+    defined_as: 'Nine shared screen hits chosen for follow-up: bhlhe40, bhlhe41, camk1gb, cdh2, dhrs9, fbxo25, ndrg1b, nr1d2b
+      and sh3gl2 (Table 1).'
+  direction: present
+  context_id: early_pineal
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  reported_stats:
+    numerator: 8
+    denominator: 9
+  backed_by:
+  - validation_ish
+  - cam_profile
+  - validation_pcr
+  - seq
+  - array
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: In addition, qRT-PCR and quantitative whole mount in situ hybridization (ISH) were performed on selected genes
+      as a validation procedure (Methods); as expected, nearly all (8 out of 9) of the tested genes were indeed validated
+      as circadian, showing similar phases to those identified by the DNA microarray and RNA-seq data (Figure S1, Table 1
+      and Methods).
+  notes: The count combines embryonic in situ and adult pineal qRT-PCR results. Table 1 names the assays, not their outcomes.
+    The Figure S1 legend identifies cdh2 as the exception.
+- claim_id: PMC3527293.c14
+  subject:
+    kind: gene_set
+    label: Pineal-enhanced candidates
+    defined_as: 'Five genes from the shared list selected for enhanced pineal expression without a previously recognized core
+      or accessory loop role: camk1gb, guk1b, arg2, bmper and ndrg1b.'
+  predicate: expressed_in
+  object:
+    kind: anatomy
+    label: pineal gland
+    id: UBERON:0001905
+  direction: present
+  context_id: early_pineal
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - validation_ish
+  - cam_profile
+  - seq
+  - array
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: 'We thus selected genes from the concise list based on their expression pattern, focusing only on those showing
+      enhanced expression in the pineal gland. This was determined using whole mount ISH in larvae (Table 1 and Figure S1).
+      Of the previously unreported genes from the concise list, 5 fulfilled the above requirements: camk1gb, guk1b, arg2,
+      bmper and ndrg1b (Table 1).'
+  notes: Selection reflects pineal enhancement, not exclusivity. Table 1 cites ZFIN for arg2 and guk1b and prior publications
+    for bmper; it lists in situ validation for camk1gb and ndrg1b.
+- claim_id: PMC3527293.c15
+  subject:
+    kind: rna
+    label: camk1ga
+    id: ENSDARG00000044526
+  predicate: not_associated_with
+  object:
+    kind: pathway_or_process
+    label: Circadian rhythm
+    id: GO:0007623
+  direction: 'null'
+  context_id: adult_pineal
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  significance: not_reported
+  comparison:
+    type: time_course
+    time:
+      label: two daily cycles
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: constant darkness
+  backed_by:
+  - seq
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Table S2
+    quote: Our pineal gland RNA-seq data shows that the expression levels of the other paralog, camk1ga, are similar to those
+      of camk1gb. Yet, it was not found to be expressed in a circadian manner (Table S2).
+  notes: The paralog camk1ga had similar abundance to camk1gb but was not classified as rhythmic in this RNA-seq series. No
+    gene-specific P value is given in the text.
+- claim_id: PMC3527293.c16
+  subject:
+    kind: rna
+    label: camk1gb
+    id: ENSDARG00000008788
+  predicate: expressed_in
+  object:
+    kind: anatomy
+    label: pineal gland
+    id: UBERON:0001905
+  direction: present
+  context_id: early_pineal
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - cam_profile
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3A
+    quote: Whole mount ISH of larvae clearly reveals enhanced pineal expression of camk1gb (Figure 3a and Figure S2).
+  notes: The early in situ signal was concentrated in the pineal gland. This localization does not imply expression is pineal-exclusive
+    at later stages.
+- claim_id: PMC3527293.c17
+  subject:
+    kind: rna
+    label: camk1gb
+    id: ENSDARG00000008788
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: Circadian time
+  direction: not_stated
+  context_id: early_pineal
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  significance: significant
+  comparison:
+    type: time_course
+    time:
+      min: 48
+      max: 72
+      unit: hours post-fertilization
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: constant darkness
+  reported_stats:
+    peak_circadian_time_hours: 6
+    threshold_p: 0.05
+  backed_by:
+  - cam_profile
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3B
+    quote: 'Importantly, the circadian expression pattern in the pineal gland of larvae, characterized by an expression peak
+      at CT6, is similar to the profile in the pineal gland of adults: Pearson''s correlations of 0.89 and 0.77 to the DNA
+      microarrays and RNA-seq profiles, respectively (Figure 3b).'
+  notes: Embryonic pineal expression peaked at CT6 and was low during subjective night. Letter groups distinguish expression
+    at different times; the test concerns temporal variation, not the correlations with adults.
+- claim_id: PMC3527293.c18
+  subject:
+    kind: measured_outcome
+    label: Adult pineal expression profile
+    measures:
+      kind: rna
+      label: camk1gb
+      id: ENSDARG00000008788
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: Embryonic pineal expression profile
+    measures:
+      kind: rna
+      label: camk1gb
+      id: ENSDARG00000008788
+  direction: increase
+  context_id: adult_array
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  significance: not_reported
+  comparison:
+    type: continuous
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: constant darkness
+  reported_stats:
+    pearson_r: 0.89
+  backed_by:
+  - array
+  - cam_profile
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3B
+    quote: 'Importantly, the circadian expression pattern in the pineal gland of larvae, characterized by an expression peak
+      at CT6, is similar to the profile in the pineal gland of adults: Pearson''s correlations of 0.89 and 0.77 to the DNA
+      microarrays and RNA-seq profiles, respectively (Figure 3b).'
+  notes: Pearson correlation across circadian times with the adult microarray profile. The authors report no correlation-specific
+    P value.
+- claim_id: PMC3527293.c19
+  subject:
+    kind: measured_outcome
+    label: Adult pineal expression profile
+    measures:
+      kind: rna
+      label: camk1gb
+      id: ENSDARG00000008788
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: Embryonic pineal expression profile
+    measures:
+      kind: rna
+      label: camk1gb
+      id: ENSDARG00000008788
+  direction: increase
+  context_id: adult_pineal
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  significance: not_reported
+  comparison:
+    type: continuous
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: constant darkness
+  reported_stats:
+    pearson_r: 0.77
+  backed_by:
+  - seq
+  - cam_profile
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3B
+    quote: 'Importantly, the circadian expression pattern in the pineal gland of larvae, characterized by an expression peak
+      at CT6, is similar to the profile in the pineal gland of adults: Pearson''s correlations of 0.89 and 0.77 to the DNA
+      microarrays and RNA-seq profiles, respectively (Figure 3b).'
+  notes: Pearson correlation across circadian times with the adult RNA-seq profile. The authors report no correlation-specific
+    P value.
+- claim_id: PMC3527293.c20
+  subject:
+    kind: rna
+    label: camk1gb
+    id: ENSDARG00000008788
+  predicate: expressed_in
+  object:
+    kind: other
+    label: Retina, habenula and olfactory bulbs
+    description: The extra-pineal sites of camk1gb expression reported together in the Figure S2 legend.
+  direction: present
+  context_id: later_expression
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - cam_late
+  rests_on: text
+  locator:
+    section: Supporting Information
+    figure_or_table: Figure S2
+    quote: camk1gb expression on days 4-6 post fertilization is enhanced in the pineal gland (pg) and expends to the retina
+      (re), habenula (ha) and olfactory bulbs (olf) as detected by whole mount ISH.
+  notes: The authors also describe persistent pineal enhancement. The additional sites matter when interpreting whole-larva
+    knockdown.
+- claim_id: PMC3527293.c21
+  subject:
+    kind: rna
+    label: camk1gb
+    id: ENSDARG00000008788
+  predicate: expressed_in
+  object:
+    kind: cell_type
+    label: photoreceptor cell
+    id: CL:0000210
+  direction: present
+  context_id: adult_photoreceptors
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - cam_cells
+  rests_on: text
+  locator:
+    section: Discussion
+    figure_or_table: Figure S7
+    quote: Interestingly, we find that camk1gb is indeed expressed within photoreceptors (Figure S7 and Methods).
+  notes: In adults the Figure S7 legend describes co-expression with the aanat2:EGFP reporter in the pineal gland.
+- claim_id: PMC3527293.c22
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: camk1gb
+      id: ENSDARG00000008788
+    detail: Morpholino-mediated knockdown
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: Relative power of the 24-hour component of locomotor activity
+    measures:
+      kind: pathway_or_process
+      label: Locomotor rhythm
+      id: GO:0045475
+  direction: decrease
+  context_id: larval_rhythm
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: control morpholino
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: constant dim light
+  reported_stats:
+    p_value:
+      value: 0.05
+      relation: below
+  backed_by:
+  - rhythm
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4B
+    quote: Significant differences in the g-factor distribution were revealed between the control morpholino and camk1gb morpholino
+      treated groups as well as between the rescue and camk1gb morpholino injected groups (Kolmogorov-Smirnov test, P-value<0.05
+      and <0.01, respectively).
+  notes: In the three-group experiment the knockdown distribution shifted toward lower g-factors. The Kolmogorov–Smirnov test
+    compares distributions, not mean distance moved. Figure 4A shows the average profiles.
+- claim_id: PMC3527293.c23
+  subject:
+    action: treatment
+    entity:
+      kind: rna
+      label: camk1gb
+      id: ENSDARG00000008788
+    detail: camk1gb mRNA rescue
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: Relative power of the 24-hour component of locomotor activity
+    measures:
+      kind: pathway_or_process
+      label: Locomotor rhythm
+      id: GO:0045475
+  direction: increase
+  context_id: larval_rhythm
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: camk1gb knockdown alone
+  conditions:
+  - role: with
+    entity:
+      action: knockdown
+      entity:
+        kind: gene
+        label: camk1gb
+        id: ENSDARG00000008788
+      detail: Morpholino-mediated knockdown
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: constant dim light
+  reported_stats:
+    p_value:
+      value: 0.01
+      relation: below
+  backed_by:
+  - rescue
+  - rhythm
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4B
+    quote: Significant differences in the g-factor distribution were revealed between the control morpholino and camk1gb morpholino
+      treated groups as well as between the rescue and camk1gb morpholino injected groups (Kolmogorov-Smirnov test, P-value<0.05
+      and <0.01, respectively).
+  notes: The mRNA rescue shifted the g-factor distribution toward stronger rhythms relative to knockdown alone. The authors
+    describe restoration of normal rhythmic activity in Figure 4A; this test is not an equivalence test against control.
+- claim_id: PMC3527293.c24
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: camk1gb
+      id: ENSDARG00000008788
+    detail: Morpholino-mediated knockdown
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: Relative power of the 24-hour component of locomotor activity
+    measures:
+      kind: pathway_or_process
+      label: Locomotor rhythm
+      id: GO:0045475
+  direction: decrease
+  context_id: larval_rhythm
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: control morpholino
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: constant dim light
+  reported_stats:
+    p_value:
+      value: 1.0e-05
+      relation: below
+  backed_by:
+  - pooled
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4D
+    quote: D) Significant differences in the cumulative distribution of g-factor values between control morpholino (black
+      curve) and camk1gb morpholino (gray curve) injected groups (n = 75), generated from the analysis of four similar experiments
+      (Kolmogorov-Smirnov test, P-value<10−5).
+  notes: The pooled Kolmogorov–Smirnov comparison across four experiments showed a shift toward lower g-factors. The control
+    group had more rhythmic larvae across all tested cutoffs. The pooled analysis is not an additional independent cohort
+    beyond its component experiments.
+- claim_id: PMC3527293.c25
+  subject:
+    kind: measured_outcome
+    label: 24-hour activity signal exceeding the control median
+  predicate: occurs_in
+  object:
+    kind: other
+    label: camk1gb knockdown larvae
+    description: The knockdown group across the four locomotor activity experiments.
+  direction: present
+  context_id: larval_rhythm
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: constant dim light
+  reported_stats:
+    numerator: 8
+    denominator: 75
+  backed_by:
+  - pooled
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 4D
+    quote: Only 8/75 of the camk1gb knockdown larvae have shown a 24 h-period signal that surpasses the median signal for
+      the 75 control larvae (Figure 4d and Methods).
+  notes: This is a descriptive count above the control median, not a count of all larvae with any rhythm. The exact fraction
+    is stated in the text.
+- claim_id: PMC3527293.c26
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: camk1gb
+      id: ENSDARG00000008788
+    detail: Morpholino-mediated knockdown
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: Distance moved during an acute dark stimulus
+    measures:
+      kind: pathway_or_process
+      label: Larval locomotory behavior
+      id: GO:0008345
+  direction: 'null'
+  context_id: larval_response
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: control morpholino
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: abrupt light-to-dark transition
+  reported_stats:
+    p_value:
+      value: 0.2
+      relation: above
+  backed_by:
+  - acute
+  rests_on: text
+  locator:
+    section: Methods
+    figure_or_table: Figure S4
+    quote: No statistical difference was observed between the activity of the control morpholino and camk1gb morpholino injected
+      groups (Student's t-test, P-value>0.2; Figure S4), indicating that the camk1gb morpholino does not impair larval movement
+      abilities.
+  notes: The acute response did not differ significantly between groups. This control does not establish equivalence of every
+    motor function.
+- claim_id: PMC3527293.c27
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: camk1gb
+      id: ENSDARG00000008788
+    detail: Morpholino-mediated knockdown
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: Amplitude of the circadian expression rhythm
+    measures:
+      kind: rna
+      label: aanat2
+      id: ENSDARG00000079802
+  direction: decrease
+  context_id: early_pineal
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: control morpholino
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: constant darkness
+  reported_stats:
+    amplitude_reduction_percent: 50
+    p_adjust:
+      value: 0.05
+      relation: below
+  backed_by:
+  - aanat
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5A–B
+    quote: Importantly, camk1gb knockdown significantly reduced (Student's t-test, Bonferroni corrected P-value<0.05) the
+      amplitude of the aanat2 expression rhythm by half as detected by whole mount ISH (Figure 5a, Figure 5b and Methods).
+  notes: Knockdown halved the amplitude but did not abolish aanat2 expression. The P value bound is Bonferroni corrected.
+    The authors contrast the midnight peak of aanat2 with the midday peak of camk1gb (Figures 5A and 3B). Neither the intervening
+    mechanism nor melatonin levels were measured directly.
+- claim_id: PMC3527293.c28
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: camk1gb
+      id: ENSDARG00000008788
+    detail: Morpholino-mediated knockdown
+  predicate: decreases
+  object:
+    kind: rna
+    label: aanat2
+    id: ENSDARG00000079802
+  direction: decrease
+  context_id: early_pineal
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: control morpholino
+    time:
+      label: CT14
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: constant darkness
+  reported_stats:
+    stars: 3
+    threshold_p: 0.001
+    read_from_figure: true
+  backed_by:
+  - aanat
+  rests_on: figure
+  locator:
+    section: Figure 5 legend
+    figure_or_table: Figure 5A
+    quote: Statistical differences in aanat2 mRNA levels between the control morpholino and camk1gb morpholino injected embryos
+      were determined by two-tailed t-test with Bonferroni correction (* P-value<0.05, ** P-value<0.01, *** P-value<0.001).
+  notes: The gray knockdown curve lies below the black control curve at CT14. The stars denote a Bonferroni-corrected pointwise
+    comparison of mRNA levels, distinct from the amplitude summary.
+- claim_id: PMC3527293.c29
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: camk1gb
+      id: ENSDARG00000008788
+    detail: Morpholino-mediated knockdown
+  predicate: decreases
+  object:
+    kind: rna
+    label: aanat2
+    id: ENSDARG00000079802
+  direction: decrease
+  context_id: early_pineal
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: control morpholino
+    time:
+      label: CT18
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: constant darkness
+  reported_stats:
+    stars: 2
+    threshold_p: 0.01
+    read_from_figure: true
+  backed_by:
+  - aanat
+  rests_on: figure
+  locator:
+    section: Figure 5 legend
+    figure_or_table: Figure 5A
+    quote: Statistical differences in aanat2 mRNA levels between the control morpholino and camk1gb morpholino injected embryos
+      were determined by two-tailed t-test with Bonferroni correction (* P-value<0.05, ** P-value<0.01, *** P-value<0.001).
+  notes: The gray knockdown curve lies below the black control curve at CT18. The stars denote a Bonferroni-corrected pointwise
+    comparison of mRNA levels, distinct from the amplitude summary.
+- claim_id: PMC3527293.c30
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: camk1gb
+      id: ENSDARG00000008788
+    detail: Morpholino-mediated knockdown
+  predicate: decreases
+  object:
+    kind: rna
+    label: aanat2
+    id: ENSDARG00000079802
+  direction: decrease
+  context_id: early_pineal
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: control morpholino
+    time:
+      label: CT22
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: constant darkness
+  reported_stats:
+    stars: 1
+    threshold_p: 0.05
+    read_from_figure: true
+  backed_by:
+  - aanat
+  rests_on: figure
+  locator:
+    section: Figure 5 legend
+    figure_or_table: Figure 5A
+    quote: Statistical differences in aanat2 mRNA levels between the control morpholino and camk1gb morpholino injected embryos
+      were determined by two-tailed t-test with Bonferroni correction (* P-value<0.05, ** P-value<0.01, *** P-value<0.001).
+  notes: The gray knockdown curve lies below the black control curve at CT22. The stars denote a Bonferroni-corrected pointwise
+    comparison of mRNA levels, distinct from the amplitude summary.
+- claim_id: PMC3527293.c31
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: camk1gb
+      id: ENSDARG00000008788
+    detail: Morpholino-mediated knockdown
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: Pineal gland development
+    id: GO:0021982
+  direction: 'null'
+  context_id: early_pineal
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  significance: not_tested
+  comparison:
+    type: two_group
+    comparator:
+      label: control morpholino
+    time:
+      label: CT18
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: constant darkness
+  backed_by:
+  - otx
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5C
+    quote: camk1gb knockdown did not affect normal pineal gland development as indicated by whole mount ISH for otx5 [13]
+      (Figure 5c).
+  notes: The authors infer preserved development from the otx5 mRNA marker at a single circadian time. The panel gives no
+    significance mark or test for otx5; this is not a general assessment of gland function.
+- claim_id: PMC3527293.c32
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: camk1gb
+      id: ENSDARG00000008788
+    detail: Morpholino-mediated knockdown
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: Transcript levels at the peak and nadir
+    measures:
+      kind: gene_set
+      label: Five additional pineal clock markers
+      defined_as: The Results panel of sh3gl2, opn1lw1, ndrg1b, dec1 and dec2. The Figure S5 legend instead gives ndrg1l for
+        the ndrg marker.
+  direction: 'null'
+  context_id: early_pineal
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: control morpholino
+    time:
+      label: peak and nadir of each expression rhythm
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: constant darkness
+  backed_by:
+  - markers
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure S5
+    quote: Hence, we tested the effect of camk1gb knockdown on the expression levels of 3 additional pineal-enhanced clock-controlled
+      genes (sh3gl2, opn1lw1 and ndrg1b) and 2 pineal-enhanced core clock accessory loops genes (dec1 and dec2) using whole
+      mount ISH at the peak and the nadir of their rhythm (Methods). However, the expression pattern of the tested genes was
+      not significantly affected by camk1gb knockdown (Figure S5).
+  notes: No significant change was reported across the tested markers. Two time points do not exclude phase shifts or changes
+    in other clock outputs. The conflicting ndrg labels are left unresolved.
+- claim_id: PMC3527293.c33
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: camk1gb
+      id: ENSDARG00000008788
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: Promoter reporter activity
+    measures:
+      kind: gene
+      label: per1b
+      id: ENSDARG00000012499
+  direction: 'null'
+  context_id: pac2
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: Control for camk1gb overexpression (not further specified in the article text)
+  backed_by:
+  - reporter
+  rests_on: text
+  locator:
+    section: Supporting Information
+    figure_or_table: Figure S6
+    quote: Bioluminescence was monitored under LD and DD conditions. No significant differences were found in the reporter
+      construct expression as a result of camk1gb over-expression.
+  notes: The per1b reporter was monitored in Pac-2 cells in light–dark cycles and constant darkness. This test concerns overexpression
+    in a cell line, not the embryonic knockdown.
+- claim_id: PMC3527293.c34
+  subject:
+    kind: gene
+    label: camk1gb
+    id: ENSDARG00000008788
+  predicate: required_for
+  object:
+    kind: pathway_or_process
+    label: Locomotor rhythm
+    id: GO:0045475
+  direction: present
+  context_id: larval_rhythm
+  claim_type: interpretation
+  asserted_strength: causal
+  author_certainty: suggested
+  backed_by:
+  - pooled
+  - rhythm
+  - rescue
+  - acute
+  - aanat
+  - cam_profile
+  - cam_late
+  supported_by_claims:
+  - PMC3527293.c16
+  - PMC3527293.c17
+  - PMC3527293.c20
+  - PMC3527293.c22
+  - PMC3527293.c23
+  - PMC3527293.c24
+  - PMC3527293.c26
+  - PMC3527293.c27
+  rests_on: text
+  locator:
+    section: Results
+    quote: Therefore, it seems that sufficient expression levels of camk1gb are necessary for proper circadian rhythms of
+      locomotor activity.
+  notes: The authors propose that camk1gb links the pineal clock to normal locomotor rhythms. Rescue supports a requirement
+    for sufficient expression, not necessarily rhythmic transcription. The knockdown was not pineal-specific, and neither
+    a melatonin nor a neural route was established.
+- claim_id: PMC3527293.c35
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: camk1gb
+      id: ENSDARG00000008788
+    detail: Morpholino-mediated knockdown
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: Core clock function
+  direction: 'null'
+  context_id: early_pineal
+  claim_type: interpretation
+  asserted_strength: causal
+  author_certainty: suggested
+  backed_by:
+  - markers
+  - reporter
+  - aanat
+  - pooled
+  supported_by_claims:
+  - PMC3527293.c24
+  - PMC3527293.c27
+  - PMC3527293.c31
+  - PMC3527293.c32
+  - PMC3527293.c33
+  rests_on: text
+  locator:
+    section: Results
+    quote: Thus, camk1gb knockdown affects circadian locomotor activity and aanat2 expression levels without affecting the
+      core clock.
+  notes: 'The authors favor an effect on clock outputs rather than disruption of the core oscillator. The evidence is indirect:
+    selected pineal markers and a separate cell-line overexpression assay cannot rule out every effect on the clock.'
+- claim_id: PMC3527293.c36
+  subject:
+    kind: chemical
+    label: Melatonin
+    id: CHEBI:16796
+  predicate: associated_with
+  object:
+    kind: pathway_or_process
+    label: Locomotor rhythm
+    id: GO:0045475
+  direction: not_stated
+  context_id: larval_rhythm
+  claim_type: open_question
+  asserted_strength: associational
+  author_certainty: speculated
+  backed_by:
+  - pooled
+  - aanat
+  rests_on: text
+  locator:
+    section: Discussion
+    quote: However, the role of endogenous melatonin rhythms in the maintenance of normal locomotor activity rhythms in zebrafish
+      is still not fully understood and therefore warrants further investigation.
+  notes: What role do endogenous melatonin rhythms play in maintaining normal circadian locomotor activity in zebrafish?
+- claim_id: PMC3527293.c37
+  subject:
+    kind: gene
+    label: camk1gb
+    id: ENSDARG00000008788
+  predicate: associated_with
+  object:
+    kind: pathway_or_process
+    label: Regulation of circadian rhythm
+    id: GO:0042752
+  direction: not_stated
+  context_id: larval_rhythm
+  claim_type: open_question
+  asserted_strength: associational
+  author_certainty: speculated
+  backed_by:
+  - pooled
+  - markers
+  - reporter
+  rests_on: text
+  locator:
+    section: Discussion
+    quote: An alternative mechanism involves an indirect effect in which camk1gb regulates the pineal core clock and thereby
+      controls aanat2 transcription. However, we found no evidence that camk1gb knockdown affects the core clock mechanism
+      (Figures S5 and S6). Nevertheless, based on findings showing that distant members of the CaMK family can modulate core
+      clock genes [38]-[41], further examination of this possibility in tissues other than the pineal gland is justified.
+  notes: Does camk1gb regulate the core oscillator in tissues outside the pineal gland?
+discrepancies:
+- discrepancy_id: PMC3527293.d01
+  kind: within_paper
+  statements:
+  - locator:
+      section: Results
+      figure_or_table: Tables S1 and S2
+    quote: Demanding 90% true-positives rate, the DNA microarrays and RNA-seq analysis resulted in 112 circadian probe-sets
+      and 309 circadian genes, respectively (Tables S1 and S2).
+  - locator:
+      section: Methods
+      figure_or_table: Table S2
+    quote: The 308 circadian RefSeq genes identified using the RNA-seq were analyzed to find over-represented molecular functions
+      (Table S2), using the DAVID bioinformatics tools [28] and focusing on over-represented gene ontology (GO) categories
+      and KEGG pathways [62], [63].
+  claim_ids:
+  - PMC3527293.c01
+  - PMC3527293.c02
+  - PMC3527293.c03
+  - PMC3527293.c07
+  - PMC3527293.c08
+  - PMC3527293.c09
+  - PMC3527293.c10
+- discrepancy_id: PMC3527293.d02
+  kind: within_paper
+  statements:
+  - locator:
+      section: Results
+      figure_or_table: Figure S5
+    quote: Hence, we tested the effect of camk1gb knockdown on the expression levels of 3 additional pineal-enhanced clock-controlled
+      genes (sh3gl2, opn1lw1 and ndrg1b) and 2 pineal-enhanced core clock accessory loops genes (dec1 and dec2) using whole
+      mount ISH at the peak and the nadir of their rhythm (Methods).
+  - locator:
+      section: Supporting Information
+      figure_or_table: Figure S5
+    quote: Pineal mRNA levels of dec1, dec2, ndrg1l, sh3gl2 and opn1lw1 were determined by whole mount ISH.
+  claim_ids:
+  - PMC3527293.c32

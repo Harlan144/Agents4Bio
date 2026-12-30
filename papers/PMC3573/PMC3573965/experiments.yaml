@@ -1,0 +1,442 @@
+schema_version: "0.4"
+paper_id: PMC3573965
+models: []
+contexts:
+  - context_id: lcl
+    taxon: NCBITaxon:9606
+    anatomy: []
+    cell_type: []
+    model_system: human_cell_line
+    sex: mixed
+    age_or_stage: not reported
+    strain_or_population: Panel of lymphoblastoid cell lines from unrelated donors in three populations
+  - context_id: lung_cohort
+    taxon: NCBITaxon:9606
+    anatomy:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+    cell_type: []
+    model_system: human_in_vivo
+    sex: mixed
+    age_or_stage: Adult; small cell and non-small cell disease
+    strain_or_population: Mayo Clinic taxane-treated lung cancer cohort, enrolled 1997–2008; other treatments varied
+    disease_state:
+      kind: disease
+      label: lung cancer
+      id: MONDO:0008903
+  - context_id: sclc
+    taxon: NCBITaxon:9606
+    anatomy:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+    cell_type: []
+    model_system: human_in_vivo
+    sex: not_reported
+    age_or_stage: Limited or extensive stage
+    strain_or_population: Mayo Clinic taxane-treated lung cancer cohort, enrolled 1997–2008; other treatments varied
+    disease_state:
+      kind: disease
+      label: small cell lung carcinoma
+      id: MONDO:0008433
+  - context_id: nsclc
+    taxon: NCBITaxon:9606
+    anatomy:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+    cell_type: []
+    model_system: human_in_vivo
+    sex: not_reported
+    age_or_stage: Stages I–IV
+    strain_or_population: Mayo Clinic taxane-treated lung cancer cohort, enrolled 1997–2008; other treatments varied
+    disease_state:
+      kind: disease
+      label: non-small cell lung carcinoma
+      id: MONDO:0005233
+  - context_id: h196
+    taxon: NCBITaxon:9606
+    anatomy: []
+    cell_type: []
+    model_system: human_cell_line
+    sex: not_reported
+    age_or_stage: not reported
+    cell_line:
+      kind: cell_line
+      label: H196
+      id: CVCL_1509
+    disease_state:
+      kind: disease
+      label: small cell lung carcinoma
+      id: MONDO:0008433
+  - context_id: a549
+    taxon: NCBITaxon:9606
+    anatomy: []
+    cell_type: []
+    model_system: human_cell_line
+    sex: not_reported
+    age_or_stage: not reported
+    cell_line:
+      kind: cell_line
+      label: A549
+      id: CVCL_0023
+    disease_state:
+      kind: disease
+      label: non-small cell lung carcinoma
+      id: MONDO:0005233
+experiments:
+  - experiment_id: growth_pac
+    locator: 'Results, Paclitaxel and docetaxel cytotoxicity in LCLs: paclitaxel IC50 in the LCL panel'
+    assay: OBI:0000891
+    design: controlled_laboratory_experiment
+    context_id: lcl
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: paclitaxel
+        id: CHEBI:45863
+      delivery:
+        mode: in_culture
+    reported_n: 276
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: gwas_pac
+    locator: Figure 2A, C; Table 2, LCL paclitaxel column. Genome-wide SNP correlations with paclitaxel IC50.
+    assay: OBI:0200115
+    design: cross_sectional
+    context_id: lcl
+    reported_n: 276
+    reported_unit: independent_culture
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: 1471-2407-12-422-S1.pdf (Tables S1 and S3)
+    datasets:
+      - dataset_id: GSE24277
+        repository: GEO
+        use: reused
+        described_as: Genotyping data for the LCL panel
+        source_kind: repository
+        locatable: true
+  - experiment_id: growth_doc
+    locator: 'Results, Paclitaxel and docetaxel cytotoxicity in LCLs: docetaxel IC50 in the LCL panel'
+    assay: OBI:0000891
+    design: controlled_laboratory_experiment
+    context_id: lcl
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: docetaxel
+        id: CHEBI:4672
+      delivery:
+        mode: in_culture
+    reported_n: 276
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: gwas_doc
+    locator: Figure 2B, C; Table 2, LCL docetaxel column. Genome-wide SNP correlations with docetaxel IC50.
+    assay: OBI:0200115
+    design: cross_sectional
+    context_id: lcl
+    reported_n: 276
+    reported_unit: independent_culture
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: 1471-2407-12-422-S1.pdf (Tables S2 and S3)
+    datasets:
+      - dataset_id: GSE24277
+        repository: GEO
+        use: reused
+        described_as: Genotyping data for the LCL panel
+        source_kind: repository
+        locatable: true
+  - experiment_id: stage
+    locator: 'Methods, Clinical lung cancer patient analysis: disease stage and overall survival, with active cohort
+      follow-up'
+    assay: OBI:0200195
+    design: prospective_cohort
+    context_id: lung_cohort
+    reported_n: 874
+    reported_unit: patient
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: histology
+    locator: 'Methods, Clinical lung cancer patient analysis: stage-adjusted comparison of three major histologic
+      groups'
+    assay: OBI:0200195
+    design: prospective_cohort
+    context_id: nsclc
+    reported_n: not reported for the three histologic groups analyzed
+    reported_unit: patient
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: os_sclc
+    locator: 'Table 2, SCLC column: stage-adjusted Cox models for overall survival from diagnosis, by germline minor
+      allele count'
+    assay: OBI:0200195
+    design: prospective_cohort
+    context_id: sclc
+    reported_n: 76
+    reported_unit: patient
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: 1471-2407-12-422-S1.pdf (Table S4)
+  - experiment_id: os_nsclc
+    locator: 'Table 2, NSCLC column: stage-adjusted Cox models for overall survival from diagnosis, by germline minor
+      allele count'
+    assay: OBI:0200195
+    design: prospective_cohort
+    context_id: nsclc
+    reported_n: 798
+    reported_unit: patient
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: 1471-2407-12-422-S1.pdf (Table S4)
+  - experiment_id: concordance
+    locator: Figure 1; Table 2 and its footnote. Comparison of the signs of LCL paclitaxel IC50 correlations and clinical
+      hazard estimates by histology.
+    assay: UNRESOLVED:comparison of association directions
+    design: cross_sectional
+    context_id: lung_cohort
+    reported_n: 11 SNPs with nominal survival associations among 153 tested
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: imputation
+    locator: 'Results, Imputation analysis in LCLs: follow-up of the eight concordant variants and association with
+      paclitaxel IC50'
+    assay: OBI:0200061
+    design: in_silico_reanalysis
+    context_id: lcl
+    reported_n: 276 lines in the IC50 study; imputation-specific n not stated
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+    datasets:
+      - dataset_id: GSE24277
+        repository: GEO
+        use: reused
+        described_as: Genotyping data for the LCL panel
+        source_kind: repository
+        locatable: true
+      - use: reused
+        described_as: HapMap Release 22 (Phase II) phased haplotype reference
+        source_kind: consortium
+        locatable: false
+  - experiment_id: cis
+    locator: 'Results, SNP-expression association analysis in LCLs: local SNP–mRNA correlations'
+    assay: OBI:0200115
+    design: in_silico_reanalysis
+    context_id: lcl
+    reported_n: not reported for the paired SNP and mRNA analysis
+    reported_unit: donor
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+    datasets:
+      - dataset_id: GSE24277
+        repository: GEO
+        use: reused
+        described_as: LCL genotype and expression array data (SuperSeries)
+        source_kind: repository
+        locatable: true
+      - dataset_id: GSE23120
+        repository: GEO
+        use: reused
+        described_as: LCL expression array data
+        source_kind: repository
+        locatable: true
+  - experiment_id: snp_mir
+    locator: 'Results, Integrated SNP-miRNA-mRNA expression association analysis in LCLs: SNP and miRNA correlations'
+    assay: OBI:0200115
+    design: cross_sectional
+    context_id: lcl
+    reported_n: 282 after miRNA array filtering; pairwise n not stated
+    reported_unit: donor
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+    datasets:
+      - dataset_id: GSE24277
+        repository: GEO
+        use: reused
+        described_as: Genotyping data for the LCL panel
+        source_kind: repository
+        locatable: true
+  - experiment_id: mir_mrna
+    locator: 'Results, Integrated SNP-miRNA-mRNA expression association analysis in LCLs: miRNA and mRNA correlations'
+    assay: OBI:0200115
+    design: cross_sectional
+    context_id: lcl
+    reported_n: 282 after miRNA array filtering; pairwise n not stated
+    reported_unit: donor
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+    datasets:
+      - dataset_id: GSE24277
+        repository: GEO
+        use: reused
+        described_as: LCL expression array data (SuperSeries)
+        source_kind: repository
+        locatable: true
+      - dataset_id: GSE23120
+        repository: GEO
+        use: reused
+        described_as: LCL expression array data
+        source_kind: repository
+        locatable: true
+  - experiment_id: h196_cct5
+    locator: Figure 3C, H196, CCT5; Table 3. Paclitaxel response by MTS survival curve area versus control siRNA.
+    assay: OBI:0003583
+    design: controlled_laboratory_experiment
+    context_id: h196
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: CCT5
+        id: ENSG00000150753
+      delivery:
+        mode: in_culture
+    reported_n: at least 3 independent experiments
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: h196_cmbl
+    locator: Figure 3C, H196, CMBL; Table 3. Paclitaxel response by MTS survival curve area versus control siRNA.
+    assay: OBI:0003583
+    design: controlled_laboratory_experiment
+    context_id: h196
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: CMBL
+        id: ENSG00000164237
+      delivery:
+        mode: in_culture
+    reported_n: at least 3 independent experiments
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: h196_exo1
+    locator: Figure 3C, H196, EXO1; Table 3. Paclitaxel response by MTS survival curve area versus control siRNA.
+    assay: OBI:0003583
+    design: controlled_laboratory_experiment
+    context_id: h196
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: EXO1
+        id: ENSG00000174371
+      delivery:
+        mode: in_culture
+    reported_n: at least 3 independent experiments
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: h196_kmo
+    locator: Figure 3C, H196, KMO; Table 3. Paclitaxel response by MTS survival curve area versus control siRNA.
+    assay: OBI:0003583
+    design: controlled_laboratory_experiment
+    context_id: h196
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: KMO
+        id: ENSG00000117009
+      delivery:
+        mode: in_culture
+    reported_n: at least 3 independent experiments
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: h196_opn3
+    locator: Figure 3C, H196, OPN3; Table 3. Paclitaxel response by MTS survival curve area versus control siRNA.
+    assay: OBI:0003583
+    design: controlled_laboratory_experiment
+    context_id: h196
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: OPN3
+        id: ENSG00000054277
+      delivery:
+        mode: in_culture
+    reported_n: at least 3 independent experiments
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: h196_pip4k2a
+    locator: Figure 3C, H196, PIP4K2A; Table 3. Paclitaxel response by MTS survival curve area versus control siRNA.
+    assay: OBI:0003583
+    design: controlled_laboratory_experiment
+    context_id: h196
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: PIP4K2A
+        id: ENSG00000150867
+      delivery:
+        mode: in_culture
+    reported_n: at least 3 independent experiments
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: a549_chml
+    locator: Figure 3C, A549, CHML; Table 3. Paclitaxel response by MTS survival curve area versus control siRNA.
+    assay: OBI:0003583
+    design: controlled_laboratory_experiment
+    context_id: a549
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: CHML
+        id: ENSG00000203668
+      delivery:
+        mode: in_culture
+    reported_n: at least 3 independent experiments
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: a549_kmo
+    locator: Figure 3C, A549, KMO; Table 3. Paclitaxel response by MTS survival curve area versus control siRNA.
+    assay: OBI:0003583
+    design: controlled_laboratory_experiment
+    context_id: a549
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: KMO
+        id: ENSG00000117009
+      delivery:
+        mode: in_culture
+    reported_n: at least 3 independent experiments
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null

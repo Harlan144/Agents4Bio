@@ -1,0 +1,673 @@
+schema_version: '0.4'
+paper_id: PMC3510041
+models:
+- model_id: cardiac_reporter
+  taxon: NCBITaxon:7227
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: mitoGFP reporter
+      description: Mitochondrially targeted GFP marking the adult cardiac tube.
+  delivery:
+    mode: conditional
+    driver:
+      label: Hand-GS
+      cell_type: []
+  models_disease: []
+contexts:
+- context_id: age_heart
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: dorsal vessel heart
+    id: UBERON:0015230
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: Adult, 10 and 40 days
+  strain_or_population: w1118, Canton S isogenic line
+- context_id: age_sets
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: dorsal vessel heart
+    id: UBERON:0015230
+  cell_type: []
+  model_system: in_silico
+  sex: male
+  age_or_stage: Adult heart expression profiles, 10 and 40 days
+  strain_or_population: w1118, Canton S isogenic line
+- context_id: cat_heart
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: dorsal vessel heart
+    id: UBERON:0015230
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: Adult, 40 days
+  strain_or_population: Heart-specific Catalase knockdown versus overexpression
+- context_id: jun_heart
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: dorsal vessel heart
+    id: UBERON:0015230
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: Adult, 40 days
+  strain_or_population: Induced versus uninduced cardiac dJun knockdown in the same genetic background
+- context_id: cardiac_function
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: dorsal vessel heart
+    id: UBERON:0015230
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: Adults, 3 to 60 days across comparisons
+  strain_or_population: Males with a cardiac fluorescent reporter
+  model_id: cardiac_reporter
+- context_id: light_control
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: dorsal vessel heart
+    id: UBERON:0015230
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: Adult
+  strain_or_population: Males in the illumination comparison of Figure S2B
+- context_id: vri_targets
+  taxon: NCBITaxon:7227
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Adult, 10 days
+  strain_or_population: Da-GeneSwitch comparison; the assay is not specified as heart-restricted
+experiments:
+- experiment_id: age_array
+  locator: Table 1; Tables S1 and S2, age contrast
+  assay: OBI:0001463
+  design: cross_sectional
+  context_id: age_heart
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE40253
+  datasets:
+  - dataset_id: GSE40253
+    repository: GEO
+    use: deposited
+    described_as: Cardiac transcriptomes at 10 and 40 days of adult life
+    source_kind: repository
+    locatable: true
+- experiment_id: age_qpcr
+  locator: Figure S1, expression validation in young and aging hearts
+  assay: OBI:0000893
+  design: cross_sectional
+  context_id: age_heart
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: age_overlap
+  locator: Table S3, comparison with prior whole-fly and tissue expression studies
+  assay: UNRESOLVED:comparison of age-related transcriptional changes
+  design: in_silico_reanalysis
+  context_id: age_sets
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S3 (pgen.1003081.s009.xlsx)
+- experiment_id: age_go
+  locator: Table 1; Tables S4 and S5, biological processes in the two age clusters
+  assay: UNRESOLVED:GO term enrichment
+  design: in_silico_reanalysis
+  context_id: age_sets
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S4 (pgen.1003081.s010.xlsx); Table S5 (pgen.1003081.s011.xlsx)
+  datasets:
+  - use: reused
+    described_as: FlyMine gene ontology annotations
+    source_kind: web_tool
+    locatable: false
+- experiment_id: age_reference
+  locator: Table 1; Tables S6 and S9, overlap with MnSOD-responsive and JNK-responsive sets
+  assay: STATO:0000285
+  design: in_silico_reanalysis
+  context_id: age_sets
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S6 (pgen.1003081.s012.xlsx); Table S9 (pgen.1003081.s015.xlsx)
+- experiment_id: age_motifs
+  locator: Table 1; Table S8, putative regulators of the two age clusters
+  assay: UNRESOLVED:cisTargetX
+  design: in_silico_reanalysis
+  context_id: age_sets
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S8 (pgen.1003081.s014.xlsx)
+  datasets:
+  - use: reused
+    described_as: cisTargetX motif rankings
+    source_kind: web_tool
+    locatable: false
+- experiment_id: target_go
+  locator: Table S10, functions of predicted AP1 and Vri targets
+  assay: UNRESOLVED:GO term enrichment
+  design: in_silico_reanalysis
+  context_id: age_sets
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S10 (pgen.1003081.s016.xlsx)
+  datasets:
+  - use: reused
+    described_as: FlyMine gene ontology annotations
+    source_kind: web_tool
+    locatable: false
+- experiment_id: cat_array
+  locator: Table 2; Table S12, cardiac Catalase loss versus gain of function
+  assay: OBI:0001463
+  design: controlled_laboratory_experiment
+  context_id: cat_heart
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Cat
+      id: FBgn0000261
+    delivery:
+      mode: conditional
+      driver:
+        label: Hand-GS
+        cell_type: []
+    detail: Contrasted with cardiac Catalase overexpression
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S12 (pgen.1003081.s018.xlsx)
+- experiment_id: cat_overlap
+  locator: Table 2, overlap of Catalase-responsive genes with age clusters and JNK targets
+  assay: STATO:0000285
+  design: in_silico_reanalysis
+  context_id: cat_heart
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S12 (pgen.1003081.s018.xlsx)
+- experiment_id: cat_go
+  locator: Table 2; Table S13, processes enriched in Catalase-responsive genes
+  assay: UNRESOLVED:GO term enrichment
+  design: in_silico_reanalysis
+  context_id: cat_heart
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S13 (pgen.1003081.s019.xlsx)
+  datasets:
+  - use: reused
+    described_as: FlyMine gene ontology annotations
+    source_kind: web_tool
+    locatable: false
+- experiment_id: jun_array
+  locator: Table 3; Table S14, cardiac dJun knockdown versus uninduced controls
+  assay: OBI:0001463
+  design: controlled_laboratory_experiment
+  context_id: jun_heart
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Jra
+      id: FBgn0001291
+    delivery:
+      mode: conditional
+      driver:
+        label: Hand-GS
+        cell_type: []
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S14 (pgen.1003081.s020.xlsx)
+- experiment_id: jun_overlap
+  locator: Table 3, overlap with age-induced genes, JNK targets and predicted AP1 targets
+  assay: STATO:0000285
+  design: in_silico_reanalysis
+  context_id: jun_heart
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S14 (pgen.1003081.s020.xlsx)
+- experiment_id: jun_go
+  locator: Table 3; Table S15, processes enriched among transcripts reduced after dJun knockdown
+  assay: UNRESOLVED:GO term enrichment
+  design: in_silico_reanalysis
+  context_id: jun_heart
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S15 (pgen.1003081.s021.xlsx)
+  datasets:
+  - use: reused
+    described_as: FlyMine gene ontology annotations
+    source_kind: web_tool
+    locatable: false
+- experiment_id: vri_qpcr
+  locator: Figure S6, expression of three candidate Vri targets in adults
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: vri_targets
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: vri
+      id: FBgn0016076
+      taxon: NCBITaxon:7227
+    delivery:
+      mode: conditional
+      driver:
+        label: Da-GeneSwitch
+        cell_type: []
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: illumination
+  locator: Figure S2B, heart rate under UV versus visible light
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: light_control
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: UV illumination
+    delivery:
+      mode: systemic
+  reported_n: 'UV: 16; visible light: 11'
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: heart_age
+  locator: Figure 1B–E; control series in Figures 2 and 3
+  assay: OBI:0003855
+  design: cross_sectional
+  context_id: cardiac_function
+  reported_n: 'Controls at 10, 30, 45, 60 days: 26, 34, 34, 32.'
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: cat_kd
+  locator: Figure 2B,C, cardiac Catalase knockdown
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: cardiac_function
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Cat
+      id: FBgn0000261
+    delivery:
+      mode: conditional
+      driver:
+        label: Hand-GS
+        cell_type: []
+  reported_n: 'Controls at 10, 30, 45, 60 days: 26, 34, 34, 32. Cat-IR at 10, 30, 60 days: 10, 10, 10.'
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: cat_oe
+  locator: Figure 2B,D, cardiac Catalase overexpression
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: cardiac_function
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Cat
+      id: FBgn0000261
+      taxon: NCBITaxon:7227
+    delivery:
+      mode: conditional
+      driver:
+        label: Hand-GS
+        cell_type: []
+  reported_n: 'Controls at 10, 30, 45, 60 days: 26, 34, 34, 32. Cat OE at 10, 30, 45, 60 days: 19, 9, 19, 17.'
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: euk
+  locator: Figure 2B,E, antioxidant mimetic versus control
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: cardiac_function
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: EUK-8
+      id: CHEBI:180693
+    delivery:
+      mode: systemic
+  reported_n: 'Controls at 10, 30, 45, 60 days: 26, 34, 34, 32. EUK-8 at 45 and 60 days: 19 and 7.'
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: catb_oe
+  locator: Figure S4A, cardiac Catalase B overexpression
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: cardiac_function
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CatB
+      id: FBgn0032061
+      taxon: NCBITaxon:7227
+    delivery:
+      mode: conditional
+      driver:
+        label: Hand-GS
+        cell_type: []
+  reported_n: 'Controls at 10, 30, 45, 60 days: 26, 34, 34, 32. CatB OE at 10, 30, 45, 60 days: 17, 10, 19,
+    20.'
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: sod_kd
+  locator: Figure S4B, cardiac Sod1 knockdown
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: cardiac_function
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Sod1
+      id: FBgn0003462
+    delivery:
+      mode: conditional
+      driver:
+        label: Hand-GS
+        cell_type: []
+  reported_n: 'At 10, 30, 45, 60 days, controls: 10, 10, 9, 8; SOD1-IR: 20, 9, 10, 4.'
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: sod_oe
+  locator: Figure S4C, cardiac Sod1 overexpression
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: cardiac_function
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Sod1
+      id: FBgn0003462
+      taxon: NCBITaxon:7227
+    delivery:
+      mode: conditional
+      driver:
+        label: Hand-GS
+        cell_type: []
+  reported_n: 'At 10, 30, 45, 60 days, controls: 10, 10, 9, 8; SOD1 OE: 9, 9, 8, 9.'
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: jun_kd
+  locator: Figure 3B,C, cardiac dJun knockdown
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: cardiac_function
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Jra
+      id: FBgn0001291
+    delivery:
+      mode: conditional
+      driver:
+        label: Hand-GS
+        cell_type: []
+  reported_n: 'Controls at 3, 10, 30, 45 days: 13, 26, 34, 34. dJun-IR at 3, 10, 30, 45 days: 11, 10, 8, 14.'
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: jun_kd_ii
+  locator: Figure S5A, independent dJun knockdown line
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: cardiac_function
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Jra
+      id: FBgn0001291
+    delivery:
+      mode: conditional
+      driver:
+        label: Hand-GS
+        cell_type: []
+    detail: Independent line II
+  reported_n: 'Controls: 27; dJun-IR: 9; dJun-IR (II): 11.'
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: kay_kd
+  locator: Figure S5A, cardiac kayak knockdown
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: cardiac_function
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: kay
+      id: FBgn0001297
+    delivery:
+      mode: conditional
+      driver:
+        label: Hand-GS
+        cell_type: []
+  reported_n: 'Controls: 27; kayak-IR: 9.'
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: jun_oe
+  locator: Figure S5B, cardiac dJun overexpression
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: cardiac_function
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Jra
+      id: FBgn0001291
+      taxon: NCBITaxon:7227
+    delivery:
+      mode: conditional
+      driver:
+        label: Hand-GS
+        cell_type: []
+  reported_n: 'At 3, 10, 30 days, controls: 13, 46, 34; dJun OE: 10, 40, 10.'
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: vri_kd
+  locator: Figure 3B,D, cardiac vrille knockdown
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: cardiac_function
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: vri
+      id: FBgn0016076
+    delivery:
+      mode: conditional
+      driver:
+        label: Hand-GS
+        cell_type: []
+  reported_n: 'Controls at 3, 10, 30, 45 days: 13, 26, 34, 34. vrille-IR at 10, 30, 45 days: 22, 29, 38.'
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: vri_oe
+  locator: Figure 3B,E, cardiac vrille overexpression
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: cardiac_function
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: vri
+      id: FBgn0016076
+      taxon: NCBITaxon:7227
+    delivery:
+      mode: conditional
+      driver:
+        label: Hand-GS
+        cell_type: []
+  reported_n: 'Controls at 3, 10, 30, 45 days: 13, 26, 34, 34. vrille OE: the legend lists both 12 and 3 at
+    10 days without a separate 3-day count; 15 at 30 days and 12 at 45 days.'
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: vri_kd_ii
+  locator: Figure S6A, independent vrille knockdown line
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: cardiac_function
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: vri
+      id: FBgn0016076
+    delivery:
+      mode: conditional
+      driver:
+        label: Hand-GS
+        cell_type: []
+    detail: Independent line II
+  reported_n: 'Controls at 3, 10, 30, 45 days: 13, 26, 34, 34. vrille-IR (II) at 3, 10, 30, 45 days: 9, 11,
+    19, 7.'
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: vri_levels
+  locator: Figure S6, heart period at two levels of vri overexpression
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: cardiac_function
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: vri
+      id: FBgn0016076
+      taxon: NCBITaxon:7227
+    delivery:
+      mode: conditional
+      driver:
+        label: Hand-GS
+        cell_type: []
+    detail: Two expression levels
+  reported_n: 'Lower induction: 5 controls, 7 vrille OE; higher induction: 10 controls, 10 vrille OE.'
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: jun_slope
+  locator: Table S11, age-related slopes for dJun-IR
+  assay: UNRESOLVED:comparison of slopes of linear fits
+  design: controlled_laboratory_experiment
+  context_id: cardiac_function
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Jra
+      id: FBgn0001291
+    delivery:
+      mode: conditional
+      driver:
+        label: Hand-GS
+        cell_type: []
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S11 (pgen.1003081.s017.xlsx)
+- experiment_id: sod_slope
+  locator: Table S11, age-related slopes for SOD1-IR
+  assay: UNRESOLVED:comparison of slopes of linear fits
+  design: controlled_laboratory_experiment
+  context_id: cardiac_function
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Sod1
+      id: FBgn0003462
+    delivery:
+      mode: conditional
+      driver:
+        label: Hand-GS
+        cell_type: []
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S11 (pgen.1003081.s017.xlsx)
