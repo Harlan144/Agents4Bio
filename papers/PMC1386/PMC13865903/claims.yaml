@@ -1,0 +1,219 @@
+schema_version: '0.4'
+paper_id: PMC13865903
+claims:
+- backed_by:
+  - e1
+  subject:
+    kind: measured_outcome
+    label: VI-RADS score of at least 4
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: bladder urothelial carcinoma
+    id: MONDO:0005611
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: 'The distribution of VI-RADS scores was as follows: VI-RADS 1 in 12 patients (8.9%), VI-RADS 2 in 23 (17.0%), VI-RADS
+      3 in 19 (14.1%), VI-RADS 4 in 39 (28.9%), and VI-RADS 5 in 42 (31.1%). Using the predefined cutoff of VI-RADS ≥4, 81
+      patients (60.0%) were classified as having MRI findings suggestive of muscle invasion, whereas 54 patients (40.0%) had
+      VI-RADS scores below 4.'
+  notes: Patient counts at scores 1 through 5 were 12, 23, 19, 39 and 42. The highest lesion score determined classification.
+  reported_stats:
+    numerator: 81
+    denominator: 135
+    percent: 60
+  claim_id: PMC13865903.c01
+  context_id: ctx1
+- backed_by:
+  - e2
+  subject:
+    kind: measured_outcome
+    label: muscularis propria invasion
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: bladder urothelial carcinoma
+    id: MONDO:0005611
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1
+    quote: Muscle-invasive bladder cancer (MIBC) was identified in 78 patients (57.8%), whereas 57 patients (42.2%) had non-muscle-invasive
+      bladder cancer (NMIBC).
+  notes: Pathology showed 57 noninvasive or lamina propria invasive cases. Selection and varying reference specimens may influence
+    diagnostic estimates.
+  reported_stats:
+    numerator: 78
+    denominator: 135
+    percent: 57.8
+  claim_id: PMC13865903.c02
+  context_id: ctx1
+- backed_by:
+  - e2
+  subject:
+    kind: measured_outcome
+    label: high histological grade
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: bladder urothelial carcinoma
+    id: MONDO:0005611
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  rests_on: text
+  locator:
+    section: Results
+    quote: High-grade urothelial carcinoma was identified in 88 patients (65.2%), whereas low-grade urothelial carcinoma was
+      observed in 47 patients (34.8%).
+  notes: The remaining 47 tumors were low grade.
+  reported_stats:
+    numerator: 88
+    denominator: 135
+    percent: 65.2
+  claim_id: PMC13865903.c03
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - e1
+  - e2
+  method:
+    kind: method
+    label: 1.5 T multiparametric MRI with VI-RADS ≥4
+  task:
+    label: Detect histopathological bladder muscle invasion (≥T2) per patient
+  metrics:
+  - name: Sensitivity
+    method_value: 96.2
+    higher_is_better: true
+    unit: '%'
+    uncertainty:
+      ci:
+        low: 89.3
+        high: 98.7
+        level: 95
+  - name: Specificity
+    method_value: 89.5
+    higher_is_better: true
+    unit: '%'
+    uncertainty:
+      ci:
+        low: 78.9
+        high: 95.1
+        level: 95
+  - name: Positive predictive value
+    method_value: 92.6
+    higher_is_better: true
+    unit: '%'
+    uncertainty:
+      ci:
+        low: 84.8
+        high: 96.6
+        level: 95
+  - name: Negative predictive value
+    method_value: 94.4
+    higher_is_better: true
+    unit: '%'
+    uncertainty:
+      ci:
+        low: 84.9
+        high: 98.1
+        level: 95
+  - name: Accuracy
+    method_value: 93.3
+    higher_is_better: true
+    unit: '%'
+    uncertainty:
+      ci:
+        low: 87.8
+        high: 96.5
+        level: 95
+  significance: not_tested
+  evaluation_split: authors_own_data
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2, Table 3
+    quote: At the predefined VI-RADS ≥4 threshold, sensitivity for detecting muscle invasion was 96.2%, specificity was 89.5%,
+      positive predictive value (PPV) was 92.6%, and negative predictive value (NPV) was 94.4%. Overall diagnostic accuracy
+      was 93.3%.
+  notes: Of 81 positives, 75 had invasion. Of 54 negatives, 51 lacked invasion. Wilson intervals. Prevalence was high, uninterpretable
+    scans were excluded and each scan had one reader. Effects on treatment and long-term outcomes remain unknown.
+  comparison_outcome: standalone
+  claim_id: PMC13865903.c04
+  context_id: ctx1
+- claim_kind: method_performance
+  backed_by:
+  - e1
+  - e2
+  method:
+    kind: method
+    label: 1.5 T multiparametric MRI with VI-RADS ≥4
+  task:
+    label: Detect histopathological bladder muscle invasion (≥T2) per patient
+  metrics:
+  - name: AUC
+    method_value: 0.928
+    higher_is_better: true
+    uncertainty:
+      ci:
+        low: 0.883
+        high: 0.974
+        level: 95
+    p_value:
+      value: 0.001
+      relation: below
+  significance: significant
+  evaluation_split: authors_own_data
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3
+    quote: '## Receiver operating characteristic (ROC) curve for VI-RADS dichotomized at a cutoff of ≥4 in predicting muscle-invasive
+      bladder cancer. AUC=0.928 (95% CI: 0.883-0.974; p<0.001).'
+  notes: Binary operating point only. This AUC does not represent the full ordinal scale.
+  comparison_outcome: standalone
+  claim_id: PMC13865903.c05
+  context_id: ctx1
+- backed_by:
+  - e1
+  - e2
+  subject:
+    kind: measured_outcome
+    label: muscularis propria invasion
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: VI-RADS 3 classification
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  rests_on: text
+  locator:
+    section: Discussion
+    quote: An important finding was the occurrence of three false-negative cases in which MRI suggested the absence of muscle
+      invasion, whereas histopathological examination confirmed MIBC. All three cases were assigned a VI-RADS score of 3.
+      This observation highlights the diagnostic uncertainty associated with the intermediate VI-RADS category. In our cohort,
+      these cases represented three of the 19 patients classified as VI-RADS 3.
+  notes: All three false negatives fell in the equivocal category. Interobserver agreement was unmeasured.
+  reported_stats:
+    numerator: 3
+    denominator: 19
+  claim_id: PMC13865903.c06
+  context_id: ctx1
