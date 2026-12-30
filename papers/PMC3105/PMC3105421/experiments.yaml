@@ -1,0 +1,1599 @@
+schema_version: '0.4'
+paper_id: PMC3105421
+models:
+- model_id: stable_model
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: knockdown
+    entity:
+      kind: gene
+      label: NSrp70 (NSRP1)
+      id: ENSG00000126653
+    detail: Stable hairpin RNA depletion
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: heterozygote_model
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: NSrp70 (Nsrp1)
+      id: ENSMUSG00000037958
+    detail: Heterozygous gene-trap insertion in intron 1
+  delivery:
+    mode: germline
+  models_disease: []
+contexts:
+- context_id: human
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: Cultured cells
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+- context_id: cos
+  taxon: NCBITaxon:9534
+  anatomy: []
+  cell_type: []
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: Cultured cells
+  cell_line:
+    kind: cell_line
+    label: COS-7
+    id: CVCL_0224
+- context_id: jurkat
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: Cultured Jurkat T cells
+  cell_line:
+    kind: cell_line
+    label: Jurkat
+    id: CVCL_0065
+- context_id: stable
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: Jurkat cells with stable depletion
+  cell_line:
+    kind: cell_line
+    label: Jurkat
+    id: CVCL_0065
+  model_id: stable_model
+- context_id: domain
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: Comparisons among splicing factors
+- context_id: evolution
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: Alignment of NSrp70 orthologs
+  co_taxa:
+  - NCBITaxon:10090
+  - NCBITaxon:9913
+- context_id: offspring
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Progeny of heterozygous intercrosses
+  strain_or_population: Ayu21-T93 gene-trap line crossed to C57BL/6
+- context_id: embryos
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: E6.5–E19.5, heterozygous intercrosses
+  strain_or_population: Ayu21-T93 gene-trap line crossed to C57BL/6
+- context_id: heterozygote
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Postnatal heterozygous mice
+  model_id: heterozygote_model
+  strain_or_population: Ayu21-T93 gene-trap line crossed to C57BL/6
+- context_id: from_het
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: Lymphocyte
+    id: CL:0000542
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: Isolated lymphocytes
+  model_id: heterozygote_model
+  strain_or_population: Ayu21-T93 gene-trap line crossed to C57BL/6
+- context_id: unknown_line
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: Human cellular assay described in Discussion. Exact line not specified.
+experiments:
+- experiment_id: motile
+  locator: Supplementary Figure S1A, motile Jurkat cells relative to parental cells
+  assay: OBI:0001985
+  design: cross_sectional
+  context_id: jurkat
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: motility_reduced
+  locator: Supplementary Figure S1D–E, T cell chemokinesis
+  assay: OBI:0003820
+  design: controlled_laboratory_experiment
+  context_id: jurkat
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: RNA interference
+    - action: treatment
+      entity:
+        kind: protein
+        label: CXCL12
+        id: ENSG00000107562
+      detail: SDF-1α stimulus
+    delivery:
+      mode: in_culture
+- experiment_id: activation_reduced
+  locator: Supplementary Figure S1D–E, triggered T cell activation
+  assay: UNRESOLVED:IL-2 expression assay
+  design: controlled_laboratory_experiment
+  context_id: jurkat
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: RNA interference
+    - action: treatment
+      entity:
+        kind: chemical
+        label: PMA
+        id: CHEBI:37537
+    - action: treatment
+      entity:
+        kind: chemical
+        label: A23187
+    delivery:
+      mode: in_culture
+- experiment_id: motility_raised
+  locator: Supplementary Figure S1D–E, T cell chemokinesis
+  assay: OBI:0003820
+  design: controlled_laboratory_experiment
+  context_id: jurkat
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: Ectopic NSrp70
+    - action: treatment
+      entity:
+        kind: protein
+        label: CXCL12
+        id: ENSG00000107562
+      detail: SDF-1α stimulus
+    delivery:
+      mode: in_culture
+- experiment_id: activation_raised
+  locator: Supplementary Figure S1D–E, triggered T cell activation
+  assay: UNRESOLVED:IL-2 expression assay
+  design: controlled_laboratory_experiment
+  context_id: jurkat
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: Ectopic NSrp70
+    - action: treatment
+      entity:
+        kind: chemical
+        label: PMA
+        id: CHEBI:37537
+    - action: treatment
+      entity:
+        kind: chemical
+        label: A23187
+    delivery:
+      mode: in_culture
+- experiment_id: cos_fluorescence
+  locator: Figure 1A, GFP fusion
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: cos
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: NSrp70 (NSRP1)
+      id: ENSG00000126653
+      taxon: NCBITaxon:9606
+    detail: GFP-tagged NSrp70
+    delivery:
+      mode: in_culture
+- experiment_id: cos_fractions
+  locator: Figure 1A, biochemical fractionation
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: cos
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: NSrp70 (NSRP1)
+      id: ENSG00000126653
+      taxon: NCBITaxon:9606
+    detail: GFP-tagged NSrp70
+    delivery:
+      mode: in_culture
+- experiment_id: hek_fluorescence
+  locator: Figure 1B, endogenous antigen
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: hek_fractions
+  locator: Figure 1B, endogenous protein fractionation
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: hek_myc
+  locator: NSrp70 is a novel nuclear speckle protein, Myc-tagged protein imaging
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: NSrp70 (NSRP1)
+      id: ENSG00000126653
+    detail: Tagged NSrp70
+    delivery:
+      mode: in_culture
+- experiment_id: regional
+  locator: Table 1, local alignments to reference RRM and RS sequences
+  assay: OBI:0002567
+  design: in_silico_reanalysis
+  context_id: domain
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - described_as: Nuclear Protein Database, reference proteins used for domain alignments
+    use: reused
+    source_kind: repository
+    locatable: false
+  - described_as: UniProtKB, reference splicing proteins
+    use: reused
+    source_kind: repository
+    locatable: false
+- experiment_id: ortholog
+  locator: Supplementary Figure S3, interspecies and splicing-factor sequence comparison
+  assay: OBI:0002567
+  design: comparative_phylogenetic
+  context_id: evolution
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - described_as: Previously available NSrp70 ortholog sequences compared by multiple alignment
+    use: reused
+    source_kind: repository
+    locatable: false
+- experiment_id: dose_TRA2B
+  locator: Figure 2A, dose series with TRA2B
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: At least 3 repeats
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: GFP-tagged NSrp70
+    - action: other
+      entity:
+        kind: gene
+        label: TRA2B
+        id: ENSG00000136527
+      detail: TRA2B reporter minigene expression
+    delivery:
+      mode: in_culture
+- experiment_id: dose_CD44
+  locator: Figure 2A, dose series with CD44
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: At least 3 repeats
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: GFP-tagged NSrp70
+    - action: other
+      entity:
+        kind: gene
+        label: CD44
+        id: ENSG00000026508
+      detail: CD44 reporter minigene expression
+    delivery:
+      mode: in_culture
+- experiment_id: fas_human
+  locator: Figure 2B, FAS splice reporter
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: At least 3 repeats
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: GFP-tagged NSrp70
+    - action: other
+      entity:
+        kind: gene
+        label: FAS
+        id: ENSG00000026103
+      detail: FAS reporter minigene expression
+    delivery:
+      mode: in_culture
+- experiment_id: fas_jurkat
+  locator: Figure 2B, FAS splice reporter
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: jurkat
+  reported_n: At least 3 repeats
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: GFP-tagged NSrp70
+    - action: other
+      entity:
+        kind: gene
+        label: FAS
+        id: ENSG00000026103
+      detail: FAS reporter minigene expression
+    delivery:
+      mode: in_culture
+- experiment_id: fas_depletion
+  locator: Figure 2C, endogenous FAS transcript
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: stable
+  reported_n: At least 3 repeats
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: rip_CD44_tag
+  locator: Figure 2D, immunoprecipitation of CD44 reporter RNA
+  assay: EFO:0005033
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: Tagged NSrp70
+    - action: other
+      entity:
+        kind: gene
+        label: CD44
+        id: ENSG00000026508
+      detail: CD44 reporter minigene expression
+    delivery:
+      mode: in_culture
+- experiment_id: rip_CD44_native
+  locator: Figure 2E, immunoprecipitation of CD44 reporter RNA
+  assay: EFO:0005033
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: CD44
+      id: ENSG00000026508
+    detail: CD44 reporter minigene expression
+    delivery:
+      mode: in_culture
+- experiment_id: rip_FAS_tag
+  locator: Figure 2D, immunoprecipitation of FAS reporter RNA
+  assay: EFO:0005033
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: Tagged NSrp70
+    - action: other
+      entity:
+        kind: gene
+        label: FAS
+        id: ENSG00000026103
+      detail: FAS reporter minigene expression
+    delivery:
+      mode: in_culture
+- experiment_id: rip_FAS_native
+  locator: Figure 2E, immunoprecipitation of FAS reporter RNA
+  assay: EFO:0005033
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: FAS
+      id: ENSG00000026103
+    detail: FAS reporter minigene expression
+    delivery:
+      mode: in_culture
+- experiment_id: rip_TRA2B_tag
+  locator: Figure 2D, immunoprecipitation of TRA2B reporter RNA
+  assay: EFO:0005033
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: Tagged NSrp70
+    - action: other
+      entity:
+        kind: gene
+        label: TRA2B
+        id: ENSG00000136527
+      detail: TRA2B reporter minigene expression
+    delivery:
+      mode: in_culture
+- experiment_id: rip_TRA2B_native
+  locator: Figure 2E, immunoprecipitation of TRA2B reporter RNA
+  assay: EFO:0005033
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: TRA2B
+      id: ENSG00000136527
+    detail: TRA2B reporter minigene expression
+    delivery:
+      mode: in_culture
+- experiment_id: position_M1
+  locator: Figure 3A, M1 localization
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: At least 3 repeats
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: NSrp70 (NSRP1)
+      id: ENSG00000126653
+    detail: Tagged M1, Δ439–558
+    delivery:
+      mode: in_culture
+- experiment_id: position_M7
+  locator: Figure 3B, M7 localization
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: At least 3 repeats
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: NSrp70 (NSRP1)
+      id: ENSG00000126653
+    detail: Tagged M7, Δ541–558
+    delivery:
+      mode: in_culture
+- experiment_id: position_M8
+  locator: Figure 3B, M8 localization
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: At least 3 repeats
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: NSrp70 (NSRP1)
+      id: ENSG00000126653
+    detail: Tagged M8, Δ531–558
+    delivery:
+      mode: in_culture
+- experiment_id: position_M10
+  locator: Figure 3B, M10 localization
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: At least 3 repeats
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: NSrp70 (NSRP1)
+      id: ENSG00000126653
+    detail: Tagged M10, Δ531–540
+    delivery:
+      mode: in_culture
+- experiment_id: position_R536A
+  locator: Figure 3C, R536A localization
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: At least 3 repeats
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: NSrp70 (NSRP1)
+      id: ENSG00000126653
+    detail: Tagged R536A substitution
+    delivery:
+      mode: in_culture
+- experiment_id: position_D537A
+  locator: Figure 3C, D537A localization
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: At least 3 repeats
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: NSrp70 (NSRP1)
+      id: ENSG00000126653
+    detail: Tagged D537A substitution
+    delivery:
+      mode: in_culture
+- experiment_id: splice_M7
+  locator: Figure 3D, TRA2B reporter with M7
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: At least 3 repeats
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: Tagged M7, Δ541–558
+    - action: other
+      entity:
+        kind: gene
+        label: TRA2B
+        id: ENSG00000136527
+      detail: TRA2B reporter minigene expression
+    delivery:
+      mode: in_culture
+- experiment_id: splice_M1
+  locator: Figure 3D, TRA2B reporter with M1
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: At least 3 repeats
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: Tagged M1, Δ439–558
+    - action: other
+      entity:
+        kind: gene
+        label: TRA2B
+        id: ENSG00000136527
+      detail: TRA2B reporter minigene expression
+    delivery:
+      mode: in_culture
+- experiment_id: splice_M8
+  locator: Figure 3D, TRA2B reporter with M8
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: At least 3 repeats
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: Tagged M8, Δ531–558
+    - action: other
+      entity:
+        kind: gene
+        label: TRA2B
+        id: ENSG00000136527
+      detail: TRA2B reporter minigene expression
+    delivery:
+      mode: in_culture
+- experiment_id: splice_M10
+  locator: Figure 3D, TRA2B reporter with M10
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: At least 3 repeats
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: Tagged M10, Δ531–540
+    - action: other
+      entity:
+        kind: gene
+        label: TRA2B
+        id: ENSG00000136527
+      detail: TRA2B reporter minigene expression
+    delivery:
+      mode: in_culture
+- experiment_id: position_M11
+  locator: Figure 4A, M11 localization
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: At least 3 repeats
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: NSrp70 (NSRP1)
+      id: ENSG00000126653
+    detail: Tagged M11, Δ1–105
+    delivery:
+      mode: in_culture
+- experiment_id: splice_M11
+  locator: Figure 4B, TRA2B splicing with M11
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: At least 3 repeats
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: Tagged M11, Δ1–105
+    - action: other
+      entity:
+        kind: gene
+        label: TRA2B
+        id: ENSG00000136527
+      detail: TRA2B reporter minigene expression
+    delivery:
+      mode: in_culture
+- experiment_id: position_M12
+  locator: Figure 4A, M12 localization
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: At least 3 repeats
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: NSrp70 (NSRP1)
+      id: ENSG00000126653
+    detail: Tagged M12, Δ1–170
+    delivery:
+      mode: in_culture
+- experiment_id: splice_M12
+  locator: Figure 4B, TRA2B splicing with M12
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: At least 3 repeats
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: Tagged M12, Δ1–170
+    - action: other
+      entity:
+        kind: gene
+        label: TRA2B
+        id: ENSG00000136527
+      detail: TRA2B reporter minigene expression
+    delivery:
+      mode: in_culture
+- experiment_id: position_M13
+  locator: Figure 4A, M13 localization
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: At least 3 repeats
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: NSrp70 (NSRP1)
+      id: ENSG00000126653
+    detail: Tagged M13, Δ1–290 in Figure 4A, Δ1–129 in Discussion
+    delivery:
+      mode: in_culture
+- experiment_id: splice_M13
+  locator: Figure 4B, TRA2B splicing with M13
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: At least 3 repeats
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: Tagged M13, Δ1–290 in Figure 4A, Δ1–129 in Discussion
+    - action: other
+      entity:
+        kind: gene
+        label: TRA2B
+        id: ENSG00000136527
+      detail: TRA2B reporter minigene expression
+    delivery:
+      mode: in_culture
+- experiment_id: overlap_SRSF2
+  locator: Figure 5A, double-label imaging with SC35 (SRSF2)
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: Tagged NSrp70
+    - action: overexpression
+      entity:
+        kind: gene
+        label: SRSF2
+        id: ENSG00000161547
+      detail: Tagged SC35 (SRSF2)
+    delivery:
+      mode: in_culture
+- experiment_id: overlap_SRSF1
+  locator: Figure 5A, double-label imaging with ASF/SF2 (SRSF1)
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: Tagged NSrp70
+    - action: overexpression
+      entity:
+        kind: gene
+        label: SRSF1
+        id: ENSG00000136450
+      detail: Tagged ASF/SF2 (SRSF1)
+    delivery:
+      mode: in_culture
+- experiment_id: overlap_PML
+  locator: Figure 5A, double-label imaging with PML3 (PML)
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: Tagged NSrp70
+    - action: overexpression
+      entity:
+        kind: gene
+        label: PML
+        id: ENSG00000140464
+      detail: Tagged PML3 (PML)
+    delivery:
+      mode: in_culture
+- experiment_id: overlap_SP100
+  locator: Figure 5A, double-label imaging with SP100
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: Tagged NSrp70
+    - action: overexpression
+      entity:
+        kind: gene
+        label: SP100
+        id: ENSG00000067066
+      detail: Tagged SP100
+    delivery:
+      mode: in_culture
+- experiment_id: overlap_DAXX
+  locator: Figure 5A, double-label imaging with DAXX
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: Tagged NSrp70
+    - action: overexpression
+      entity:
+        kind: gene
+        label: DAXX
+        id: ENSG00000204209
+      detail: Tagged DAXX
+    delivery:
+      mode: in_culture
+- experiment_id: histone
+  locator: Figure 5A, acetylated histone marker
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: NSrp70 (NSRP1)
+      id: ENSG00000126653
+    detail: GFP-tagged NSrp70
+    delivery:
+      mode: in_culture
+- experiment_id: native
+  locator: Figure 5B, native NSrp70 co-immunoprecipitation
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: ip_SRSF1
+  locator: Figure 5B, tagged ASF/SF2 (SRSF1) immunoprecipitation
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: Tagged NSrp70
+    - action: overexpression
+      entity:
+        kind: gene
+        label: SRSF1
+        id: ENSG00000136450
+      detail: GFP fusion of ASF/SF2 (SRSF1)
+    delivery:
+      mode: in_culture
+- experiment_id: ip_SRSF2
+  locator: Figure 5B, tagged SC35 (SRSF2) immunoprecipitation
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: Tagged NSrp70
+    - action: overexpression
+      entity:
+        kind: gene
+        label: SRSF2
+        id: ENSG00000161547
+      detail: GFP fusion of SC35 (SRSF2)
+    delivery:
+      mode: in_culture
+- experiment_id: ip_PML
+  locator: Figure 5B, tagged PML3 (PML) immunoprecipitation
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: Tagged NSrp70
+    - action: overexpression
+      entity:
+        kind: gene
+        label: PML
+        id: ENSG00000140464
+      detail: GFP fusion of PML3 (PML)
+    delivery:
+      mode: in_culture
+- experiment_id: binding_SRSF2_M12
+  locator: Figure 5C, M12 co-immunoprecipitation
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: Tagged M12, Δ1–170
+    - action: overexpression
+      entity:
+        kind: gene
+        label: SRSF2
+        id: ENSG00000161547
+      detail: Myc-tagged SC35 (SRSF2)
+    delivery:
+      mode: in_culture
+- experiment_id: binding_SRSF2_M13
+  locator: Figure 5C, M13 co-immunoprecipitation
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: Tagged M13, Δ1–290 in Figure 4A, Δ1–129 in Discussion
+    - action: overexpression
+      entity:
+        kind: gene
+        label: SRSF2
+        id: ENSG00000161547
+      detail: Myc-tagged SC35 (SRSF2)
+    delivery:
+      mode: in_culture
+- experiment_id: binding_SRSF2_M15
+  locator: Figure 5E, M15 co-immunoprecipitation with SC35 (SRSF2)
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: Tagged M15, Δ290–471
+    - action: overexpression
+      entity:
+        kind: gene
+        label: SRSF2
+        id: ENSG00000161547
+      detail: Myc-tagged SC35 (SRSF2)
+    delivery:
+      mode: in_culture
+- experiment_id: binding_SRSF1_M12
+  locator: Figure 5D, M12 co-immunoprecipitation
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: Tagged M12, Δ1–170
+    - action: overexpression
+      entity:
+        kind: gene
+        label: SRSF1
+        id: ENSG00000136450
+      detail: Myc-tagged ASF/SF2 (SRSF1)
+    delivery:
+      mode: in_culture
+- experiment_id: binding_SRSF1_M13
+  locator: Figure 5D, M13 co-immunoprecipitation
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: Tagged M13, Δ1–290 in Figure 4A, Δ1–129 in Discussion
+    - action: overexpression
+      entity:
+        kind: gene
+        label: SRSF1
+        id: ENSG00000136450
+      detail: Myc-tagged ASF/SF2 (SRSF1)
+    delivery:
+      mode: in_culture
+- experiment_id: binding_SRSF1_M15
+  locator: Figure 5E, M15 co-immunoprecipitation with ASF/SF2 (SRSF1)
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: Tagged M15, Δ290–471
+    - action: overexpression
+      entity:
+        kind: gene
+        label: SRSF1
+        id: ENSG00000136450
+      detail: Myc-tagged ASF/SF2 (SRSF1)
+    delivery:
+      mode: in_culture
+- experiment_id: position_M14
+  locator: Figure 6A, M14 localization
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: At least 3 repeats
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: NSrp70 (NSRP1)
+      id: ENSG00000126653
+    detail: Tagged M14, Δ1–471
+    delivery:
+      mode: in_culture
+- experiment_id: splice_M14
+  locator: Figure 6B, M14 and TRA2B reporter
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: At least 3 repeats
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: Tagged M14, Δ1–471
+    - action: other
+      entity:
+        kind: gene
+        label: TRA2B
+        id: ENSG00000136527
+      detail: TRA2B reporter minigene expression
+    delivery:
+      mode: in_culture
+- experiment_id: position_M15
+  locator: Figure 6A, M15 localization
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: At least 3 repeats
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: NSrp70 (NSRP1)
+      id: ENSG00000126653
+    detail: Tagged M15, Δ290–471
+    delivery:
+      mode: in_culture
+- experiment_id: splice_M15
+  locator: Figure 6B, M15 and TRA2B reporter
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: At least 3 repeats
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: Tagged M15, Δ290–471
+    - action: other
+      entity:
+        kind: gene
+        label: TRA2B
+        id: ENSG00000136527
+      detail: TRA2B reporter minigene expression
+    delivery:
+      mode: in_culture
+- experiment_id: position_M16
+  locator: Figure 6A, M16 localization
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: At least 3 repeats
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: NSrp70 (NSRP1)
+      id: ENSG00000126653
+    detail: Tagged M16, 1–289 with an exogenous nuclear localization signal
+    delivery:
+      mode: in_culture
+- experiment_id: splice_M16
+  locator: Figure 6B, M16 and TRA2B reporter
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: At least 3 repeats
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: Tagged M16, 1–289 with an exogenous nuclear localization signal
+    - action: other
+      entity:
+        kind: gene
+        label: TRA2B
+        id: ENSG00000136527
+      detail: TRA2B reporter minigene expression
+    delivery:
+      mode: in_culture
+- experiment_id: position_M17
+  locator: Figure 6A, M17 localization
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: At least 3 repeats
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: NSrp70 (NSRP1)
+      id: ENSG00000126653
+    detail: Tagged M17, 106–289 with an exogenous nuclear localization signal
+    delivery:
+      mode: in_culture
+- experiment_id: splice_M17
+  locator: Figure 6B, M17 and TRA2B reporter
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: human
+  reported_n: At least 3 repeats
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: NSrp70 (NSRP1)
+        id: ENSG00000126653
+      detail: Tagged M17, 106–289 with an exogenous nuclear localization signal
+    - action: other
+      entity:
+        kind: gene
+        label: TRA2B
+        id: ENSG00000136527
+      detail: TRA2B reporter minigene expression
+    delivery:
+      mode: in_culture
+- experiment_id: structure
+  locator: Figure 7A, allele assignment and locus analysis
+  assay: OBI:0000435
+  design: controlled_laboratory_experiment
+  context_id: heterozygote
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: cross
+  locator: Figure 7B, genotype classes in progeny
+  assay: OBI:0000435
+  design: controlled_laboratory_experiment
+  context_id: offspring
+  reported_n: More than 95 offspring in the text. The chart counts sum to 95 and the axis says litters.
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: early
+  locator: Embryo genotyping described after Figure 7B
+  assay: OBI:0000435
+  design: controlled_laboratory_experiment
+  context_id: embryos
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: weight
+  locator: Figure 7C, weekly weights from 2 to 10 weeks
+  assay: OBI:0003839
+  design: controlled_laboratory_experiment
+  context_id: heterozygote
+  reported_n: 8 reported without a per-group breakdown
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: levels
+  locator: Figure 7D, brain, spleen and lymph node extracts
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: heterozygote
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: response
+  locator: Figure 7E, stimulated lymphocyte transcripts
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: from_het
+  reported_n: Two sets displayed. Biological sample size not specified.
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: PMA
+        id: CHEBI:37537
+      dose:
+        value: 200
+        unit: nM
+      time:
+        value: 24
+        unit: h
+    - action: treatment
+      entity:
+        kind: chemical
+        label: A23187
+      dose:
+        value: 1
+        unit: µM
+      time:
+        value: 24
+        unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: migration
+  locator: Figure 7F, migration of isolated lymphocytes
+  assay: OBI:0003820
+  design: controlled_laboratory_experiment
+  context_id: from_het
+  reported_n: Three fields counted. Independent animal count not specified.
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: SDF-1α stimulus
+    dose:
+      value: 50
+      unit: ng/ml
+    time:
+      value: 2.5
+      unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: factor_depletion
+  locator: Discussion, siRNA test of SC35 and ASF/SF2 function. Underlying data not displayed.
+  assay: UNRESOLVED:splice activity and speckle localization assays
+  design: controlled_laboratory_experiment
+  context_id: unknown_line
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: NSrp70 (NSRP1)
+      id: ENSG00000126653
+    detail: siRNA against NSRP1
+    delivery:
+      mode: in_culture
