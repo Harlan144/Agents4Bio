@@ -1,0 +1,797 @@
+schema_version: '0.4'
+paper_id: PMC13676740
+models:
+- model_id: fx
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Fmr1
+      id: ENSMUSG00000000838
+    detail: Fmr1tm1Cgr/J, male knockout
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: fragile X syndrome
+      id: MONDO:0010383
+    short_anchor: The Fmr1 knockout (FX) mouse
+    sentence_sha256: 97675c87081221c61960b4c88126b8265e8e94fe1e4a202364385ebbc83332c5
+contexts:
+- context_id: paired
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: hippocampal formation
+    id: UBERON:0002421
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: Age unspecified for fraction comparison, WT hippocampus split for matched bulk and
+    synaptoneurosome measurements
+  strain_or_population: FVB.129 background
+- context_id: syn
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: hippocampal formation
+    id: UBERON:0002421
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8–15 weeks, Synaptoneurosomes from hippocampus
+  strain_or_population: FVB.129 background
+  model_id: fx
+- context_id: bulk
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: hippocampal formation
+    id: UBERON:0002421
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8–15 weeks, Bulk hippocampus from the validation series
+  strain_or_population: FVB.129 background
+  model_id: fx
+- context_id: wt
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: hippocampal formation
+    id: UBERON:0002421
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8–15 weeks, Synaptoneurosomes from hippocampus in WT littermates
+  strain_or_population: FVB.129 background
+- context_id: ref
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: hippocampal formation
+    id: UBERON:0002421
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: Reference single-cell data from mouse hippocampal formation
+experiments:
+- experiment_id: pair
+  locator: Figure 1A,B and Table S1, sheet 1
+  assay: OBI:0001177
+  design: cross_sectional
+  context_id: paired
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE284627
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE284627
+    repository: GEO
+    use: deposited
+    locatable: true
+    described_as: Same-animal WT hippocampal subfraction comparison
+- experiment_id: fracgo
+  locator: Figure 1C and accompanying gene ontology analysis
+  assay: UNRESOLVED:Gene Ontology enrichment analysis
+  design: cross_sectional
+  context_id: paired
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE284627
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE284627
+    repository: GEO
+    use: deposited
+    locatable: true
+    described_as: Same-animal WT hippocampal subfraction comparison
+- experiment_id: syngo
+  locator: Figure 1D
+  assay: UNRESOLVED:SynGO overrepresentation analysis
+  design: in_silico_reanalysis
+  context_id: paired
+  reported_n: 749 genes
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE284627
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE284627
+    repository: GEO
+    use: deposited
+    locatable: true
+    described_as: Same-animal WT hippocampal subfraction comparison
+  - source_kind: web_tool
+    use: reused
+    locatable: false
+    described_as: SynGO cellular annotations
+- experiment_id: geneg
+  locator: Figure 2A and Table S1, sheet 2
+  assay: OBI:0000650
+  design: controlled_laboratory_experiment
+  context_id: syn
+  reported_n: 4 WT vehicle and 5 FX vehicle
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE285032
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fmr1
+      id: ENSMUSG00000000838
+    detail: Fmr1tm1Cgr/J, male knockout
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE285032
+    repository: GEO
+    use: deposited
+    locatable: true
+    described_as: Vehicle and rimonabant series, WT and Fmr1 knockout hippocampal synaptoneurosomes
+- experiment_id: genet
+  locator: Figure 2B and Table S1, sheet 3
+  assay: OBI:0000650
+  design: controlled_laboratory_experiment
+  context_id: syn
+  reported_n: 5 FX vehicle and 6 FX rimonabant
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE285032
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: rimonabant
+      id: CHEBI:34967
+    detail: Systemic treatment
+    dose:
+      value: 0.1
+      unit: mg/kg
+    time:
+      value: 7
+      unit: days
+    delivery:
+      mode: systemic
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE285032
+    repository: GEO
+    use: deposited
+    locatable: true
+    described_as: Vehicle and rimonabant series, WT and Fmr1 knockout hippocampal synaptoneurosomes
+- experiment_id: genew
+  locator: Figure S1A
+  assay: OBI:0000650
+  design: controlled_laboratory_experiment
+  context_id: wt
+  reported_n: 4 WT vehicle and 5 WT rimonabant
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE285032
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: rimonabant
+      id: CHEBI:34967
+    detail: Systemic treatment
+    dose:
+      value: 0.1
+      unit: mg/kg
+    time:
+      value: 7
+      unit: days
+    delivery:
+      mode: systemic
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE285032
+    repository: GEO
+    use: deposited
+    locatable: true
+    described_as: Vehicle and rimonabant series, WT and Fmr1 knockout hippocampal synaptoneurosomes
+- experiment_id: molg
+  locator: Figure 2C
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: syn
+  reported_n: 10–12 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fmr1
+      id: ENSMUSG00000000838
+    detail: Fmr1tm1Cgr/J, male knockout
+- experiment_id: molt
+  locator: Figure 2C
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: syn
+  reported_n: 10–12 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: rimonabant
+      id: CHEBI:34967
+    detail: Systemic treatment
+    dose:
+      value: 0.1
+      unit: mg/kg
+    time:
+      value: 7
+      unit: days
+    delivery:
+      mode: systemic
+- experiment_id: bmg
+  locator: Figure 2D
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: bulk
+  reported_n: 5–6 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fmr1
+      id: ENSMUSG00000000838
+    detail: Fmr1tm1Cgr/J, male knockout
+- experiment_id: bmt
+  locator: Figure 2D
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: bulk
+  reported_n: 5–6 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: rimonabant
+      id: CHEBI:34967
+    detail: Systemic treatment
+    dose:
+      value: 0.1
+      unit: mg/kg
+    time:
+      value: 7
+      unit: days
+    delivery:
+      mode: systemic
+- experiment_id: txg
+  locator: Figure 3A and Table S2, sheet 1
+  assay: OBI:0000650
+  design: controlled_laboratory_experiment
+  context_id: syn
+  reported_n: 4 WT vehicle and 5 FX vehicle
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE285032
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fmr1
+      id: ENSMUSG00000000838
+    detail: Fmr1tm1Cgr/J, male knockout
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE285032
+    repository: GEO
+    use: deposited
+    locatable: true
+    described_as: Vehicle and rimonabant series, WT and Fmr1 knockout hippocampal synaptoneurosomes
+- experiment_id: txt
+  locator: Figure 3D and Table S2, sheet 2
+  assay: OBI:0000650
+  design: controlled_laboratory_experiment
+  context_id: syn
+  reported_n: 5 FX vehicle and 6 FX rimonabant
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE285032
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: rimonabant
+      id: CHEBI:34967
+    detail: Systemic treatment
+    dose:
+      value: 0.1
+      unit: mg/kg
+    time:
+      value: 7
+      unit: days
+    delivery:
+      mode: systemic
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE285032
+    repository: GEO
+    use: deposited
+    locatable: true
+    described_as: Vehicle and rimonabant series, WT and Fmr1 knockout hippocampal synaptoneurosomes
+- experiment_id: enrg
+  locator: Figure 3B,C
+  assay: UNRESOLVED:Gene Ontology enrichment analysis
+  design: controlled_laboratory_experiment
+  context_id: syn
+  reported_n: 4 WT vehicle and 5 FX vehicle
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE285032
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fmr1
+      id: ENSMUSG00000000838
+    detail: Fmr1tm1Cgr/J, male knockout
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE285032
+    repository: GEO
+    use: deposited
+    locatable: true
+    described_as: Vehicle and rimonabant series, WT and Fmr1 knockout hippocampal synaptoneurosomes
+- experiment_id: enrt
+  locator: Figure 3E
+  assay: UNRESOLVED:Gene Ontology enrichment analysis
+  design: controlled_laboratory_experiment
+  context_id: syn
+  reported_n: 5 FX vehicle and 6 FX rimonabant
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE285032
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: rimonabant
+      id: CHEBI:34967
+    detail: Systemic treatment
+    dose:
+      value: 0.1
+      unit: mg/kg
+    time:
+      value: 7
+      unit: days
+    delivery:
+      mode: systemic
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE285032
+    repository: GEO
+    use: deposited
+    locatable: true
+    described_as: Vehicle and rimonabant series, WT and Fmr1 knockout hippocampal synaptoneurosomes
+- experiment_id: enrw
+  locator: Figure S1B,C
+  assay: UNRESOLVED:Gene Ontology enrichment analysis
+  design: controlled_laboratory_experiment
+  context_id: wt
+  reported_n: 4 WT vehicle and 5 WT rimonabant
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE285032
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: rimonabant
+      id: CHEBI:34967
+    detail: Systemic treatment
+    dose:
+      value: 0.1
+      unit: mg/kg
+    time:
+      value: 7
+      unit: days
+    delivery:
+      mode: systemic
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE285032
+    repository: GEO
+    use: deposited
+    locatable: true
+    described_as: Vehicle and rimonabant series, WT and Fmr1 knockout hippocampal synaptoneurosomes
+- experiment_id: venn
+  locator: Figure 4A,B and Table S2
+  assay: STATO:0000285
+  design: cross_sectional
+  context_id: syn
+  reported_n: 4 WT vehicle, 5 FX vehicle and 6 FX rimonabant
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE285032
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE285032
+    repository: GEO
+    use: deposited
+    locatable: true
+    described_as: Vehicle and rimonabant series, WT and Fmr1 knockout hippocampal synaptoneurosomes
+- experiment_id: resgo
+  locator: Figure 4C
+  assay: UNRESOLVED:Gene Ontology enrichment analysis
+  design: cross_sectional
+  context_id: syn
+  reported_n: 4 WT vehicle, 5 FX vehicle and 6 FX rimonabant
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE285032
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE285032
+    repository: GEO
+    use: deposited
+    locatable: true
+    described_as: Vehicle and rimonabant series, WT and Fmr1 knockout hippocampal synaptoneurosomes
+- experiment_id: asg
+  locator: Figure 5A,D, Figure S3, Table S3 sheet 1
+  assay: UNRESOLVED:SUPPA differential splicing analysis
+  design: controlled_laboratory_experiment
+  context_id: syn
+  reported_n: 4 WT vehicle and 5 FX vehicle
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE285032
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fmr1
+      id: ENSMUSG00000000838
+    detail: Fmr1tm1Cgr/J, male knockout
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE285032
+    repository: GEO
+    use: deposited
+    locatable: true
+    described_as: Vehicle and rimonabant series, WT and Fmr1 knockout hippocampal synaptoneurosomes
+- experiment_id: ast
+  locator: Figure 5B,D, Figure S3, Table S3 sheet 2
+  assay: UNRESOLVED:SUPPA differential splicing analysis
+  design: controlled_laboratory_experiment
+  context_id: syn
+  reported_n: 5 FX vehicle and 6 FX rimonabant
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE285032
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: rimonabant
+      id: CHEBI:34967
+    detail: Systemic treatment
+    dose:
+      value: 0.1
+      unit: mg/kg
+    time:
+      value: 7
+      unit: days
+    delivery:
+      mode: systemic
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE285032
+    repository: GEO
+    use: deposited
+    locatable: true
+    described_as: Vehicle and rimonabant series, WT and Fmr1 knockout hippocampal synaptoneurosomes
+- experiment_id: asw
+  locator: Figure 5D, Figure S3
+  assay: UNRESOLVED:SUPPA differential splicing analysis
+  design: controlled_laboratory_experiment
+  context_id: wt
+  reported_n: 4 WT vehicle and 5 WT rimonabant
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE285032
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: rimonabant
+      id: CHEBI:34967
+    detail: Systemic treatment
+    dose:
+      value: 0.1
+      unit: mg/kg
+    time:
+      value: 7
+      unit: days
+    delivery:
+      mode: systemic
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE285032
+    repository: GEO
+    use: deposited
+    locatable: true
+    described_as: Vehicle and rimonabant series, WT and Fmr1 knockout hippocampal synaptoneurosomes
+- experiment_id: corr
+  locator: Figure 5C
+  assay: UNRESOLVED:Pearson correlation
+  design: cross_sectional
+  context_id: syn
+  reported_n: 4 WT vehicle, 5 FX vehicle and 6 FX rimonabant
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE285032
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE285032
+    repository: GEO
+    use: deposited
+    locatable: true
+    described_as: Vehicle and rimonabant series, WT and Fmr1 knockout hippocampal synaptoneurosomes
+- experiment_id: prior
+  locator: Figure S4 and Results
+  assay: UNRESOLVED:overlap analysis
+  design: in_silico_reanalysis
+  context_id: syn
+  reported_n: 206 genotype-sensitive genes and the reported 56 genes in the common event set
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE285032
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE285032
+    repository: GEO
+    use: deposited
+    locatable: true
+    described_as: Vehicle and rimonabant series, WT and Fmr1 knockout hippocampal synaptoneurosomes
+  - source_kind: web_tool
+    use: reused
+    locatable: false
+    described_as: Published bulk hippocampal splicing list in Shah et al. 2020, doi 10.1016/j.celrep.2020.02.076
+- experiment_id: fmrp
+  locator: Discussion, prior FMRP targets
+  assay: UNRESOLVED:overlap analysis
+  design: in_silico_reanalysis
+  context_id: syn
+  reported_n: 206 genes
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE285032
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE285032
+    repository: GEO
+    use: deposited
+    locatable: true
+    described_as: Vehicle and rimonabant series, WT and Fmr1 knockout hippocampal synaptoneurosomes
+  - source_kind: web_tool
+    use: reused
+    locatable: false
+    described_as: FMRP target list in Darnell et al., doi 10.1016/j.cell.2011.06.013
+  - source_kind: web_tool
+    use: reused
+    locatable: false
+    described_as: FMRP target list in the brain CLIP study, doi 10.1093/nar/gky267
+- experiment_id: ct
+  locator: Figure S5
+  assay: UNRESOLVED:cell-type specificity enrichment analysis
+  design: in_silico_reanalysis
+  context_id: ref
+  reported_n: 46 detectable genes of 56 reported
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Figure S5
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE285032
+    repository: GEO
+    use: deposited
+    locatable: true
+    described_as: Vehicle and rimonabant series, WT and Fmr1 knockout hippocampal synaptoneurosomes
+  - source_kind: atlas
+    use: reused
+    locatable: false
+    described_as: Mouse hippocampal single-cell reference in Yao et al., doi 10.1016/j.cell.2021.04.021
+- experiment_id: valg
+  locator: Figure 6A–F, Figure S7
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: syn
+  reported_n: 11–13 per group in Figure 6 legend
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fmr1
+      id: ENSMUSG00000000838
+    detail: Fmr1tm1Cgr/J, male knockout
+- experiment_id: valt
+  locator: Figure 6A–F, Figure S7
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: syn
+  reported_n: 11–13 per group in Figure 6 legend
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: rimonabant
+      id: CHEBI:34967
+    detail: Systemic treatment
+    dose:
+      value: 0.1
+      unit: mg/kg
+    time:
+      value: 7
+      unit: days
+    delivery:
+      mode: systemic
+- experiment_id: ratiog
+  locator: Figure 6G
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: syn
+  reported_n: 11–13 per group in Figure 6 legend
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fmr1
+      id: ENSMUSG00000000838
+    detail: Fmr1tm1Cgr/J, male knockout
+- experiment_id: ratiot
+  locator: Figure 6G
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: syn
+  reported_n: 11–13 per group in Figure 6 legend
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: rimonabant
+      id: CHEBI:34967
+    detail: Systemic treatment
+    dose:
+      value: 0.1
+      unit: mg/kg
+    time:
+      value: 7
+      unit: days
+    delivery:
+      mode: systemic
+- experiment_id: bvalg
+  locator: Figure S8A–F
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: bulk
+  reported_n: 5–6 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fmr1
+      id: ENSMUSG00000000838
+    detail: Fmr1tm1Cgr/J, male knockout
+- experiment_id: bvalt
+  locator: Figure S8A–F
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: bulk
+  reported_n: 5–6 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: rimonabant
+      id: CHEBI:34967
+    detail: Systemic treatment
+    dose:
+      value: 0.1
+      unit: mg/kg
+    time:
+      value: 7
+      unit: days
+    delivery:
+      mode: systemic
+- experiment_id: bratiot
+  locator: Figure S8G
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: bulk
+  reported_n: 5–6 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: rimonabant
+      id: CHEBI:34967
+    detail: Systemic treatment
+    dose:
+      value: 0.1
+      unit: mg/kg
+    time:
+      value: 7
+      unit: days
+    delivery:
+      mode: systemic
