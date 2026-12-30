@@ -1,0 +1,399 @@
+schema_version: '0.4'
+paper_id: PMC10161218
+models: []
+contexts:
+- context_id: fixed
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: Fixed after injection of labeled RNA
+  cell_line:
+    kind: cell_line
+    label: HeLa
+    id: CVCL_0030
+- context_id: live
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: Live cells containing labeled RNA
+  cell_line:
+    kind: cell_line
+    label: HeLa
+    id: CVCL_0030
+- context_id: sensor
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: Live cells expressing an ATP reporter
+  cell_line:
+    kind: cell_line
+    label: HeLa
+    id: CVCL_0030
+- context_id: buffer
+  taxon: NCBITaxon:32630
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: Purified labeled hairpins in phosphate buffer
+- context_id: enzymes
+  taxon: NCBITaxon:32630
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: Purified RNAs in helicase assay buffer
+- context_id: md
+  taxon: NCBITaxon:32630
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: Synthetic repeat hairpin simulation
+experiments:
+- experiment_id: overlap
+  locator: Figure 1A–B, SC35 staining and segmented RNA foci
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: fixed
+  reported_n: Cells for HTT 17, 49, 72 = 104, 45, 108. CAG20, scrambled, random 50% and 30% GC = 147, 164, 111,
+    28
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Microinjected fluorescent RNA constructs
+    delivery:
+      mode: in_culture
+- experiment_id: recovery
+  locator: Figure 1C–D, photobleaching of nuclear foci
+  assay: CHMO:0000065
+  design: controlled_laboratory_experiment
+  context_id: live
+  reported_n: Foci for HTT 17, 49, 72 = 73, 86, 58. CAG20, scrambled, random 50% and 30% GC = 114, 117, 101, 108
+  reported_unit: event
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Microinjected fluorescent RNA constructs
+    delivery:
+      mode: in_culture
+- experiment_id: morph
+  locator: Figure S1, foci normalized to nuclear area, size and signal share
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: fixed
+  reported_n: 10
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Microinjected fluorescent RNA constructs
+    delivery:
+      mode: in_culture
+- experiment_id: concentration
+  locator: Figure S2, nominal concentrations of the injected stock
+  assay: CHMO:0000065
+  design: controlled_laboratory_experiment
+  context_id: live
+  reported_n: 111, 114 and 103 foci for 10, 100 and 300 µM stock respectively
+  reported_unit: event
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CAG20 RNA
+      description: Isolated fluorescent RNA with twenty CAG repeats and no native HTT flanks
+    delivery:
+      mode: in_culture
+- experiment_id: single
+  locator: Figure S3, single-molecule FRET in buffer and urea
+  assay: CHMO:0000064
+  design: controlled_laboratory_experiment
+  context_id: buffer
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: reference
+  locator: Figure 2B–D and Tables S2–S3, reference FReI estimates in buffer
+  assay: CHMO:0000064
+  design: controlled_laboratory_experiment
+  context_id: buffer
+  reported_n: 4 CAG20 and 10 lm4U* fits
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: ja2c13653_si_001.pdf, Tables S2–S3
+- experiment_id: cellStability
+  locator: Figure 2B–D and Tables S1–S3, compartmental FReI
+  assay: CHMO:0000064
+  design: controlled_laboratory_experiment
+  context_id: live
+  reported_n: 'CAG20 cytosol, nucleus, speckles: 16, 39, 35 in Table S2 versus 40, 16, 35 in S1. lm4U* cytosol,
+    nucleus: 26, 25 in Table S3'
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: ja2c13653_si_001.pdf, Tables S2–S3
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Microinjected fluorescent RNA constructs
+    delivery:
+      mode: in_culture
+- experiment_id: thermal
+  locator: Figure S6A–C, local speckle partitioning during heating and cooling
+  assay: CHMO:0000064
+  design: controlled_laboratory_experiment
+  context_id: live
+  reported_n: 30 cells per temperature apart from 21 at 65 °C
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Stepwise heating of live cells
+    delivery:
+      mode: in_culture
+- experiment_id: thermalDepleted
+  locator: Figure S6D–F, heating and cooling in ATP-depleted cells
+  assay: CHMO:0000064
+  design: controlled_laboratory_experiment
+  context_id: live
+  reported_n: 20, 19, 20, 19, 19 cells across 37, 42, 55, 65 and return to 37 °C
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: Stepwise heating of live cells
+    - action: treatment
+      entity:
+        kind: exposure
+        label: Metabolic ATP depletion
+    delivery:
+      mode: in_culture
+- experiment_id: homotypic
+  locator: Figure S7, thermal FRET traces in speckles
+  assay: CHMO:0000064
+  design: controlled_laboratory_experiment
+  context_id: live
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Stepwise heating of live cells
+    delivery:
+      mode: in_culture
+- experiment_id: aggregate
+  locator: Figures S7B and S8, concentrated ATP with purified CAG20
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: buffer
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ATP
+      id: CHEBI:15422
+    delivery:
+      mode: not_stated
+- experiment_id: nucleotide
+  locator: Figures 3A–B, S4C–D and Tables S2–S3, ATP in magnesium-free buffer
+  assay: CHMO:0000064
+  design: controlled_laboratory_experiment
+  context_id: buffer
+  reported_n: 4 fits per added ATP concentration except 5 for CAG20 at 7.5 mM
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: ja2c13653_si_001.pdf, Tables S2–S3
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ATP
+      id: CHEBI:15422
+    delivery:
+      mode: not_stated
+- experiment_id: adenosine
+  locator: Figures 3B, S4D and Table S3, adenosine without phosphate
+  assay: CHMO:0000064
+  design: controlled_laboratory_experiment
+  context_id: buffer
+  reported_n: 4 fits per concentration for lm4U*
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: ja2c13653_si_001.pdf, Tables S2–S3
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Adenosine
+      id: CHEBI:16335
+    delivery:
+      mode: not_stated
+- experiment_id: crowders
+  locator: Figure 3C and Table S2, 10 mM ATP with individual crowders
+  assay: CHMO:0000064
+  design: controlled_laboratory_experiment
+  context_id: buffer
+  reported_n: 4 fits per mixture
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: ja2c13653_si_001.pdf, Tables S2–S3
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: Crowding agent at 300 g/L
+    - action: treatment
+      entity:
+        kind: chemical
+        label: ATP
+        id: CHEBI:15422
+      dose:
+        value: 10
+        unit: mM
+    delivery:
+      mode: not_stated
+- experiment_id: ATeam
+  locator: Figure S9, ATP-sensor signal during depletion
+  assay: CHMO:0000064
+  design: controlled_laboratory_experiment
+  context_id: sensor
+  reported_n: 4
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Metabolic ATP depletion
+    delivery:
+      mode: in_culture
+- experiment_id: depletedStability
+  locator: Figure 3A–B and Tables S2–S3, cellular FReI after ATP depletion
+  assay: CHMO:0000064
+  design: controlled_laboratory_experiment
+  context_id: live
+  reported_n: 'CAG20 cytosol and nuclei: 12 and 14. Control RNA: 27 and 26'
+  reported_unit: cell
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: ja2c13653_si_001.pdf, Tables S2–S3
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Metabolic ATP depletion
+    delivery:
+      mode: in_culture
+- experiment_id: depletedRecovery
+  locator: Figure 3D, recovery in nuclear speckles during ATP depletion
+  assay: CHMO:0000065
+  design: controlled_laboratory_experiment
+  context_id: live
+  reported_n: 55, 61, 51 and 166 foci after depletion for HTT 17, 49, 72 and CAG20
+  reported_unit: event
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Metabolic ATP depletion
+    delivery:
+      mode: in_culture
+- experiment_id: helicasePanel
+  locator: Figure 4A–B and Tables S2–S3, DEAD box proteins in ATP-containing buffer
+  assay: CHMO:0000064
+  design: controlled_laboratory_experiment
+  context_id: enzymes
+  reported_n: '7 fits per protein on CAG20 and 4 on lm4U*. Buffer with ATP: 9 and 4'
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: ja2c13653_si_001.pdf, Tables S2–S3
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Addition of a purified DEAD box preparation
+    delivery:
+      mode: not_stated
+- experiment_id: helicaseBuffer
+  locator: Figure 4A–B, buffer with or without ATP
+  assay: CHMO:0000064
+  design: controlled_laboratory_experiment
+  context_id: enzymes
+  reported_n: 'CAG20 buffer: 5 without ATP, 9 with ATP. lm4U* buffer: 4 per label in plot'
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ATP
+      id: CHEBI:15422
+    dose:
+      value: 5
+      unit: mM
+    delivery:
+      mode: not_stated
+- experiment_id: dynamics
+  locator: Figure 5 and Figures S10–S13, independent runs from native or unwound RNA
+  assay: UNRESOLVED:atomistic molecular dynamics simulation
+  design: simulation
+  context_id: md
+  reported_n: 18 trajectories of 1 µs each, one per state, concentration and temperature combination
+  reported_unit: event
+  data_availability:
+    kind: not_deposited
+- experiment_id: contacts
+  locator: Figure 6, Figures S14–S15 and Table S5, hydrogen bonds in the same trajectories
+  assay: UNRESOLVED:atomistic molecular dynamics simulation
+  design: simulation
+  context_id: md
+  reported_n: 12 ATP-containing trajectories across two conformations and three temperatures
+  reported_unit: event
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: ja2c13653_si_001.pdf, Table S5
