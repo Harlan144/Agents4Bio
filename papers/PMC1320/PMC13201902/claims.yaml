@@ -1,0 +1,306 @@
+schema_version: '0.4'
+paper_id: PMC13201902
+claims:
+- claim_id: PMC13201902.c001
+  subject:
+    kind: gene_set
+    label: Differentially expressed colorectal transcripts
+    defined_as: Colorectal cancer versus normal tissue in TCGA. Results report 10,224 differentially expressed genes.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: Metabolic pathways
+  direction: present
+  context_id: tissue
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  significance: significant
+  backed_by:
+  - tissue
+  rests_on: both
+  locator:
+    section: Results
+    quote: Functional enrichment (GO/KEGG) revealed that CRC pathogenesis was significantly associated with metabolic pathways (Figure 1C, yellow‐highlighted module).
+    figure_or_table: Figure 1C
+  notes: The text describes metabolic pathway enrichment without individual effect sizes. Gene set totals vary across the Results and Venn diagram.
+  comparison:
+    type: two_group
+    comparator:
+      label: Background for the reported pathway analysis
+- claim_id: PMC13201902.c002
+  subject:
+    kind: rna
+    label: PLSCR3
+    id: ENSG00000187838
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: Overall survival
+    id: EFO:0000638
+  direction: decrease
+  context_id: cox
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  significance: significant
+  backed_by:
+  - cox
+  rests_on: both
+  locator:
+    section: Results
+    quote: PLSCR3 was prioritized as a key prognostically associated candidate gene due to its high HR (HR = 2.18, p < 0.001; Figure 1E).
+    figure_or_table: Figure 1E
+  reported_stats:
+    hazard_ratio: 2.18
+    p_value: 0.014
+    read_from_figure: true
+  notes: The text gives the hazard ratio. P is from the PLSCR3 row. The forest plot and text differ on both values. Endpoint from the Methods.
+  comparison:
+    type: survival
+- claim_id: PMC13201902.c003
+  subject:
+    kind: rna
+    label: PLSCR3
+    id: ENSG00000187838
+  predicate: differs_between
+  object:
+    kind: exposure
+    label: Colorectal tumor tissue
+  direction: increase
+  context_id: tissue
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  significance: significant
+  backed_by:
+  - tissue
+  rests_on: both
+  locator:
+    section: Results
+    quote: Validation confirmed significantly elevated PLSCR3 expression in CRC tumors versus normal tissues (Figure 1F).
+    figure_or_table: Figure 1F
+  reported_stats:
+    stars: 3
+    threshold_p: 0.001
+    read_from_figure: true
+  notes: Tumor RNA abundance. Three-star key in the statistics section.
+  comparison:
+    type: two_group
+    comparator:
+      label: Normal tissue
+- claim_id: PMC13201902.c004
+  subject:
+    kind: rna
+    label: PLSCR3
+    id: ENSG00000187838
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: Recurrence-free survival
+  direction: decrease
+  context_id: km
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  significance: significant
+  backed_by:
+  - km
+  rests_on: both
+  locator:
+    section: Results
+    quote: 'High PLSCR3 expression predicted reduced recurrence‐free survival (RFS) in an independent colon adenocarcinoma cohort (KM plotter: HR = 2.16, p = 6.7e − 10; Figure 1G).'
+    figure_or_table: Figure 1G
+  reported_stats:
+    hazard_ratio: 2.16
+    p_value: 6.7e-10
+  notes: Text estimate retained. The displayed ratio differs but the log-rank P value agrees.
+  comparison:
+    type: survival
+    comparator:
+      label: Low tumor PLSCR3 expression
+- claim_id: PMC13201902.c005
+  subject:
+    kind: rna
+    label: PLSCR3
+    id: ENSG00000187838
+  predicate: expressed_in
+  object:
+    kind: other
+    label: Healthy human tissues
+    description: Organs represented in the GTEx series
+  direction: present
+  context_id: normal
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - normal
+  rests_on: both
+  locator:
+    section: Results
+    quote: Analysis of the GTEx database demonstrated ubiquitous expression of PLSCR3 across multiple healthy human organs (Figure S1A).
+    figure_or_table: Figure S1A
+  notes: Descriptive survey of nondiseased tissues. No per-organ inference from the large distribution plot.
+- claim_id: PMC13201902.c006
+  subject:
+    kind: rna
+    label: PLSCR3
+    id: ENSG00000187838
+  predicate: differs_between
+  object:
+    kind: exposure
+    label: Tumor tissue across cancer types
+  direction: increase
+  context_id: pan
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  significance: significant
+  backed_by:
+  - pan
+  rests_on: both
+  locator:
+    section: Results
+    quote: Pan‐cancer profiling further revealed that PLSCR3 was significantly upregulated in > 85% of tumor types (Figure S1B).
+    figure_or_table: Figure S1B
+  reported_stats:
+    percent_above: 85
+  notes: The Results report a proportion strictly greater than 85%. The figure does not supply a denominator for that summary. No per-tumor extrapolation from the large plot.
+  comparison:
+    type: two_group
+    comparator:
+      label: Corresponding normal tissues
+- claim_id: PMC13201902.c007
+  subject:
+    kind: measured_outcome
+    label: Tumor PLSCR3 alteration status
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: Colorectal cancer
+    id: MONDO:0005575
+  direction: present
+  context_id: altered
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - altered
+  rests_on: both
+  locator:
+    section: Results
+    quote: PLSCR3 genomic alterations were relatively infrequent and consisted mainly of missense mutations and deep deletions, indicating that direct genomic disruption of PLSCR3 is not a common
+      event in CRC (Figure S2).
+    figure_or_table: Figure S2A–B
+  notes: The authors describe alterations as infrequent. No individual variants recorded.
+- claim_id: PMC13201902.c008
+  subject:
+    kind: measured_outcome
+    label: Tumor PLSCR3 alteration status
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: Overall survival
+    id: EFO:0000638
+  direction: 'null'
+  context_id: altered
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  significance: not_significant
+  backed_by:
+  - altered
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure S2C
+  reported_stats:
+    p_value: 0.113
+    read_from_figure: true
+  notes: No statistically significant log-rank difference. The authors note few altered cases.
+  comparison:
+    type: survival
+    comparator:
+      label: Tumors without a PLSCR3 alteration
+- claim_id: PMC13201902.c009
+  subject:
+    kind: measured_outcome
+    label: Tumor PLSCR3 alteration status
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: Disease-free survival
+    id: EFO:0000409
+  direction: 'null'
+  context_id: altered
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  significance: not_significant
+  backed_by:
+  - altered
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure S2D
+  notes: The printed log-rank value is clearly above 0.05 but the exact digits are not all legible. No direction inferred.
+  comparison:
+    type: survival
+    comparator:
+      label: Tumors without a PLSCR3 alteration
+discrepancies:
+- discrepancy_id: PMC13201902.d01
+  kind: within_paper
+  statements:
+  - quote: Transcriptomic analysis of the TCGA CRC cohort identified 10,224 DEGs (log₂FC > 0.585, adj.p < 0.05; Figure 1A).
+    locator:
+      section: Results
+  - quote: To investigate mitochondrial involvement, DEGs (blue set, n = 9862) were intersected with the MitoCarta 3.0 mitochondrial gene set (purple set, n = 1469), yielding 363 mitochondria‐related
+      DEGs (Figure 1D).
+    locator:
+      section: Results
+  claim_ids:
+  - PMC13201902.c001
+- discrepancy_id: PMC13201902.d02
+  kind: within_paper
+  statements:
+  - quote: To investigate mitochondrial involvement, DEGs (blue set, n = 9862) were intersected with the MitoCarta 3.0 mitochondrial gene set (purple set, n = 1469), yielding 363 mitochondria‐related
+      DEGs (Figure 1D).
+    locator:
+      section: Results
+  - quote: Venn diagram displays 9862 in the differential-only region, 361 in the overlap and 1669 in the mitochondrial-only region.
+    locator:
+      section: Results
+      figure_or_table: Figure 1D
+    read_from_figure: true
+  claim_ids:
+  - PMC13201902.c001
+- discrepancy_id: PMC13201902.d03
+  kind: within_paper
+  statements:
+  - quote: PLSCR3 was prioritized as a key prognostically associated candidate gene due to its high HR (HR = 2.18, p < 0.001; Figure 1E).
+    locator:
+      section: Results
+  - quote: The PLSCR3 row shows P = 0.014 and hazard ratio 4.465 (1.356–14.700).
+    locator:
+      section: Results
+      figure_or_table: Figure 1E
+    read_from_figure: true
+  claim_ids:
+  - PMC13201902.c002
+- discrepancy_id: PMC13201902.d04
+  kind: within_paper
+  statements:
+  - quote: 'High PLSCR3 expression predicted reduced recurrence‐free survival (RFS) in an independent colon adenocarcinoma cohort (KM plotter: HR = 2.16, p = 6.7e − 10; Figure 1G).'
+    locator:
+      section: Results
+  - quote: The plot shows a hazard ratio of 2 with interval 1.6–2.5 and log-rank P = 6.7e−10.
+    locator:
+      section: Results
+      figure_or_table: Figure 1G
+    read_from_figure: true
+  claim_ids:
+  - PMC13201902.c004
