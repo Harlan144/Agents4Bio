@@ -1,0 +1,894 @@
+schema_version: '0.4'
+paper_id: PMC8584670
+models:
+- model_id: e49
+  taxon: NCBITaxon:7227
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: human TDP-43 (TARDBP)
+      id: ENSG00000120948
+      taxon: NCBITaxon:9606
+    detail: Human TDP-43 expressed in a subset of motor and sensory neurons. Fly codon usage version.
+  delivery:
+    mode: conditional
+    driver:
+      label: E49-Gal4
+      cell_type:
+      - kind: cell_type
+        label: motor neuron
+        id: CL:0000100
+      - kind: cell_type
+        label: sensory neuron
+        id: CL:0000101
+  models_disease: []
+- model_id: glial
+  taxon: NCBITaxon:7227
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: human TDP-43 (TARDBP)
+      id: ENSG00000120948
+      taxon: NCBITaxon:9606
+    detail: Wild-type human TDP-43 in adult glia. Distinct transgene from the neuronal series.
+  delivery:
+    mode: conditional
+    driver:
+      label: Repo-Gal4, temperature-sensitive repression released in adults
+      cell_type:
+      - kind: cell_type
+        label: glial cell
+        id: CL:0000125
+  models_disease: []
+contexts:
+- context_id: early
+  taxon: NCBITaxon:7227
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: motor neuron
+    id: CL:0000100
+  - kind: cell_type
+    label: sensory neuron
+    id: CL:0000101
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: Adult progeny in the initial strain comparison
+  model_id: e49
+- context_id: survey
+  taxon: NCBITaxon:7227
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: motor neuron
+    id: CL:0000100
+  - kind: cell_type
+    label: sensory neuron
+    id: CL:0000101
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: Approximately 1 week after eclosion, F1 screen
+  model_id: e49
+  strain_or_population: E49 hTDP-43 screen with parental repression removed in F1
+- context_id: common
+  taxon: NCBITaxon:7227
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: motor neuron
+    id: CL:0000100
+  - kind: cell_type
+    label: sensory neuron
+    id: CL:0000101
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: Adult F1 through six weeks after eclosion
+  model_id: e49
+  strain_or_population: w1118 (isoCJ1), Canton S derivative
+- context_id: edit
+  taxon: NCBITaxon:7227
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: motor neuron
+    id: CL:0000100
+  - kind: cell_type
+    label: sensory neuron
+    id: CL:0000101
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: F1 males, age 7 and 28 days in behavior tests. Independent neuron-targeted loss
+    of function
+  model_id: e49
+- context_id: anatomy
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: thoracic ganglion
+    id: UBERON:0000961
+  - kind: anatomy
+    label: digestive system
+    id: UBERON:0001007
+  cell_type:
+  - kind: cell_type
+    label: motor neuron
+    id: CL:0000100
+  - kind: cell_type
+    label: sensory neuron
+    id: CL:0000101
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: F1 males, tissue specificity check
+  model_id: e49
+- context_id: report
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: thoracic ganglion
+    id: UBERON:0000961
+  cell_type:
+  - kind: cell_type
+    label: motor neuron
+    id: CL:0000100
+  - kind: cell_type
+    label: sensory neuron
+    id: CL:0000101
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: Adult E49 GFP reporter animals without the TDP-43 insult
+- context_id: surv
+  taxon: NCBITaxon:7227
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: glial cell
+    id: CL:0000125
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: Postdevelopmental induction, sexes assayed separately, survival presented by genotype
+  model_id: glial
+  strain_or_population: w1118 (isoCJ1), Canton S derivative
+- context_id: heads
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: head
+    id: UBERON:0000033
+  cell_type:
+  - kind: cell_type
+    label: glial cell
+    id: CL:0000125
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Bulk head lysates, day 5 after induction
+  model_id: glial
+experiments:
+- experiment_id: gen
+  locator: Results, stability of the motor phenotype
+  assay: OBI:0003712
+  design: cross_sectional
+  context_id: early
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: screen
+  locator: Figure 1D, Table 1 and S2 Table
+  assay: OBI:0003712
+  design: cross_sectional
+  context_id: survey
+  reported_n: 2724 strains in the text. Up to 20 males per vial and three trials.
+  reported_unit: population
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: S2 Table, First Screen and Hit Validation
+- experiment_id: rep
+  locator: Table 1 and S2 Table, recheck in common background
+  assay: OBI:0003712
+  design: cross_sectional
+  context_id: common
+  reported_n: 22 initial positives after equilibration
+  reported_unit: population
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: S2 Table, Hit Validation
+- experiment_id: initialSF2
+  locator: Table 1 and S2 Table
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: survey
+  reported_n: 11 F1 males
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: S2 Table, First Screen and Hit Validation
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SF2
+      id: FBgn0283477
+    detail: Individual shRNA
+    delivery:
+      mode: conditional
+      driver:
+        label: E49-Gal4
+        cell_type:
+        - kind: cell_type
+          label: motor neuron
+          id: CL:0000100
+        - kind: cell_type
+          label: sensory neuron
+          id: CL:0000101
+- experiment_id: initialmsk
+  locator: Table 1 and S2 Table
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: survey
+  reported_n: 8 F1 males
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: S2 Table, First Screen and Hit Validation
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: msk
+      id: FBgn0026252
+    detail: Individual shRNA
+    delivery:
+      mode: conditional
+      driver:
+        label: E49-Gal4
+        cell_type:
+        - kind: cell_type
+          label: motor neuron
+          id: CL:0000100
+        - kind: cell_type
+          label: sensory neuron
+          id: CL:0000101
+- experiment_id: initialsbr
+  locator: Table 1 and S2 Table
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: survey
+  reported_n: 20 F1 males
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: S2 Table, First Screen and Hit Validation
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: sbr
+      id: FBgn0003321
+    detail: Individual shRNA
+    delivery:
+      mode: conditional
+      driver:
+        label: E49-Gal4
+        cell_type:
+        - kind: cell_type
+          label: motor neuron
+          id: CL:0000100
+        - kind: cell_type
+          label: sensory neuron
+          id: CL:0000101
+- experiment_id: initialChd1
+  locator: Table 1 and S2 Table
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: survey
+  reported_n: 14 F1 males
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: S2 Table, First Screen and Hit Validation
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Chd1
+      id: FBgn0250786
+    detail: Individual shRNA
+    delivery:
+      mode: conditional
+      driver:
+        label: E49-Gal4
+        cell_type:
+        - kind: cell_type
+          label: motor neuron
+          id: CL:0000100
+        - kind: cell_type
+          label: sensory neuron
+          id: CL:0000101
+- experiment_id: sbrep
+  locator: Table 1 and S2 Table, introgressed sbr line
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: common
+  reported_n: Up to 20 per vial, three trials. Total per arm not given
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: S2 Table, Hit Validation
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: sbr
+      id: FBgn0003321
+    detail: Individual shRNA
+    delivery:
+      mode: conditional
+      driver:
+        label: E49-Gal4
+        cell_type:
+        - kind: cell_type
+          label: motor neuron
+          id: CL:0000100
+        - kind: cell_type
+          label: sensory neuron
+          id: CL:0000101
+- experiment_id: confirm
+  locator: Figure 2B–C
+  assay: OBI:0200187
+  design: controlled_laboratory_experiment
+  context_id: anatomy
+  reported_n: Three sequenced clones, number of animals not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: SF2
+      id: FBgn0283477
+    detail: Motor-neuron-restricted loss of function, arm 1. Complete biallelic loss in all cells
+      not established.
+    delivery:
+      mode: conditional
+      driver:
+        label: E49-Gal4
+        cell_type:
+        - kind: cell_type
+          label: motor neuron
+          id: CL:0000100
+        - kind: cell_type
+          label: sensory neuron
+          id: CL:0000101
+- experiment_id: koSF21
+  locator: Figure 2D
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: edit
+  reported_n: Up to 20 per vial, three trials. Total per arm not given
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: SF2
+      id: FBgn0283477
+    detail: Motor-neuron-restricted loss of function, arm 1. Complete biallelic loss in all cells
+      not established.
+    delivery:
+      mode: conditional
+      driver:
+        label: E49-Gal4
+        cell_type:
+        - kind: cell_type
+          label: motor neuron
+          id: CL:0000100
+        - kind: cell_type
+          label: sensory neuron
+          id: CL:0000101
+- experiment_id: komsk1
+  locator: Figure 2D
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: edit
+  reported_n: Up to 20 per vial, three trials. Total per arm not given
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: msk
+      id: FBgn0026252
+    detail: Motor-neuron-restricted loss of function, arm 1. Complete biallelic loss in all cells
+      not established.
+    delivery:
+      mode: conditional
+      driver:
+        label: E49-Gal4
+        cell_type:
+        - kind: cell_type
+          label: motor neuron
+          id: CL:0000100
+        - kind: cell_type
+          label: sensory neuron
+          id: CL:0000101
+- experiment_id: komsk2
+  locator: Figure 2D
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: edit
+  reported_n: Up to 20 per vial, three trials. Total per arm not given
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: msk
+      id: FBgn0026252
+    detail: Motor-neuron-restricted loss of function, arm 2. Complete biallelic loss in all cells
+      not established.
+    delivery:
+      mode: conditional
+      driver:
+        label: E49-Gal4
+        cell_type:
+        - kind: cell_type
+          label: motor neuron
+          id: CL:0000100
+        - kind: cell_type
+          label: sensory neuron
+          id: CL:0000101
+- experiment_id: gfp
+  locator: S2 Fig and Figure 1A
+  assay: OBI:0003857
+  design: cross_sectional
+  context_id: report
+  reported_n: At least 3 males
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: aging
+  locator: Figure 3
+  assay: OBI:0003712
+  design: cross_sectional
+  context_id: common
+  reported_n: Six control lines and 20 suppressors per text. Three trials with up to 20 flies per
+    vial.
+  reported_unit: population
+  data_availability:
+    kind: not_deposited
+- experiment_id: agesbr
+  locator: Figure 3
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: common
+  reported_n: Up to 20 per vial, three trials. Total per arm not given
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: sbr
+      id: FBgn0003321
+    detail: Single sbr line
+    delivery:
+      mode: conditional
+      driver:
+        label: E49-Gal4
+        cell_type:
+        - kind: cell_type
+          label: motor neuron
+          id: CL:0000100
+        - kind: cell_type
+          label: sensory neuron
+          id: CL:0000101
+- experiment_id: ageen1
+  locator: Figure 3
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: common
+  reported_n: Up to 20 per vial, three trials. Total per arm not given
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: enok
+      id: FBgn0034975
+    detail: Line 40917
+    delivery:
+      mode: conditional
+      driver:
+        label: E49-Gal4
+        cell_type:
+        - kind: cell_type
+          label: motor neuron
+          id: CL:0000100
+        - kind: cell_type
+          label: sensory neuron
+          id: CL:0000101
+- experiment_id: ageen2
+  locator: Figure 3
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: common
+  reported_n: Up to 20 per vial, three trials. Total per arm not given
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: enok
+      id: FBgn0034975
+    detail: Line 41664
+    delivery:
+      mode: conditional
+      driver:
+        label: E49-Gal4
+        cell_type:
+        - kind: cell_type
+          label: motor neuron
+          id: CL:0000100
+        - kind: cell_type
+          label: sensory neuron
+          id: CL:0000101
+- experiment_id: agesf2
+  locator: Figure 3
+  assay: OBI:0003712
+  design: controlled_laboratory_experiment
+  context_id: common
+  reported_n: Up to 20 per vial, three trials. Total per arm not given
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SF2
+      id: FBgn0283477
+    detail: Single SF2 line
+    delivery:
+      mode: conditional
+      driver:
+        label: E49-Gal4
+        cell_type:
+        - kind: cell_type
+          label: motor neuron
+          id: CL:0000100
+        - kind: cell_type
+          label: sensory neuron
+          id: CL:0000101
+- experiment_id: survctrl
+  locator: Figure 4, ecd controls
+  assay: OBI:0000699
+  design: cross_sectional
+  context_id: surv
+  reported_n: Two independent control experiments, around 60 flies per genotype for most assays
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: life1
+  locator: Figure 4
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: surv
+  reported_n: About 60 per genotype for most assays, three vials. Two independent SF2 and ecd series.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: nito
+      id: FBgn0027548
+    detail: Individual shRNA
+    delivery:
+      mode: conditional
+      driver:
+        label: Repo-Gal4, temperature-sensitive repression released in adults
+        cell_type:
+        - kind: cell_type
+          label: glial cell
+          id: CL:0000125
+- experiment_id: life2
+  locator: Figure 4
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: surv
+  reported_n: About 60 per genotype for most assays, three vials. Two independent SF2 and ecd series.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: ash1
+      id: FBgn0005386
+    detail: Individual shRNA
+    delivery:
+      mode: conditional
+      driver:
+        label: Repo-Gal4, temperature-sensitive repression released in adults
+        cell_type:
+        - kind: cell_type
+          label: glial cell
+          id: CL:0000125
+- experiment_id: life3
+  locator: Figure 4
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: surv
+  reported_n: About 60 per genotype for most assays, three vials. Two independent SF2 and ecd series.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: polybromo
+      id: FBgn0039227
+    detail: Individual shRNA
+    delivery:
+      mode: conditional
+      driver:
+        label: Repo-Gal4, temperature-sensitive repression released in adults
+        cell_type:
+        - kind: cell_type
+          label: glial cell
+          id: CL:0000125
+- experiment_id: life4
+  locator: Figure 4
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: surv
+  reported_n: About 60 per genotype for most assays, three vials. Two independent SF2 and ecd series.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Hel25E
+      id: FBgn0014189
+    detail: Individual shRNA
+    delivery:
+      mode: conditional
+      driver:
+        label: Repo-Gal4, temperature-sensitive repression released in adults
+        cell_type:
+        - kind: cell_type
+          label: glial cell
+          id: CL:0000125
+- experiment_id: life5
+  locator: Figure 4
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: surv
+  reported_n: About 60 per genotype for most assays, three vials. Two independent SF2 and ecd series.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: e(y)1 (Taf9)
+      id: FBgn0000617
+    detail: Individual shRNA
+    delivery:
+      mode: conditional
+      driver:
+        label: Repo-Gal4, temperature-sensitive repression released in adults
+        cell_type:
+        - kind: cell_type
+          label: glial cell
+          id: CL:0000125
+- experiment_id: life6
+  locator: Figure 4
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: surv
+  reported_n: About 60 per genotype for most assays, three vials. Two independent SF2 and ecd series.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CG9451
+      id: FBgn0036876
+    detail: Individual shRNA
+    delivery:
+      mode: conditional
+      driver:
+        label: Repo-Gal4, temperature-sensitive repression released in adults
+        cell_type:
+        - kind: cell_type
+          label: glial cell
+          id: CL:0000125
+- experiment_id: life7
+  locator: Figure 4
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: surv
+  reported_n: About 60 per genotype for most assays, three vials. Two independent SF2 and ecd series.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: msk
+      id: FBgn0026252
+    detail: Individual shRNA
+    delivery:
+      mode: conditional
+      driver:
+        label: Repo-Gal4, temperature-sensitive repression released in adults
+        cell_type:
+        - kind: cell_type
+          label: glial cell
+          id: CL:0000125
+- experiment_id: life8
+  locator: Figure 4
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: surv
+  reported_n: About 60 per genotype for most assays, three vials. Two independent SF2 and ecd series.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Su(Tpl)
+      id: FBgn0014037
+    detail: Individual shRNA
+    delivery:
+      mode: conditional
+      driver:
+        label: Repo-Gal4, temperature-sensitive repression released in adults
+        cell_type:
+        - kind: cell_type
+          label: glial cell
+          id: CL:0000125
+- experiment_id: life9
+  locator: Figure 4
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: surv
+  reported_n: About 60 per genotype for most assays, three vials. Two independent SF2 and ecd series.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Chd1
+      id: FBgn0250786
+    detail: Individual shRNA
+    delivery:
+      mode: conditional
+      driver:
+        label: Repo-Gal4, temperature-sensitive repression released in adults
+        cell_type:
+        - kind: cell_type
+          label: glial cell
+          id: CL:0000125
+- experiment_id: life10
+  locator: Figure 4
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: surv
+  reported_n: About 60 per genotype for most assays, three vials. Two independent SF2 and ecd series.
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SF2
+      id: FBgn0283477
+    detail: Individual shRNA
+    delivery:
+      mode: conditional
+      driver:
+        label: Repo-Gal4, temperature-sensitive repression released in adults
+        cell_type:
+        - kind: cell_type
+          label: glial cell
+          id: CL:0000125
+- experiment_id: headsf
+  locator: S3 Fig
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: heads
+  reported_n: Two independent experiments. Fly count not stated.
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SF2
+      id: FBgn0283477
+    detail: Individual shRNA
+    delivery:
+      mode: conditional
+      driver:
+        label: Repo-Gal4, temperature-sensitive repression released in adults
+        cell_type:
+        - kind: cell_type
+          label: glial cell
+          id: CL:0000125
+- experiment_id: indSF2
+  locator: S3 Fig
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: heads
+  reported_n: Two independent experiments. Fly count not stated.
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Glial transgene induction
+    detail: Both human TDP-43 and the indicated shRNA induced.
+    delivery:
+      mode: conditional
+      driver:
+        label: Repo-Gal4, temperature-sensitive repression released in adults
+        cell_type:
+        - kind: cell_type
+          label: glial cell
+          id: CL:0000125
+- experiment_id: indmCherry
+  locator: S3 Fig
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: heads
+  reported_n: Two independent experiments. Fly count not stated.
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Glial transgene induction
+    detail: Both human TDP-43 and the indicated shRNA induced.
+    delivery:
+      mode: conditional
+      driver:
+        label: Repo-Gal4, temperature-sensitive repression released in adults
+        cell_type:
+        - kind: cell_type
+          label: glial cell
+          id: CL:0000125
