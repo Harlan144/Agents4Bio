@@ -1,0 +1,254 @@
+schema_version: '0.4'
+paper_id: PMC3258111
+models:
+- model_id: BTM
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: Tpm2
+      id: ENSRNOG00000016731
+      taxon: NCBITaxon:10116
+    detail: Stable rat beta-tropomyosin reporter containing exons 5 through 8, not full-length Tpm2.
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: btm
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: HeLa
+    id: CVCL_0030
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not reported
+  model_id: BTM
+- context_id: hela
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: HeLa
+    id: CVCL_0030
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not reported
+experiments:
+- experiment_id: bNative
+  locator: Figure 1, immunofluorescence and RNA-FISH
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: btm
+  reported_n: 50 cells scored in each experiment
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: bTag
+  locator: Figure 2, YFP immunostaining and RNA-FISH
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: btm
+  reported_n: 50 per construct
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: SON
+      id: ENSG00000159140
+      taxon: NCBITaxon:9606
+    detail: YFP fusions of full length SON or fragments 1–2008 and 1–1493
+    delivery:
+      mode: in_culture
+- experiment_id: bPCR
+  locator: Figure 3, qRT-PCR and native gel
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: btm
+  reported_n: 3 experiments with technical triplicates
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SON
+      id: ENSG00000159140
+    detail: si1 and si4 tested separately
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: bJunction
+  locator: Figure 4, dual RNA-FISH
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: btm
+  reported_n: 50 controls and 25 per knockdown arm
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SON
+      id: ENSG00000159140
+    detail: si1 and si4 tested separately
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: bRecruit
+  locator: Figures 5 and 6, immunofluorescence and RNA-FISH
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: btm
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SON
+      id: ENSG00000159140
+    detail: si1 and si4 tested separately
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: array
+  locator: Figure 7B and Tables 1–3, exon arrays
+  assay: OBI:0001985
+  design: controlled_laboratory_experiment
+  context_id: hela
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE28672
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SON
+      id: ENSG00000159140
+    detail: si4
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+  datasets:
+  - dataset_id: GSE28672
+    repository: GEO
+    use: deposited
+    described_as: HeLa exon arrays after 48 h of SON depletion and matched control treatment
+    source_kind: repository
+    locatable: true
+- experiment_id: validate
+  locator: Figure 7A,C
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: hela
+  reported_n: 5 array preparations for A, triplicate measurements in C
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SON
+      id: ENSG00000159140
+    detail: si1 and si4 tested separately
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: mitosis
+  locator: Figure 8A–B,D–I, tubulin immunostaining
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hela
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SON
+      id: ENSG00000159140
+    detail: si1 and si4 tested separately
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: poles
+  locator: Figure 8J, three-dimensional spindle measurements
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: hela
+  reported_n: 50 metaphase cells per condition
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SON
+      id: ENSG00000159140
+    detail: si1 and si4 tested separately
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: isoforms
+  locator: Figure 9, PCR quantification and gel sizing
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: hela
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SON
+      id: ENSG00000159140
+    detail: si1 and si4 tested separately
+    time:
+      value: 48
+      unit: hours
+    delivery:
+      mode: in_culture
