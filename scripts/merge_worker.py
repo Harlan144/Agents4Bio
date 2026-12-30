@@ -19,6 +19,7 @@ from pathlib import Path
 import re
 import sys
 import time
+import traceback
 from typing import Any, Callable, Sequence
 import urllib.error
 import urllib.parse
@@ -2751,7 +2752,9 @@ def main(argv: list[str] | None = None) -> int:
         exit_code = 1
     except Exception as exc:
         safe_err = _sanitize_merge_detail(f"{type(exc).__name__}: {exc}")
+        safe_tb = _sanitize_merge_detail(traceback.format_exc())
         print(f"::error::{safe_err}", file=sys.stderr)
+        print(safe_tb, file=sys.stderr)
         summary["errored"] = [{"pr_number": None, "reason": "unexpected_error", "error": safe_err}]
         summary["errored_count"] = 1
         exit_code = 1

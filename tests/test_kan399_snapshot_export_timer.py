@@ -558,7 +558,7 @@ def test_systemd_units() -> None:
     assert svc["Service"]["PrivateTmp"] == "yes"
     assert svc["Service"]["ProtectHome"] == "read-only"
     assert svc["Service"]["ReadWritePaths"] == "-%h/a4b-snapshot -/var/lib/a4b-snapshot"
-    assert svc["Service"]["MemoryMax"] == "4G"
+    assert svc["Service"]["MemoryMax"] == "12G"
     assert svc["Service"]["TimeoutStartSec"] == "1800"
     assert svc["Service"]["RestrictAddressFamilies"] == "AF_UNIX"
     assert "snapshot-export.env" in svc.get("Service", "EnvironmentFile", raw=True)

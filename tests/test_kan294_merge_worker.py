@@ -2286,3 +2286,18 @@ def test_blind_pass_batch_merge_without_pyyaml_and_refuses_stale_claims(
     assert stale_summary["skipped"][0]["pr_number"] == 703
     assert stale_summary["skipped"][0]["reason"] == "verification_failed"
     assert "PyYAML is required" in stale_summary["skipped"][0]["detail"]
+
+
+def test_render_batch_sticky_comment_handles_missing_or_none_results() -> None:
+    head_sha = "a" * 40
+    for mode, verdict in (("batch", "fail"), ("batch", "pass"), ("entry", "partial_merge")):
+        for extra in ({}, {"results": None}):
+            body = gate.render_sticky_comment(
+                verdict,
+                "PMC1234567",
+                head_sha,
+                {"mode": mode, "pr_number": 99, **extra},
+            )
+            assert isinstance(body, str)
+            assert "<!-- a4b-paper-gate -->" in body
+

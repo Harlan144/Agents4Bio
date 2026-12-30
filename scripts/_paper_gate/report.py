@@ -202,7 +202,7 @@ def _format_batch_notes(
 def _render_batch_sticky_comment(verdict: str, checked_sha: str, summary: dict[str, Any]) -> str:
     raw_results = summary.get("results")
     results_list = sorted(
-        [r for r in raw_results if isinstance(r, dict)],
+        [r for r in raw_results if isinstance(r, dict)] if isinstance(raw_results, list) else [],
         key=lambda r: (str(r.get("pmcid") or ""), str(r.get("folder") or "")),
     )
     mode = str(summary.get("mode") or "batch")
