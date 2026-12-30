@@ -1,0 +1,728 @@
+schema_version: '0.4'
+paper_id: PMC8775188
+claims:
+- claim_id: PMC8775188.c01
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: MaPSy
+  task:
+    label: Agreement of log mutant to wild type splice ratios across three upstream exon contexts
+  comparison_outcome: standalone
+  metrics:
+  - name: strong_weak_correlation
+    method_value: 0.85
+    higher_is_better: true
+    read_from_figure: true
+  - name: strong_intermediate_r_squared
+    method_value: 0.69
+    higher_is_better: true
+    read_from_figure: true
+  - name: intermediate_weak_r_squared
+    method_value: 0.67
+    higher_is_better: true
+    read_from_figure: true
+  significance: not_tested
+  evaluation_split: authors_own_data
+  is_authors_own_method: true
+  split_notes: Same 725-variant library used across reporters, not independent biological cohorts.
+  context_id: r
+  backed_by:
+  - flank
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1B and S1 Figure
+    quote: Despite the differences in the reporter constructs, general agreements were observed
+      between the allelic imbalances (i.e. M/W splice ratios) in all three minigene constructs (Figs
+      1B and S1), confirming the reliability of the MaPSy screening approach.
+  notes: Main panel reports R, whereas the two additional panels give R squared. Broad agreement
+    does not imply equal effect size.
+- claim_id: PMC8775188.c02
+  subject:
+    action: other
+    entity:
+      kind: other
+      label: Stronger upstream donor context
+      description: Strong versus intermediate and weak 5′ splice-site backgrounds for the same panel
+        of coding variants.
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: Magnitude of downstream exon skipping imbalance
+  direction: increase
+  context_id: r
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - flank
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1C
+    quote: When the variants were assayed in the three-exon construct with the strongest first-exon
+      5'ss, the variants resulted in a greater allelic imbalance, indicative of more exon skipping
+      events, as opposed to the intermediate and weak 5'ss reporters (Fig 1C, Kruskall-Wallis P
+      = 0.031).
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: Intermediate and weak upstream donor contexts
+  reported_stats:
+    read_from_figure: true
+    approximate: true
+    p_value: 0.031
+    strong_mean: -0.141
+    intermediate_mean: -0.124
+    weak_mean: -0.087
+  notes: Group means are approximate signed log2 mutant to wild type ratios. More negative ratios
+    correspond to greater skipping. Kruskal–Wallis across reporters, not separate pairwise tests.
+- claim_id: PMC8775188.c03
+  subject:
+    kind: measured_outcome
+    label: Allelic imbalance magnitude
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: Loss of enhancer activity score
+  direction: increase
+  context_id: r
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - rep
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1D
+    quote: As expected from the minigene results, the change in EI score of wild type and variant
+      exons revealed that the loss of ESE elements correlated with a greater degree of allelic imbalance
+      (i.e. more exon skipping events, Fig 1D).
+  significance: not_tested
+  comparison:
+    type: continuous
+  notes: Larger loss of exonic splicing enhancer activity was associated with greater exon skipping.
+    The scatter includes neutral and opposite responses. No coefficient was printed.
+- claim_id: PMC8775188.c04
+  subject:
+    kind: measured_outcome
+    label: Loss of exonic splicing signals
+  predicate: associated_with
+  object:
+    kind: pathway_or_process
+    label: RNA splicing
+    id: GO:0008380
+  direction: not_stated
+  context_id: r
+  claim_type: interpretation
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - rep
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: Figure 1D
+    quote: Thus, the majority of the apparent splicing defects are due to the loss of essential
+      splicing signals.
+  notes: The authors attribute most apparent splicing defects to signal loss. The score is an indirect
+    measure and does not establish binding of a particular splicing factor.
+  supported_by_claims:
+  - PMC8775188.c03
+- claim_id: PMC8775188.c05
+  subject:
+    kind: measured_outcome
+    label: Splicing disruption in at least one reporter
+  predicate: occurs_in
+  object:
+    kind: other
+    label: Coding de novo variants
+    description: The 725 assayed coding variants in exons of at most 115 nucleotides, across the
+      full library.
+  direction: present
+  context_id: r
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - rep
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2A
+    quote: 'A total of 42 of the coding de novo variants discovered in the autism cohort significantly
+      disrupted splicing either in one, two, or all of the minigene constructs (Fig 2A: ≥ 1.5-fold
+      change, two-sided Fisher''s exact test, adjusted with a 5% false discovery rate). Overall,
+      5.8% of coding de novo variants disrupted splicing.'
+  significance: not_tested
+  reported_stats:
+    read_from_figure: true
+    numerator: 42
+    denominator: 725
+    percent: 5.8
+    all_three_contexts: 16
+  notes: The fraction counts distinct assay hits across contexts. Each hit met a 1.5-fold change
+    criterion and a two-sided Fisher test with FDR under 5% in at least one reporter. No test against
+    a background rate is reported.
+- claim_id: PMC8775188.c06
+  subject:
+    kind: measured_outcome
+    label: Fraction of screened coding variants disrupting splicing
+  predicate: differs_between
+  object:
+    kind: other
+    label: Variants from the ASD group
+    description: Assayed coding de novo variants from affected participants in the Simons Simplex
+      Collection.
+  direction: increase
+  context_id: lib
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - agg
+  - rep
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2B
+    quote: The de novo variants assayed can be further divided into those observed in an ASD child
+      (447 variants) or unaffected sibling (274 variants). Further categorization of variants discovered
+      in ASD families revealed a higher proportion of de novo variants in the ASD cohort disrupted
+      splicing compared to de novo variants in their unaffected siblings (6.3% vs 4.7%, respectively,
+      Fig 2B).
+  significance: not_tested
+  comparison:
+    type: two_group
+    comparator:
+      label: De novo variants from unaffected siblings
+  reported_stats:
+    asd_hits: 28
+    asd_variants: 447
+    asd_percent: 6.3
+    sibling_hits: 13
+    sibling_variants: 274
+    sibling_percent: 4.7
+  notes: Group counts from the legend. Variant-level significance is not a statistical test of the
+    difference in group proportions. Counts are variants, not numbers of participants.
+- claim_id: PMC8775188.c07
+  subject:
+    kind: measured_outcome
+    label: Fraction of synonymous variants disrupting splicing
+  predicate: differs_between
+  object:
+    kind: other
+    label: Variants from the ASD group
+    description: Assayed coding de novo variants from affected participants in the Simons Simplex
+      Collection.
+  direction: increase
+  context_id: lib
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - agg
+  - rep
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2C
+    quote: Of the 14 de novo synonymous MaPSy detected splicing variants, 10 were reported in ASD
+      children and 3 in unaffected siblings. Overall, 7.4% of the synonymous variants in ASD children
+      disrupt splicing, compared to only 3.5% of synonymous variants in unaffected siblings (Fig
+      2C).
+  significance: not_tested
+  comparison:
+    type: two_group
+    comparator:
+      label: De novo variants from unaffected siblings
+  reported_stats:
+    read_from_figure: true
+    asd_hits: 10
+    asd_variants: 134
+    asd_percent: 7.4
+    sibling_hits: 3
+    sibling_variants: 86
+    sibling_percent: 3.5
+  notes: The text reports 7.4% and 3.5%. Figure 2C provides the denominators. The group hit counts
+    total 13 despite the text referring to 14 synonymous hits. No between-group p value is shown.
+- claim_id: PMC8775188.c08
+  subject:
+    kind: measured_outcome
+    label: Fraction of missense variants disrupting splicing
+  predicate: differs_between
+  object:
+    kind: other
+    label: Variants from the ASD group
+    description: Assayed coding de novo variants from affected participants in the Simons Simplex
+      Collection.
+  direction: increase
+  context_id: lib
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - agg
+  - rep
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2C
+    quote: Although there was a higher proportion of missense variants that affect splicing in ASD
+      children (5.6% and 5.0% in ASD children and siblings, respectively), the contribution of splicing
+      variants was even more pronounced when considering synonymous variants.
+  significance: not_tested
+  comparison:
+    type: two_group
+    comparator:
+      label: De novo variants from unaffected siblings
+  reported_stats:
+    read_from_figure: true
+    asd_variants: 287
+    sibling_variants: 180
+    asd_percent: 5.6
+    sibling_percent: 5
+  notes: The relative difference in missense disruption was smaller than for synonymous variants.
+    The bar labels give the numbers screened.
+- claim_id: PMC8775188.c09
+  subject:
+    kind: measured_outcome
+    label: Magnitude of mean allelic imbalance
+  predicate: differs_between
+  object:
+    kind: other
+    label: Variants from the ASD group
+    description: Assayed coding de novo variants from affected participants in the Simons Simplex
+      Collection.
+  direction: increase
+  context_id: lib
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - agg
+  - rep
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2D
+    quote: To determine the overall contribution of defective splicing of variants in ASD probands,
+      a further analysis of the allelic imbalance of variants in ASD probands and siblings revealed
+      a greater allelic imbalance for variants in ASD probands as opposed to unaffected siblings,
+      although not significantly (Fig 2D).
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: De novo variants from unaffected siblings
+  reported_stats:
+    read_from_figure: true
+    approximate: true
+    asd_mean_log_ratio: -0.126
+    sibling_mean_log_ratio: -0.094
+  notes: Nonsignificant trend toward stronger imbalance by Mann–Whitney U. The displayed signed
+    log ratios are more negative for the ASD group. Bars are means with SEM. The p value is not
+    printed.
+- claim_id: PMC8775188.c10
+  subject:
+    kind: measured_outcome
+    label: Representation in SFARI Gene
+    measures:
+      kind: gene_set
+      label: SFARI-associated hit genes
+      defined_as: CHKB, CACNA2D1, ERBB2IP (ERBIN), SYNGAP1, TCF4 and USP45, as classified by the
+        authors.
+  predicate: occurs_in
+  object:
+    kind: gene_set
+    label: Affected-group splice hits
+    defined_as: The 26 distinct genes with a disruptive synonymous or missense variant in the affected
+      group.
+  direction: present
+  context_id: fn
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - sfari
+  - rep
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: S2 Table
+    quote: Of the 26 genes with de novo splice altering missense and synonymous variants in ASD
+      probands, 6 were previously reported in Simons Foundation for Autism Research Initiative Gene
+      database (SFARI Gene) as having an association with ASD (CHKB, CACNA2D1, ERBB2IP, SYNGAP1,
+      TCF4, USP45, S2 Table).
+  significance: not_tested
+  reported_stats:
+    numerator: 6
+    denominator: 26
+  notes: Intersection with the historical association list, not a count of established causal genes.
+    Aggregate counts from Results.
+- claim_id: PMC8775188.c11
+  subject:
+    kind: measured_outcome
+    label: Presence of an ASD-associated paralog
+    measures:
+      kind: gene_set
+      label: Hits with SFARI-associated paralogs
+      defined_as: TNRC6C, MAPK8IP1 and HACE1 among the 20 remaining genes.
+  predicate: occurs_in
+  object:
+    kind: gene_set
+    label: Other splice hit genes
+    defined_as: The 20 of 26 genes outside the reported SFARI intersection.
+  direction: present
+  context_id: fn
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - sfari
+  - rep
+  rests_on: text
+  locator:
+    section: Results
+    figure_or_table: S2 Table
+    quote: 'Of the remaining 20 genes, 3 genes have paralogs reported as ASD-associated in SFARI
+      Gene: TNRC6C, MAPK8IP1, and HACE1 (S2 Table).'
+  significance: not_tested
+  reported_stats:
+    numerator: 3
+    denominator: 20
+  notes: The text identifies three genes among the remainder. The Introduction separately reports
+    seven splice-altering variants involving paralogs without specifying the same gene or group
+    denominator.
+- claim_id: PMC8775188.c12
+  subject:
+    kind: protein
+    label: AGO1
+    id: ENSG00000092847
+  predicate: associated_with
+  object:
+    kind: protein
+    label: TNRC6C
+    id: ENSG00000078687
+  direction: not_stated
+  context_id: fn
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - net
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3A
+    quote: The STRING database was used to dissect the interaction network of TNRC6C which revealed
+      multiple direct interactions with genes reported as ASD-associated genes in SFARI (AGO1, AGO3,
+      and AGO4, Fig 3A), strengthening the case for the involvement of TNRC6C in ASD pathogenesis.
+  significance: not_tested
+  comparison:
+    type: continuous
+  notes: Direct edge in the STRING network. Database association does not demonstrate physical binding
+    in these reporters.
+- claim_id: PMC8775188.c13
+  subject:
+    kind: protein
+    label: AGO3
+    id: ENSG00000126070
+  predicate: associated_with
+  object:
+    kind: protein
+    label: TNRC6C
+    id: ENSG00000078687
+  direction: not_stated
+  context_id: fn
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - net
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3A
+    quote: The STRING database was used to dissect the interaction network of TNRC6C which revealed
+      multiple direct interactions with genes reported as ASD-associated genes in SFARI (AGO1, AGO3,
+      and AGO4, Fig 3A), strengthening the case for the involvement of TNRC6C in ASD pathogenesis.
+  significance: not_tested
+  comparison:
+    type: continuous
+  notes: Direct edge in the STRING network. Database association does not demonstrate physical binding
+    in these reporters.
+- claim_id: PMC8775188.c14
+  subject:
+    kind: protein
+    label: AGO4
+    id: ENSG00000134698
+  predicate: associated_with
+  object:
+    kind: protein
+    label: TNRC6C
+    id: ENSG00000078687
+  direction: not_stated
+  context_id: fn
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - net
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3A
+    quote: The STRING database was used to dissect the interaction network of TNRC6C which revealed
+      multiple direct interactions with genes reported as ASD-associated genes in SFARI (AGO1, AGO3,
+      and AGO4, Fig 3A), strengthening the case for the involvement of TNRC6C in ASD pathogenesis.
+  significance: not_tested
+  comparison:
+    type: continuous
+  notes: Direct edge in the STRING network. Database association does not demonstrate physical binding
+    in these reporters.
+- claim_id: PMC8775188.c15
+  subject:
+    kind: gene
+    label: TNRC6C
+    id: ENSG00000078687
+  predicate: associated_with
+  object:
+    kind: disease
+    label: autism spectrum disorder
+    id: MONDO:0005258
+  direction: not_stated
+  context_id: fn
+  claim_type: interpretation
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - sfari
+  - net
+  rests_on: text
+  locator:
+    section: Discussion
+    figure_or_table: Figure 3A
+    quote: A pathway investigation of the 42 genes containing de novo splicing disrupting variants
+      to determine interactions with ASD pathogenesis further suggests that TNRC6C may be a new
+      'candidate ASD gene.' The TNRC6 family of proteins (GW182 -TNRC6A, TNRC6B, and TNRC6C) plays
+      an important role in miRNA-dependent translational repression [35].
+  notes: The authors prioritize this paralog as a candidate on the basis of the screen and network.
+    They do not establish disease causality.
+  supported_by_claims:
+  - PMC8775188.c11
+  - PMC8775188.c12
+  - PMC8775188.c13
+  - PMC8775188.c14
+- claim_id: PMC8775188.c16
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: mmSplice
+  task:
+    label: Agreement of predicted differential splicing efficiency with the mean empirical log splice
+      ratio
+  comparison_outcome: standalone
+  metrics:
+  - name: correlation
+    method_value: 0.49
+    higher_is_better: true
+    read_from_figure: true
+  significance: not_tested
+  evaluation_split: unclear
+  is_authors_own_method: false
+  split_notes: The model was trained in part on earlier MaPSy data. No independent split is documented
+    for this comparison.
+  context_id: lib
+  backed_by:
+  - bench
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4A
+    quote: The comparison of the mmSplice predicted differential splicing efficiency, and the average
+      allelic imbalance (across all three minigene reporters) of the 725 de novo variants suggests
+      a strong correspondence between predicted and measured allelic imbalance, especially when
+      variants were found to be significant in all three of the minigene reporters (Fig 4A, bottom
+      left red points).
+  notes: Correspondence is greater visually for several variants called in all three constructs.
+    This is a continuous correlation, not accuracy or an AUC.
+- claim_id: PMC8775188.c17
+  subject:
+    kind: measured_outcome
+    label: Magnitude of predicted splicing disruption
+  predicate: differs_between
+  object:
+    kind: other
+    label: ASD variants in all coding genes
+    description: Synonymous, missense and nonsense de novo variants in all coding genes from the
+      full Simons Simplex Collection prediction set.
+  direction: increase
+  context_id: pred
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - full
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4B
+    quote: De novo variants in ASD probands are predicted to be more disruptive to splicing as opposed
+      to variants reported in unaffected siblings, as evident in the assay results (Fig 4B, left
+      bar).
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: Unaffected sibling variants in all coding genes
+  reported_stats:
+    read_from_figure: true
+    approximate: true
+    asd_mean_dse: -0.244
+    sibling_mean_dse: -0.218
+    p_value: 0.291
+  notes: Mann–Whitney U result for signed mmSplice scores, more negative in the ASD group. Means
+    estimated from the plot. No adjustment across gene sets is described. This is a prediction,
+    not an additional reporter measurement.
+- claim_id: PMC8775188.c18
+  subject:
+    kind: measured_outcome
+    label: Magnitude of predicted splicing disruption
+  predicate: differs_between
+  object:
+    kind: other
+    label: ASD variants in SFARI categories 1–5
+    description: Synonymous, missense and nonsense de novo variants in SFARI categories 1–5 from
+      the full Simons Simplex Collection prediction set.
+  direction: increase
+  context_id: pred
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - full
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4B
+    quote: Restricting the de novo variants to ASD-associated genes (as reported in the Simons Foundation
+      for Autism Research Initiative Gene database), revealed that SFARI gene de novo variants in
+      ASD probands led to a greater degree of allelic imbalance as opposed to unaffected siblings
+      (Fig 4B, middle bar, Mann-Whitney U P = 1.50e-3).
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: Unaffected sibling variants in SFARI categories 1–5
+  reported_stats:
+    read_from_figure: true
+    approximate: true
+    asd_mean_dse: -0.41
+    sibling_mean_dse: -0.134
+    p_value: 0.0015
+  notes: Mann–Whitney U result for signed mmSplice scores, more negative in the ASD group. Means
+    estimated from the plot. No adjustment across gene sets is described. This is a prediction,
+    not an additional reporter measurement.
+- claim_id: PMC8775188.c19
+  subject:
+    kind: measured_outcome
+    label: Magnitude of predicted splicing disruption
+  predicate: differs_between
+  object:
+    kind: other
+    label: ASD variants in postsynaptic density protein genes
+    description: Synonymous, missense and nonsense de novo variants in postsynaptic density protein
+      genes from the full Simons Simplex Collection prediction set.
+  direction: increase
+  context_id: pred
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - full
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4B
+    quote: Of the pathways considered, de novo variants in ASD probands seen in post-synaptic density
+      (PSD) genes displayed a significant increase in defective splicing as opposed to unaffected
+      siblings (Fig 4B, right bar, Mann-Whitney U P = 0.04553), highlighting the contribution of
+      defective splicing in PSD genes to ASD.
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: Unaffected sibling variants in postsynaptic density protein genes
+  reported_stats:
+    read_from_figure: true
+    approximate: true
+    asd_mean_dse: -0.306
+    sibling_mean_dse: -0.228
+    p_value: 0.0453
+  notes: Mann–Whitney U result for signed mmSplice scores, more negative in the ASD group. Means
+    estimated from the plot. No adjustment across gene sets is described. This is a prediction,
+    not an additional reporter measurement.
+discrepancies:
+- discrepancy_id: PMC8775188.d01
+  kind: within_paper
+  claim_ids:
+  - PMC8775188.c05
+  - PMC8775188.c06
+  statements:
+  - quote: To determine the contribution of defective splicing in Autism Spectrum Disorders (ASD),
+      the most common neurodevelopmental disorder, a high throughput Massively Parallel Splicing
+      Assay (MaPSY) was employed and identified 42 exonic splicing mutants out of 725 coding de
+      novo variants discovered in the sequencing of ASD families.
+    locator:
+      section: Abstract
+  - quote: Of the 447 assayed de novo variants observed in those with ASD, 6.3% significantly disrupted
+      splicing (n = 28). Of the 274 assayed de novo variants seen in unaffected siblings, 4.7% disrupted
+      splicing (n = 13).
+    locator:
+      section: Results
+- discrepancy_id: PMC8775188.d02
+  kind: within_paper
+  claim_ids:
+  - PMC8775188.c07
+  statements:
+  - quote: Exonic splicing mutants were enriched in probands relative to unaffected siblings -especially
+      synonymous variants (7.5% vs 3.5%, respectively).
+    locator:
+      section: Abstract
+  - quote: Overall, 7.4% of the synonymous variants in ASD children disrupt splicing, compared to
+      only 3.5% of synonymous variants in unaffected siblings (Fig 2C).
+    locator:
+      section: Results
+- discrepancy_id: PMC8775188.d03
+  kind: within_paper
+  claim_ids:
+  - PMC8775188.c07
+  statements:
+  - quote: Of the 42 de novo variants that alter splicing, 14 are synonymous and 25 are missense
+      variants.
+    locator:
+      section: Results
+  - quote: Of the 14 de novo synonymous MaPSy detected splicing variants, 10 were reported in ASD
+      children and 3 in unaffected siblings.
+    locator:
+      section: Results
+- discrepancy_id: PMC8775188.d04
+  kind: within_paper
+  claim_ids:
+  - PMC8775188.c19
+  statements:
+  - quote: Of the pathways considered, de novo variants in ASD probands seen in post-synaptic density
+      (PSD) genes displayed a significant increase in defective splicing as opposed to unaffected
+      siblings (Fig 4B, right bar, Mann-Whitney U P = 0.04553), highlighting the contribution of
+      defective splicing in PSD genes to ASD.
+    locator:
+      section: Results
+  - quote: The rightmost comparison label reads p = 0.0453. The Results give 0.04553.
+    read_from_figure: true
+    locator:
+      section: Results
+      figure_or_table: Figure 4B, right
