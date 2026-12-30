@@ -1,0 +1,698 @@
+schema_version: '0.4'
+paper_id: PMC8266653
+models:
+- model_id: n1
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Nova1
+      id: ENSMUSG00000021047
+    detail: Global deletion in the original mouse study
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: n2
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Nova2
+      id: ENSMUSG00000030411
+    detail: Global deletion in the original mouse study
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: e
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Nova2
+      id: ENSMUSG00000030411
+    detail: Emx1-Cre in the original mouse study
+  delivery:
+    mode: conditional
+    driver:
+      label: Emx1-Cre
+      cell_type:
+      - kind: cell_type
+        label: glutamatergic neuron
+        id: CL:0000679
+  models_disease: []
+- model_id: i
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Nova2
+      id: ENSMUSG00000030411
+    detail: Gad2-Cre in the original mouse study
+  delivery:
+    mode: conditional
+    driver:
+      label: Gad2-Cre
+      cell_type:
+      - kind: cell_type
+        label: GABAergic neuron
+        id: CL:0000617
+  models_disease: []
+contexts:
+- context_id: n1
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebral cortex
+    id: UBERON:0000956
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: E18.5 from source study and repository annotation
+  model_id: n1
+- context_id: n2
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebral cortex
+    id: UBERON:0000956
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: E18.5 from source study and repository annotation
+  model_id: n2
+- context_id: e
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebral cortex
+    id: UBERON:0000956
+  cell_type:
+  - kind: cell_type
+    label: glutamatergic neuron
+    id: CL:0000679
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: E18.5 from source study and repository annotation
+  model_id: e
+- context_id: i
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebral cortex
+    id: UBERON:0000956
+  cell_type:
+  - kind: cell_type
+    label: GABAergic neuron
+    id: CL:0000617
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: E18.5 from source study and repository annotation
+  model_id: i
+- context_id: tissue
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebral cortex
+    id: UBERON:0000956
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Embryonic cortex for validation, exact day not specified for Figure 1F
+  model_id: n2
+- context_id: whole
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebral cortex
+    id: UBERON:0000956
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: Prepared cortex RNA, E18 specified for Figure 3
+- context_id: cells
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: HEK293, 24 h for RNA measurements
+  cell_line:
+    kind: cell_line
+    label: HEK293
+    id: CVCL_0045
+- context_id: cellrna
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: RNA extracted from HEK293 reporter cultures
+experiments:
+- experiment_id: cirn1
+  locator: Figure 1B and Supplementary Figure S1A, Files S1,S2
+  assay: OBI:0001177
+  design: in_silico_reanalysis
+  context_id: n1
+  reported_n: Three biological replicates per genotype
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE69711
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE69711
+    repository: GEO
+    use: reused
+    locatable: true
+    described_as: Reanalysis of Saito et al. 2016 total RNA sequencing, whole cortex SRR3532928–SRR3532933
+- experiment_id: cirn2
+  locator: Figure 1A–E and Supplementary Figures S1B,S3, Files S1,S3
+  assay: OBI:0001177
+  design: in_silico_reanalysis
+  context_id: n2
+  reported_n: Three biological replicates per genotype
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE69711
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE69711
+    repository: GEO
+    use: reused
+    locatable: true
+    described_as: Reanalysis of Saito et al. 2016 total RNA sequencing, whole cortex SRR3532922–SRR3532927
+- experiment_id: linn2
+  locator: Supplementary Figure S1B
+  assay: OBI:0000650
+  design: in_silico_reanalysis
+  context_id: n2
+  reported_n: Three biological replicates per genotype
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE69711
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE69711
+    repository: GEO
+    use: reused
+    locatable: true
+    described_as: Reanalysis of Saito et al. 2016 total RNA sequencing, whole cortex SRR3532922–SRR3532927
+- experiment_id: countn2
+  locator: Figure 1D, DCC
+  assay: OBI:0200187
+  design: in_silico_reanalysis
+  context_id: n2
+  reported_n: Three biological replicates per genotype
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE69711
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE69711
+    repository: GEO
+    use: reused
+    locatable: true
+    described_as: Reanalysis of Saito et al. 2016 total RNA sequencing, whole cortex SRR3532922–SRR3532927
+- experiment_id: cire
+  locator: Figure 2A,C,D, Figure 3A,B, Supplementary Figures S2–S4 and Files S1,S4,S6–S8
+  assay: OBI:0001177
+  design: in_silico_reanalysis
+  context_id: e
+  reported_n: Three biological replicates per genotype
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE103316
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE103316
+    repository: GEO
+    use: reused
+    locatable: true
+    described_as: Reanalysis of Saito et al. 2019 total RNA sequencing, Emx1-positive neurons SRR5991068–SRR5991073
+- experiment_id: line
+  locator: Supplementary Figure S2A
+  assay: OBI:0000650
+  design: in_silico_reanalysis
+  context_id: e
+  reported_n: Three biological replicates per genotype
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE103316
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE103316
+    repository: GEO
+    use: reused
+    locatable: true
+    described_as: Reanalysis of Saito et al. 2019 total RNA sequencing, Emx1-positive neurons SRR5991068–SRR5991073
+- experiment_id: counte
+  locator: Figures 2C–E, 3A,B and Files S6,S8, DCC/CircTest
+  assay: OBI:0200187
+  design: in_silico_reanalysis
+  context_id: e
+  reported_n: Three biological replicates per genotype
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE103316
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE103316
+    repository: GEO
+    use: reused
+    locatable: true
+    described_as: Reanalysis of Saito et al. 2019 total RNA sequencing, Emx1-positive neurons SRR5991068–SRR5991073
+- experiment_id: skipe
+  locator: Supplementary File S7, exon skipping and overlap
+  assay: OBI:0200187
+  design: in_silico_reanalysis
+  context_id: e
+  reported_n: Three biological replicates per genotype
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE103316
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE103316
+    repository: GEO
+    use: reused
+    locatable: true
+    described_as: Reanalysis of Saito et al. 2019 total RNA sequencing, Emx1-positive neurons SRR5991068–SRR5991073
+- experiment_id: clipe
+  locator: Figure 4A and Supplementary Figure S6A
+  assay: EFO:0003143
+  design: in_silico_reanalysis
+  context_id: e
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE103316
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE103316
+    repository: GEO
+    use: reused
+    locatable: true
+    described_as: Saito et al. 2019 cTag-CLIP in Emx1-positive neurons integrated with sorted cortical
+      neuron RNA-seq
+- experiment_id: ciri
+  locator: Figure 2B,C,E, Figure 3A,B, Supplementary Figures S2–S4 and Files S1,S5–S8
+  assay: OBI:0001177
+  design: in_silico_reanalysis
+  context_id: i
+  reported_n: Three biological replicates per genotype
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE103316
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE103316
+    repository: GEO
+    use: reused
+    locatable: true
+    described_as: Reanalysis of Saito et al. 2019 total RNA sequencing, Gad2-positive neurons SRR5991074–SRR5991079
+- experiment_id: lini
+  locator: Supplementary Figure S2B
+  assay: OBI:0000650
+  design: in_silico_reanalysis
+  context_id: i
+  reported_n: Three biological replicates per genotype
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE103316
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE103316
+    repository: GEO
+    use: reused
+    locatable: true
+    described_as: Reanalysis of Saito et al. 2019 total RNA sequencing, Gad2-positive neurons SRR5991074–SRR5991079
+- experiment_id: counti
+  locator: Figures 2C–E, 3A,B and Files S6,S8, DCC/CircTest
+  assay: OBI:0200187
+  design: in_silico_reanalysis
+  context_id: i
+  reported_n: Three biological replicates per genotype
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE103316
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE103316
+    repository: GEO
+    use: reused
+    locatable: true
+    described_as: Reanalysis of Saito et al. 2019 total RNA sequencing, Gad2-positive neurons SRR5991074–SRR5991079
+- experiment_id: skipi
+  locator: Supplementary File S7, exon skipping and overlap
+  assay: OBI:0200187
+  design: in_silico_reanalysis
+  context_id: i
+  reported_n: Three biological replicates per genotype
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE103316
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE103316
+    repository: GEO
+    use: reused
+    locatable: true
+    described_as: Reanalysis of Saito et al. 2019 total RNA sequencing, Gad2-positive neurons SRR5991074–SRR5991079
+- experiment_id: clipi
+  locator: Figure 4A and Supplementary Figure S6B
+  assay: EFO:0003143
+  design: in_silico_reanalysis
+  context_id: i
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE103316
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE103316
+    repository: GEO
+    use: reused
+    locatable: true
+    described_as: Saito et al. 2019 cTag-CLIP in Gad2-positive neurons integrated with sorted cortical
+      neuron RNA-seq
+- experiment_id: qp
+  locator: Figure 1F
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: tissue
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Nova2
+      id: ENSMUSG00000030411
+    detail: Global deletion in the original mouse study
+- experiment_id: resist
+  locator: Supplementary Figure S1C
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: whole
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: RNase R
+      description: Exoribonuclease challenge of extracted RNA
+    delivery:
+      mode: in_culture
+- experiment_id: northern
+  locator: Figure 3C
+  assay: OBI:0000860
+  design: controlled_laboratory_experiment
+  context_id: whole
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: RNase R
+      description: Exoribonuclease challenge of extracted RNA
+    delivery:
+      mode: in_culture
+- experiment_id: polyA
+  locator: Figure 3D
+  assay: OBI:0000860
+  design: cross_sectional
+  context_id: whole
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: vct
+  locator: Figure 4C and Supplementary Figure S5A,E
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: cells
+  reported_n: Three biological replicates
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: NOVA2 expression vector
+      description: Expression of NOVA2 in HEK293. Insert species not specified.
+    delivery:
+      mode: in_culture
+- experiment_id: hud
+  locator: Supplementary Figure S5E
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: cells
+  reported_n: Three biological replicates
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: HuD expression vector
+      description: Expression of HuD in HEK293. Insert species not specified.
+    delivery:
+      mode: in_culture
+- experiment_id: circ
+  locator: Supplementary Figure S5B,C
+  assay: OBI:0000860
+  design: controlled_laboratory_experiment
+  context_id: cellrna
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: RNase R
+      description: Exoribonuclease challenge of extracted RNA
+    delivery:
+      mode: in_culture
+- experiment_id: res
+  locator: Supplementary Figure S5D
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: cellrna
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: RNase R
+      description: Exoribonuclease challenge of extracted RNA
+    delivery:
+      mode: in_culture
+- experiment_id: rpt1
+  locator: Figure 4B,C and Supplementary Figure S5F, pMut1
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: cells
+  reported_n: Three biological replicates
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: Efnb2 reporter pMut1
+      description: Paper-defined reporter mutant assayed under NOVA2 expression
+    detail: Variant of wild-type reporter
+    delivery:
+      mode: in_culture
+- experiment_id: rpt2
+  locator: Figure 4B,C and Supplementary Figure S5F, pMut2
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: cells
+  reported_n: Three biological replicates
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: Efnb2 reporter pMut2
+      description: Paper-defined reporter mutant assayed under NOVA2 expression
+    detail: Variant of wild-type reporter
+    delivery:
+      mode: in_culture
+- experiment_id: rpt3
+  locator: Figure 4B,C and Supplementary Figure S5F, pMut3
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: cells
+  reported_n: Three biological replicates
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: Efnb2 reporter pMut3
+      description: Paper-defined reporter mutant assayed under NOVA2 expression
+    detail: Variant of wild-type reporter
+    delivery:
+      mode: in_culture
+- experiment_id: rpt4
+  locator: Figure 4B,C and Supplementary Figure S5F, pMut4
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: cells
+  reported_n: Three biological replicates
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: Efnb2 reporter pMut4
+      description: Paper-defined reporter mutant assayed under NOVA2 expression
+    detail: Variant of wild-type reporter
+    delivery:
+      mode: in_culture
+- experiment_id: minigel
+  locator: Figure 5B and Supplementary Figure S7A
+  assay: OBI:0000860
+  design: controlled_laboratory_experiment
+  context_id: cellrna
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: RNase R
+      description: Exoribonuclease challenge of extracted RNA
+    delivery:
+      mode: in_culture
+- experiment_id: miniq
+  locator: Figure 5C
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: cellrna
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: RNase R
+      description: Exoribonuclease challenge of extracted RNA
+    delivery:
+      mode: in_culture
+- experiment_id: mini
+  locator: Figure 5D and Supplementary Figure S7B
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: cells
+  reported_n: Three biological replicates
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: NOVA2 expression vector
+      description: Expression of NOVA2 in HEK293. Insert species not specified.
+    delivery:
+      mode: in_culture
+- experiment_id: miniUp
+  locator: Figure 5A,D and Supplementary Figure S7B, Up
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: cells
+  reported_n: Three biological replicates
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: pMini-Up
+      description: First single-region comparison group in the study
+    detail: Reporter context
+    delivery:
+      mode: in_culture
+- experiment_id: miniDown
+  locator: Figure 5A,D and Supplementary Figure S7B, Down
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: cells
+  reported_n: Three biological replicates
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: pMini-Down
+      description: Second single-region comparison group in the study
+    detail: Reporter context
+    delivery:
+      mode: in_culture
+- experiment_id: miniBoth
+  locator: Figure 5A,D and Supplementary Figure S7B, Both
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: cells
+  reported_n: Three biological replicates
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: pMini-Both
+      description: Combined-region comparison group in the study
+    detail: Reporter context
+    delivery:
+      mode: in_culture
