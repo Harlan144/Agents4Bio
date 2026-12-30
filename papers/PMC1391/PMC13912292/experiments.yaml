@@ -1,0 +1,622 @@
+schema_version: '0.4'
+paper_id: PMC13912292
+models:
+- model_id: gfp_donor
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: gene
+      label: GFP transgene
+    detail: GFP reporter in the transgenic donor mice
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: sox9_reporter
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: gene
+      label: Ai14 tdTomato reporter
+    detail: Sox9-lineage reporter, not a Sox9 loss-of-function model
+  delivery:
+    mode: conditional
+    driver:
+      label: Sox9-CreER
+      cell_type: []
+  models_disease: []
+contexts:
+- context_id: bmsc
+  taxon: NCBITaxon:10090
+  model_id: gfp_donor
+  model_system: animal_primary_ex_vivo
+  strain_or_population: Primary BMSCs from GFP-expressing C57BL mice
+  sex: male
+  age_or_stage: 4-week-old donors
+  anatomy:
+  - kind: anatomy
+    label: Bone marrow
+    id: UBERON:0002371
+  cell_type:
+  - kind: cell_type
+    label: Mesenchymal stem cell
+    id: CL:0000134
+- context_id: repair
+  taxon: NCBITaxon:10090
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6 mice, osteochondral defect and sham groups; grafts contained GFP-labelled BMSCs
+  sex: male
+  age_or_stage: 8 weeks at study entry
+  anatomy:
+  - kind: anatomy
+    label: Knee joint
+    id: UBERON:0001485
+  - kind: anatomy
+    label: Articular cartilage
+    id: UBERON:0010996
+  cell_type: []
+- context_id: tolerability
+  taxon: NCBITaxon:10090
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6 mice in the cartilage repair study
+  sex: male
+  age_or_stage: 8 weeks at study entry
+  anatomy: []
+  cell_type: []
+- context_id: organ_histology
+  taxon: NCBITaxon:10090
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6 mice in the cartilage repair study
+  sex: male
+  age_or_stage: 8 weeks at study entry
+  anatomy:
+  - kind: anatomy
+    label: Liver
+    id: UBERON:0002107
+  - kind: anatomy
+    label: Kidney
+    id: UBERON:0002113
+  cell_type: []
+- context_id: target_overlap
+  taxon: NCBITaxon:9606
+  model_system: in_silico
+  strain_or_population: GeneCards and OMIM reference-gene annotations used in the OA target overlap. Taxon refers
+    to the human annotation space, not to a study cohort or to the mouse proteomics experiment.
+  sex: not_reported
+  age_or_stage: not applicable
+  anatomy: []
+  cell_type: []
+- context_id: proteome
+  taxon: NCBITaxon:10090
+  model_system: animal_in_vivo
+  strain_or_population: Mouse cartilage in the Sham, Model and BZD proteomics comparison
+  sex: male
+  age_or_stage: not reported
+  anatomy:
+  - kind: anatomy
+    label: Articular cartilage
+    id: UBERON:0010996
+  cell_type: []
+- context_id: lineage
+  taxon: NCBITaxon:10090
+  model_id: sox9_reporter
+  model_system: animal_in_vivo
+  strain_or_population: Sox9-CreER::Ai14 mice in the osteochondral defect and sham groups
+  sex: male
+  age_or_stage: not reported
+  anatomy:
+  - kind: anatomy
+    label: Knee joint
+    id: UBERON:0001485
+  - kind: anatomy
+    label: Articular cartilage
+    id: UBERON:0010996
+  cell_type: []
+- context_id: cartilage_proteins
+  taxon: NCBITaxon:10090
+  model_system: animal_in_vivo
+  strain_or_population: Six-group mouse cartilage repair study with donor BMSC Cxcl12 perturbation. The blot samples
+    are not separately assigned to a cell population.
+  sex: male
+  age_or_stage: not reported
+  anatomy:
+  - kind: anatomy
+    label: Articular cartilage
+    id: UBERON:0010996
+  cell_type: []
+experiments:
+- experiment_id: gfp
+  context_id: bmsc
+  locator: Figure 1A — reporter fluorescence during expansion
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: surface
+  context_id: bmsc
+  locator: Figure 1B — surface markers
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: gel_live
+  context_id: bmsc
+  locator: Figure 1D — viability during culture in the scaffold selected in Figure 1C
+  assay: OBI:0003583
+  design: controlled_laboratory_experiment
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: GelMA hydrogel
+      description: Gelatin methacryloyl scaffold for BMSCs
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: gel_morph
+  context_id: bmsc
+  locator: Supplementary Figure 2A legend — morphology and cell numbers across GelMA groups
+  assay: UNRESOLVED:Cell morphology and number
+  design: controlled_laboratory_experiment
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: GelMA hydrogel
+      description: Gelatin methacryloyl scaffold for BMSCs
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: gel_viability
+  context_id: bmsc
+  locator: Supplementary Figure 2B legend — viability across GelMA groups
+  assay: OBI:0003583
+  design: controlled_laboratory_experiment
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: GelMA hydrogel
+      description: Gelatin methacryloyl scaffold for BMSCs
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: weight
+  context_id: tolerability
+  locator: Supplementary Figure 3A — body weight
+  assay: CHMO:0002827
+  design: controlled_laboratory_experiment
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Bushen Zhuangjin Decoction (BZD)
+      description: Multicomponent herbal formulation evaluated in the study
+    delivery:
+      mode: systemic
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: organs
+  context_id: organ_histology
+  locator: Supplementary Figure 3B — liver and kidney histology
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Bushen Zhuangjin Decoction (BZD)
+      description: Multicomponent herbal formulation evaluated in the study
+    delivery:
+      mode: systemic
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: ct
+  context_id: repair
+  locator: Figure 2A — micro-CT of the osteochondral defect; sham, untreated defect and graft groups with or without
+    BZD
+  assay: OBI:0002986
+  design: controlled_laboratory_experiment
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: BMSC-loaded GelMA
+      description: GFP-labelled BMSCs in the GelMA scaffold, termed GelMA in the figure labels
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: Knee joint
+        id: UBERON:0001485
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: gross
+  context_id: repair
+  locator: Figure 2B — gross cartilage repair
+  assay: OBI:0003765
+  design: controlled_laboratory_experiment
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Bushen Zhuangjin Decoction (BZD)
+      description: Multicomponent herbal formulation evaluated in the study
+    delivery:
+      mode: systemic
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: histology
+  context_id: repair
+  locator: Figure 2C–D — cartilage morphology and matrix staining in the four groups
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: BMSC-loaded GelMA
+      description: GFP-labelled BMSCs in the GelMA scaffold, termed GelMA in the figure labels
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: Knee joint
+        id: UBERON:0001485
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: score
+  context_id: repair
+  locator: Figure 2E — modified Wakitani score; rubric in Table 3
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Bushen Zhuangjin Decoction (BZD)
+      description: Multicomponent herbal formulation evaluated in the study
+    delivery:
+      mode: systemic
+  reported_n: three independent experiments; animal count not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: whole_gfp
+  context_id: repair
+  locator: Figure 3A,C — in vivo GFP intensity in the two graft groups
+  assay: OBI:0001501
+  design: controlled_laboratory_experiment
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Bushen Zhuangjin Decoction (BZD)
+      description: Multicomponent herbal formulation evaluated in the study
+    delivery:
+      mode: systemic
+  reported_n: three independent experiments; animal count not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: section_gfp
+  context_id: repair
+  locator: Figure 3B,D — GFP in sections of the cartilage defect
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Bushen Zhuangjin Decoction (BZD)
+      description: Multicomponent herbal formulation evaluated in the study
+    delivery:
+      mode: systemic
+  reported_n: three independent experiments; animal count not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: network
+  context_id: target_overlap
+  locator: Figure 4E–G and Network pharmacology analysis — overlap of BZD targets with OA/cartilage injury genes
+    and KEGG analysis
+  assay: UNRESOLVED:KEGG pathway enrichment analysis
+  design: in_silico_reanalysis
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - dataset_id: GSE51588
+    repository: GEO
+    use: reused
+    described_as: Differentially expressed genes associated with cartilage injury
+    source_kind: repository
+    locatable: true
+- experiment_id: ms
+  context_id: proteome
+  locator: Figure 4H–K — cartilage proteomics in Sham, Model and BZD groups
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Bushen Zhuangjin Decoction (BZD)
+      description: Multicomponent herbal formulation evaluated in the study
+    delivery:
+      mode: systemic
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: pathways
+  context_id: proteome
+  locator: Figure 4L–M — KEGG analysis and interaction network of BZD-responsive proteins
+  assay: UNRESOLVED:KEGG pathway enrichment and protein interaction analysis
+  design: controlled_laboratory_experiment
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Bushen Zhuangjin Decoction (BZD)
+      description: Multicomponent herbal formulation evaluated in the study
+    delivery:
+      mode: systemic
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: kd_rna
+  context_id: bmsc
+  locator: Figure 5B — Cxcl12 transcript levels in Control, sh-NC and sh-CXCL12 cells
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Cxcl12
+      id: ENSMUSG00000061353
+    detail: In BMSCs
+    delivery:
+      mode: in_culture
+  reported_n: three independent experiments; donor count not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: viability
+  context_id: bmsc
+  locator: Figure 5D — CCK-8 viability; Control, sh-NC, BZD, sh-CXCL12 and sh-CXCL12 + BZD
+  assay: OBI:0003583
+  design: controlled_laboratory_experiment
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: other
+        label: Bushen Zhuangjin Decoction (BZD)
+        description: Multicomponent herbal formulation evaluated in the study
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Cxcl12
+        id: ENSMUSG00000061353
+      detail: In BMSCs
+    detail: BZD and Cxcl12 knockdown examined separately and together
+    delivery:
+      mode: in_culture
+  reported_n: three independent experiments; donor count not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: if
+  context_id: bmsc
+  locator: Figure 5E–F — CXCL12 and CXCR4 immunofluorescence; Control, sh-NC, BZD, sh-CXCL12 and sh-CXCL12 + BZD
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: other
+        label: Bushen Zhuangjin Decoction (BZD)
+        description: Multicomponent herbal formulation evaluated in the study
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Cxcl12
+        id: ENSMUSG00000061353
+      detail: In BMSCs
+    detail: BZD and Cxcl12 knockdown examined separately and together
+    delivery:
+      mode: in_culture
+  reported_n: three independent experiments; donor count not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: scratch
+  context_id: bmsc
+  locator: Figure 6A,C — wound closure migration rate; Control, sh-NC, BZD, sh-CXCL12 and sh-CXCL12 + BZD
+  assay: OBI:0003820
+  design: controlled_laboratory_experiment
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: other
+        label: Bushen Zhuangjin Decoction (BZD)
+        description: Multicomponent herbal formulation evaluated in the study
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Cxcl12
+        id: ENSMUSG00000061353
+      detail: In BMSCs
+    detail: BZD and Cxcl12 knockdown examined separately and together
+    delivery:
+      mode: in_culture
+  reported_n: three independent experiments; donor count not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: transwell
+  context_id: bmsc
+  locator: Figure 6B,D — Transwell migrated cell count; Control, sh-NC, BZD, sh-CXCL12 and sh-CXCL12 + BZD
+  assay: OBI:0003820
+  design: controlled_laboratory_experiment
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: other
+        label: Bushen Zhuangjin Decoction (BZD)
+        description: Multicomponent herbal formulation evaluated in the study
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Cxcl12
+        id: ENSMUSG00000061353
+      detail: In BMSCs
+    detail: BZD and Cxcl12 knockdown examined separately and together
+    delivery:
+      mode: in_culture
+  reported_n: three independent experiments; donor count not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: rna
+  context_id: bmsc
+  locator: Figure 7A–E — relative mRNA abundance by qRT-PCR; Control, sh-NC, BZD, sh-CXCL12 and sh-CXCL12 + BZD
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: other
+        label: Bushen Zhuangjin Decoction (BZD)
+        description: Multicomponent herbal formulation evaluated in the study
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Cxcl12
+        id: ENSMUSG00000061353
+      detail: In BMSCs
+    detail: BZD and Cxcl12 knockdown examined separately and together
+    delivery:
+      mode: in_culture
+  reported_n: three independent experiments; donor count not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: protein
+  context_id: bmsc
+  locator: Figure 7F–K — protein/GAPDH in Control, sh-NC, BZD, sh-CXCL12 and sh-CXCL12 + BZD BMSCs
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: other
+        label: Bushen Zhuangjin Decoction (BZD)
+        description: Multicomponent herbal formulation evaluated in the study
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Cxcl12
+        id: ENSMUSG00000061353
+      detail: In BMSCs
+    detail: BZD and Cxcl12 knockdown examined separately and together
+    delivery:
+      mode: in_culture
+  reported_n: three independent experiments; donor count not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: tdtomato
+  context_id: lineage
+  locator: Figure 8A and Supplementary Figure 4B legend — Sox9-lineage fluorescence in sham, defect and graft groups
+    varying BZD and donor Cxcl12 status
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Bushen Zhuangjin Decoction (BZD)
+      description: Multicomponent herbal formulation evaluated in the study
+    delivery:
+      mode: systemic
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: tissue_blot
+  context_id: cartilage_proteins
+  locator: Figure 8B–J — protein/GAPDH readouts in the six mouse groups; sample preparation for these in vivo blots
+    is not separately described
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Bushen Zhuangjin Decoction (BZD)
+      description: Multicomponent herbal formulation evaluated in the study
+    delivery:
+      mode: systemic
+  reported_n: three independent experiments; animal count not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null

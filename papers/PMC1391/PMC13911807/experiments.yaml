@@ -1,0 +1,1825 @@
+schema_version: '0.4'
+paper_id: PMC13911807
+models:
+- model_id: ob_pcos
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: chemical
+      label: dehydroepiandrosterone (DHEA)
+      id: CHEBI:28689
+    detail: Joint OB-PCOS induction with high-fat diet; not an isolated DHEA contrast
+  - action: treatment
+    entity:
+      kind: exposure
+      label: high-fat diet
+  delivery:
+    mode: systemic
+  models_disease:
+  - disease:
+      kind: disease
+      label: polycystic ovary syndrome with obesity (OB-PCOS)
+      id: MONDO:0008487
+    quote: A mouse model of OB-PCOS was established using dehydroepiandrosterone (DHEA) and a high-fat diet.
+- model_id: pacs2_null
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Pacs2
+      id: ENSMUSG00000021143
+  delivery:
+    mode: germline
+  models_disease: []
+contexts:
+- context_id: serum_profile
+  taxon: NCBITaxon:10116
+  strain_or_population: Sprague-Dawley; serum profile with the source decoction as reference
+  anatomy:
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type: []
+  model_system: cell_free
+  sex: female
+  age_or_stage: 6 weeks at entry
+- context_id: mouse
+  taxon: NCBITaxon:10090
+  model_id: ob_pcos
+  strain_or_population: ICR
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 3 weeks at acquisition
+- context_id: ovary
+  taxon: NCBITaxon:10090
+  model_id: ob_pcos
+  strain_or_population: ICR
+  anatomy:
+  - kind: anatomy
+    label: ovary
+    id: UBERON:0000992
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 3 weeks at acquisition
+- context_id: serum
+  taxon: NCBITaxon:10090
+  model_id: ob_pcos
+  strain_or_population: ICR
+  anatomy:
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 3 weeks at acquisition
+- context_id: implantation
+  taxon: NCBITaxon:10090
+  model_id: ob_pcos
+  strain_or_population: ICR
+  anatomy:
+  - kind: anatomy
+    label: uterus
+    id: UBERON:0000995
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 3 weeks at acquisition
+- context_id: oocytes
+  taxon: NCBITaxon:10090
+  model_id: ob_pcos
+  strain_or_population: ICR
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: oocyte
+    id: CL:0000023
+  model_system: animal_primary_ex_vivo
+  sex: female
+  age_or_stage: Oocytes recovered after in vivo maturation
+- context_id: ivm
+  taxon: NCBITaxon:10090
+  model_id: ob_pcos
+  strain_or_population: ICR
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: oocyte
+    id: CL:0000023
+  model_system: animal_primary_ex_vivo
+  sex: female
+  age_or_stage: Germinal vesicle oocytes assessed after in vitro maturation (IVM)
+- context_id: pacs2_oocytes
+  taxon: NCBITaxon:10090
+  model_id: pacs2_null
+  strain_or_population: ICR background; Pacs2-null mice with induced OB-PCOS
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: oocyte
+    id: CL:0000023
+  model_system: animal_primary_ex_vivo
+  sex: female
+  age_or_stage: Oocytes in the Pacs2 knockout comparison; donor age not specified
+- context_id: docking
+  taxon: NCBITaxon:10090
+  strain_or_population: Targets studied in the mouse OB-PCOS work; the source species of the computational structures
+    is not given
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not applicable
+experiments:
+- experiment_id: f1_profile
+  locator: Figure 1A–D; LC-MS profiles of CFDT and rat serum
+  assay: OBI:0003097
+  design: controlled_laboratory_experiment
+  context_id: serum_profile
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Cangfu Daotan Decoction (CFDT)
+      description: The multicomponent formulation evaluated by the authors.
+    delivery:
+      mode: systemic
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Tables S1 and S2
+- experiment_id: f2cd_model
+  locator: Figure 2B–D; estrous cyclicity; OB-PCOS vs control
+  assay: OBI:0003766
+  design: controlled_laboratory_experiment
+  context_id: mouse
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dehydroepiandrosterone (DHEA)
+        id: CHEBI:28689
+      detail: Joint OB-PCOS induction with high-fat diet; not an isolated DHEA contrast
+    - action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  reported_n: not reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f2cd_cfdt
+  locator: Figure 2B–D; estrous cyclicity; CFDT arms vs OB-PCOS
+  assay: OBI:0003766
+  design: controlled_laboratory_experiment
+  context_id: mouse
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Cangfu Daotan Decoction (CFDT)
+      description: The multicomponent formulation evaluated by the authors.
+    delivery:
+      mode: systemic
+  reported_n: not reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f2cd_met
+  locator: Figure 2B–D; estrous cyclicity; MET vs OB-PCOS
+  assay: OBI:0003766
+  design: controlled_laboratory_experiment
+  context_id: mouse
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: metformin (MET)
+      id: CHEBI:6801
+    delivery:
+      mode: systemic
+  reported_n: not reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f2f_model
+  locator: Figure 2F; body weight; OB-PCOS vs control
+  assay: OBI:0000445
+  design: controlled_laboratory_experiment
+  context_id: mouse
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dehydroepiandrosterone (DHEA)
+        id: CHEBI:28689
+      detail: Joint OB-PCOS induction with high-fat diet; not an isolated DHEA contrast
+    - action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  reported_n: 6 mice per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f2f_cfdt
+  locator: Figure 2F; body weight; CFDT arms vs OB-PCOS
+  assay: OBI:0000445
+  design: controlled_laboratory_experiment
+  context_id: mouse
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Cangfu Daotan Decoction (CFDT)
+      description: The multicomponent formulation evaluated by the authors.
+    delivery:
+      mode: systemic
+  reported_n: 6 mice per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f2f_met
+  locator: Figure 2F; body weight; MET vs OB-PCOS
+  assay: OBI:0000445
+  design: controlled_laboratory_experiment
+  context_id: mouse
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: metformin (MET)
+      id: CHEBI:6801
+    delivery:
+      mode: systemic
+  reported_n: 6 mice per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f2gh_model
+  locator: Figure 2G–H; ovarian weight and ovarian index; OB-PCOS vs control
+  assay: OBI:0000445
+  design: controlled_laboratory_experiment
+  context_id: ovary
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dehydroepiandrosterone (DHEA)
+        id: CHEBI:28689
+      detail: Joint OB-PCOS induction with high-fat diet; not an isolated DHEA contrast
+    - action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  reported_n: 6 mice per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f2gh_cfdt
+  locator: Figure 2G–H; ovarian weight and ovarian index; CFDT arms vs OB-PCOS
+  assay: OBI:0000445
+  design: controlled_laboratory_experiment
+  context_id: ovary
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Cangfu Daotan Decoction (CFDT)
+      description: The multicomponent formulation evaluated by the authors.
+    delivery:
+      mode: systemic
+  reported_n: 6 mice per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f2gh_met
+  locator: Figure 2G–H; ovarian weight and ovarian index; MET vs OB-PCOS
+  assay: OBI:0000445
+  design: controlled_laboratory_experiment
+  context_id: ovary
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: metformin (MET)
+      id: CHEBI:6801
+    delivery:
+      mode: systemic
+  reported_n: 6 mice per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f2i_model
+  locator: Figure 2I; serum AMH, LH, FSH, estradiol and LH/FSH ratio; OB-PCOS vs control
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: serum
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dehydroepiandrosterone (DHEA)
+        id: CHEBI:28689
+      detail: Joint OB-PCOS induction with high-fat diet; not an isolated DHEA contrast
+    - action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  reported_n: 10 mice per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f2i_cfdt
+  locator: Figure 2I; serum AMH, LH, FSH, estradiol and LH/FSH ratio; CFDT arms vs OB-PCOS
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: serum
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Cangfu Daotan Decoction (CFDT)
+      description: The multicomponent formulation evaluated by the authors.
+    delivery:
+      mode: systemic
+  reported_n: 10 mice per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f2i_met
+  locator: Figure 2I; serum AMH, LH, FSH, estradiol and LH/FSH ratio; MET vs OB-PCOS
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: serum
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: metformin (MET)
+      id: CHEBI:6801
+    delivery:
+      mode: systemic
+  reported_n: 10 mice per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f2j_model
+  locator: Figure 2J; serum androgens and SHBG; OB-PCOS vs control
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: serum
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dehydroepiandrosterone (DHEA)
+        id: CHEBI:28689
+      detail: Joint OB-PCOS induction with high-fat diet; not an isolated DHEA contrast
+    - action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  reported_n: 15 mice per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f2j_cfdt
+  locator: Figure 2J; serum androgens and SHBG; CFDT arms vs OB-PCOS
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: serum
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Cangfu Daotan Decoction (CFDT)
+      description: The multicomponent formulation evaluated by the authors.
+    delivery:
+      mode: systemic
+  reported_n: 15 mice per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f2j_met
+  locator: Figure 2J; serum androgens and SHBG; MET vs OB-PCOS
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: serum
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: metformin (MET)
+      id: CHEBI:6801
+    delivery:
+      mode: systemic
+  reported_n: 15 mice per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f3abc_model
+  locator: Figure 3A–C; ovarian histology, follicle and corpus luteum counts; OB-PCOS vs control
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ovary
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dehydroepiandrosterone (DHEA)
+        id: CHEBI:28689
+      detail: Joint OB-PCOS induction with high-fat diet; not an isolated DHEA contrast
+    - action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  reported_n: 6 mice per group for follicle and corpus luteum counts; no separate n for representative histology
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f3abc_cfdt
+  locator: Figure 3A–C; ovarian histology, follicle and corpus luteum counts; CFDT arms vs OB-PCOS
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ovary
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Cangfu Daotan Decoction (CFDT)
+      description: The multicomponent formulation evaluated by the authors.
+    delivery:
+      mode: systemic
+  reported_n: 6 mice per group for follicle and corpus luteum counts; no separate n for representative histology
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f3abc_met
+  locator: Figure 3A–C; ovarian histology, follicle and corpus luteum counts; MET vs OB-PCOS
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ovary
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: metformin (MET)
+      id: CHEBI:6801
+    delivery:
+      mode: systemic
+  reported_n: 6 mice per group for follicle and corpus luteum counts; no separate n for representative histology
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f3e_model
+  locator: Figure 3D–E; oocyte appearance and first polar body (PB1) extrusion; OB-PCOS vs control
+  assay: UNRESOLVED:PB1 extrusion rate
+  design: controlled_laboratory_experiment
+  context_id: oocytes
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dehydroepiandrosterone (DHEA)
+        id: CHEBI:28689
+      detail: Joint OB-PCOS induction with high-fat diet; not an isolated DHEA contrast
+    - action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  reported_n: 6 mice per group for PB1 extrusion; no separate n for representative morphology
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f3e_cfdt
+  locator: Figure 3D–E; oocyte appearance and first polar body (PB1) extrusion; CFDT arms vs OB-PCOS
+  assay: UNRESOLVED:PB1 extrusion rate
+  design: controlled_laboratory_experiment
+  context_id: oocytes
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Cangfu Daotan Decoction (CFDT)
+      description: The multicomponent formulation evaluated by the authors.
+    delivery:
+      mode: systemic
+  reported_n: 6 mice per group for PB1 extrusion; no separate n for representative morphology
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f3e_met
+  locator: Figure 3D–E; oocyte appearance and first polar body (PB1) extrusion; MET vs OB-PCOS
+  assay: UNRESOLVED:PB1 extrusion rate
+  design: controlled_laboratory_experiment
+  context_id: oocytes
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: metformin (MET)
+      id: CHEBI:6801
+    delivery:
+      mode: systemic
+  reported_n: 6 mice per group for PB1 extrusion; no separate n for representative morphology
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f3f_model
+  locator: Figure 3F; PB1 extrusion; OB-PCOS vs control
+  assay: UNRESOLVED:PB1 extrusion rate
+  design: controlled_laboratory_experiment
+  context_id: ivm
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dehydroepiandrosterone (DHEA)
+        id: CHEBI:28689
+      detail: Joint OB-PCOS induction with high-fat diet; not an isolated DHEA contrast
+    - action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  reported_n: 6 mice per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f3f_ivcf
+  locator: Figure 3F; PB1 extrusion; CFDT vs OB-PCOS after IVM
+  assay: UNRESOLVED:PB1 extrusion rate
+  design: controlled_laboratory_experiment
+  context_id: ivm
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CFDT-medicated serum
+      description: Serum from CFDT-treated Sprague-Dawley rats in the mouse oocyte IVM comparison.
+    delivery:
+      mode: in_culture
+  reported_n: 6 mice per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f3f_ivmet
+  locator: Figure 3F; PB1 extrusion; MET vs OB-PCOS after IVM
+  assay: UNRESOLVED:PB1 extrusion rate
+  design: controlled_laboratory_experiment
+  context_id: ivm
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: metformin (MET)
+      id: CHEBI:6801
+    detail: MET arm in the IVM panels; the mode of exposure is not specified
+    delivery:
+      mode: not_stated
+  reported_n: 6 mice per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f3h_model
+  locator: Figure 3G–H; implantation sites; OB-PCOS vs control
+  assay: OBI:0003768
+  design: controlled_laboratory_experiment
+  context_id: implantation
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dehydroepiandrosterone (DHEA)
+        id: CHEBI:28689
+      detail: Joint OB-PCOS induction with high-fat diet; not an isolated DHEA contrast
+    - action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  reported_n: 6 mice per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f3h_cfdt
+  locator: Figure 3G–H; implantation sites; CFDT arms vs OB-PCOS
+  assay: OBI:0003768
+  design: controlled_laboratory_experiment
+  context_id: implantation
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Cangfu Daotan Decoction (CFDT)
+      description: The multicomponent formulation evaluated by the authors.
+    delivery:
+      mode: systemic
+  reported_n: 6 mice per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f3h_met
+  locator: Figure 3G–H; implantation sites; MET vs OB-PCOS
+  assay: OBI:0003768
+  design: controlled_laboratory_experiment
+  context_id: implantation
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: metformin (MET)
+      id: CHEBI:6801
+    delivery:
+      mode: systemic
+  reported_n: 6 mice per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f3i_model
+  locator: Figure 3I; cumulative number of pups; OB-PCOS vs control
+  assay: OBI:0004013
+  design: controlled_laboratory_experiment
+  context_id: mouse
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dehydroepiandrosterone (DHEA)
+        id: CHEBI:28689
+      detail: Joint OB-PCOS induction with high-fat diet; not an isolated DHEA contrast
+    - action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  reported_n: 6 mice per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f3i_cfdt
+  locator: Figure 3I; cumulative number of pups; CFDT arms vs OB-PCOS
+  assay: OBI:0004013
+  design: controlled_laboratory_experiment
+  context_id: mouse
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Cangfu Daotan Decoction (CFDT)
+      description: The multicomponent formulation evaluated by the authors.
+    delivery:
+      mode: systemic
+  reported_n: 6 mice per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f3i_met
+  locator: Figure 3I; cumulative number of pups; MET vs OB-PCOS
+  assay: OBI:0004013
+  design: controlled_laboratory_experiment
+  context_id: mouse
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: metformin (MET)
+      id: CHEBI:6801
+    delivery:
+      mode: systemic
+  reported_n: 6 mice per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f4a_model
+  locator: Figure 4A; serum lipids; OB-PCOS vs control
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: serum
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dehydroepiandrosterone (DHEA)
+        id: CHEBI:28689
+      detail: Joint OB-PCOS induction with high-fat diet; not an isolated DHEA contrast
+    - action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  reported_n: 6 mice per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f4a_cfdt
+  locator: Figure 4A; serum lipids; CFDT arms vs OB-PCOS
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: serum
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Cangfu Daotan Decoction (CFDT)
+      description: The multicomponent formulation evaluated by the authors.
+    delivery:
+      mode: systemic
+  reported_n: 6 mice per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f4a_met
+  locator: Figure 4A; serum lipids; MET vs OB-PCOS
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: serum
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: metformin (MET)
+      id: CHEBI:6801
+    delivery:
+      mode: systemic
+  reported_n: 6 mice per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f4c_model
+  locator: Figure 4B–C; lipid droplet fluorescence; OB-PCOS vs control
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: oocytes
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dehydroepiandrosterone (DHEA)
+        id: CHEBI:28689
+      detail: Joint OB-PCOS induction with high-fat diet; not an isolated DHEA contrast
+    - action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  reported_n: 12 oocytes from 12 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f4c_cfdt
+  locator: Figure 4B–C; lipid droplet fluorescence; CFDT arms vs OB-PCOS
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: oocytes
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Cangfu Daotan Decoction (CFDT)
+      description: The multicomponent formulation evaluated by the authors.
+    delivery:
+      mode: systemic
+  reported_n: 12 oocytes from 12 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f4c_met
+  locator: Figure 4B–C; lipid droplet fluorescence; MET vs OB-PCOS
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: oocytes
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: metformin (MET)
+      id: CHEBI:6801
+    delivery:
+      mode: systemic
+  reported_n: 12 oocytes from 12 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f4de_model
+  locator: Figure 4B, 4D–E; ACAT1 and DGAT2 immunofluorescence; OB-PCOS vs control
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: oocytes
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dehydroepiandrosterone (DHEA)
+        id: CHEBI:28689
+      detail: Joint OB-PCOS induction with high-fat diet; not an isolated DHEA contrast
+    - action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  reported_n: 12 oocytes from 12 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f4de_cfdt
+  locator: Figure 4B, 4D–E; ACAT1 and DGAT2 immunofluorescence; CFDT arms vs OB-PCOS
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: oocytes
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Cangfu Daotan Decoction (CFDT)
+      description: The multicomponent formulation evaluated by the authors.
+    delivery:
+      mode: systemic
+  reported_n: 12 oocytes from 12 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f4de_met
+  locator: Figure 4B, 4D–E; ACAT1 and DGAT2 immunofluorescence; MET vs OB-PCOS
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: oocytes
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: metformin (MET)
+      id: CHEBI:6801
+    delivery:
+      mode: systemic
+  reported_n: 12 oocytes from 12 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f4g_model
+  locator: Figure 4F–G; lipid droplet fluorescence; OB-PCOS vs control
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ivm
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dehydroepiandrosterone (DHEA)
+        id: CHEBI:28689
+      detail: Joint OB-PCOS induction with high-fat diet; not an isolated DHEA contrast
+    - action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  reported_n: 12 oocytes from 12 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f4g_ivcf
+  locator: Figure 4F–G; lipid droplet fluorescence; CFDT vs OB-PCOS after IVM
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ivm
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CFDT-medicated serum
+      description: Serum from CFDT-treated Sprague-Dawley rats in the mouse oocyte IVM comparison.
+    delivery:
+      mode: in_culture
+  reported_n: 12 oocytes from 12 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f4g_ivmet
+  locator: Figure 4F–G; lipid droplet fluorescence; MET vs OB-PCOS after IVM
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ivm
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: metformin (MET)
+      id: CHEBI:6801
+    detail: MET arm in the IVM panels; the mode of exposure is not specified
+    delivery:
+      mode: not_stated
+  reported_n: 12 oocytes from 12 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f4hi_model
+  locator: Figure 4F, 4H–I; ACAT1 and DGAT2 immunofluorescence; OB-PCOS vs control
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ivm
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dehydroepiandrosterone (DHEA)
+        id: CHEBI:28689
+      detail: Joint OB-PCOS induction with high-fat diet; not an isolated DHEA contrast
+    - action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  reported_n: 12 oocytes from 12 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f4hi_ivcf
+  locator: Figure 4F, 4H–I; ACAT1 and DGAT2 immunofluorescence; CFDT vs OB-PCOS after IVM
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ivm
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CFDT-medicated serum
+      description: Serum from CFDT-treated Sprague-Dawley rats in the mouse oocyte IVM comparison.
+    delivery:
+      mode: in_culture
+  reported_n: 12 oocytes from 12 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f4hi_ivmet
+  locator: Figure 4F, 4H–I; ACAT1 and DGAT2 immunofluorescence; MET vs OB-PCOS after IVM
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ivm
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: metformin (MET)
+      id: CHEBI:6801
+    detail: MET arm in the IVM panels; the mode of exposure is not specified
+    delivery:
+      mode: not_stated
+  reported_n: 12 oocytes from 12 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f5ad_model
+  locator: Figure 5A–D; lipid deposition, ER–mitochondria distance and apposition ratios; OB-PCOS vs control
+  assay: CHMO:0000080
+  design: controlled_laboratory_experiment
+  context_id: oocytes
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dehydroepiandrosterone (DHEA)
+        id: CHEBI:28689
+      detail: Joint OB-PCOS induction with high-fat diet; not an isolated DHEA contrast
+    - action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  reported_n: 6 mice per group for distance and apposition; no separate n for qualitative lipid observations
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f5ad_cfdt
+  locator: Figure 5A–D; lipid deposition, ER–mitochondria distance and apposition ratios; CFDT arms vs OB-PCOS
+  assay: CHMO:0000080
+  design: controlled_laboratory_experiment
+  context_id: oocytes
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Cangfu Daotan Decoction (CFDT)
+      description: The multicomponent formulation evaluated by the authors.
+    delivery:
+      mode: systemic
+  reported_n: 6 mice per group for distance and apposition; no separate n for qualitative lipid observations
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f5ad_met
+  locator: Figure 5A–D; lipid deposition, ER–mitochondria distance and apposition ratios; MET vs OB-PCOS
+  assay: CHMO:0000080
+  design: controlled_laboratory_experiment
+  context_id: oocytes
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: metformin (MET)
+      id: CHEBI:6801
+    delivery:
+      mode: systemic
+  reported_n: 6 mice per group for distance and apposition; no separate n for qualitative lipid observations
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f5eh_model
+  locator: Figure 5E–H; ER–mitochondria distance and apposition ratios; OB-PCOS vs control
+  assay: CHMO:0000080
+  design: controlled_laboratory_experiment
+  context_id: ivm
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dehydroepiandrosterone (DHEA)
+        id: CHEBI:28689
+      detail: Joint OB-PCOS induction with high-fat diet; not an isolated DHEA contrast
+    - action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  reported_n: 6 mice per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f5eh_ivcf
+  locator: Figure 5E–H; ER–mitochondria distance and apposition ratios; CFDT vs OB-PCOS after IVM
+  assay: CHMO:0000080
+  design: controlled_laboratory_experiment
+  context_id: ivm
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CFDT-medicated serum
+      description: Serum from CFDT-treated Sprague-Dawley rats in the mouse oocyte IVM comparison.
+    delivery:
+      mode: in_culture
+  reported_n: 6 mice per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f5eh_ivmet
+  locator: Figure 5E–H; ER–mitochondria distance and apposition ratios; MET vs OB-PCOS after IVM
+  assay: CHMO:0000080
+  design: controlled_laboratory_experiment
+  context_id: ivm
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: metformin (MET)
+      id: CHEBI:6801
+    detail: MET arm in the IVM panels; the mode of exposure is not specified
+    delivery:
+      mode: not_stated
+  reported_n: 6 mice per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f5j_model
+  locator: Figure 5I–J; PACS2 immunofluorescence; OB-PCOS vs control
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: oocytes
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dehydroepiandrosterone (DHEA)
+        id: CHEBI:28689
+      detail: Joint OB-PCOS induction with high-fat diet; not an isolated DHEA contrast
+    - action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  reported_n: 12 oocytes from 12 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f5j_cfdt
+  locator: Figure 5I–J; PACS2 immunofluorescence; CFDT arms vs OB-PCOS
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: oocytes
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Cangfu Daotan Decoction (CFDT)
+      description: The multicomponent formulation evaluated by the authors.
+    delivery:
+      mode: systemic
+  reported_n: 12 oocytes from 12 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f5j_met
+  locator: Figure 5I–J; PACS2 immunofluorescence; MET vs OB-PCOS
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: oocytes
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: metformin (MET)
+      id: CHEBI:6801
+    delivery:
+      mode: systemic
+  reported_n: 12 oocytes from 12 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f5k_model
+  locator: Figure 5K–L; PACS2 immunofluorescence; OB-PCOS vs control
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ivm
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dehydroepiandrosterone (DHEA)
+        id: CHEBI:28689
+      detail: Joint OB-PCOS induction with high-fat diet; not an isolated DHEA contrast
+    - action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  reported_n: 12 oocytes from 12 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f5k_ivcf
+  locator: Figure 5K–L; PACS2 immunofluorescence; CFDT vs OB-PCOS after IVM
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ivm
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CFDT-medicated serum
+      description: Serum from CFDT-treated Sprague-Dawley rats in the mouse oocyte IVM comparison.
+    delivery:
+      mode: in_culture
+  reported_n: 12 oocytes from 12 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f5k_ivmet
+  locator: Figure 5K–L; PACS2 immunofluorescence; MET vs OB-PCOS after IVM
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ivm
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: metformin (MET)
+      id: CHEBI:6801
+    detail: MET arm in the IVM panels; the mode of exposure is not specified
+    delivery:
+      mode: not_stated
+  reported_n: 12 oocytes from 12 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f6borg_model
+  locator: Figure 6B; ER and mitochondrial Ca2+ fluorescence; OB-PCOS vs control
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: oocytes
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dehydroepiandrosterone (DHEA)
+        id: CHEBI:28689
+      detail: Joint OB-PCOS induction with high-fat diet; not an isolated DHEA contrast
+    - action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  reported_n: 15 oocytes from 15 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f6borg_cfdt
+  locator: Figure 6B; ER and mitochondrial Ca2+ fluorescence; CFDT arms vs OB-PCOS
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: oocytes
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Cangfu Daotan Decoction (CFDT)
+      description: The multicomponent formulation evaluated by the authors.
+    delivery:
+      mode: systemic
+  reported_n: 15 oocytes from 15 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f6borg_met
+  locator: Figure 6B; ER and mitochondrial Ca2+ fluorescence; MET vs OB-PCOS
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: oocytes
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: metformin (MET)
+      id: CHEBI:6801
+    delivery:
+      mode: systemic
+  reported_n: 15 oocytes from 15 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f6bcyt_model
+  locator: Figure 6B; cytosolic Ca2+ fluorescence; OB-PCOS vs control
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: oocytes
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dehydroepiandrosterone (DHEA)
+        id: CHEBI:28689
+      detail: Joint OB-PCOS induction with high-fat diet; not an isolated DHEA contrast
+    - action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  reported_n: 20 oocytes from 20 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f6bcyt_cfdt
+  locator: Figure 6B; cytosolic Ca2+ fluorescence; CFDT arms vs OB-PCOS
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: oocytes
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Cangfu Daotan Decoction (CFDT)
+      description: The multicomponent formulation evaluated by the authors.
+    delivery:
+      mode: systemic
+  reported_n: 20 oocytes from 20 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f6bcyt_met
+  locator: Figure 6B; cytosolic Ca2+ fluorescence; MET vs OB-PCOS
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: oocytes
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: metformin (MET)
+      id: CHEBI:6801
+    delivery:
+      mode: systemic
+  reported_n: 20 oocytes from 20 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f6c_model
+  locator: Figure 6C; GRP75 immunofluorescence; OB-PCOS vs control
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: oocytes
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dehydroepiandrosterone (DHEA)
+        id: CHEBI:28689
+      detail: Joint OB-PCOS induction with high-fat diet; not an isolated DHEA contrast
+    - action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  reported_n: 12 oocytes from 12 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f6c_cfdt
+  locator: Figure 6C; GRP75 immunofluorescence; CFDT arms vs OB-PCOS
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: oocytes
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: Cangfu Daotan Decoction (CFDT)
+      description: The multicomponent formulation evaluated by the authors.
+    delivery:
+      mode: systemic
+  reported_n: 12 oocytes from 12 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f6c_met
+  locator: Figure 6C; GRP75 immunofluorescence; MET vs OB-PCOS
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: oocytes
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: metformin (MET)
+      id: CHEBI:6801
+    delivery:
+      mode: systemic
+  reported_n: 12 oocytes from 12 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f6eorg_model
+  locator: Figure 6E; ER and mitochondrial Ca2+ fluorescence; OB-PCOS vs control
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ivm
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dehydroepiandrosterone (DHEA)
+        id: CHEBI:28689
+      detail: Joint OB-PCOS induction with high-fat diet; not an isolated DHEA contrast
+    - action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  reported_n: 15 oocytes from 15 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f6eorg_ivcf
+  locator: Figure 6E; ER and mitochondrial Ca2+ fluorescence; CFDT vs OB-PCOS after IVM
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ivm
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CFDT-medicated serum
+      description: Serum from CFDT-treated Sprague-Dawley rats in the mouse oocyte IVM comparison.
+    delivery:
+      mode: in_culture
+  reported_n: 15 oocytes from 15 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f6eorg_ivmet
+  locator: Figure 6E; ER and mitochondrial Ca2+ fluorescence; MET vs OB-PCOS after IVM
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ivm
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: metformin (MET)
+      id: CHEBI:6801
+    detail: MET arm in the IVM panels; the mode of exposure is not specified
+    delivery:
+      mode: not_stated
+  reported_n: 15 oocytes from 15 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f6ecyt_model
+  locator: Figure 6E; cytosolic Ca2+ fluorescence; OB-PCOS vs control
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ivm
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dehydroepiandrosterone (DHEA)
+        id: CHEBI:28689
+      detail: Joint OB-PCOS induction with high-fat diet; not an isolated DHEA contrast
+    - action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  reported_n: 20 oocytes from 20 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f6ecyt_ivcf
+  locator: Figure 6E; cytosolic Ca2+ fluorescence; CFDT vs OB-PCOS after IVM
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ivm
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CFDT-medicated serum
+      description: Serum from CFDT-treated Sprague-Dawley rats in the mouse oocyte IVM comparison.
+    delivery:
+      mode: in_culture
+  reported_n: 20 oocytes from 20 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f6ecyt_ivmet
+  locator: Figure 6E; cytosolic Ca2+ fluorescence; MET vs OB-PCOS after IVM
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: ivm
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: metformin (MET)
+      id: CHEBI:6801
+    detail: MET arm in the IVM panels; the mode of exposure is not specified
+    delivery:
+      mode: not_stated
+  reported_n: 20 oocytes from 20 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f6f_model
+  locator: Figure 6F; GRP75 immunofluorescence; OB-PCOS vs control
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ivm
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dehydroepiandrosterone (DHEA)
+        id: CHEBI:28689
+      detail: Joint OB-PCOS induction with high-fat diet; not an isolated DHEA contrast
+    - action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  reported_n: 12 oocytes from 12 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f6f_ivcf
+  locator: Figure 6F; GRP75 immunofluorescence; CFDT vs OB-PCOS after IVM
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ivm
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: CFDT-medicated serum
+      description: Serum from CFDT-treated Sprague-Dawley rats in the mouse oocyte IVM comparison.
+    delivery:
+      mode: in_culture
+  reported_n: 12 oocytes from 12 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f6f_ivmet
+  locator: Figure 6F; GRP75 immunofluorescence; MET vs OB-PCOS after IVM
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ivm
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: metformin (MET)
+      id: CHEBI:6801
+    detail: MET arm in the IVM panels; the mode of exposure is not specified
+    delivery:
+      mode: not_stated
+  reported_n: 12 oocytes from 12 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f7jorg_model
+  locator: Figure 7J; ER and mitochondrial Ca2+ fluorescence; OB-PCOS vs control
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: oocytes
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dehydroepiandrosterone (DHEA)
+        id: CHEBI:28689
+      detail: Joint OB-PCOS induction with high-fat diet; not an isolated DHEA contrast
+    - action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  reported_n: 15 oocytes from 15 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f7jorg_ko
+  locator: Figure 7J; ER and mitochondrial Ca2+ fluorescence; Pacs2-null OB-PCOS vs OB-PCOS without the knockout
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: pacs2_oocytes
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Pacs2
+      id: ENSMUSG00000021143
+  reported_n: 15 oocytes from 15 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f7jcyt_model
+  locator: Figure 7J; cytosolic Ca2+ fluorescence; OB-PCOS vs control
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: oocytes
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dehydroepiandrosterone (DHEA)
+        id: CHEBI:28689
+      detail: Joint OB-PCOS induction with high-fat diet; not an isolated DHEA contrast
+    - action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  reported_n: 20 oocytes from 20 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f7jcyt_ko
+  locator: Figure 7J; cytosolic Ca2+ fluorescence; Pacs2-null OB-PCOS vs OB-PCOS without the knockout
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: pacs2_oocytes
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Pacs2
+      id: ENSMUSG00000021143
+  reported_n: 20 oocytes from 20 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f7bd_model
+  locator: Figure 7A–D; PACS2, GRP75, ACAT1 and DGAT2 immunofluorescence; OB-PCOS vs control
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: oocytes
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dehydroepiandrosterone (DHEA)
+        id: CHEBI:28689
+      detail: Joint OB-PCOS induction with high-fat diet; not an isolated DHEA contrast
+    - action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  reported_n: 12 oocytes from 12 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f7bd_ko
+  locator: Figure 7A–D; PACS2, GRP75, ACAT1 and DGAT2 immunofluorescence; Pacs2-null OB-PCOS vs OB-PCOS without the knockout
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: pacs2_oocytes
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Pacs2
+      id: ENSMUSG00000021143
+  reported_n: 12 oocytes from 12 mice per group (one oocyte per mouse)
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f7fh_model
+  locator: Figure 7E–H; ER–mitochondria distance and apposition ratios; OB-PCOS vs control
+  assay: CHMO:0000080
+  design: controlled_laboratory_experiment
+  context_id: oocytes
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dehydroepiandrosterone (DHEA)
+        id: CHEBI:28689
+      detail: Joint OB-PCOS induction with high-fat diet; not an isolated DHEA contrast
+    - action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  reported_n: 6 mice per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f7fh_ko
+  locator: Figure 7E–H; ER–mitochondria distance and apposition ratios; Pacs2-null OB-PCOS vs OB-PCOS without the knockout
+  assay: CHMO:0000080
+  design: controlled_laboratory_experiment
+  context_id: pacs2_oocytes
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Pacs2
+      id: ENSMUSG00000021143
+  reported_n: 6 mice per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f7k_model
+  locator: Figure 7K; PB1 extrusion; OB-PCOS vs control
+  assay: UNRESOLVED:PB1 extrusion rate
+  design: controlled_laboratory_experiment
+  context_id: oocytes
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: dehydroepiandrosterone (DHEA)
+        id: CHEBI:28689
+      detail: Joint OB-PCOS induction with high-fat diet; not an isolated DHEA contrast
+    - action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+  reported_n: 6 mice per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f7k_ko
+  locator: Figure 7K; PB1 extrusion; Pacs2-null OB-PCOS vs OB-PCOS without the knockout
+  assay: UNRESOLVED:PB1 extrusion rate
+  design: controlled_laboratory_experiment
+  context_id: pacs2_oocytes
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Pacs2
+      id: ENSMUSG00000021143
+  reported_n: 6 mice per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: f8_docking
+  locator: Figure 8; computational compound–target interactions
+  assay: UNRESOLVED:LibDock molecular docking
+  design: simulation
+  context_id: docking
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - repository: PubChem
+    use: reused
+    described_as: Three-dimensional compound structures
+    source_kind: repository
+    locatable: false
+  - repository: Protein Data Bank
+    use: reused
+    described_as: Target protein structures
+    source_kind: repository
+    locatable: false

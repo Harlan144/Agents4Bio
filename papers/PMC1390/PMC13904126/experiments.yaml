@@ -1,0 +1,924 @@
+schema_version: '0.4'
+paper_id: PMC13904126
+models:
+- model_id: mpc5_nox4
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: Nox4
+      id: ENSMUSG00000030562
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: mouse_groups
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: kidney
+    id: UBERON:0002113
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks old at acquisition
+  strain_or_population: db/db mice and db/m controls
+- context_id: diabetic_mice
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: kidney
+    id: UBERON:0002113
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 8 weeks old at acquisition
+  strain_or_population: db/db mice
+  disease_state:
+    kind: disease
+    label: type 2 diabetes mellitus
+    id: MONDO:0005148
+- context_id: mpc5
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: podocyte
+    id: CL:0000653
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: differentiated
+  strain_or_population: MPC-5 podocytes
+  cell_line:
+    kind: cell_line
+    label: MPC-5
+    id: CVCL_AS87
+- context_id: control
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: podocyte
+    id: CL:0000653
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: differentiated
+  strain_or_population: MPC-5 control-vector podocytes
+  cell_line:
+    kind: cell_line
+    label: MPC-5
+    id: CVCL_AS87
+- context_id: nox4
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: podocyte
+    id: CL:0000653
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: differentiated
+  strain_or_population: MPC-5 podocytes with inducible NOX4 overexpression
+  cell_line:
+    kind: cell_line
+    label: MPC-5
+    id: CVCL_AS87
+  model_id: mpc5_nox4
+experiments:
+- experiment_id: renal_groups
+  locator: 'Figure 1D–F: renal chemistry in db/db and db/m mice'
+  assay: OBI:0000520
+  design: cross_sectional
+  context_id: mouse_groups
+  reported_n: 6 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: protein_groups
+  locator: 'Figure 1H–J: kidney proteins across groups relative to db/m controls'
+  assay: OBI:0000854
+  design: cross_sectional
+  context_id: mouse_groups
+  reported_n: 3 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: glycemia
+  locator: 'Figure 1A: longitudinal blood glucose, including the active comparator'
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: diabetic_mice
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: morroniside
+    delivery:
+      mode: systemic
+  reported_n: 6 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: uacr
+  locator: 'Figure 1B: longitudinal urinary albumin-to-creatinine ratio'
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: diabetic_mice
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: morroniside
+    delivery:
+      mode: systemic
+  reported_n: 6 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: mass
+  locator: 'Figure 1C: kidney weight relative to body weight'
+  assay: CHMO:0002827
+  design: controlled_laboratory_experiment
+  context_id: diabetic_mice
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: morroniside
+    delivery:
+      mode: systemic
+  reported_n: 6 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: renal_chem
+  locator: 'Figure 1D–F: serum creatinine, blood urea nitrogen and uric acid'
+  assay: OBI:0000520
+  design: controlled_laboratory_experiment
+  context_id: diabetic_mice
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: morroniside
+    delivery:
+      mode: systemic
+  reported_n: 6 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: histology
+  locator: 'Figure 1G: renal histopathology'
+  assay: OBI:0002564
+  design: controlled_laboratory_experiment
+  context_id: diabetic_mice
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: morroniside
+    delivery:
+      mode: systemic
+  reported_n: 6 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: renal_mor
+  locator: 'Figure 1H–J: kidney p62, NOX4 and LC3-II in the morroniside arms'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: diabetic_mice
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: morroniside
+    delivery:
+      mode: systemic
+  reported_n: 3 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: renal_ca
+  locator: 'Figure 1H–J: kidney p62, NOX4 and LC3-II in the positive-control arm'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: diabetic_mice
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: canagliflozin
+      id: CHEBI:73274
+    delivery:
+      mode: systemic
+  reported_n: 3 per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: metabolic_time
+  locator: 'Figure 2A: metabolic activity over time'
+  assay: UNRESOLVED:MTT assay
+  design: controlled_laboratory_experiment
+  context_id: mpc5
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: D-glucose
+      id: CHEBI:17634
+    detail: Glucose concentration series
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: metabolic_hg
+  locator: 'Figure 2B: metabolic activity; high glucose versus normal control'
+  assay: UNRESOLVED:MTT assay
+  design: controlled_laboratory_experiment
+  context_id: mpc5
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: D-glucose
+      id: CHEBI:17634
+    detail: High glucose
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: metabolic_mor
+  locator: 'Figure 2B: metabolic activity; morroniside under high glucose'
+  assay: UNRESOLVED:MTT assay
+  design: controlled_laboratory_experiment
+  context_id: mpc5
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: morroniside
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: apoptosis_hg
+  locator: 'Figure 2C,D: early and late apoptosis; high glucose versus normal control'
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: mpc5
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: D-glucose
+      id: CHEBI:17634
+    detail: High glucose
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: apoptosis_mor
+  locator: 'Figure 2C,D: early and late apoptosis; morroniside under high glucose'
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: mpc5
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: morroniside
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: death_proteins_hg
+  locator: 'Figure 2E: Bax, Bcl-2, their ratio and caspase-3; high glucose versus normal control'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: mpc5
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: D-glucose
+      id: CHEBI:17634
+    detail: High glucose
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: death_proteins_mor
+  locator: 'Figure 2E: Bax, Bcl-2, their ratio and caspase-3; morroniside under high glucose'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: mpc5
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: morroniside
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: markers_hg
+  locator: 'Figure 3A: LC3-II and p62; high glucose versus normal control'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: mpc5
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: D-glucose
+      id: CHEBI:17634
+    detail: High glucose
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: markers_mor
+  locator: 'Figure 3A: LC3-II and p62; morroniside under high glucose'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: mpc5
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: morroniside
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: mtor_hg
+  locator: 'Figure 3B: mTOR and phosphorylated mTOR; high glucose versus normal control'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: mpc5
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: D-glucose
+      id: CHEBI:17634
+    detail: High glucose
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: mtor_mor
+  locator: 'Figure 3B: mTOR and phosphorylated mTOR; morroniside under high glucose'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: mpc5
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: morroniside
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: ros_hg
+  locator: 'Figure 4A,B: intracellular reactive oxygen species; high glucose versus normal control'
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: mpc5
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: D-glucose
+      id: CHEBI:17634
+    detail: High glucose
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: ros_mor
+  locator: 'Figure 4A,B: intracellular reactive oxygen species; morroniside under high glucose'
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: mpc5
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: morroniside
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: nox4_protein_hg
+  locator: 'Figure 4C,D: NOX4 protein; high glucose versus normal control'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: mpc5
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: D-glucose
+      id: CHEBI:17634
+    detail: High glucose
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: nox4_protein_mor
+  locator: 'Figure 4C,D: NOX4 protein; morroniside under high glucose'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: mpc5
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: morroniside
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: nox4_stain_hg
+  locator: 'Figure 4E: NOX4 immunofluorescence; high glucose versus normal control'
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: mpc5
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: D-glucose
+      id: CHEBI:17634
+    detail: High glucose
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: nox4_stain_mor
+  locator: 'Figure 4E: NOX4 immunofluorescence; morroniside under high glucose'
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: mpc5
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: morroniside
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: osmotic
+  locator: 'Figure 2C,D: early and late apoptosis in the osmotic control'
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: mpc5
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: mannitol
+      id: CHEBI:29864
+    detail: Osmotic control
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: inhibitor_nox4
+  locator: 'Figure 5A: NOX4 abundance; setanaxib comparisons'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: mpc5
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: setanaxib (GKT137831)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: inhibitor_nox4_hg
+  locator: 'Figure 5A: NOX4 abundance; glucose comparisons'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: mpc5
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: D-glucose
+      id: CHEBI:17634
+    detail: High glucose
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: inhibitor_death
+  locator: 'Figure 5B,C: apoptosis; setanaxib comparisons'
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: mpc5
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: setanaxib (GKT137831)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: inhibitor_death_hg
+  locator: 'Figure 5B,C: apoptosis; glucose comparisons'
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: mpc5
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: D-glucose
+      id: CHEBI:17634
+    detail: High glucose
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: inhibitor_markers
+  locator: 'Figure 6A: LC3-II and p62; setanaxib comparisons'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: mpc5
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: setanaxib (GKT137831)
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: inhibitor_markers_hg
+  locator: 'Figure 6A: LC3-II and p62; glucose comparisons'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: mpc5
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: D-glucose
+      id: CHEBI:17634
+    detail: High glucose
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: expression_check
+  locator: 'Figure 5D: NOX4 protein in the overexpression and control backgrounds'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: nox4
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Nox4
+      id: ENSMUSG00000030562
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: oe_death
+  locator: 'Figure 5E,F: early and late apoptosis in the NOX4 comparison'
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: nox4
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Nox4
+      id: ENSMUSG00000030562
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: oe_markers
+  locator: 'Figure 6B: LC3-II and p62 in the NOX4 comparison'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: nox4
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Nox4
+      id: ENSMUSG00000030562
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: control_expression
+  locator: 'Figure 7A: NOX4 protein; control-vector cells under normal glucose, high glucose or high glucose with
+    morroniside'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: control
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: D-glucose
+        id: CHEBI:17634
+      detail: High glucose
+    - action: treatment
+      entity:
+        kind: chemical
+        label: morroniside
+    detail: High glucose with or without morroniside, alongside normal glucose
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: nox4_expression
+  locator: 'Figure 7A: NOX4 protein; NOX4-overexpressing cells under normal glucose, high glucose or high glucose
+    with morroniside'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: nox4
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: D-glucose
+        id: CHEBI:17634
+      detail: High glucose
+    - action: treatment
+      entity:
+        kind: chemical
+        label: morroniside
+    detail: High glucose with or without morroniside, alongside normal glucose
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: control_response
+  locator: 'Figure 7B,C: apoptosis-associated proteins and Bax/Bcl-2 ratio; control-vector cells under normal glucose,
+    high glucose or high glucose with morroniside'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: control
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: D-glucose
+        id: CHEBI:17634
+      detail: High glucose
+    - action: treatment
+      entity:
+        kind: chemical
+        label: morroniside
+    detail: High glucose with or without morroniside, alongside normal glucose
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: nox4_response
+  locator: 'Figure 7B,C: apoptosis-associated proteins and Bax/Bcl-2 ratio; NOX4-overexpressing cells under normal
+    glucose, high glucose or high glucose with morroniside'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: nox4
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: D-glucose
+        id: CHEBI:17634
+      detail: High glucose
+    - action: treatment
+      entity:
+        kind: chemical
+        label: morroniside
+    detail: High glucose with or without morroniside, alongside normal glucose
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: control_death
+  locator: 'Figure 7D: early and late apoptosis; control-vector cells under normal glucose, high glucose or high
+    glucose with morroniside'
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: control
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: D-glucose
+        id: CHEBI:17634
+      detail: High glucose
+    - action: treatment
+      entity:
+        kind: chemical
+        label: morroniside
+    detail: High glucose with or without morroniside, alongside normal glucose
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: nox4_death
+  locator: 'Figure 7D: early and late apoptosis; NOX4-overexpressing cells under normal glucose, high glucose or
+    high glucose with morroniside'
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: nox4
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: D-glucose
+        id: CHEBI:17634
+      detail: High glucose
+    - action: treatment
+      entity:
+        kind: chemical
+        label: morroniside
+    detail: High glucose with or without morroniside, alongside normal glucose
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: control_autophagosomes
+  locator: 'Figure 8A,B: cellular autophagosome counts; control-vector cells under normal glucose, high glucose
+    or high glucose with morroniside'
+  assay: CHMO:0000080
+  design: controlled_laboratory_experiment
+  context_id: control
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: D-glucose
+        id: CHEBI:17634
+      detail: High glucose
+    - action: treatment
+      entity:
+        kind: chemical
+        label: morroniside
+    detail: High glucose with or without morroniside, alongside normal glucose
+    delivery:
+      mode: in_culture
+  reported_n: 10 cells per group, one independent culture per group
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+- experiment_id: nox4_autophagosomes
+  locator: 'Figure 8A,B: cellular autophagosome counts; NOX4-overexpressing cells under normal glucose, high glucose
+    or high glucose with morroniside'
+  assay: CHMO:0000080
+  design: controlled_laboratory_experiment
+  context_id: nox4
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: D-glucose
+        id: CHEBI:17634
+      detail: High glucose
+    - action: treatment
+      entity:
+        kind: chemical
+        label: morroniside
+    detail: High glucose with or without morroniside, alongside normal glucose
+    delivery:
+      mode: in_culture
+  reported_n: 10 cells per group, one independent culture per group
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+- experiment_id: control_markers
+  locator: 'Figure 8C: LC3-II and p62; control-vector cells under normal glucose, high glucose or high glucose with
+    morroniside'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: control
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: D-glucose
+        id: CHEBI:17634
+      detail: High glucose
+    - action: treatment
+      entity:
+        kind: chemical
+        label: morroniside
+    detail: High glucose with or without morroniside, alongside normal glucose
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: nox4_markers
+  locator: 'Figure 8C: LC3-II and p62; NOX4-overexpressing cells under normal glucose, high glucose or high glucose
+    with morroniside'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: nox4
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: D-glucose
+        id: CHEBI:17634
+      detail: High glucose
+    - action: treatment
+      entity:
+        kind: chemical
+        label: morroniside
+    detail: High glucose with or without morroniside, alongside normal glucose
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
