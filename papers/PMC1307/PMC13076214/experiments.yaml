@@ -1,0 +1,3035 @@
+schema_version: '0.4'
+paper_id: PMC13076214
+models:
+- model_id: vtc_model
+  taxon: NCBITaxon:4932
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: VTC4
+      id: YJL012C
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: triple_model
+  taxon: NCBITaxon:4932
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: PPX1
+      id: YHR201C
+  - action: knockout
+    entity:
+      kind: gene
+      label: PPN1
+      id: YDR452W
+  - action: knockout
+    entity:
+      kind: gene
+      label: PPN2
+      id: YNL217W
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: induction_model
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: NUDT3
+      id: ENSG00000272325
+    detail: Doxycycline-inducible human NUDT3 expression cassette
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: ind_ppk_model
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: ppk
+      id: b2501
+      taxon: NCBITaxon:562
+    detail: Bacterial polyphosphate kinase Ppk1
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: nok_model
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: NUDT3
+      id: ENSG00000272325
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: hek
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: Cultured HEK293T cells
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+- context_id: mix
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: Recombinant proteins and peptides in vitro
+- context_id: sensor
+  taxon: NCBITaxon:562
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: Recombinant bacterial PPBD probe, binding in vitro
+- context_id: target
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: HEK293T extracts with bacterial PPBD probe
+  co_taxa:
+  - NCBITaxon:562
+- context_id: vtc
+  taxon: NCBITaxon:4932
+  anatomy: []
+  cell_type: []
+  model_system: microbial_culture
+  sex: not_reported
+  age_or_stage: BY background yeast
+  model_id: vtc_model
+  strain_or_population: BY
+- context_id: triple
+  taxon: NCBITaxon:4932
+  anatomy: []
+  cell_type: []
+  model_system: microbial_culture
+  sex: not_reported
+  age_or_stage: BY background yeast
+  model_id: triple_model
+  strain_or_population: BY
+- context_id: induction
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: Inducible expression series in HEK293T
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  model_id: induction_model
+- context_id: ind_ppk
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: Inducible TREx-PPK1 cells
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  model_id: ind_ppk_model
+- context_id: nok
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: NUDT3 knockout in HEK293T
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  model_id: nok_model
+experiments:
+- experiment_id: ppbd_shift
+  locator: Supplementary Figure S1A
+  assay: OBI:0001671
+  design: controlled_laboratory_experiment
+  context_id: sensor
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: ppbd_dot
+  locator: Supplementary Figure S1B
+  assay: OBI:0002171
+  design: controlled_laboratory_experiment
+  context_id: sensor
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: ppbd_ip
+  locator: Supplementary Figure S1C
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: target
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: ppbd_degrade
+  locator: Supplementary Figure S1D
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 100 cells per condition
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Recombinant yeast Ppx1
+    delivery:
+      mode: in_culture
+- experiment_id: vtc_ppbd
+  locator: Supplementary Figure S1E
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: vtc
+  reported_n: At least 50 cells per condition
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: VTC4
+      id: YJL012C
+- experiment_id: triple_ppbd
+  locator: Supplementary Figure S1E
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: triple
+  reported_n: At least 50 cells per condition
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: PPX1
+        id: YHR201C
+    - action: knockout
+      entity:
+        kind: gene
+        label: PPN1
+        id: YDR452W
+    - action: knockout
+      entity:
+        kind: gene
+        label: PPN2
+        id: YNL217W
+- experiment_id: probe_F
+  locator: Supplementary Figure S1F
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 50 cells per condition
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PPX1
+      id: YHR201C
+      taxon: NCBITaxon:4932
+    detail: Nuclear Ppx1. Yeast attribution follows the scPpx1 reagent and the D127N control. The plasmid list alone
+      omits donor species.
+    delivery:
+      mode: in_culture
+- experiment_id: probe_G
+  locator: Supplementary Figure S1G
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 50 cells per condition
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: NUDT3
+      id: ENSG00000272325
+    detail: Ectopic NUDT3 expression
+    delivery:
+      mode: in_culture
+- experiment_id: probe_H
+  locator: Supplementary Figure S1H
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 100 cells per condition
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: NUDT3
+      id: ENSG00000272325
+    detail: siRNA against NUDT3
+    delivery:
+      mode: in_culture
+- experiment_id: bar_label
+  locator: Figure 1B and Supplementary Figure S2B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: PPBD probe
+    delivery:
+      mode: in_culture
+- experiment_id: bar_corr
+  locator: Figures 1B–C and Supplementary Figure S2C
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 10
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+- experiment_id: bar_ms
+  locator: Figure 1D and Supplementary Data S2
+  assay: OBI:0003097
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PXD059084
+  datasets:
+  - repository: ProteomeXchange
+    dataset_id: PXD065723
+    described_as: Proteomics deposit for proximity labeling. Panel assignments unspecified.
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: ProteomeXchange
+    dataset_id: PXD059084
+    described_as: Proteomics deposit for proximity labeling. Panel assignments unspecified.
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: bar_overlap
+  locator: Figure 1I–J and Supplementary Figure S2D
+  assay: OBI:0003097
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PXD059084
+  datasets:
+  - repository: ProteomeXchange
+    dataset_id: PXD065723
+    described_as: Proteomics deposit for proximity labeling. Panel assignments unspecified.
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: ProteomeXchange
+    dataset_id: PXD059084
+    described_as: Proteomics deposit for proximity labeling. Panel assignments unspecified.
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - described_as: Prior nuclear speckle protein list, Saitoh 2004
+    use: reused
+    source_kind: atlas
+    locatable: false
+  - described_as: Prior nuclear speckle protein list, Go 2021
+    use: reused
+    source_kind: atlas
+    locatable: false
+  - described_as: Prior nuclear speckle protein list, Dopie 2020
+    use: reused
+    source_kind: atlas
+    locatable: false
+- experiment_id: bar_geo
+  locator: Figures 1E–F and Supplementary Figures S2F, H
+  assay: OBI:0003097
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PXD059084
+  datasets:
+  - repository: ProteomeXchange
+    dataset_id: PXD065723
+    described_as: Proteomics deposit for proximity labeling. Panel assignments unspecified.
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: ProteomeXchange
+    dataset_id: PXD059084
+    described_as: Proteomics deposit for proximity labeling. Panel assignments unspecified.
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: bar_kegg
+  locator: Figure 1G
+  assay: OBI:0003097
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PXD059084
+  datasets:
+  - repository: ProteomeXchange
+    dataset_id: PXD065723
+    described_as: Proteomics deposit for proximity labeling. Panel assignments unspecified.
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: ProteomeXchange
+    dataset_id: PXD059084
+    described_as: Proteomics deposit for proximity labeling. Panel assignments unspecified.
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: bar_motifs
+  locator: Figure 1H
+  assay: OBI:0003097
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PXD059084
+  datasets:
+  - repository: ProteomeXchange
+    dataset_id: PXD065723
+    described_as: Proteomics deposit for proximity labeling. Panel assignments unspecified.
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: ProteomeXchange
+    dataset_id: PXD059084
+    described_as: Proteomics deposit for proximity labeling. Panel assignments unspecified.
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: polyplek
+  locator: Figure 1K–L and Supplementary Figure S2I
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 40 cells in 3 experiments
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+- experiment_id: pask_search
+  locator: Figure 2A and Supplementary Figure S3A
+  assay: OBI:0003097
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PXD059084
+  datasets:
+  - repository: ProteomeXchange
+    dataset_id: PXD065723
+    described_as: Proteomics deposit for proximity labeling. Panel assignments unspecified.
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: ProteomeXchange
+    dataset_id: PXD059084
+    described_as: Proteomics deposit for proximity labeling. Panel assignments unspecified.
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - described_as: PASK motif scores computed with the authors’ algorithm, Zenodo 19005873
+    use: reused
+    source_kind: web_tool
+    locatable: false
+- experiment_id: pask_emsa
+  locator: Figure 2B
+  assay: OBI:0001671
+  design: controlled_laboratory_experiment
+  context_id: mix
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: pask_lengths
+  locator: Figure 2C
+  assay: OBI:0001671
+  design: controlled_laboratory_experiment
+  context_id: mix
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: pask_dot
+  locator: Supplementary Figure S3B
+  assay: OBI:0002171
+  design: controlled_laboratory_experiment
+  context_id: mix
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: weak_rs
+  locator: Figure 2B and Supplementary Figure S3B
+  assay: OBI:0001671
+  design: controlled_laboratory_experiment
+  context_id: mix
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Polyphosphate
+      id: CHEBI:16838
+    delivery:
+      mode: not_stated
+- experiment_id: mutant
+  locator: Figure 2B
+  assay: OBI:0001671
+  design: controlled_laboratory_experiment
+  context_id: mix
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: SRRM2
+      id: ENSG00000167978
+    detail: Seven adjacent lysines replaced with alanines in the isolated PASK peptide
+    delivery:
+      mode: not_stated
+- experiment_id: nucquant
+  locator: Figure 2D
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: Single cells binned by polyphosphate intensity, count unspecified
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+- experiment_id: sirrm2
+  locator: Figure 2E and Supplementary Figure S3C
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 500 cells per condition, at least 15 fields in 3 experiments
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SRRM2
+      id: ENSG00000167978
+    detail: siRNA against SRRM2
+    delivery:
+      mode: in_culture
+- experiment_id: total_poly
+  locator: Supplementary Figure S3F
+  assay: OBI:0003167
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SRRM2
+      id: ENSG00000167978
+    detail: siRNA against SRRM2
+    delivery:
+      mode: in_culture
+- experiment_id: sison
+  locator: Figure 2F–G
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 500 cells per condition, at least 15 fields in 3 experiments
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SON
+      id: ENSG00000159140
+    detail: siRNA against SON
+    delivery:
+      mode: in_culture
+- experiment_id: sirrm1
+  locator: Supplementary Figure S3D
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 500 cells in 10 images from a single experiment
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SRRM1
+      id: ENSG00000133226
+    detail: siRNA against SRRM1
+    delivery:
+      mode: in_culture
+- experiment_id: actd
+  locator: Figure 2H and Supplementary Figure S3E
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 20 cells per condition, 3 experiments
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Actinomycin D
+      id: CHEBI:27666
+    dose:
+      value: 10
+      unit: µg/µL
+    time:
+      value: 10
+      unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: report_nut
+  locator: Figure 3B
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 5 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: NUDT3
+      id: ENSG00000272325
+    detail: Ectopic NUDT3 expression
+    delivery:
+      mode: in_culture
+- experiment_id: report_ppx
+  locator: Figure 3B
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 5 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PPX1
+      id: YHR201C
+      taxon: NCBITaxon:4932
+    detail: Nuclear Ppx1. Yeast attribution follows the scPpx1 reagent and the D127N control. The plasmid list alone
+      omits donor species.
+    delivery:
+      mode: in_culture
+- experiment_id: report_sr
+  locator: Figure 3B
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 5 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SRRM2
+      id: ENSG00000167978
+    detail: siRNA against SRRM2
+    delivery:
+      mode: in_culture
+- experiment_id: report_isog
+  locator: Figure 3B
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 5 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Isoginkgetin
+      id: CHEBI:79087
+    dose:
+      value: 15
+      unit: µM
+    delivery:
+      mode: in_culture
+- experiment_id: report_ppk
+  locator: Supplementary Figure S4A
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ppk
+      id: b2501
+      taxon: NCBITaxon:562
+    detail: Bacterial polyphosphate kinase Ppk1
+    delivery:
+      mode: in_culture
+- experiment_id: seq_NUDT3
+  locator: Figure 3C and Supplementary Figure S4B
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: NUDT3
+      id: ENSG00000272325
+    detail: Ectopic NUDT3 expression
+    delivery:
+      mode: in_culture
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: seq_PRUNE1
+  locator: Figure 3C and Supplementary Figure S4B
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PRUNE1
+      id: ENSG00000143363
+    detail: Ectopic PRUNE1 expression
+    delivery:
+      mode: in_culture
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: seq_CLK3
+  locator: Figure 5E–F
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CLK3
+      id: ENSG00000179335
+    detail: Ectopic CLK3 expression
+    delivery:
+      mode: in_culture
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: seq_srrm
+  locator: Supplementary Figure S4H–I
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SRRM2
+      id: ENSG00000167978
+    detail: siRNA against SRRM2
+    delivery:
+      mode: in_culture
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: NUDT3_validation
+  locator: Figure 3D with linked Supplementary Data S4
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supplemental data S4.pdf, full gels and event identifiers
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: NUDT3
+      id: ENSG00000272325
+    detail: Ectopic NUDT3 expression
+    delivery:
+      mode: in_culture
+- experiment_id: NUDT3_selected
+  locator: Figure 3D and Supplementary Data S3
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: NUDT3
+      id: ENSG00000272325
+    detail: Ectopic NUDT3 expression
+    delivery:
+      mode: in_culture
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: PRUNE1_validation
+  locator: Figure 3D with linked Supplementary Data S4
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supplemental data S4.pdf, full gels and event identifiers
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PRUNE1
+      id: ENSG00000143363
+    detail: Ectopic PRUNE1 expression
+    delivery:
+      mode: in_culture
+- experiment_id: PRUNE1_selected
+  locator: Figure 3D and Supplementary Data S3
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PRUNE1
+      id: ENSG00000143363
+    detail: Ectopic PRUNE1 expression
+    delivery:
+      mode: in_culture
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: validation_corr
+  locator: Supplementary Figure S4C
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 8 events across three conditions
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: overlap
+  locator: Supplementary Figure S4D, G
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 4 biological replicates per expression condition
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: corr_se
+  locator: Supplementary Figure S4E
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: Four biological replicates per condition
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: corr_ir
+  locator: Supplementary Figure S4F
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: Four biological replicates per condition
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: corr_shared
+  locator: Figure 3G
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: Four biological replicates per condition
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: corr_clk
+  locator: Figure 5G
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: Four biological replicates per condition
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: morph
+  locator: Figure 3E
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: Four biological replicates per condition
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: struct_NUDT3_len
+  locator: Figure 3H
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 178 excluded vs 10001 unregulated exons
+  reported_unit: event
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: struct_NUDT3_gc
+  locator: Figure 3I
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 178 excluded vs 10001 unregulated exons
+  reported_unit: event
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: struct_PRUNE1_gc
+  locator: Supplementary Figure S4J
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 130 excluded vs 10000 unregulated exons
+  reported_unit: event
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: struct_NUDT3_num
+  locator: Supplementary Figure S4K
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 178 excluded vs 10001 unregulated exons
+  reported_unit: event
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: struct_PRUNE1_num
+  locator: Supplementary Figure S4L
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 130 excluded vs 10000 unregulated exons
+  reported_unit: event
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: struct_NUDT3_iso
+  locator: Figure 3J
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: Reference genome comparison
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: struct_PRUNE1_iso
+  locator: Supplementary Figure S4M
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: Reference genome comparison
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: struct_NUDT3_flen0
+  locator: Supplementary Figure S4N
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 178 excluded vs 9999 unregulated exons
+  reported_unit: event
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: struct_NUDT3_fgc0
+  locator: Supplementary Figure S4O
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 178 excluded vs 9999 unregulated exons
+  reported_unit: event
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: struct_PRUNE1_fgc0
+  locator: Supplementary Figure S4P
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 130 excluded vs 9998 unregulated exons
+  reported_unit: event
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: struct_NUDT3_score0
+  locator: Figure 3K
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 178 excluded vs 9999 unregulated exons
+  reported_unit: event
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: struct_PRUNE1_score0
+  locator: Supplementary Figure S4Q
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 130 excluded vs 9998 unregulated exons
+  reported_unit: event
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: struct_NUDT3_flen1
+  locator: Supplementary Figure S4N
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 178 excluded vs 9999 unregulated exons
+  reported_unit: event
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: struct_NUDT3_fgc1
+  locator: Supplementary Figure S4O
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 178 excluded vs 9999 unregulated exons
+  reported_unit: event
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: struct_PRUNE1_fgc1
+  locator: Supplementary Figure S4P
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 130 excluded vs 9998 unregulated exons
+  reported_unit: event
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: struct_NUDT3_score1
+  locator: Figure 3K
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 178 excluded vs 9999 unregulated exons
+  reported_unit: event
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: struct_PRUNE1_score1
+  locator: Supplementary Figure S4Q
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 130 excluded vs 9998 unregulated exons
+  reported_unit: event
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: tsa
+  locator: Supplementary Figure S4R
+  assay: OBI:0001177
+  design: in_silico_reanalysis
+  context_id: hek
+  reported_n: Responsive gene count not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - described_as: Zhang et al. 2021, nuclear speckle TSA-seq signals, Genome Research 31:251–264
+    use: reused
+    source_kind: repository
+    locatable: false
+- experiment_id: profiles_SRRM2_SRRM2
+  locator: Figure 3M
+  assay: OBI:0001177
+  design: in_silico_reanalysis
+  context_id: hek
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - described_as: HeLa RNA-seq splicing factor perturbation screen of Rogalska and colleagues, cited as reference
+      51
+    use: reused
+    source_kind: repository
+    locatable: false
+- experiment_id: profiles_NUDT3_CLK2
+  locator: Figure 3M
+  assay: OBI:0001177
+  design: in_silico_reanalysis
+  context_id: hek
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - described_as: HeLa RNA-seq splicing factor perturbation screen of Rogalska and colleagues, cited as reference
+      51
+    use: reused
+    source_kind: repository
+    locatable: false
+- experiment_id: profiles_NUDT3_CLK4
+  locator: Figure 3M
+  assay: OBI:0001177
+  design: in_silico_reanalysis
+  context_id: hek
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - described_as: HeLa RNA-seq splicing factor perturbation screen of Rogalska and colleagues, cited as reference
+      51
+    use: reused
+    source_kind: repository
+    locatable: false
+- experiment_id: profiles_PRUNE1_CLK4
+  locator: Figure 3M
+  assay: OBI:0001177
+  design: in_silico_reanalysis
+  context_id: hek
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE325650
+  datasets:
+  - repository: Zenodo
+    dataset_id: zenodo_15716755
+    described_as: Alternative splicing datasets for the cultured cell comparisons
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE325650
+    described_as: RNA sequencing in manipulated HEK293T cells
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - described_as: HeLa RNA-seq splicing factor perturbation screen of Rogalska and colleagues, cited as reference
+      51
+    use: reused
+    source_kind: repository
+    locatable: false
+- experiment_id: clk3_rs
+  locator: Supplementary Figure S5A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: mix
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: clk3_loop
+  locator: Supplementary Figure S5B
+  assay: OBI:0002567
+  design: in_silico_reanalysis
+  context_id: mix
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: clk3_substrate
+  locator: Figure 4B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: mix
+  reported_n: At least 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: clk3_main
+  locator: Figure 4A and Supplementary Figure S5C
+  assay: OBI:0002962
+  design: controlled_laboratory_experiment
+  context_id: mix
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 14-mer polyphosphate
+      id: CHEBI:16838
+    delivery:
+      mode: not_stated
+- experiment_id: clk3_insect
+  locator: Supplementary Figure S5D
+  assay: OBI:0002962
+  design: controlled_laboratory_experiment
+  context_id: mix
+  reported_n: Representative assay
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 14-mer polyphosphate
+      id: CHEBI:16838
+    delivery:
+      mode: not_stated
+- experiment_id: clk3_long
+  locator: Supplementary Figure S5E
+  assay: OBI:0002962
+  design: controlled_laboratory_experiment
+  context_id: mix
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 130-mer polyphosphate
+      id: CHEBI:16838
+    delivery:
+      mode: not_stated
+- experiment_id: poly_rs1_150
+  locator: Figure 4B and Supplementary Figure S5F
+  assay: OBI:0002962
+  design: controlled_laboratory_experiment
+  context_id: mix
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 14-mer polyphosphate
+      id: CHEBI:16838
+    dose:
+      value: 150
+      unit: µM
+    delivery:
+      mode: not_stated
+- experiment_id: poly_rs1_300
+  locator: Figure 4B and Supplementary Figure S5F
+  assay: OBI:0002962
+  design: controlled_laboratory_experiment
+  context_id: mix
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 14-mer polyphosphate
+      id: CHEBI:16838
+    dose:
+      value: 300
+      unit: µM
+    delivery:
+      mode: not_stated
+- experiment_id: poly_rs1_900
+  locator: Figure 4B and Supplementary Figure S5F
+  assay: OBI:0002962
+  design: controlled_laboratory_experiment
+  context_id: mix
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 14-mer polyphosphate
+      id: CHEBI:16838
+    dose:
+      value: 900
+      unit: µM
+    delivery:
+      mode: not_stated
+- experiment_id: poly_rs1_2700
+  locator: Figure 4B and Supplementary Figure S5F
+  assay: OBI:0002962
+  design: controlled_laboratory_experiment
+  context_id: mix
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 14-mer polyphosphate
+      id: CHEBI:16838
+    dose:
+      value: 2700
+      unit: µM
+    delivery:
+      mode: not_stated
+- experiment_id: poly_srsf1_900
+  locator: Figure 4C and Supplementary Figure S5G
+  assay: OBI:0002962
+  design: controlled_laboratory_experiment
+  context_id: mix
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 14-mer polyphosphate
+      id: CHEBI:16838
+    dose:
+      value: 900
+      unit: µM
+    delivery:
+      mode: not_stated
+- experiment_id: poly_srsf1_2700
+  locator: Figure 4C and Supplementary Figure S5G
+  assay: OBI:0002962
+  design: controlled_laboratory_experiment
+  context_id: mix
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 14-mer polyphosphate
+      id: CHEBI:16838
+    dose:
+      value: 2700
+      unit: µM
+    delivery:
+      mode: not_stated
+- experiment_id: poly_clk1_50
+  locator: Figure 4D and Supplementary Figure S5H
+  assay: OBI:0002962
+  design: controlled_laboratory_experiment
+  context_id: mix
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 14-mer polyphosphate
+      id: CHEBI:16838
+    dose:
+      value: 50
+      unit: µM
+    delivery:
+      mode: not_stated
+- experiment_id: poly_clk1_150
+  locator: Figure 4D and Supplementary Figure S5H
+  assay: OBI:0002962
+  design: controlled_laboratory_experiment
+  context_id: mix
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 14-mer polyphosphate
+      id: CHEBI:16838
+    dose:
+      value: 150
+      unit: µM
+    delivery:
+      mode: not_stated
+- experiment_id: poly_clk1_300
+  locator: Figure 4D and Supplementary Figure S5H
+  assay: OBI:0002962
+  design: controlled_laboratory_experiment
+  context_id: mix
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 14-mer polyphosphate
+      id: CHEBI:16838
+    dose:
+      value: 300
+      unit: µM
+    delivery:
+      mode: not_stated
+- experiment_id: poly_clk1_900
+  locator: Figure 4D and Supplementary Figure S5H
+  assay: OBI:0002962
+  design: controlled_laboratory_experiment
+  context_id: mix
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 14-mer polyphosphate
+      id: CHEBI:16838
+    dose:
+      value: 900
+      unit: µM
+    delivery:
+      mode: not_stated
+- experiment_id: poly_clk1_2700
+  locator: Figure 4D and Supplementary Figure S5H
+  assay: OBI:0002962
+  design: controlled_laboratory_experiment
+  context_id: mix
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 14-mer polyphosphate
+      id: CHEBI:16838
+    dose:
+      value: 2700
+      unit: µM
+    delivery:
+      mode: not_stated
+- experiment_id: atp
+  locator: Figure 4E
+  assay: OBI:0002962
+  design: controlled_laboratory_experiment
+  context_id: mix
+  reported_n: At least 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: ATP
+        id: CHEBI:15422
+    - action: treatment
+      entity:
+        kind: chemical
+        label: 14-mer polyphosphate
+        id: CHEBI:16838
+      dose:
+        value: 300
+        unit: µM
+    delivery:
+      mode: not_stated
+- experiment_id: soluble
+  locator: Supplementary Figure S5I
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: mix
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 14-mer polyphosphate
+      id: CHEBI:16838
+    delivery:
+      mode: not_stated
+- experiment_id: kin_CLK3Pi300
+  locator: Figure 4F
+  assay: OBI:0002962
+  design: controlled_laboratory_experiment
+  context_id: mix
+  reported_n: Representative blot
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Orthophosphate
+      id: CHEBI:18367
+    dose:
+      value: 300
+      unit: µM
+    delivery:
+      mode: not_stated
+- experiment_id: kin_CLK3Pi2700
+  locator: Figure 4F
+  assay: OBI:0002962
+  design: controlled_laboratory_experiment
+  context_id: mix
+  reported_n: Representative blot
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Orthophosphate
+      id: CHEBI:18367
+    dose:
+      value: 2700
+      unit: µM
+    delivery:
+      mode: not_stated
+- experiment_id: kin_CLK3heparin
+  locator: Figure 4F
+  assay: OBI:0002962
+  design: controlled_laboratory_experiment
+  context_id: mix
+  reported_n: Representative blot
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Heparin
+      id: CHEBI:28304
+    dose:
+      value: 300
+      unit: µM
+    delivery:
+      mode: not_stated
+- experiment_id: kin_CLK1Pi300
+  locator: Supplementary Figure S5J
+  assay: OBI:0002962
+  design: controlled_laboratory_experiment
+  context_id: mix
+  reported_n: Representative blot
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Orthophosphate
+      id: CHEBI:18367
+    dose:
+      value: 300
+      unit: µM
+    delivery:
+      mode: not_stated
+- experiment_id: kin_CLK1Pi2700
+  locator: Supplementary Figure S5J
+  assay: OBI:0002962
+  design: controlled_laboratory_experiment
+  context_id: mix
+  reported_n: Representative blot
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Orthophosphate
+      id: CHEBI:18367
+    dose:
+      value: 2700
+      unit: µM
+    delivery:
+      mode: not_stated
+- experiment_id: kin_CLK1heparin
+  locator: Supplementary Figure S5J
+  assay: OBI:0002962
+  design: controlled_laboratory_experiment
+  context_id: mix
+  reported_n: Representative blot
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Heparin
+      id: CHEBI:28304
+    dose:
+      value: 300
+      unit: µM
+    delivery:
+      mode: not_stated
+- experiment_id: cdk16
+  locator: Figure 4G
+  assay: OBI:0002962
+  design: controlled_laboratory_experiment
+  context_id: mix
+  reported_n: At least 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 14-mer polyphosphate
+      id: CHEBI:16838
+    dose:
+      value: 300
+      unit: µM
+    delivery:
+      mode: not_stated
+- experiment_id: psr_wb_ppx
+  locator: Figure 4H
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PPX1
+      id: YHR201C
+      taxon: NCBITaxon:4932
+    detail: Nuclear Ppx1. Yeast attribution follows the scPpx1 reagent and the D127N control. The plasmid list alone
+      omits donor species.
+    delivery:
+      mode: in_culture
+- experiment_id: psr_if_ppx
+  locator: Supplementary Figure S5L
+  assay: OBI:0002954
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PPX1
+      id: YHR201C
+      taxon: NCBITaxon:4932
+    detail: Nuclear Ppx1. Yeast attribution follows the scPpx1 reagent and the D127N control. The plasmid list alone
+      omits donor species.
+    delivery:
+      mode: in_culture
+- experiment_id: psr_wb_nut
+  locator: Figure 4H
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: NUDT3
+      id: ENSG00000272325
+    detail: Ectopic NUDT3 expression
+    delivery:
+      mode: in_culture
+- experiment_id: psr_if_nut
+  locator: Supplementary Figure S5L
+  assay: OBI:0002954
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: NUDT3
+      id: ENSG00000272325
+    detail: Ectopic NUDT3 expression
+    delivery:
+      mode: in_culture
+- experiment_id: ppx_loc_SRRM2
+  locator: Figure 5A
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 500 cells per condition, at least 15 fields in 3 experiments
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PPX1
+      id: YHR201C
+      taxon: NCBITaxon:4932
+    detail: Nuclear Ppx1. Yeast attribution follows the scPpx1 reagent and the D127N control. The plasmid list alone
+      omits donor species.
+    delivery:
+      mode: in_culture
+- experiment_id: ppx_loc_SON
+  locator: Supplementary Figure S6A
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 500 cells per condition, at least 15 fields in 3 experiments
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PPX1
+      id: YHR201C
+      taxon: NCBITaxon:4932
+    detail: Nuclear Ppx1. Yeast attribution follows the scPpx1 reagent and the D127N control. The plasmid list alone
+      omits donor species.
+    delivery:
+      mode: in_culture
+- experiment_id: ppx_loc_RBM25
+  locator: Supplementary Figure S6B
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 500 cells per condition, at least 15 fields in 3 experiments
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PPX1
+      id: YHR201C
+      taxon: NCBITaxon:4932
+    detail: Nuclear Ppx1. Yeast attribution follows the scPpx1 reagent and the D127N control. The plasmid list alone
+      omits donor species.
+    delivery:
+      mode: in_culture
+- experiment_id: nut_loc_SRRM2
+  locator: Figure 5A
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 500 cells per condition, at least 15 fields in 3 experiments
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: NUDT3
+      id: ENSG00000272325
+    detail: Ectopic NUDT3 expression
+    delivery:
+      mode: in_culture
+- experiment_id: nut_loc_SON
+  locator: Supplementary Figure S6A
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 500 cells per condition, at least 15 fields in 3 experiments
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: NUDT3
+      id: ENSG00000272325
+    detail: Ectopic NUDT3 expression
+    delivery:
+      mode: in_culture
+- experiment_id: nut_loc_RBM25
+  locator: Supplementary Figure S6B
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 500 cells per condition, at least 15 fields in 3 experiments
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: NUDT3
+      id: ENSG00000272325
+    detail: Ectopic NUDT3 expression
+    delivery:
+      mode: in_culture
+- experiment_id: protein_total
+  locator: Supplementary Figure S6F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PPX1
+      id: YHR201C
+      taxon: NCBITaxon:4932
+    detail: Nuclear Ppx1. Yeast attribution follows the scPpx1 reagent and the D127N control. The plasmid list alone
+      omits donor species.
+    delivery:
+      mode: in_culture
+- experiment_id: dead_ppx
+  locator: Supplementary Figure S6C
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 15 or more fields in 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: PPX1
+      id: YHR201C
+      taxon: NCBITaxon:4932
+    detail: Catalytically inactive Ppx1 D127N
+    delivery:
+      mode: in_culture
+- experiment_id: doxy_SRRM2
+  locator: Figure 5B
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: induction
+  reported_n: 5 images across 3 experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Doxycycline
+      id: CHEBI:50845
+    time:
+      value: 48
+      unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: doxy_SON
+  locator: Figure 5B
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: induction
+  reported_n: 5 images across 3 experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Doxycycline
+      id: CHEBI:50845
+    time:
+      value: 48
+      unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: doxy_poly
+  locator: Supplementary Figure S6G
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: induction
+  reported_n: Representative images
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Doxycycline
+      id: CHEBI:50845
+    time:
+      value: 48
+      unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: clkblock_SRRM200
+  locator: Figure 5C
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 500 cells per condition across 3 independent experiments
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: PPX1
+        id: YHR201C
+        taxon: NCBITaxon:4932
+      detail: Nuclear Ppx1. Yeast attribution follows the scPpx1 reagent and the D127N control. The plasmid list
+        alone omits donor species.
+    - action: treatment
+      entity:
+        kind: chemical
+        label: DMSO
+        id: CHEBI:28262
+      time:
+        value: 24
+        unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: clkblock_SRRM201
+  locator: Figure 5C
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 500 cells per condition across 3 independent experiments
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: PPX1
+        id: YHR201C
+        taxon: NCBITaxon:4932
+      detail: Nuclear Ppx1. Yeast attribution follows the scPpx1 reagent and the D127N control. The plasmid list
+        alone omits donor species.
+    - action: treatment
+      entity:
+        kind: chemical
+        label: T3 CLK inhibitor
+      time:
+        value: 24
+        unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: clkblock_SRRM210
+  locator: Figure 5C
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 500 cells per condition across 3 independent experiments
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: NUDT3
+        id: ENSG00000272325
+      detail: Ectopic NUDT3 expression
+    - action: treatment
+      entity:
+        kind: chemical
+        label: DMSO
+        id: CHEBI:28262
+      time:
+        value: 24
+        unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: clkblock_SRRM211
+  locator: Figure 5C
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 500 cells per condition across 3 independent experiments
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: NUDT3
+        id: ENSG00000272325
+      detail: Ectopic NUDT3 expression
+    - action: treatment
+      entity:
+        kind: chemical
+        label: T3 CLK inhibitor
+      time:
+        value: 24
+        unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: clkblock_SON00
+  locator: Supplementary Figure S6H
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 500 cells per condition across 3 independent experiments
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: PPX1
+        id: YHR201C
+        taxon: NCBITaxon:4932
+      detail: Nuclear Ppx1. Yeast attribution follows the scPpx1 reagent and the D127N control. The plasmid list
+        alone omits donor species.
+    - action: treatment
+      entity:
+        kind: chemical
+        label: DMSO
+        id: CHEBI:28262
+      time:
+        value: 24
+        unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: clkblock_SON01
+  locator: Supplementary Figure S6H
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 500 cells per condition across 3 independent experiments
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: PPX1
+        id: YHR201C
+        taxon: NCBITaxon:4932
+      detail: Nuclear Ppx1. Yeast attribution follows the scPpx1 reagent and the D127N control. The plasmid list
+        alone omits donor species.
+    - action: treatment
+      entity:
+        kind: chemical
+        label: T3 CLK inhibitor
+      time:
+        value: 24
+        unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: clkblock_SON10
+  locator: Supplementary Figure S6H
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 500 cells per condition across 3 independent experiments
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: NUDT3
+        id: ENSG00000272325
+      detail: Ectopic NUDT3 expression
+    - action: treatment
+      entity:
+        kind: chemical
+        label: DMSO
+        id: CHEBI:28262
+      time:
+        value: 24
+        unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: clkblock_SON11
+  locator: Supplementary Figure S6H
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 500 cells per condition across 3 independent experiments
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: NUDT3
+        id: ENSG00000272325
+      detail: Ectopic NUDT3 expression
+    - action: treatment
+      entity:
+        kind: chemical
+        label: T3 CLK inhibitor
+      time:
+        value: 24
+        unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: nut_loss
+  locator: Supplementary Figure S7A–B
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 500 cells in 10 or more images in one experiment
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: NUDT3
+      id: ENSG00000272325
+    detail: siRNA against NUDT3
+    delivery:
+      mode: in_culture
+- experiment_id: ppk_conc
+  locator: Supplementary Figure S7F
+  assay: OBI:0003167
+  design: controlled_laboratory_experiment
+  context_id: ind_ppk
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Doxycycline
+      id: CHEBI:50845
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: ppk_speck
+  locator: Supplementary Figure S7D, G
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: ind_ppk
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Doxycycline
+      id: CHEBI:50845
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: axis_CLK10
+  locator: Figure 5D
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 500 cells in 5 images across 3 experiments
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CLK1
+      id: ENSG00000013441
+    detail: Ectopic CLK1 expression
+    delivery:
+      mode: in_culture
+- experiment_id: axis_CLK11
+  locator: Figure 5D
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 500 cells in 5 images across 3 experiments
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: CLK1
+        id: ENSG00000013441
+      detail: Ectopic CLK1 expression
+    - action: knockdown
+      entity:
+        kind: gene
+        label: NUDT3
+        id: ENSG00000272325
+      detail: siRNA against NUDT3
+    delivery:
+      mode: in_culture
+- experiment_id: axis_CLK30
+  locator: Figure 5D
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 500 cells in 5 images across 3 experiments
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CLK3
+      id: ENSG00000179335
+    detail: Ectopic CLK3 expression
+    delivery:
+      mode: in_culture
+- experiment_id: axis_CLK31
+  locator: Figure 5D
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 500 cells in 5 images across 3 experiments
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: CLK3
+        id: ENSG00000179335
+      detail: Ectopic CLK3 expression
+    - action: knockdown
+      entity:
+        kind: gene
+        label: NUDT3
+        id: ENSG00000272325
+      detail: siRNA against NUDT3
+    delivery:
+      mode: in_culture
+- experiment_id: stress_poly
+  locator: Figure 6B
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 15 images in 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Menadione
+      id: CHEBI:28869
+    dose:
+      value: 15
+      unit: µM
+    delivery:
+      mode: in_culture
+- experiment_id: stress_SRRM2
+  locator: Figure 6B
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 15 images in 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Menadione
+      id: CHEBI:28869
+    dose:
+      value: 15
+      unit: µM
+    delivery:
+      mode: in_culture
+- experiment_id: stress_SON
+  locator: Supplementary Figure S8A
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 15 images in 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Menadione
+      id: CHEBI:28869
+    dose:
+      value: 15
+      unit: µM
+    delivery:
+      mode: in_culture
+- experiment_id: men_SRRM2guide
+  locator: Figure 6C
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 5 fields with at least 500 cells per condition in 3 experiments
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Menadione
+      id: CHEBI:28869
+    dose:
+      value: 15
+      unit: µM
+    delivery:
+      mode: in_culture
+- experiment_id: men_SRRM2knockout
+  locator: Figure 6C
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: nok
+  reported_n: 5 fields with at least 500 cells per condition in 3 experiments
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Menadione
+      id: CHEBI:28869
+    dose:
+      value: 15
+      unit: µM
+    delivery:
+      mode: in_culture
+- experiment_id: men_SRRM2dmso
+  locator: Figure 6D
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 15 fields from 3 experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Menadione
+      id: CHEBI:28869
+    dose:
+      value: 15
+      unit: µM
+    delivery:
+      mode: in_culture
+- experiment_id: men_SRRM2clkblock
+  locator: Figure 6D
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 15 fields from 3 experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: Menadione
+        id: CHEBI:28869
+      dose:
+        value: 15
+        unit: µM
+    - action: treatment
+      entity:
+        kind: chemical
+        label: T3 CLK inhibitor
+    delivery:
+      mode: in_culture
+- experiment_id: men_SONguide
+  locator: Supplementary Figure S8B
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 15 fields from 3 experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Menadione
+      id: CHEBI:28869
+    dose:
+      value: 15
+      unit: µM
+    delivery:
+      mode: in_culture
+- experiment_id: men_SONknockout
+  locator: Supplementary Figure S8B
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: nok
+  reported_n: At least 15 fields from 3 experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Menadione
+      id: CHEBI:28869
+    dose:
+      value: 15
+      unit: µM
+    delivery:
+      mode: in_culture
+- experiment_id: men_SONdmso
+  locator: Supplementary Figure S8C
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 15 fields from 3 experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Menadione
+      id: CHEBI:28869
+    dose:
+      value: 15
+      unit: µM
+    delivery:
+      mode: in_culture
+- experiment_id: men_SONclkblock
+  locator: Supplementary Figure S8C
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 15 fields from 3 experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: Menadione
+        id: CHEBI:28869
+      dose:
+        value: 15
+        unit: µM
+    - action: treatment
+      entity:
+        kind: chemical
+        label: T3 CLK inhibitor
+    delivery:
+      mode: in_culture
