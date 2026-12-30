@@ -1,0 +1,347 @@
+schema_version: '0.4'
+paper_id: PMC4452847
+models: []
+contexts:
+- context_id: rat
+  taxon: NCBITaxon:10116
+  anatomy:
+  - kind: anatomy
+    label: cerebral cortex
+    id: UBERON:0000956
+  cell_type:
+  - kind: cell_type
+    label: cerebral cortex neuron
+    id: CL:0010012
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: Cortices pooled from E18 fetuses within each experiment. Neurons cultured eight days before treatment.
+  strain_or_population: Wistar
+- context_id: seq
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not reported
+  strain_or_population: Human protein sequences EAX00186.1, ADB12633.1 and Q9NRI5.3
+- context_id: ipPair
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not reported
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  strain_or_population: Figure 2 first mixed-lysate assay says 293T while the general methods identify HEK293. Construct
+    donors unspecified for NL1-AB and Kal-7.
+- context_id: ipMix
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not reported
+  cell_line:
+    kind: cell_line
+    label: HEK293
+    id: CVCL_0045
+  strain_or_population: HEK293 lysates mixed after separate expression. Mouse DISC1. Construct donors not specified for
+    NL1-AB and Kal-7.
+experiments:
+- experiment_id: disc24
+  context_id: rat
+  locator: Figure 1, Disc1 qRT-PCR at 24 h. Soluble human NRXN1β (ENSG00000179915) ectodomain Fc at 0.01, 0.05 and 0.2
+    nM.
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  reported_n: 3 experiments, pooled cortical cultures per experiment
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: human neurexin-1β ectodomain Fc chimera
+    time:
+      value: 24
+      unit: h
+    dose:
+      label: 0.01, 0.05 or 0.2 nM
+    delivery:
+      mode: in_culture
+- experiment_id: disc48
+  context_id: rat
+  locator: Figure 1, Disc1 qRT-PCR at 48 h. Soluble human NRXN1β (ENSG00000179915) ectodomain Fc at 0.01, 0.05 and 0.2
+    nM.
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  reported_n: 3 experiments, pooled cortical cultures per experiment
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: human neurexin-1β ectodomain Fc chimera
+    time:
+      value: 48
+      unit: h
+    dose:
+      label: 0.01, 0.05 or 0.2 nM
+    delivery:
+      mode: in_culture
+- experiment_id: align
+  context_id: seq
+  locator: Figure 2a, LALIGN local comparison of the NL1 and NX1 cytoplasmic regions against DISC1. Only the NL1 alignments
+    have reported hits.
+  assay: OBI:0002567
+  design: in_silico_reanalysis
+  reported_n: 2 cytoplasmic sequences queried against DISC1
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: pair
+  context_id: ipPair
+  locator: Figure 2b, co-immunoprecipitation in mixed lysates 48 h after transfection, anti-HA and anti-myc immunoblots
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  reported_n: 3 experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: NL1-AB construct
+      detail: pCAGNL1-AB with HA tag
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Kal-7 construct
+      detail: His-Myc-Kal7
+    delivery:
+      mode: in_culture
+- experiment_id: comp
+  context_id: ipMix
+  locator: Figure 2c, co-immunoprecipitation with increasing DISC1 lysate and matched Kal-7 and NL1 inputs
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  reported_n: 3 experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Disc1
+      id: ENSMUSG00000043051
+      taxon: NCBITaxon:10090
+    detail: mouse FLAG-myc-DISC1
+    delivery:
+      mode: in_culture
+- experiment_id: recip
+  context_id: ipMix
+  locator: Figure 2c, varying NL1 lysate under fixed DISC1 and Kal-7
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  reported_n: 3 experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: NL1-AB construct
+    detail: pCAGNL1-AB with HA tag
+    delivery:
+      mode: in_culture
+- experiment_id: fos
+  context_id: rat
+  locator: Figure 3, Fos qRT-PCR at 2 h. Soluble human NRXN1β (ENSG00000179915) ectodomain Fc at 0.01, 0.05 and 0.2 nM.
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  reported_n: 4 experiments, pooled cortical cultures per experiment
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: human neurexin-1β ectodomain Fc chimera
+    time:
+      value: 2
+      unit: h
+    dose:
+      label: 0.01, 0.05 or 0.2 nM
+    delivery:
+      mode: in_culture
+- experiment_id: rac
+  context_id: rat
+  locator: Figure 4, PAK1 binding domain enrichment of active Rac1 and Rac1 immunoblot at 20 min. Soluble human NRXN1β
+    (ENSG00000179915) ectodomain Fc at 0.01, 0.05 and 0.2 nM.
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  reported_n: 4 experiments, pooled cortical cultures per experiment
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: human neurexin-1β ectodomain Fc chimera
+    time:
+      value: 20
+      unit: min
+    dose:
+      label: 0.01, 0.05 or 0.2 nM
+    delivery:
+      mode: in_culture
+- experiment_id: nrP
+  context_id: rat
+  locator: Figure 5a, separate phosphoserine signals on NR1 after 5 min, immunoblot. Soluble human NRXN1β (ENSG00000179915)
+    ectodomain Fc at 0.01, 0.05 and 0.2 nM.
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  reported_n: at least 4 (representative blots described for 3–4) experiments, pooled cortical cultures per experiment
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: human neurexin-1β ectodomain Fc chimera
+    time:
+      value: 5
+      unit: min
+    dose:
+      label: 0.01, 0.05 or 0.2 nM
+    delivery:
+      mode: in_culture
+- experiment_id: nrT
+  context_id: rat
+  locator: Figure 5b and Table 1, qRT-PCR of Grin1 exon-specific products and a pan assay after 48 h. Soluble human NRXN1β
+    (ENSG00000179915) ectodomain Fc at 0.01, 0.05 and 0.2 nM.
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  reported_n: 5 experiments, pooled cortical cultures per experiment
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: human neurexin-1β ectodomain Fc chimera
+    time:
+      value: 48
+      unit: h
+    dose:
+      label: 0.01, 0.05 or 0.2 nM
+    delivery:
+      mode: in_culture
+- experiment_id: nrEarly
+  context_id: rat
+  locator: Results paragraph on NR1 splice variants, 24 h measurement, data not shown
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  reported_n: not reported for the early measurement
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: human neurexin-1β ectodomain Fc chimera
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: kin
+  context_id: rat
+  locator: Figure 6a–c, phospho-specific ERK1/2, Akt and p38 blots at 5 min. Soluble human NRXN1β (ENSG00000179915) ectodomain
+    Fc at 0.01, 0.05 and 0.2 nM.
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  reported_n: at least 4 experiments, pooled cortical cultures per experiment
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: human neurexin-1β ectodomain Fc chimera
+    time:
+      value: 5
+      unit: min
+    dose:
+      label: 0.01, 0.05 or 0.2 nM
+    delivery:
+      mode: in_culture
+- experiment_id: inhib
+  context_id: rat
+  locator: Figure 6d, H89 comparison with and without NX1β, ERK1/2 immunoblot. Precise combination doses and exposure
+    interval not assigned.
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  reported_n: at least 4 experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: H89
+      id: CHEBI:47495
+    detail: PKA inhibitor
+    delivery:
+      mode: in_culture
+- experiment_id: stim
+  context_id: rat
+  locator: Figure 6d, NX1β with no H89, ERK1/2 immunoblot
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  reported_n: at least 4 experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: human neurexin-1β ectodomain Fc chimera
+    detail: ectodomain challenge in the inhibitor experiment
+    delivery:
+      mode: in_culture
+- experiment_id: pkc
+  context_id: rat
+  locator: Results, Calphostin C with NX1β, ERK1/2 phosphorylation, data not shown
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  reported_n: not reported for this inhibitor
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Calphostin C
+    detail: PKC inhibitor
+    delivery:
+      mode: in_culture
