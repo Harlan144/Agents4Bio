@@ -1,0 +1,1229 @@
+schema_version: '0.4'
+paper_id: PMC9410892
+models:
+- model_id: sr_tag
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: SRRM2
+      id: ENSG00000167978
+    detail: Homozygous endogenous C-terminal EGFP fusion
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: two_tags
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: SRRM2
+      id: ENSG00000167978
+    detail: Homozygous endogenous C-terminal EGFP fusion
+  - action: mutation
+    entity:
+      kind: gene
+      label: SRSF2
+      id: ENSG00000161547
+    detail: Homozygous endogenous N-terminal mCherry fusion
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: hek
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+- context_id: single
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  model_id: sr_tag
+- context_id: dual
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: late mitosis through interphase
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  model_id: two_tags
+- context_id: over
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: mitosis and interphase
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  strain_or_population: Transient coexpression of fluorescently labeled speckle factors
+- context_id: pred
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: human protein sequence
+- context_id: cf
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: purified recombinant fragments of human SRRM2
+- context_id: cancers
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  strain_or_population: TCGA tumors across tissues, with normal-tissue reference from the Human
+    Protein Atlas
+- context_id: marrow
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: bone marrow
+    id: UBERON:0002371
+  cell_type: []
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not_reported
+  strain_or_population: AML subtype panels and healthy marrow from BloodSpot
+- context_id: thp
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: undifferentiated monocytic leukemia cells
+  cell_line:
+    kind: cell_line
+    label: THP-1
+    id: CVCL_0006
+- context_id: diff
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: PMA-differentiated macrophage-like cells
+  cell_line:
+    kind: cell_line
+    label: THP-1
+    id: CVCL_0006
+- context_id: rescue
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: human cells following SRRM2 depletion
+  strain_or_population: The rescue panels do not specify which cell line supplied the RNA.
+- context_id: features
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: THP-1 splicing event sets
+experiments:
+- experiment_id: single_double
+  locator: Figure 1A and Supplementary Figure S1A
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: at least 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: SRRM2
+        id: ENSG00000167978
+      detail: RNA interference
+    - action: knockdown
+      entity:
+        kind: gene
+        label: SON
+        id: ENSG00000159140
+      detail: RNA interference
+    delivery:
+      mode: in_culture
+- experiment_id: ki_frap
+  locator: Figure 1C–D
+  assay: CHMO:0000065
+  design: cross_sectional
+  context_id: single
+  reported_n: at least 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+- experiment_id: oe_frap
+  locator: Figure 1D and Supplementary Figure S1C
+  assay: CHMO:0000065
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: at least 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: SRRM2
+      id: ENSG00000167978
+    detail: EGFP-tagged protein
+    delivery:
+      mode: in_culture
+- experiment_id: fusion
+  locator: Figure 1E and Supplementary Video 1
+  assay: OBI:0003857
+  design: cross_sectional
+  context_id: hek
+  reported_n: at least 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+- experiment_id: postmitosis
+  locator: Figure 1F, H and Supplementary Figure S1F–G
+  assay: OBI:0003857
+  design: cross_sectional
+  context_id: dual
+  reported_n: at least 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: source_data_file
+    accession_or_file: Supplementary Video 2.mp4
+- experiment_id: double_if
+  locator: Figure 1G and Supplementary Figure S1E
+  assay: EFO:0022944
+  design: cross_sectional
+  context_id: dual
+  reported_n: at least 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+- experiment_id: ecto
+  locator: Figure 1F and Supplementary Figure S1D
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: over
+  reported_n: at least 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: SRRM2
+        id: ENSG00000167978
+      detail: EGFP-tagged protein
+    - action: overexpression
+      entity:
+        kind: gene
+        label: SRSF2
+        id: ENSG00000161547
+      detail: mCherry-tagged protein
+    delivery:
+      mode: in_culture
+- experiment_id: disorder
+  locator: Figure 2A and Supplementary Figure S2A
+  assay: OBI:0200187
+  design: in_silico_reanalysis
+  context_id: pred
+  reported_n: human SRRM2
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: map
+  locator: Figure 2B and Supplementary Figure S2B–C, E
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: SRRM2
+      id: ENSG00000167978
+    detail: Deletion mapping of EGFP-tagged SRRM2 domains
+    delivery:
+      mode: in_culture
+- experiment_id: map_kd
+  locator: Figure 2C
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: SRRM2
+        id: ENSG00000167978
+      detail: UPR and DPR regions both deleted
+    - action: knockdown
+      entity:
+        kind: gene
+        label: SRRM2
+        id: ENSG00000167978
+      detail: RNA interference
+    delivery:
+      mode: in_culture
+- experiment_id: export
+  locator: Figure 2D
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: SRRM2
+      id: ENSG00000167978
+    detail: NCK fragment fused to an export signal
+    delivery:
+      mode: in_culture
+- experiment_id: ksr
+  locator: Figure 2E, G
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: cf
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: protein
+        label: SRRM2
+        id: ENSG00000167978
+      detail: KSR fragment fused to EGFP
+    - action: treatment
+      entity:
+        kind: chemical
+        label: sodium chloride
+        id: CHEBI:26710
+    - action: treatment
+      entity:
+        kind: chemical
+        label: poly(ethylene glycol)
+        id: CHEBI:46793
+      dose:
+        value: 5
+        unit: '%'
+    - action: treatment
+      entity:
+        kind: chemical
+        label: ribonucleic acid
+        id: CHEBI:33697
+      detail: total HEK293T RNA
+      dose:
+        value: 100
+        unit: ng/µL
+    delivery:
+      mode: not_stated
+- experiment_id: upr
+  locator: Figure 2F, H
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: cf
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: protein
+        label: SRRM2
+        id: ENSG00000167978
+      detail: UPR3 fragment fused to EGFP
+    - action: treatment
+      entity:
+        kind: chemical
+        label: sodium chloride
+        id: CHEBI:26710
+    - action: treatment
+      entity:
+        kind: chemical
+        label: poly(ethylene glycol)
+        id: CHEBI:46793
+      dose:
+        value: 5
+        unit: '%'
+    - action: treatment
+      entity:
+        kind: chemical
+        label: ribonucleic acid
+        id: CHEBI:33697
+      detail: total HEK293T RNA
+      dose:
+        value: 100
+        unit: ng/µL
+    delivery:
+      mode: not_stated
+- experiment_id: surveys
+  locator: Figure 3A
+  assay: UNRESOLVED:public expression atlas comparison
+  design: in_silico_reanalysis
+  context_id: cancers
+  reported_n: not_reported
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - source_kind: consortium
+    locatable: false
+    use: reused
+    described_as: TCGA cancer expression summaries
+  - source_kind: atlas
+    locatable: false
+    use: reused
+    described_as: Human Protein Atlas normal tissue summaries
+- experiment_id: bs
+  locator: Figure 3B
+  assay: UNRESOLVED:BloodSpot expression comparison
+  design: in_silico_reanalysis
+  context_id: marrow
+  reported_n: not_reported
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - source_kind: atlas
+    locatable: false
+    use: reused
+    described_as: BloodSpot healthy and leukemia marrow expression groups
+- experiment_id: thp_if
+  locator: Supplementary Figure S3A–B
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: thp
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: SRRM2
+        id: ENSG00000167978
+      detail: RNA interference
+    - action: knockdown
+      entity:
+        kind: gene
+        label: SON
+        id: ENSG00000159140
+      detail: RNA interference
+    delivery:
+      mode: in_culture
+- experiment_id: mf_if
+  locator: Supplementary Figure S3C–D
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: diff
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SRRM2
+      id: ENSG00000167978
+    detail: RNA interference
+    delivery:
+      mode: in_culture
+- experiment_id: expression
+  locator: Figure 3C, E, G and Supplementary Figure S4B, F
+  assay: OBI:0001271
+  design: controlled_laboratory_experiment
+  context_id: thp
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE199720
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SRRM2
+      id: ENSG00000167978
+    detail: RNA interference
+    delivery:
+      mode: in_culture
+  datasets:
+  - source_kind: repository
+    repository: GEO
+    dataset_id: GSE199720
+    locatable: true
+    use: deposited
+    described_as: Myeloid cell RNA sequencing with splicing-factor depletion and transcription perturbations
+- experiment_id: enrich
+  locator: Figure 3E, G and Supplementary Figure S4B
+  assay: OBI:0000650
+  design: controlled_laboratory_experiment
+  context_id: thp
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE199720
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SRRM2
+      id: ENSG00000167978
+    detail: RNA interference
+    delivery:
+      mode: in_culture
+  datasets:
+  - source_kind: repository
+    repository: GEO
+    dataset_id: GSE199720
+    locatable: true
+    use: deposited
+    described_as: Myeloid cell RNA sequencing with splicing-factor depletion and transcription perturbations
+- experiment_id: counts
+  locator: Figure 3D
+  assay: OBI:0003583
+  design: controlled_laboratory_experiment
+  context_id: thp
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SRRM2
+      id: ENSG00000167978
+    detail: RNA interference
+    delivery:
+      mode: in_culture
+- experiment_id: dcounts
+  locator: Results on sensitivity to SRRM2 depletion
+  assay: OBI:0003583
+  design: controlled_laboratory_experiment
+  context_id: diff
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SRRM2
+      id: ENSG00000167978
+    detail: RNA interference
+    delivery:
+      mode: in_culture
+- experiment_id: hcounts
+  locator: Results on sensitivity to SRRM2 depletion
+  assay: OBI:0003583
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SRRM2
+      id: ENSG00000167978
+    detail: RNA interference
+    delivery:
+      mode: in_culture
+- experiment_id: surface
+  locator: Figure 3F and Supplementary Figure S4C
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: thp
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: FR-FCM-Z56E
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SRRM2
+      id: ENSG00000167978
+    detail: RNA interference
+    delivery:
+      mode: in_culture
+  datasets:
+  - source_kind: repository
+    repository: FlowRepository
+    dataset_id: FR-FCM-Z56E
+    locatable: true
+    use: deposited
+    described_as: Surface immunophenotyping of THP-1 cultures
+- experiment_id: surface_pma
+  locator: Figure 3F and Supplementary Figure S4C
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: diff
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: FR-FCM-Z56E
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SRRM2
+      id: ENSG00000167978
+    detail: RNA interference
+    delivery:
+      mode: in_culture
+  datasets:
+  - source_kind: repository
+    repository: FlowRepository
+    dataset_id: FR-FCM-Z56E
+    locatable: true
+    use: deposited
+    described_as: Surface immunophenotyping of THP-1 cultures
+- experiment_id: surface_rna
+  locator: Supplementary Figure S4D
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: diff
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SRRM2
+      id: ENSG00000167978
+    detail: RNA interference
+    delivery:
+      mode: in_culture
+- experiment_id: carbon
+  locator: Figure 3H–I
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: thp
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: SRRM2
+        id: ENSG00000167978
+      detail: RNA interference
+    - action: knockdown
+      entity:
+        kind: gene
+        label: SRRM1
+        id: ENSG00000133226
+      detail: RNA interference
+    delivery:
+      mode: in_culture
+- experiment_id: rmats
+  locator: Figure 4A–H and Supplementary Figure S5A–C
+  assay: OBI:0001271
+  design: controlled_laboratory_experiment
+  context_id: thp
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE199720
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: SRRM1
+        id: ENSG00000133226
+      detail: RNA interference
+    - action: knockdown
+      entity:
+        kind: gene
+        label: SRRM2
+        id: ENSG00000167978
+      detail: RNA interference
+    delivery:
+      mode: in_culture
+  datasets:
+  - source_kind: repository
+    repository: GEO
+    dataset_id: GSE199720
+    locatable: true
+    use: deposited
+    described_as: Myeloid cell RNA sequencing with splicing-factor depletion and transcription perturbations
+- experiment_id: dagroups
+  locator: Figure 4A–D and Supplementary Figure S5B
+  assay: OBI:0200187
+  design: in_silico_reanalysis
+  context_id: features
+  reported_n: not_reported
+  reported_unit: event
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE199720
+  datasets:
+  - source_kind: repository
+    repository: GEO
+    dataset_id: GSE199720
+    locatable: true
+    use: deposited
+    described_as: Myeloid cell RNA sequencing with splicing-factor depletion and transcription perturbations
+- experiment_id: rtvalid
+  locator: Figure 4E–H and Supplementary Figure S5A–C
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: thp
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Table 2
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: SRRM1
+        id: ENSG00000133226
+      detail: RNA interference
+    - action: knockdown
+      entity:
+        kind: gene
+        label: SRRM2
+        id: ENSG00000167978
+      detail: RNA interference
+    delivery:
+      mode: in_culture
+- experiment_id: pmavalid
+  locator: Supplementary Figure S5D
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: diff
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SRRM2
+      id: ENSG00000167978
+    detail: RNA interference
+    delivery:
+      mode: in_culture
+- experiment_id: mini
+  locator: Figure 4I
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SRRM2
+      id: ENSG00000167978
+    detail: RNA interference
+    delivery:
+      mode: in_culture
+- experiment_id: replacement
+  locator: Figure 4J–K
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: rescue
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: SRRM2
+        id: ENSG00000167978
+      detail: RNA interference
+    - action: overexpression
+      entity:
+        kind: gene
+        label: SRRM2
+        id: ENSG00000167978
+      detail: full-length rescue construct
+    delivery:
+      mode: in_culture
+- experiment_id: replacement_del
+  locator: Figure 4J–K
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: rescue
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: SRRM2
+        id: ENSG00000167978
+      detail: RNA interference
+    - action: overexpression
+      entity:
+        kind: gene
+        label: SRRM2
+        id: ENSG00000167978
+      detail: rescue construct lacking UPR and DPR
+    delivery:
+      mode: in_culture
+- experiment_id: sites
+  locator: Figure 5A–D and Supplementary Figure S6A
+  assay: OBI:0200187
+  design: in_silico_reanalysis
+  context_id: features
+  reported_n: not_reported
+  reported_unit: event
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE199720
+  datasets:
+  - source_kind: repository
+    repository: GEO
+    dataset_id: GSE199720
+    locatable: true
+    use: deposited
+    described_as: Myeloid cell RNA sequencing with splicing-factor depletion and transcription perturbations
+- experiment_id: domains
+  locator: Figure 5E–G, Supplementary Figures S5A and S6C
+  assay: OBI:0200187
+  design: in_silico_reanalysis
+  context_id: features
+  reported_n: not_reported
+  reported_unit: event
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE199720
+  datasets:
+  - source_kind: repository
+    repository: GEO
+    dataset_id: GSE199720
+    locatable: true
+    use: deposited
+    described_as: Myeloid cell RNA sequencing with splicing-factor depletion and transcription perturbations
+- experiment_id: transcription
+  locator: Figure 6E and Supplementary Figure S6B
+  assay: OBI:0001271
+  design: controlled_laboratory_experiment
+  context_id: thp
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE199720
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: SRRM2
+        id: ENSG00000167978
+      detail: RNA interference
+    - action: treatment
+      entity:
+        kind: chemical
+        label: camptothecin
+        id: CHEBI:27656
+      dose:
+        value: 1
+        unit: µM
+      time:
+        value: 7
+        unit: hours
+    - action: treatment
+      entity:
+        kind: chemical
+        label: 5,6-dichloro-1-beta-D-ribofuranosyl-1H-benzimidazole
+        id: CHEBI:49852
+      dose:
+        value: 50
+        unit: µM
+      time:
+        value: 7
+        unit: hours
+    delivery:
+      mode: in_culture
+  datasets:
+  - source_kind: repository
+    repository: GEO
+    dataset_id: GSE199720
+    locatable: true
+    use: deposited
+    described_as: Myeloid cell RNA sequencing with splicing-factor depletion and transcription perturbations
+- experiment_id: tcfunc
+  locator: Supplementary Figure S7C–D
+  assay: OBI:0000650
+  design: controlled_laboratory_experiment
+  context_id: thp
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE199720
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: SRRM2
+        id: ENSG00000167978
+      detail: RNA interference
+    - action: treatment
+      entity:
+        kind: chemical
+        label: camptothecin
+        id: CHEBI:27656
+      dose:
+        value: 1
+        unit: µM
+      time:
+        value: 7
+        unit: hours
+    delivery:
+      mode: in_culture
+  datasets:
+  - source_kind: repository
+    repository: GEO
+    dataset_id: GSE199720
+    locatable: true
+    use: deposited
+    described_as: Myeloid cell RNA sequencing with splicing-factor depletion and transcription perturbations
+- experiment_id: fes
+  locator: Figure 6B–D
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: diff
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: FES
+        id: ENSG00000182511
+      detail: all measured isoforms
+    - action: treatment
+      entity:
+        kind: chemical
+        label: lipopolysaccharide
+        id: CHEBI:16412
+      dose:
+        value: 1
+        unit: ng/mL
+      time:
+        value: 6
+        unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: fes_iso
+  locator: Figure 6C
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: diff
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: FES
+      id: ENSG00000182511
+    detail: all measured isoforms
+    delivery:
+      mode: in_culture
+- experiment_id: fes_long
+  locator: Figure 6B–D
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: diff
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: FES
+        id: ENSG00000182511
+      detail: long SH2-containing isoforms
+    - action: treatment
+      entity:
+        kind: chemical
+        label: lipopolysaccharide
+        id: CHEBI:16412
+      dose:
+        value: 1
+        unit: ng/mL
+      time:
+        value: 6
+        unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: fes_long_iso
+  locator: Figure 6C
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: diff
+  reported_n: not_reported
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: FES
+      id: ENSG00000182511
+    detail: long SH2-containing isoforms
+    delivery:
+      mode: in_culture
+- experiment_id: sr_cyt
+  locator: Supplementary Figure S7B
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: diff
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: SRRM2
+        id: ENSG00000167978
+      detail: RNA interference
+    - action: treatment
+      entity:
+        kind: chemical
+        label: lipopolysaccharide
+        id: CHEBI:16412
+      dose:
+        value: 1
+        unit: ng/mL
+      time:
+        value: 6
+        unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: viability
+  locator: Figure 6F
+  assay: OBI:0003583
+  design: controlled_laboratory_experiment
+  context_id: thp
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: SRRM2
+        id: ENSG00000167978
+      detail: RNA interference
+    - action: treatment
+      entity:
+        kind: chemical
+        label: camptothecin
+        id: CHEBI:27656
+      time:
+        value: 24
+        unit: hours
+    - action: treatment
+      entity:
+        kind: chemical
+        label: AZA, identity differs between narrative and reagent table
+      time:
+        value: 24
+        unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: muc
+  locator: Figure 6G–J and Supplementary Figure S7E
+  assay: OBI:0001271
+  design: controlled_laboratory_experiment
+  context_id: thp
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE199720
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: SRRM2
+        id: ENSG00000167978
+      detail: RNA interference
+    - action: treatment
+      entity:
+        kind: chemical
+        label: camptothecin
+        id: CHEBI:27656
+      dose:
+        value: 1
+        unit: µM
+      time:
+        value: 7
+        unit: hours
+    delivery:
+      mode: in_culture
+  datasets:
+  - source_kind: repository
+    repository: GEO
+    dataset_id: GSE199720
+    locatable: true
+    use: deposited
+    described_as: Myeloid cell RNA sequencing with splicing-factor depletion and transcription perturbations
+- experiment_id: muq
+  locator: Figure 6G
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: thp
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SRRM2
+      id: ENSG00000167978
+    detail: RNA interference
+    delivery:
+      mode: in_culture
+- experiment_id: mur
+  locator: Figure 6I
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: thp
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SRRM2
+      id: ENSG00000167978
+    detail: RNA interference
+    delivery:
+      mode: in_culture
+- experiment_id: muf
+  locator: Supplementary Figure S7F
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: thp
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: FR-FCM-Z56E
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SRRM2
+      id: ENSG00000167978
+    detail: RNA interference
+    delivery:
+      mode: in_culture
+  datasets:
+  - source_kind: repository
+    repository: FlowRepository
+    dataset_id: FR-FCM-Z56E
+    locatable: true
+    use: deposited
+    described_as: Surface immunophenotyping of THP-1 cultures
