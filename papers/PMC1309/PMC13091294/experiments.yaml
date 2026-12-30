@@ -1,0 +1,263 @@
+schema_version: '0.4'
+paper_id: PMC13091294
+models: []
+contexts:
+- context_id: cerebellum
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Cerebellum
+    id: UBERON:0002037
+  cell_type: []
+  model_system: animal_primary_ex_vivo
+  sex: female
+  age_or_stage: P1, P7, P14, P21, P28 and 12 weeks
+  strain_or_population: ICR
+- context_id: differentiation
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: 24 and 48 h after induction or vehicle
+  cell_line:
+    kind: cell_line
+    label: Neuro-2a
+    id: CVCL_0470
+  strain_or_population: Passages 100–200
+- context_id: differentiated
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: Retinoic acid differentiation, 24 or 48 hours
+  cell_line:
+    kind: cell_line
+    label: Neuro-2a
+    id: CVCL_0470
+  strain_or_population: Passages 100–200
+- context_id: expressing
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: 24 hours after retinoic acid induction
+  cell_line:
+    kind: cell_line
+    label: Neuro-2a
+    id: CVCL_0470
+  strain_or_population: Passages 100–200
+- context_id: isolated
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Cerebellum
+    id: UBERON:0002037
+  cell_type:
+  - kind: cell_type
+    label: Cerebellar granule cell
+    id: CL:0001031
+  model_system: animal_primary_ex_vivo
+  sex: female
+  age_or_stage: P7 granule cells in primary culture, RNA interference at DIV1
+  strain_or_population: ICR
+- context_id: migration_window
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Cerebellum
+    id: UBERON:0002037
+  - kind: anatomy
+    label: Cerebellum external granule cell layer
+    id: UBERON:0008829
+  - kind: anatomy
+    label: Molecular layer of cerebellar cortex
+    id: UBERON:0002974
+  - kind: anatomy
+    label: Purkinje cell layer of cerebellar cortex
+    id: UBERON:0002979
+  - kind: anatomy
+    label: Granular layer of cerebellar cortex
+    id: UBERON:0002956
+  cell_type:
+  - kind: cell_type
+    label: Cerebellar granule cell
+    id: CL:0001031
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: P7 perturbation, P9 histology
+  strain_or_population: ICR
+experiments:
+- experiment_id: series
+  locator: Figure 1A and Figure S1A–C
+  assay: OBI:0000854
+  design: cross_sectional
+  context_id: cerebellum
+  reported_n: 3 animals per age, 18 total
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: induction
+  locator: Figure 1B, Figure S1D–F and Table 3
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: differentiation
+  reported_n: 3 independent cultures
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: All-trans-retinoic acid
+      id: CHEBI:15367
+    dose:
+      value: 20
+      unit: µM
+    time:
+      value: 48
+      unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: rna
+  locator: Figure 2 and Table 3
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: differentiated
+  reported_n: At least 4 independent cultures
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Osbpl6
+      id: ENSMUSG00000042359
+    detail: ORP6 RNA interference
+    delivery:
+      mode: in_culture
+- experiment_id: cell_total
+  locator: Figure 3R and Table 3
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: expressing
+  reported_n: 4 independent cultures
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+- experiment_id: full
+  locator: Figure 3S–T and Table 3
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: expressing
+  reported_n: 4 independent cultures
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Osbpl6
+      id: ENSMUSG00000042359
+    detail: Full-length GFP-tagged ORP6
+    delivery:
+      mode: in_culture
+- experiment_id: fragment
+  locator: Figure 3S–T and Table 3
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: expressing
+  reported_n: 4 independent cultures
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Osbpl6
+      id: ENSMUSG00000042359
+    detail: GFP-tagged ORP6 intermediate region, a dominant-negative fragment
+    delivery:
+      mode: in_culture
+- experiment_id: deletion
+  locator: Figure 3S–T and Table 3
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: expressing
+  reported_n: 4 independent cultures
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Osbpl6
+      id: ENSMUSG00000042359
+    detail: Dominant-negative GFP-tagged ORP6 lacking the ligand-binding domain (ΔORD)
+    delivery:
+      mode: in_culture
+- experiment_id: primary
+  locator: Figure 4A–I and Table 3
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: isolated
+  reported_n: At least 3 independent cultures from 9 mice
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Osbpl6
+      id: ENSMUSG00000042359
+    detail: ORP6 RNA interference
+    delivery:
+      mode: in_culture
+- experiment_id: migration
+  locator: Figure 5, Figure S3 and Table 3
+  assay: OBI:0003820
+  design: controlled_laboratory_experiment
+  context_id: isolated
+  reported_n: 5 independent cultures from 15 mice
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Osbpl6
+      id: ENSMUSG00000042359
+    detail: ORP6 RNA interference
+    delivery:
+      mode: in_culture
+- experiment_id: local
+  locator: Figure 6, Figure S4 and Table 3
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: migration_window
+  reported_n: 4 animals per arm, 163 control and 162 fragment-expressing cells
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Osbpl6
+      id: ENSMUSG00000042359
+    detail: GFP-tagged ORP6 intermediate region, a dominant-negative fragment
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: Cerebellum
+        id: UBERON:0002037

@@ -1,0 +1,448 @@
+schema_version: '0.4'
+paper_id: PMC6404607
+models:
+- model_id: wing
+  taxon: NCBITaxon:7227
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: ct
+      id: FBgn0004198
+    detail: ct6 wing reporter with gypsy between enhancer and promoter
+  - action: mutation
+    entity:
+      kind: gene
+      label: mod(mdg4)
+      id: FBgn0002781
+    detail: Homozygous u1, eliminates the Mod(mdg4)67.2 isoform
+  - action: mutation
+    entity:
+      kind: gene
+      label: shep
+      id: FBgn0052423
+    detail: Loss-of-function d05714, FBal0186064
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: viable
+  taxon: NCBITaxon:7227
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: mod(mdg4)
+      id: FBgn0002781
+    detail: Homozygous u1, eliminates the Mod(mdg4)67.2 isoform
+  - action: mutation
+    entity:
+      kind: gene
+      label: shep
+      id: FBgn0052423
+    detail: Loss-of-function d05714, FBal0186064
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: pupa
+  taxon: NCBITaxon:7227
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: shep
+      id: FBgn0052423
+    detail: Homozygous BG00836, FBal0157046
+  delivery:
+    mode: germline
+  models_disease: []
+contexts:
+- context_id: recomb
+  taxon: NCBITaxon:7227
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: Purified proteins and transcript fragments
+- context_id: larva
+  taxon: NCBITaxon:7227
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Anterior thirds of larvae
+- context_id: muscle
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: Muscle tissue
+    id: UBERON:0002385
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Larvae
+- context_id: wing
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: Wing
+    id: UBERON:0000023
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: First day after eclosion
+  model_id: wing
+- context_id: viable
+  taxon: NCBITaxon:7227
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: Pupal survival to eclosion
+  model_id: viable
+- context_id: pupa
+  taxon: NCBITaxon:7227
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: Bursicon neurons
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: P14 pupae
+  model_id: pupa
+experiments:
+- experiment_id: emsa
+  locator: Figure 1B
+  assay: OBI:0001671
+  design: cross_sectional
+  context_id: recomb
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: levels
+  locator: Figure 2A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: larva
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: shep
+      id: FBgn0052423
+      taxon: NCBITaxon:7227
+    detail: Shep E RRM mutant. Combined RNP1 substitutions Y64A, F66A, F69A, V162A, F164A and R166A
+    delivery:
+      mode: conditional
+      driver:
+        label: arm::Gal4
+        cell_type: []
+- experiment_id: protein
+  locator: Figure 2B,C
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: muscle
+  reported_n: 12 larvae per genotype, at least 10 retained per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: shep
+      id: FBgn0052423
+      taxon: NCBITaxon:7227
+    detail: Wild-type Shep isoform E
+    delivery:
+      mode: conditional
+      driver:
+        label: Mef2::Gal4
+        cell_type: []
+- experiment_id: rrm
+  locator: Figure 2B,C
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: muscle
+  reported_n: 12 larvae per genotype, at least 10 retained per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: shep
+      id: FBgn0052423
+      taxon: NCBITaxon:7227
+    detail: Shep E RRM mutant. Combined RNP1 substitutions Y64A, F66A, F69A, V162A, F164A and R166A
+    delivery:
+      mode: conditional
+      driver:
+        label: Mef2::Gal4
+        cell_type: []
+- experiment_id: positive
+  locator: Figure 2B,C
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: muscle
+  reported_n: 12 larvae per genotype, at least 10 retained per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: su(Hw)
+      id: FBgn0003567
+    detail: RNAi
+    delivery:
+      mode: conditional
+      driver:
+        label: Mef2::Gal4
+        cell_type: []
+- experiment_id: score
+  locator: Figure 3A
+  assay: UNRESOLVED:Scoring wing-margin notching
+  design: controlled_laboratory_experiment
+  context_id: wing
+  reported_n: 236 mod(mdg4) u1 and 46 with additional shep d05714
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: shep
+      id: FBgn0052423
+    detail: Loss-of-function d05714, FBal0186064
+- experiment_id: lethal
+  locator: Figure 3B
+  assay: UNRESOLVED:Pupal viability scoring
+  design: controlled_laboratory_experiment
+  context_id: viable
+  reported_n: 238 mod(mdg4) u1 and 288 with additional shep d05714
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: shep
+      id: FBgn0052423
+    detail: Loss-of-function d05714, FBal0186064
+- experiment_id: scorewt
+  locator: Figure 3A
+  assay: UNRESOLVED:Scoring wing-margin notching
+  design: controlled_laboratory_experiment
+  context_id: wing
+  reported_n: 66 transgenic, 46 double mutant
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: shep
+      id: FBgn0052423
+      taxon: NCBITaxon:7227
+    detail: Wild-type Shep isoform E
+    delivery:
+      mode: conditional
+      driver:
+        label: Ser::Gal4
+        cell_type: []
+- experiment_id: lifewt
+  locator: Figure 3B
+  assay: UNRESOLVED:Pupal viability scoring
+  design: controlled_laboratory_experiment
+  context_id: viable
+  reported_n: 125 transgenic, 288 double mutant
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: shep
+      id: FBgn0052423
+      taxon: NCBITaxon:7227
+    detail: Wild-type Shep isoform E
+    delivery:
+      mode: conditional
+      driver:
+        label: Ser::Gal4
+        cell_type: []
+- experiment_id: scoremut
+  locator: Figure 3A
+  assay: UNRESOLVED:Scoring wing-margin notching
+  design: controlled_laboratory_experiment
+  context_id: wing
+  reported_n: 29 transgenic, 46 double mutant
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: shep
+      id: FBgn0052423
+      taxon: NCBITaxon:7227
+    detail: Shep E RRM mutant. Combined RNP1 substitutions Y64A, F66A, F69A, V162A, F164A and R166A
+    delivery:
+      mode: conditional
+      driver:
+        label: Ser::Gal4
+        cell_type: []
+- experiment_id: lifemut
+  locator: Figure 3B
+  assay: UNRESOLVED:Pupal viability scoring
+  design: controlled_laboratory_experiment
+  context_id: viable
+  reported_n: 223 transgenic, 288 double mutant
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: shep
+      id: FBgn0052423
+      taxon: NCBITaxon:7227
+    detail: Shep E RRM mutant. Combined RNP1 substitutions Y64A, F66A, F69A, V162A, F164A and R166A
+    delivery:
+      mode: conditional
+      driver:
+        label: Ser::Gal4
+        cell_type: []
+- experiment_id: sizebase
+  locator: Figure 4A–D,I
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: pupa
+  reported_n: 10 in this arm, 9 heterozygotes and 10 unrescued homozygotes
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: shep
+      id: FBgn0052423
+    detail: Homozygous BG00836, FBal0157046
+- experiment_id: axbase
+  locator: Figure 4E–H,J
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: pupa
+  reported_n: 12 in this arm, 10 heterozygotes and 12 unrescued homozygotes
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: shep
+      id: FBgn0052423
+    detail: Homozygous BG00836, FBal0157046
+- experiment_id: sizewild
+  locator: Figure 4A–D,I
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: pupa
+  reported_n: 7 in this arm, 9 heterozygotes and 10 unrescued homozygotes
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: shep
+      id: FBgn0052423
+      taxon: NCBITaxon:7227
+    detail: Wild-type Shep isoform E
+    delivery:
+      mode: conditional
+      driver:
+        label: shep::Gal4
+        cell_type: []
+- experiment_id: axwild
+  locator: Figure 4E–H,J
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: pupa
+  reported_n: 9 in this arm, 10 heterozygotes and 12 unrescued homozygotes
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: shep
+      id: FBgn0052423
+      taxon: NCBITaxon:7227
+    detail: Wild-type Shep isoform E
+    delivery:
+      mode: conditional
+      driver:
+        label: shep::Gal4
+        cell_type: []
+- experiment_id: sizemutant
+  locator: Figure 4A–D,I
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: pupa
+  reported_n: 7 in this arm, 9 heterozygotes and 10 unrescued homozygotes
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: shep
+      id: FBgn0052423
+      taxon: NCBITaxon:7227
+    detail: Shep E RRM mutant. Combined RNP1 substitutions Y64A, F66A, F69A, V162A, F164A and R166A
+    delivery:
+      mode: conditional
+      driver:
+        label: shep::Gal4
+        cell_type: []
+- experiment_id: axmutant
+  locator: Figure 4E–H,J
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: pupa
+  reported_n: 9 in this arm, 10 heterozygotes and 12 unrescued homozygotes
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: shep
+      id: FBgn0052423
+      taxon: NCBITaxon:7227
+    detail: Shep E RRM mutant. Combined RNP1 substitutions Y64A, F66A, F69A, V162A, F164A and R166A
+    delivery:
+      mode: conditional
+      driver:
+        label: shep::Gal4
+        cell_type: []
