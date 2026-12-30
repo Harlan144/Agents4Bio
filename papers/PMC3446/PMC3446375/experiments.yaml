@@ -1,0 +1,367 @@
+schema_version: '0.4'
+paper_id: PMC3446375
+models:
+  - model_id: lcl_era
+    taxon: NCBITaxon:9606
+    perturbations:
+      - action: other
+        entity:
+          kind: gene
+          label: Estrogen receptor alpha (ESR1)
+          id: ENSG00000091831
+        detail: Stable ERα expression
+    delivery:
+      mode: in_culture
+    models_disease: []
+  - model_id: u2os_era
+    taxon: NCBITaxon:9606
+    perturbations:
+      - action: other
+        entity:
+          kind: gene
+          label: Estrogen receptor alpha (ESR1)
+          id: ENSG00000091831
+        detail: Stable ERα expression
+    delivery:
+      mode: in_culture
+    models_disease: []
+contexts:
+  - context_id: panel
+    taxon: NCBITaxon:9606
+    anatomy: []
+    cell_type: []
+    cell_line:
+      kind: cell_line
+      label: Human Variation Panel lymphoblastoid cell lines
+    model_system: human_cell_line
+    sex: not_reported
+    age_or_stage: not reported
+  - context_id: lcl
+    taxon: NCBITaxon:9606
+    anatomy: []
+    cell_type: []
+    cell_line:
+      kind: cell_line
+      label: Human Variation Panel lymphoblastoid cell lines
+    model_system: human_cell_line
+    sex: not_reported
+    age_or_stage: not reported
+    model_id: lcl_era
+    strain_or_population: Three lines with variant and three with wild-type genotypes at the linked SNPs near TCL1A
+      (rs7158782, rs7159713, rs2369049 and rs11849538).
+  - context_id: u2os
+    taxon: NCBITaxon:9606
+    anatomy: []
+    cell_type: []
+    cell_line:
+      kind: cell_line
+      label: U2OS
+      id: CVCL_0042
+    model_system: human_cell_line
+    sex: not_reported
+    age_or_stage: not reported
+    model_id: u2os_era
+experiments:
+  - experiment_id: t1
+    locator: 'Table 1: Spearman correlations of basal mRNA levels across the Human Variation Panel'
+    assay: OBI:0001463
+    design: cross_sectional
+    context_id: panel
+    reported_n: 300 lymphoblastoid cell lines
+    reported_unit: not_reported
+    data_availability:
+      kind: deposited_accession
+      accession_or_file: GSE24277
+    datasets:
+      - dataset_id: GSE24277
+        repository: GEO
+        use: reused
+        described_as: Microarray and SNP data for the Human Variation Panel lymphoblastoid cell lines
+        source_kind: repository
+        locatable: true
+  - experiment_id: f1
+    locator: 'Figure 1A–F: transcript responses by genotype'
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: lcl
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: Estradiol
+        id: CHEBI:23965
+      delivery:
+        mode: in_culture
+    reported_n: 3 wild-type and 3 variant lymphoblastoid cell lines
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f2a
+    locator: 'Figure 2A: TCL1A, IL-17RA and IL-17 mRNA'
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: u2os
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: TCL1A
+        id: ENSG00000100721
+      delivery:
+        mode: in_culture
+    reported_n: Triplicate determinations
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f2b
+    locator: 'Figure 2B: TCL1A, IL-17RA and IL-17 protein'
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: u2os
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: TCL1A
+        id: ENSG00000100721
+      delivery:
+        mode: in_culture
+    reported_n: Not reported separately for the blot
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f2c
+    locator: 'Figure 2C: TCL1A, IL-17RA and IL-17 mRNA'
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: u2os
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: TCL1A
+        id: ENSG00000100721
+      delivery:
+        mode: in_culture
+    reported_n: Triplicate determinations
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f2d
+    locator: 'Figure 2D: TCL1A, IL-17RA and IL-17 protein'
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: u2os
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: TCL1A
+        id: ENSG00000100721
+      delivery:
+        mode: in_culture
+    reported_n: Not reported separately for the blot
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f3a
+    locator: 'Figure 3A: TCL1A and IL-17RA mRNA without estradiol'
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: u2os
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: TCL1A
+        id: ENSG00000100721
+      delivery:
+        mode: in_culture
+    reported_n: Triplicate determinations
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f3b
+    locator: 'Figure 3B: TCL1A and IL-17RA mRNA with estradiol'
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: u2os
+    variable:
+      components:
+        - action: knockdown
+          entity:
+            kind: gene
+            label: TCL1A
+            id: ENSG00000100721
+        - action: treatment
+          entity:
+            kind: chemical
+            label: Estradiol
+            id: CHEBI:23965
+      delivery:
+        mode: in_culture
+    reported_n: Triplicate determinations
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f4a
+    locator: 'Figure 4A: TCL1A, IL-12, IL-12RB2 and IL-1R2 mRNA'
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: u2os
+    variable:
+      components:
+        - action: knockdown
+          entity:
+            kind: gene
+            label: TCL1A
+            id: ENSG00000100721
+        - action: treatment
+          entity:
+            kind: chemical
+            label: Estradiol
+            id: CHEBI:23965
+      detail: Control, TCL1A knockdown, estradiol and combined groups
+      delivery:
+        mode: in_culture
+    reported_n: Triplicate determinations
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f4b
+    locator: 'Figure 4B: TCL1A, IL-12, IL-12RB2 and IL-1R2 mRNA'
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: u2os
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: TCL1A
+        id: ENSG00000100721
+      delivery:
+        mode: in_culture
+    reported_n: Triplicate determinations
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f5a
+    locator: 'Figure 5A: TCL1A mRNA'
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: u2os
+    variable:
+      components:
+        - action: knockdown
+          entity:
+            kind: gene
+            label: TCL1A
+            id: ENSG00000100721
+        - action: treatment
+          entity:
+            kind: chemical
+            label: Estradiol
+            id: CHEBI:23965
+      detail: Control, TCL1A knockdown, estradiol and combined groups
+      delivery:
+        mode: in_culture
+    reported_n: Triplicate determinations
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f5b
+    locator: 'Figure 5B: NF-κB transcriptional activity'
+    assay: OBI:0002082
+    design: controlled_laboratory_experiment
+    context_id: u2os
+    variable:
+      components:
+        - action: knockdown
+          entity:
+            kind: gene
+            label: TCL1A
+            id: ENSG00000100721
+        - action: treatment
+          entity:
+            kind: chemical
+            label: Estradiol
+            id: CHEBI:23965
+      detail: Control, TCL1A knockdown, estradiol and combined groups
+      delivery:
+        mode: in_culture
+    reported_n: Triplicate determinations
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f5c
+    locator: 'Figure 5C: TCL1A, phosphorylated IκB and total IκB'
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: u2os
+    variable:
+      components:
+        - action: knockdown
+          entity:
+            kind: gene
+            label: TCL1A
+            id: ENSG00000100721
+        - action: treatment
+          entity:
+            kind: chemical
+            label: Estradiol
+            id: CHEBI:23965
+      detail: Control, TCL1A knockdown, estradiol and combined groups
+      delivery:
+        mode: in_culture
+    reported_n: Not reported separately for the blot
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f6a
+    locator: 'Figure 6A: TCL1A mRNA by genotype'
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: lcl
+    variable:
+      components:
+        - action: treatment
+          entity:
+            kind: chemical
+            label: Estradiol
+            id: CHEBI:23965
+        - action: treatment
+          entity:
+            kind: chemical
+            label: ICI-182,780
+            id: CHEBI:31638
+      detail: Estradiol alone and estradiol with ER blockade
+      delivery:
+        mode: in_culture
+    reported_n: 3 wild-type and 3 variant lymphoblastoid cell lines; triplicate determinations
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: f6b
+    locator: 'Figure 6B: NF-κB transcriptional activity by genotype'
+    assay: OBI:0002082
+    design: controlled_laboratory_experiment
+    context_id: lcl
+    variable:
+      components:
+        - action: treatment
+          entity:
+            kind: chemical
+            label: Estradiol
+            id: CHEBI:23965
+        - action: treatment
+          entity:
+            kind: chemical
+            label: ICI-182,780
+            id: CHEBI:31638
+      detail: Estradiol alone and estradiol with ER blockade
+      delivery:
+        mode: in_culture
+    reported_n: 3 wild-type and 3 variant lymphoblastoid cell lines; triplicate determinations
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
