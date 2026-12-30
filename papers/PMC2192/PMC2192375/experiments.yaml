@@ -1,0 +1,868 @@
+schema_version: '0.4'
+paper_id: PMC2192375
+models:
+- model_id: noggin
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: Nog
+      id: ENSMUSG00000048616
+      taxon: NCBITaxon:10090
+    detail: Constitutive expression of noggin
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: smad6
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: Smad6
+      id: ENSMUSG00000036867
+      taxon: NCBITaxon:10090
+    detail: Constitutive expression of inhibitory Smad6
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: delta
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: ATF2
+      id: ENSG00000115966
+      taxon: NCBITaxon:9606
+    detail: Human ATF-2Δ107 lacking the first 107 amino acids
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: p
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: before or during differentiation
+  cell_line:
+    kind: cell_line
+    label: P19CL6
+    id: CVCL_L981
+  strain_or_population: Parental P19CL6
+- context_id: n
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: stable line with BMP antagonism
+  cell_line:
+    kind: cell_line
+    label: P19CL6
+    id: CVCL_L981
+  strain_or_population: P19CL6noggin
+  model_id: noggin
+- context_id: six
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: stably transfected clones
+  cell_line:
+    kind: cell_line
+    label: P19CL6
+    id: CVCL_L981
+  strain_or_population: P19CL6Smad6
+  model_id: smad6
+- context_id: stable
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: stably transfected line
+  cell_line:
+    kind: cell_line
+    label: P19CL6
+    id: CVCL_L981
+  strain_or_population: P19CL6ATF-2Δ107
+  model_id: delta
+- context_id: gfp
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: day 12, background uncertain
+  cell_line:
+    kind: cell_line
+    label: P19CL6
+    id: CVCL_L981
+  strain_or_population: P19CL6 according to the image and caption, P19CL6noggin according to Results
+experiments:
+- experiment_id: parent
+  context_id: p
+  locator: Figure 1A a–d, induction with 1% DMSO to day 14
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: dimethyl sulfoxide
+      id: CHEBI:28262
+    dose:
+      value: 1
+      unit: '%'
+    delivery:
+      mode: in_culture
+- experiment_id: beat
+  context_id: p
+  locator: Figure 1A, reported onset and spread of contractile activity
+  assay: OBI:0003854
+  design: controlled_laboratory_experiment
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: dimethyl sulfoxide
+      id: CHEBI:28262
+    dose:
+      value: 1
+      unit: '%'
+    delivery:
+      mode: in_culture
+- experiment_id: nog
+  context_id: n
+  locator: Figure 1A e–g, 1% DMSO in constitutive noggin line
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: dimethyl sulfoxide
+      id: CHEBI:28262
+    dose:
+      value: 1
+      unit: '%'
+    delivery:
+      mode: in_culture
+- experiment_id: trans
+  context_id: n
+  locator: Figure 1A g–j, transfection on day 3 under DMSO
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  reported_n: at least three independent lines
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Smad1
+        id: ENSMUSG00000031681
+        taxon: NCBITaxon:10090
+      detail: Ectopic Smad1
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Smad4
+        id: ENSMUSG00000024515
+        taxon: NCBITaxon:10090
+      detail: Ectopic Smad4
+    delivery:
+      mode: in_culture
+- experiment_id: rhythm
+  context_id: n
+  locator: Figure 1D, beating on day 14, with single or paired Smads under DMSO
+  assay: OBI:0003854
+  design: controlled_laboratory_experiment
+  reported_n: at least three independent lines
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Smad1
+        id: ENSMUSG00000031681
+        taxon: NCBITaxon:10090
+      detail: Ectopic Smad1
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Smad4
+        id: ENSMUSG00000024515
+        taxon: NCBITaxon:10090
+      detail: Ectopic Smad4
+    delivery:
+      mode: in_culture
+- experiment_id: nuc
+  context_id: n
+  locator: Figure 1B, FLAG staining 12 hours after introduction of both Smads with or without BMP
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Smad1
+        id: ENSMUSG00000031681
+        taxon: NCBITaxon:10090
+      detail: Ectopic Smad1
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Smad4
+        id: ENSMUSG00000024515
+        taxon: NCBITaxon:10090
+      detail: Ectopic Smad4
+    - action: treatment
+      entity:
+        kind: exposure
+        label: Bovine bone morphogenetic protein mixture
+      detail: Multiple BMPs including BMP2 and BMP4
+      dose:
+        value: 100
+        unit: ng/mL
+    delivery:
+      mode: in_culture
+- experiment_id: tag
+  context_id: n
+  locator: Figure 1C, GFP cotransfection on day 3 and MF20 on day 12
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Smad1
+        id: ENSMUSG00000031681
+        taxon: NCBITaxon:10090
+      detail: Ectopic Smad1
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Smad4
+        id: ENSMUSG00000024515
+        taxon: NCBITaxon:10090
+      detail: Ectopic Smad4
+    delivery:
+      mode: in_culture
+- experiment_id: resnk
+  context_id: n
+  locator: Figure 1D day 14, Nkx2-5 RT-PCR with single or paired Smads
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Smad1
+        id: ENSMUSG00000031681
+        taxon: NCBITaxon:10090
+      detail: Ectopic Smad1
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Smad4
+        id: ENSMUSG00000024515
+        taxon: NCBITaxon:10090
+      detail: Ectopic Smad4
+    delivery:
+      mode: in_culture
+- experiment_id: resrna
+  context_id: n
+  locator: Figure 1D day 14, RNA after single or paired Smads
+  assay: OBI:0000860
+  design: controlled_laboratory_experiment
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Smad1
+        id: ENSMUSG00000031681
+        taxon: NCBITaxon:10090
+      detail: Ectopic Smad1
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Smad4
+        id: ENSMUSG00000024515
+        taxon: NCBITaxon:10090
+      detail: Ectopic Smad4
+    delivery:
+      mode: in_culture
+- experiment_id: dmsnk
+  context_id: p
+  locator: Figure 2B days 0, 6, 12, Nkx2-5 RT-PCR
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: dimethyl sulfoxide
+      id: CHEBI:28262
+    dose:
+      value: 1
+      unit: '%'
+    delivery:
+      mode: in_culture
+- experiment_id: dmsrna
+  context_id: p
+  locator: Figure 2B days 0, 6, 12, transcript time course
+  assay: OBI:0000860
+  design: controlled_laboratory_experiment
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: dimethyl sulfoxide
+      id: CHEBI:28262
+    dose:
+      value: 1
+      unit: '%'
+    delivery:
+      mode: in_culture
+- experiment_id: sixnk
+  context_id: six
+  locator: Figure 2B day 0, 6, 12, comparison with parental line
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Smad6
+      id: ENSMUSG00000036867
+      taxon: NCBITaxon:10090
+    detail: Constitutive expression of inhibitory Smad6
+- experiment_id: sixrna
+  context_id: six
+  locator: Figure 2B day 0, 6, 12, comparison with parental line
+  assay: OBI:0000860
+  design: controlled_laboratory_experiment
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Smad6
+      id: ENSMUSG00000036867
+      taxon: NCBITaxon:10090
+    detail: Constitutive expression of inhibitory Smad6
+- experiment_id: sixmf
+  context_id: six
+  locator: Figure 2A, stable Smad6 during DMSO induction
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  reported_n: at least four independent lines
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Smad6
+      id: ENSMUSG00000036867
+      taxon: NCBITaxon:10090
+    detail: Constitutive expression of inhibitory Smad6
+- experiment_id: sixbeat
+  context_id: six
+  locator: Figure 2A–B, beating during DMSO induction
+  assay: OBI:0003854
+  design: controlled_laboratory_experiment
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Smad6
+      id: ENSMUSG00000036867
+      taxon: NCBITaxon:10090
+    detail: Constitutive expression of inhibitory Smad6
+- experiment_id: sixcontrol
+  context_id: p
+  locator: Figure 2B, time of beating onset in control cultures
+  assay: OBI:0003854
+  design: controlled_laboratory_experiment
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: dimethyl sulfoxide
+      id: CHEBI:28262
+    dose:
+      value: 1
+      unit: '%'
+    delivery:
+      mode: in_culture
+- experiment_id: areas
+  context_id: n
+  locator: Figure 1E–F, BMP from day 0, Smad1 and Smad4 from day 3, MF20 on day 14
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  reported_n: at least three fields per condition
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Smad1
+        id: ENSMUSG00000031681
+        taxon: NCBITaxon:10090
+      detail: Ectopic Smad1
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Smad4
+        id: ENSMUSG00000024515
+        taxon: NCBITaxon:10090
+      detail: Ectopic Smad4
+    - action: treatment
+      entity:
+        kind: exposure
+        label: Bovine bone morphogenetic protein mixture
+      detail: Multiple BMPs including BMP2 and BMP4
+      dose:
+        value: 100
+        unit: ng/mL
+    delivery:
+      mode: in_culture
+- experiment_id: endo
+  context_id: p
+  locator: Discussion, endogenous Smads during differentiation, data not displayed
+  assay: OBI:0000860
+  design: controlled_laboratory_experiment
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: dimethyl sulfoxide
+      id: CHEBI:28262
+    dose:
+      value: 1
+      unit: '%'
+    delivery:
+      mode: in_culture
+- experiment_id: atf
+  context_id: p
+  locator: Figure 3A, endogenous Atf2 RNA on days 0, 6 and 12
+  assay: OBI:0000860
+  design: controlled_laboratory_experiment
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: dimethyl sulfoxide
+      id: CHEBI:28262
+    dose:
+      value: 1
+      unit: '%'
+    delivery:
+      mode: in_culture
+- experiment_id: act
+  context_id: p
+  locator: Figure 3B, endogenous ATF-2 phospho-specific blot on days 0 and 6
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: dimethyl sulfoxide
+      id: CHEBI:28262
+    dose:
+      value: 1
+      unit: '%'
+    delivery:
+      mode: in_culture
+- experiment_id: enh
+  context_id: p
+  locator: Figure 4A, day 5 reporter and effector transfection, luciferase on day 7, with or without final 24 h BMP
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: ATF2
+        id: ENSG00000115966
+        taxon: NCBITaxon:9606
+      detail: Human wild type ATF-2
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Smad1
+        id: ENSMUSG00000031681
+        taxon: NCBITaxon:10090
+      detail: Ectopic Smad1
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Smad4
+        id: ENSMUSG00000024515
+        taxon: NCBITaxon:10090
+      detail: Ectopic Smad4
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Map3k7
+        id: ENSMUSG00000028284
+        taxon: NCBITaxon:10090
+      detail: Constitutively active TAK1 construct
+    - action: treatment
+      entity:
+        kind: exposure
+        label: Bovine bone morphogenetic protein mixture
+      detail: Multiple BMPs including BMP2 and BMP4
+      dose:
+        value: 100
+        unit: ng/mL
+      time:
+        value: 24
+        unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: inh
+  context_id: p
+  locator: Figure 4B, day 5 reporter and ATF-2 with or without Smad6 or dnTAK1, day 7 luciferase
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: ATF2
+        id: ENSG00000115966
+        taxon: NCBITaxon:9606
+      detail: Human wild type ATF-2
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Smad6
+        id: ENSMUSG00000036867
+        taxon: NCBITaxon:10090
+      detail: Transient expression of inhibitory Smad6
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Map3k7
+        id: ENSMUSG00000028284
+        taxon: NCBITaxon:10090
+      detail: Dominant negative TAK1 construct
+    - action: treatment
+      entity:
+        kind: exposure
+        label: Bovine bone morphogenetic protein mixture
+      detail: Multiple BMPs including BMP2 and BMP4
+      dose:
+        value: 100
+        unit: ng/mL
+      time:
+        value: 24
+        unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: ala
+  context_id: p
+  locator: Figure 5A–B, phosphorylation-site mutant on day 3, MF20 at day 14
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  reported_n: at least three fields per condition
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ATF2
+      id: ENSG00000115966
+      taxon: NCBITaxon:9606
+    detail: Human ATF-2Ala with T69A, T71A and S90A substitutions
+    delivery:
+      mode: in_culture
+- experiment_id: trunc
+  context_id: p
+  locator: Figure 5A–B, N-terminal deletion construct on day 3, MF20 at day 14
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  reported_n: at least three fields per condition
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ATF2
+      id: ENSG00000115966
+      taxon: NCBITaxon:9606
+    detail: Human ATF-2Δ107 lacking the first 107 amino acids
+    delivery:
+      mode: in_culture
+- experiment_id: exclude
+  context_id: gfp
+  locator: Figure 5C, day 3 ATF-2Δ107 with GFP, day 12 MF20
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ATF2
+      id: ENSG00000115966
+      taxon: NCBITaxon:9606
+    detail: Human ATF-2Δ107 lacking the first 107 amino acids
+    delivery:
+      mode: in_culture
+- experiment_id: mutrna
+  context_id: p
+  locator: Figure 5D, day 14 RNA after transient ATF-2Δ107 expression
+  assay: OBI:0000860
+  design: controlled_laboratory_experiment
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ATF2
+      id: ENSG00000115966
+      taxon: NCBITaxon:9606
+    detail: Human ATF-2Δ107 lacking the first 107 amino acids
+    delivery:
+      mode: in_culture
+- experiment_id: mutprom
+  context_id: p
+  locator: Figure 5E, ATF-2Δ107 and luciferase reporters on day 5, measurement on day 7
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ATF2
+      id: ENSG00000115966
+      taxon: NCBITaxon:9606
+    detail: Human ATF-2Δ107 lacking the first 107 amino acids
+    delivery:
+      mode: in_culture
+- experiment_id: persist
+  context_id: stable
+  locator: Discussion, beating in cells stably expressing ATF-2Δ107
+  assay: OBI:0003854
+  design: controlled_laboratory_experiment
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ATF2
+      id: ENSG00000115966
+      taxon: NCBITaxon:9606
+    detail: Human ATF-2Δ107 lacking the first 107 amino acids
+- experiment_id: levels
+  context_id: stable
+  locator: Discussion, ATF-2 transcript comparison on day 6
+  assay: OBI:0000860
+  design: controlled_laboratory_experiment
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: ATF2
+      id: ENSG00000115966
+      taxon: NCBITaxon:9606
+    detail: Human ATF-2Δ107 lacking the first 107 amino acids
+- experiment_id: comb
+  context_id: n
+  locator: Figure 6, Activator combinations and Smad6 with DMSO and day 3 expression constructs. MF20 area on day 14
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  reported_n: at least three fields per condition
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Smad1
+        id: ENSMUSG00000031681
+        taxon: NCBITaxon:10090
+      detail: Ectopic Smad1
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Smad4
+        id: ENSMUSG00000024515
+        taxon: NCBITaxon:10090
+      detail: Ectopic Smad4
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Map3k7
+        id: ENSMUSG00000028284
+        taxon: NCBITaxon:10090
+      detail: Constitutively active TAK1 construct
+    - action: overexpression
+      entity:
+        kind: gene
+        label: ATF2
+        id: ENSG00000115966
+        taxon: NCBITaxon:9606
+      detail: Human wild type ATF-2
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Smad6
+        id: ENSMUSG00000036867
+        taxon: NCBITaxon:10090
+      detail: Transient expression of inhibitory Smad6
+    delivery:
+      mode: in_culture
+- experiment_id: dnkin
+  context_id: n
+  locator: Figure 6, columns 2 and 3 compare Smad pair with and without dominant negative TAK1
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  reported_n: at least three fields per condition
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Smad1
+        id: ENSMUSG00000031681
+        taxon: NCBITaxon:10090
+      detail: Ectopic Smad1
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Smad4
+        id: ENSMUSG00000024515
+        taxon: NCBITaxon:10090
+      detail: Ectopic Smad4
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Map3k7
+        id: ENSMUSG00000028284
+        taxon: NCBITaxon:10090
+      detail: Dominant negative TAK1 construct
+    delivery:
+      mode: in_culture
