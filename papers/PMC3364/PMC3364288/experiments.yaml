@@ -1,0 +1,537 @@
+schema_version: "0.4"
+paper_id: PMC3364288
+models: []
+contexts:
+- context_id: lung_sections
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: human_primary_ex_vivo
+  sex: mixed
+  age_or_stage: Patients aged <60 and ≥60 years
+  strain_or_population: NSCLC tissue and corresponding noncancerous lung tissue from the surgical series.
+- context_id: nsclc
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type:
+  - kind: cell_type
+    label: malignant cell
+    id: CL:0001064
+  model_system: human_primary_ex_vivo
+  sex: mixed
+  age_or_stage: Patients aged <60 and ≥60 years; pathological stages I–IV
+  strain_or_population: NSCLC tumors in the surgical series, including adenocarcinoma and squamous cell carcinoma.
+  disease_state:
+    kind: disease
+    label: non-small cell lung cancer
+    id: MONDO:0005233
+- context_id: dual_staining
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type:
+  - kind: cell_type
+    label: malignant cell
+    id: CL:0001064
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not reported
+  strain_or_population: Lung adenocarcinoma and squamous cell carcinoma tissues assessed for TRIM24 and Ki-67 overlap.
+  disease_state:
+    kind: disease
+    label: non-small cell lung cancer
+    id: MONDO:0005233
+- context_id: line_panel
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not reported
+  strain_or_population: Lung cancer cell lines in the baseline expression panel (Figure 3A).
+- context_id: a549
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type:
+  - kind: cell_type
+    label: malignant cell
+    id: CL:0001064
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not reported
+  strain_or_population: A549 lung cancer cells; the authors describe wild-type p53.
+  cell_line:
+    kind: cell_line
+    label: A549
+    id: CVCL_0023
+  disease_state:
+    kind: disease
+    label: non-small cell lung cancer
+    id: MONDO:0005233
+- context_id: h1299
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type:
+  - kind: cell_type
+    label: malignant cell
+    id: CL:0001064
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not reported
+  strain_or_population: H1299 lung cancer cells; the authors describe the line as p53 null.
+  cell_line:
+    kind: cell_line
+    label: H1299
+    id: CVCL_0060
+  disease_state:
+    kind: disease
+    label: non-small cell lung cancer
+    id: MONDO:0005233
+experiments:
+- experiment_id: ihc_compare
+  locator: 'Figure 1A–G: TRIM24 staining in tumors and corresponding normal lung'
+  assay: OBI:0001986
+  design: cross_sectional
+  context_id: lung_sections
+  reported_n: 113 NSCLC cases; number of evaluable normal sections not specified separately
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: ihc_tumor
+  locator: 'Figure 1C–G and Table 1: nuclear TRIM24 staining and clinicopathological comparisons'
+  assay: OBI:0001986
+  design: cross_sectional
+  context_id: nsclc
+  reported_n: 113
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: ihc_markers
+  locator: 'Table 1 and Figure 2C–H: tumor TRIM24 status and Ki-67, RARα, cyclin D1, p-Rb, p27 and p53 staining'
+  assay: OBI:0001986
+  design: cross_sectional
+  context_id: nsclc
+  reported_n: 113
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: if_overlap
+  locator: 'Figure 2A–B: TRIM24 and Ki-67 immunofluorescence'
+  assay: EFO:0022944
+  design: cross_sectional
+  context_id: dual_staining
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: blot_panel
+  locator: 'Figure 3A: baseline TRIM24, p53 and RARα immunoblots'
+  assay: OBI:0000854
+  design: cross_sectional
+  context_id: line_panel
+  reported_n: 8 cell lines shown; independent replicate count not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: a549_target_protein
+  locator: 'Figure 3B: TRIM24 protein (A549)'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TRIM24
+      id: ENSG00000122779
+    detail: TRIM24 siRNA
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: a549_target_rna
+  locator: 'Figure 3C: TRIM24 mRNA (A549)'
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TRIM24
+      id: ENSG00000122779
+    detail: TRIM24 siRNA
+    delivery:
+      mode: in_culture
+  reported_n: Triplicate; replicate type not specified
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: a549_growth
+  locator: 'Figure 4A: proliferation by absorbance (A549)'
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TRIM24
+      id: ENSG00000122779
+    detail: TRIM24 siRNA
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: a549_colonies
+  locator: 'Figure 4B: clonogenic growth (A549)'
+  assay: UNRESOLVED:colony formation assay
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TRIM24
+      id: ENSG00000122779
+    detail: TRIM24 siRNA
+    delivery:
+      mode: in_culture
+  reported_n: Three dishes described; independent replicate count not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: a549_cycle
+  locator: 'Figure 5A: cell-cycle distribution (A549)'
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TRIM24
+      id: ENSG00000122779
+    detail: TRIM24 siRNA
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: a549_apoptosis
+  locator: 'Figure 5B: Annexin V apoptosis analysis (A549)'
+  assay: OBI:0003584
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TRIM24
+      id: ENSG00000122779
+    detail: TRIM24 siRNA
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: a549_invasion
+  locator: 'Figure 6A: invading cell counts (A549)'
+  assay: UNRESOLVED:Matrigel invasion assay
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TRIM24
+      id: ENSG00000122779
+    detail: TRIM24 siRNA
+    delivery:
+      mode: in_culture
+  reported_n: Triplicate; replicate type not specified
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: a549_mmp
+  locator: 'Figure 6B: MMP2 and MMP9 mRNA (A549)'
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TRIM24
+      id: ENSG00000122779
+    detail: TRIM24 siRNA
+    delivery:
+      mode: in_culture
+  reported_n: Triplicate; replicate type not specified
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: a549_proteins
+  locator: 'Figure 7A: cell-cycle protein immunoblots (A549)'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TRIM24
+      id: ENSG00000122779
+    detail: TRIM24 siRNA
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: a549_reporter
+  locator: 'Figure 7B: p53-responsive luciferase activity (A549)'
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TRIM24
+      id: ENSG00000122779
+    detail: TRIM24 siRNA
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: h1299_target_protein
+  locator: 'Figure 3B: TRIM24 protein (H1299)'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: h1299
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TRIM24
+      id: ENSG00000122779
+    detail: TRIM24 siRNA
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: h1299_target_rna
+  locator: 'Figure 3C: TRIM24 mRNA (H1299)'
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: h1299
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TRIM24
+      id: ENSG00000122779
+    detail: TRIM24 siRNA
+    delivery:
+      mode: in_culture
+  reported_n: Triplicate; replicate type not specified
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: h1299_growth
+  locator: 'Figure 4A: proliferation by absorbance (H1299)'
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: h1299
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TRIM24
+      id: ENSG00000122779
+    detail: TRIM24 siRNA
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: h1299_colonies
+  locator: 'Figure 4B: clonogenic growth (H1299)'
+  assay: UNRESOLVED:colony formation assay
+  design: controlled_laboratory_experiment
+  context_id: h1299
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TRIM24
+      id: ENSG00000122779
+    detail: TRIM24 siRNA
+    delivery:
+      mode: in_culture
+  reported_n: Three dishes described; independent replicate count not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: h1299_cycle
+  locator: 'Figure 5A: cell-cycle distribution (H1299)'
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: h1299
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TRIM24
+      id: ENSG00000122779
+    detail: TRIM24 siRNA
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: h1299_apoptosis
+  locator: 'Figure 5B: Annexin V apoptosis analysis (H1299)'
+  assay: OBI:0003584
+  design: controlled_laboratory_experiment
+  context_id: h1299
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TRIM24
+      id: ENSG00000122779
+    detail: TRIM24 siRNA
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: h1299_invasion
+  locator: 'Figure 6A: invading cell counts (H1299)'
+  assay: UNRESOLVED:Matrigel invasion assay
+  design: controlled_laboratory_experiment
+  context_id: h1299
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TRIM24
+      id: ENSG00000122779
+    detail: TRIM24 siRNA
+    delivery:
+      mode: in_culture
+  reported_n: Triplicate; replicate type not specified
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: h1299_mmp
+  locator: 'Figure 6B: MMP2 and MMP9 mRNA (H1299)'
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: h1299
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TRIM24
+      id: ENSG00000122779
+    detail: TRIM24 siRNA
+    delivery:
+      mode: in_culture
+  reported_n: Triplicate; replicate type not specified
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: h1299_proteins
+  locator: 'Figure 7A: cell-cycle protein immunoblots (H1299)'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: h1299
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TRIM24
+      id: ENSG00000122779
+    detail: TRIM24 siRNA
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: h1299_reporter
+  locator: 'Figure 7B: p53-responsive luciferase activity (H1299)'
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: h1299
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TRIM24
+      id: ENSG00000122779
+    detail: TRIM24 siRNA
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null

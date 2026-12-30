@@ -1,0 +1,187 @@
+schema_version: "0.4"
+paper_id: PMC3338601
+models:
+  - model_id: stable_bcar1_rnai
+    taxon: NCBITaxon:9606
+    perturbations:
+      - action: knockdown
+        entity: {kind: gene, label: BCAR1, id: ENSG00000050820}
+    delivery: {mode: in_culture}
+    models_disease:
+      - disease: {kind: disease, label: lung adenocarcinoma, id: 'MONDO:0005061'}
+        quote: And we verified the carcinogenic roles of BCAR1 via RNA interference (RNAi) in A549 lung adenocarcinoma cell line.
+contexts:
+  - context_id: tissue_pairs
+    taxon: NCBITaxon:9606
+    anatomy: [{kind: anatomy, label: lung, id: 'UBERON:0002048'}]
+    cell_type: []
+    model_system: human_in_vivo
+    disease_state: {kind: disease, label: non-small-cell lung cancer, id: 'MONDO:0005233'}
+    strain_or_population: NSCLC cases with matched tumor and adjacent normal lung available for immunoblotting
+    sex: not_reported
+    age_or_stage: Not reported separately for the immunoblot subset
+  - context_id: tissue_cohort
+    taxon: NCBITaxon:9606
+    anatomy: [{kind: anatomy, label: lung, id: 'UBERON:0002048'}]
+    cell_type: []
+    model_system: human_in_vivo
+    disease_state: {kind: disease, label: non-small-cell lung cancer, id: 'MONDO:0005233'}
+    strain_or_population: Resected NSCLC cohort; paired adjacent normal lung for the tissue comparisons
+    sex: mixed
+    age_or_stage: TNM stages I to IV
+  - context_id: followup
+    taxon: NCBITaxon:9606
+    anatomy: [{kind: anatomy, label: lung, id: 'UBERON:0002048'}]
+    cell_type: []
+    model_system: human_in_vivo
+    disease_state: {kind: disease, label: non-small-cell lung cancer, id: 'MONDO:0005233'}
+    strain_or_population: Subset with postoperative follow-up after NSCLC resection
+    sex: not_reported
+    age_or_stage: Not reported separately for the follow-up subset
+  - context_id: lung_lines
+    taxon: NCBITaxon:9606
+    anatomy: []
+    cell_type: []
+    model_system: human_cell_line
+    disease_state: {kind: disease, label: lung adenocarcinoma, id: 'MONDO:0005061'}
+    strain_or_population: A549 and Calu-3 lung adenocarcinoma cell lines
+    sex: not_reported
+    age_or_stage: not reported
+  - context_id: a549_stable
+    taxon: NCBITaxon:9606
+    model_id: stable_bcar1_rnai
+    anatomy: []
+    cell_type: []
+    model_system: human_cell_line
+    cell_line: {kind: cell_line, label: A549, id: CVCL_0023}
+    sex: not_reported
+    age_or_stage: not reported
+  - context_id: a549_transient
+    taxon: NCBITaxon:9606
+    anatomy: []
+    cell_type: []
+    model_system: human_cell_line
+    cell_line: {kind: cell_line, label: A549, id: CVCL_0023}
+    disease_state: {kind: disease, label: lung adenocarcinoma, id: 'MONDO:0005061'}
+    sex: not_reported
+    age_or_stage: not reported
+experiments:
+  - experiment_id: tissue_blot
+    locator: Figure 1A–B, paired NSCLC and adjacent normal tissue immunoblots and aggregate gray scales
+    assay: OBI:0000854
+    design: cross_sectional
+    context_id: tissue_pairs
+    reported_n: 60
+    reported_unit: patient
+    data_availability: {kind: not_deposited}
+  - experiment_id: tissue_ihc
+    locator: Figure 1C, Table 1 and Figure 2B, immunohistochemical positivity and localization
+    assay: OBI:0001986
+    design: cross_sectional
+    context_id: tissue_cohort
+    reported_n: 182
+    reported_unit: patient
+    data_availability: {kind: not_deposited}
+  - experiment_id: staining_intensity
+    locator: Discussion, secondary analyses of immunohistochemical staining intensity
+    assay: OBI:0001986
+    design: cross_sectional
+    context_id: tissue_cohort
+    reported_n: 182
+    reported_unit: patient
+    data_availability: {kind: not_deposited}
+  - experiment_id: tumor_apoptosis
+    locator: Figure 1C and Results, apoptotic bodies and TUNEL apoptotic index in NSCLC
+    assay: NCIT:C19815
+    design: cross_sectional
+    context_id: tissue_cohort
+    reported_n: 182
+    reported_unit: patient
+    data_availability: {kind: not_deposited}
+  - experiment_id: survival_curves
+    locator: Figure 2A, Kaplan–Meier analysis by tumor BCAR1 expression with log-rank test
+    assay: OBI:0200194
+    design: case_series
+    context_id: followup
+    reported_n: 151
+    reported_unit: patient
+    data_availability: {kind: not_deposited}
+  - experiment_id: survival_cox
+    locator: Table 2, multivariable Cox model for overall survival
+    assay: OBI:0200194
+    design: case_series
+    context_id: followup
+    reported_n: 151 with follow-up; number included in the fitted model not stated separately
+    reported_unit: patient
+    data_availability: {kind: not_deposited}
+  - experiment_id: line_blot
+    locator: Figure 1A, A549 and Calu-3 immunoblots
+    assay: OBI:0000854
+    design: cross_sectional
+    context_id: lung_lines
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability: {kind: not_deposited}
+  - experiment_id: knockdown_blot
+    locator: Figure 1A, A549 protein levels with BCAR1 knockdown versus negative control
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: a549_stable
+    variable: {action: knockdown, entity: {kind: gene, label: BCAR1, id: ENSG00000050820}}
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability: {kind: not_deposited}
+  - experiment_id: knockdown_rna
+    locator: Figure 3A, BCAR1 mRNA in A549 cells by real-time RT-PCR
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: a549_stable
+    variable: {action: knockdown, entity: {kind: gene, label: BCAR1, id: ENSG00000050820}}
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability: {kind: not_deposited}
+  - experiment_id: colonies
+    locator: Figure 3B, A549 colony formation as a measure of cell growth
+    assay: OBI:0000891
+    design: controlled_laboratory_experiment
+    context_id: a549_stable
+    variable: {action: knockdown, entity: {kind: gene, label: BCAR1, id: ENSG00000050820}}
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability: {kind: not_deposited}
+  - experiment_id: migration
+    locator: Figure 3C, A549 migration and cell counts per visual field
+    assay: OBI:0003820
+    design: controlled_laboratory_experiment
+    context_id: a549_stable
+    variable: {action: knockdown, entity: {kind: gene, label: BCAR1, id: ENSG00000050820}}
+    reported_n: Independent culture count not reported
+    reported_unit: not_reported
+    data_availability: {kind: not_deposited}
+  - experiment_id: cycle
+    locator: Figure 3D, A549 cell-cycle analysis by flow cytometry
+    assay: OBI:0000916
+    design: controlled_laboratory_experiment
+    context_id: a549_stable
+    variable: {action: knockdown, entity: {kind: gene, label: BCAR1, id: ENSG00000050820}}
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability: {kind: not_deposited}
+  - experiment_id: stable_apoptosis
+    locator: Figure 3E, apoptosis by flow cytometry in the stable A549 comparison
+    assay: OBI:0000916
+    design: controlled_laboratory_experiment
+    context_id: a549_stable
+    variable: {action: knockdown, entity: {kind: gene, label: BCAR1, id: ENSG00000050820}}
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability: {kind: not_deposited}
+  - experiment_id: transient_apoptosis
+    locator: Figure 3E, apoptosis by flow cytometry in the transient A549 comparison
+    assay: OBI:0000916
+    design: controlled_laboratory_experiment
+    context_id: a549_transient
+    variable: {action: knockdown, entity: {kind: gene, label: BCAR1, id: ENSG00000050820}, delivery: {mode: in_culture}}
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability: {kind: not_deposited}

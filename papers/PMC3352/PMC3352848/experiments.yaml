@@ -1,0 +1,686 @@
+schema_version: "0.4"
+paper_id: PMC3352848
+models: []
+contexts:
+- context_id: paired_tissue
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  - kind: anatomy
+    label: bronchial epithelium
+    id: UBERON:0002031
+  cell_type: []
+  model_system: human_in_vivo
+  strain_or_population: NSCLC and corresponding normal lung tissue
+  sex: not_reported
+  age_or_stage: not reported
+- context_id: tumors
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: human_in_vivo
+  strain_or_population: NSCLC specimens in the clinicopathological analysis
+  sex: mixed
+  age_or_stage: TNM stages I–IV; age groups <60 and ≥60
+  disease_state:
+    kind: disease
+    label: non-small cell lung carcinoma
+    id: MONDO:0005233
+- context_id: tissue_blot
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: human_in_vivo
+  strain_or_population: Lung tissues in the immunoblot series, including normal tissue and NSCLC
+  sex: not_reported
+  age_or_stage: not reported
+- context_id: node_negative
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: human_in_vivo
+  strain_or_population: Node-negative NSCLC subgroup with survival data
+  sex: not_reported
+  age_or_stage: N0
+  disease_state:
+    kind: disease
+    label: non-small cell lung carcinoma
+    id: MONDO:0005233
+- context_id: egfr_subset
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: human_in_vivo
+  strain_or_population: NSCLC specimens examined for EGFR mutations
+  sex: not_reported
+  age_or_stage: not reported
+  disease_state:
+    kind: disease
+    label: non-small cell lung carcinoma
+    id: MONDO:0005233
+- context_id: airway_panel
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  strain_or_population: 'Airway-derived cell lines: HBE, A549, SPC, LH7, H1299, H157, LK2, BE1 and H460'
+  sex: not_reported
+  age_or_stage: not reported
+- context_id: h1299
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: H1299
+    id: CVCL_0060
+  disease_state:
+    kind: disease
+    label: non-small cell lung carcinoma
+    id: MONDO:0005233
+  sex: not_reported
+  age_or_stage: not reported
+- context_id: a549
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  cell_line:
+    kind: cell_line
+    label: A549
+    id: CVCL_0023
+  disease_state:
+    kind: disease
+    label: non-small cell lung carcinoma
+    id: MONDO:0005233
+  sex: not_reported
+  age_or_stage: not reported
+experiments:
+- experiment_id: paired_ihc
+  locator: Results, CARMA3 staining in tumors and corresponding normal tissues; Figure 1A–E
+  assay: OBI:0001986
+  design: cross_sectional
+  context_id: paired_tissue
+  reported_n: 91 NSCLC specimens with corresponding normal tissues in Results; the abstract reports 141 NSCLC specimens
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+- experiment_id: tumor_ihc
+  locator: Table 1; Figures 1 and 2, tumor staining for CARMA3 and EGFR and clinicopathological comparisons
+  assay: OBI:0001986
+  design: cross_sectional
+  context_id: tumors
+  reported_n: 141
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+- experiment_id: tissue_protein
+  locator: Results, CARMA3 protein in the lung tissue series; Figures S2 and S3
+  assay: OBI:0000854
+  design: case_series
+  context_id: tissue_blot
+  reported_n: 18 cases in Results; the tumor denominator for the reported percentage is not specified
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+- experiment_id: survival
+  locator: Results, overall survival by CARMA3 staining in N0 disease (Kaplan–Meier and log-rank); Figure S4
+  assay: OBI:0200194
+  design: retrospective_cohort
+  context_id: node_negative
+  reported_n: 38 CARMA3-positive and 16 CARMA3-negative patients
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+- experiment_id: egfr_genotyping
+  locator: Results, frequency of EGFR mutations in the tested tumors; Table S2
+  assay: OBI:0003032
+  design: cross_sectional
+  context_id: egfr_subset
+  reported_n: 75
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+- experiment_id: ihc_by_genotype
+  locator: Results, CARMA3 immunostaining by EGFR mutation status; Figure 2E–F and Table S2
+  assay: OBI:0001986
+  design: cross_sectional
+  context_id: egfr_subset
+  reported_n: 75 tumors tested for EGFR mutations, 16 mutation-positive
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+- experiment_id: transcript_panel
+  locator: Figure 3B, relative CARMA3 transcript levels in airway-derived cell lines
+  assay: OBI:0000911
+  design: cross_sectional
+  context_id: airway_panel
+  reported_n: Triplicate; independent replicate count not specified
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: h1299_carma3_protein
+  locator: Figure 3A, target protein expression (H1299, CARMA3 knockdown)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: h1299
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CARMA3
+      id: ENSG00000100065
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: h1299_carma3_rna
+  locator: Results, target mRNA expression; Figure S1 (H1299, CARMA3 knockdown)
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: h1299
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CARMA3
+      id: ENSG00000100065
+    delivery:
+      mode: in_culture
+  reported_n: Triplicate; independent replicate count not specified
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: h1299_carma3_growth
+  locator: Figure 4A, CCK-8 cell growth curves (H1299, CARMA3 knockdown)
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: h1299
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CARMA3
+      id: ENSG00000100065
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+- experiment_id: h1299_carma3_colonies
+  locator: Figure 4B, colony counts (H1299, CARMA3 knockdown)
+  assay: UNRESOLVED:colony formation assay
+  design: controlled_laboratory_experiment
+  context_id: h1299
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CARMA3
+      id: ENSG00000100065
+    delivery:
+      mode: in_culture
+  reported_n: At least three independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+- experiment_id: h1299_carma3_invasion
+  locator: Figure 5, invaded cell counts (H1299, CARMA3 knockdown)
+  assay: UNRESOLVED:Matrigel invasion assay
+  design: controlled_laboratory_experiment
+  context_id: h1299
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CARMA3
+      id: ENSG00000100065
+    delivery:
+      mode: in_culture
+  reported_n: Triplicate; independent replicate count not specified
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: h1299_carma3_reporter
+  locator: Figure 7A, NF-κB reporter activity with and without EGF (H1299, CARMA3 knockdown)
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: h1299
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CARMA3
+      id: ENSG00000100065
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+- experiment_id: h1299_bcl10_protein
+  locator: Figure 3A, target protein expression (H1299, Bcl10 knockdown)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: h1299
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Bcl10
+      id: ENSG00000142867
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: h1299_bcl10_rna
+  locator: Results, target mRNA expression (H1299, Bcl10 knockdown)
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: h1299
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Bcl10
+      id: ENSG00000142867
+    delivery:
+      mode: in_culture
+  reported_n: Triplicate; independent replicate count not specified
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: h1299_bcl10_growth
+  locator: Figure 4A, CCK-8 cell growth curves (H1299, Bcl10 knockdown)
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: h1299
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Bcl10
+      id: ENSG00000142867
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+- experiment_id: h1299_bcl10_colonies
+  locator: Figure 4B, colony counts (H1299, Bcl10 knockdown)
+  assay: UNRESOLVED:colony formation assay
+  design: controlled_laboratory_experiment
+  context_id: h1299
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Bcl10
+      id: ENSG00000142867
+    delivery:
+      mode: in_culture
+  reported_n: At least three independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+- experiment_id: h1299_bcl10_invasion
+  locator: Figure 5, invaded cell counts (H1299, Bcl10 knockdown)
+  assay: UNRESOLVED:Matrigel invasion assay
+  design: controlled_laboratory_experiment
+  context_id: h1299
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Bcl10
+      id: ENSG00000142867
+    delivery:
+      mode: in_culture
+  reported_n: Triplicate; independent replicate count not specified
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: h1299_bcl10_reporter
+  locator: Figure 7A, NF-κB reporter activity with and without EGF (H1299, Bcl10 knockdown)
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: h1299
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Bcl10
+      id: ENSG00000142867
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+- experiment_id: h1299_carma3_cycle
+  locator: Figure 6A, cell cycle distribution (H1299, CARMA3 knockdown)
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: h1299
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CARMA3
+      id: ENSG00000100065
+    delivery:
+      mode: in_culture
+  reported_n: At least three independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+- experiment_id: h1299_carma3_regulators
+  locator: Figure 6B, cell cycle proteins (H1299, CARMA3 knockdown)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: h1299
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CARMA3
+      id: ENSG00000100065
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: h1299_carma3_signaling
+  locator: Figure 7B, EGF-induced phosphorylation (H1299, CARMA3 knockdown)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: h1299
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CARMA3
+      id: ENSG00000100065
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: a549_carma3_protein
+  locator: Figure 3A, target protein expression (A549, CARMA3 knockdown)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CARMA3
+      id: ENSG00000100065
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: a549_carma3_rna
+  locator: Results, target mRNA expression; Figure S1 (A549, CARMA3 knockdown)
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CARMA3
+      id: ENSG00000100065
+    delivery:
+      mode: in_culture
+  reported_n: Triplicate; independent replicate count not specified
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: a549_carma3_growth
+  locator: Figure 4A, CCK-8 cell growth curves (A549, CARMA3 knockdown)
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CARMA3
+      id: ENSG00000100065
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+- experiment_id: a549_carma3_colonies
+  locator: Figure 4B, colony counts (A549, CARMA3 knockdown)
+  assay: UNRESOLVED:colony formation assay
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CARMA3
+      id: ENSG00000100065
+    delivery:
+      mode: in_culture
+  reported_n: At least three independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+- experiment_id: a549_carma3_invasion
+  locator: Figure 5, invaded cell counts (A549, CARMA3 knockdown)
+  assay: UNRESOLVED:Matrigel invasion assay
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CARMA3
+      id: ENSG00000100065
+    delivery:
+      mode: in_culture
+  reported_n: Triplicate; independent replicate count not specified
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: a549_carma3_reporter
+  locator: Figure 7A, NF-κB reporter activity with and without EGF (A549, CARMA3 knockdown)
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CARMA3
+      id: ENSG00000100065
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+- experiment_id: a549_bcl10_protein
+  locator: Figure 3A, target protein expression (A549, Bcl10 knockdown)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Bcl10
+      id: ENSG00000142867
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: a549_bcl10_rna
+  locator: Results, target mRNA expression (A549, Bcl10 knockdown)
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Bcl10
+      id: ENSG00000142867
+    delivery:
+      mode: in_culture
+  reported_n: Triplicate; independent replicate count not specified
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: a549_bcl10_growth
+  locator: Figure 4A, CCK-8 cell growth curves (A549, Bcl10 knockdown)
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Bcl10
+      id: ENSG00000142867
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+- experiment_id: a549_bcl10_colonies
+  locator: Figure 4B, colony counts (A549, Bcl10 knockdown)
+  assay: UNRESOLVED:colony formation assay
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Bcl10
+      id: ENSG00000142867
+    delivery:
+      mode: in_culture
+  reported_n: At least three independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+- experiment_id: a549_bcl10_invasion
+  locator: Figure 5, invaded cell counts (A549, Bcl10 knockdown)
+  assay: UNRESOLVED:Matrigel invasion assay
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Bcl10
+      id: ENSG00000142867
+    delivery:
+      mode: in_culture
+  reported_n: Triplicate; independent replicate count not specified
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: a549_bcl10_reporter
+  locator: Figure 7A, NF-κB reporter activity with and without EGF (A549, Bcl10 knockdown)
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Bcl10
+      id: ENSG00000142867
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+- experiment_id: a549_carma3_cycle
+  locator: Figure 6A, cell cycle distribution (A549, CARMA3 knockdown)
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CARMA3
+      id: ENSG00000100065
+    delivery:
+      mode: in_culture
+  reported_n: At least three independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+- experiment_id: a549_carma3_regulators
+  locator: Figure 6B, cell cycle proteins (A549, CARMA3 knockdown)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CARMA3
+      id: ENSG00000100065
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: a549_carma3_signaling
+  locator: Figure 7B, EGF-induced phosphorylation (A549, CARMA3 knockdown)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CARMA3
+      id: ENSG00000100065
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
