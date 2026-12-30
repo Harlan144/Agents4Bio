@@ -1,0 +1,2174 @@
+schema_version: '0.4'
+paper_id: PMC8486766
+models:
+- model_id: mKO
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: MECP2
+      id: ENSG00000169057
+    detail: Stable MECP2 knockout
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: fKI
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: RBFOX2
+      id: ENSG00000100320
+    detail: Endogenous C-terminal truncation with appended nuclear localization signal
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: green
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: MECP2
+      id: ENSG00000169057
+    detail: Endogenously tagged MeCP2-eGFP
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: dual
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: MECP2
+      id: ENSG00000169057
+    detail: Endogenously tagged MeCP2-eGFP
+  - action: mutation
+    entity:
+      kind: gene
+      label: RBFOX2
+      id: ENSG00000100320
+    detail: Endogenously tagged RBFOX2-mCherry
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: KO
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: Hemizygous male with NesCre-mediated loss of exon 3 in the neural lineage
+  delivery:
+    mode: conditional
+    driver:
+      label: NesCre
+      cell_type:
+      - kind: cell_type
+        label: neural progenitor cell
+        id: CL:0011020
+  models_disease:
+  - disease:
+      kind: disease
+      label: Rett syndrome
+      id: MONDO:0010726
+    quote: Since both MeCP2 KO and T158M mouse models showed defects in forming the Rbfox/LASR complex,
+      we hypothesized that some of the overlapped splicing changes between the two mouse models
+      might be targets for Rbfox/LASR with critical biological functions.
+- model_id: T158M
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: Hemizygous male T158M missense allele with GFP tag
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: Rett syndrome
+      id: MONDO:0010726
+    quote: Since both MeCP2 KO and T158M mouse models showed defects in forming the Rbfox/LASR complex,
+      we hypothesized that some of the overlapped splicing changes between the two mouse models
+      might be targets for Rbfox/LASR with critical biological functions.
+contexts:
+- context_id: hek
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: HEK293T cells and high-molecular-weight nuclear extracts
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+- context_id: loss
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: Stable MeCP2-null HEK293T and matched WT
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  model_id: mKO
+- context_id: trunc
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: Stable RBFOX2 ΔCTD knock-in HEK293T and WT
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  model_id: fKI
+- context_id: tagged
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: Single endogenous fluorescent tag
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  model_id: green
+- context_id: twoTags
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: Both proteins tagged at endogenous loci
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  model_id: dual
+- context_id: report
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: Mouse Nrxn3 and Nlgn1 minigene assays at 40 h in human cells
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  co_taxa:
+  - NCBITaxon:10090
+- context_id: koReport
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: Mouse Nrxn3 minigene at 40 h in MECP2 knockout and WT HEK293T
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  model_id: mKO
+  co_taxa:
+  - NCBITaxon:10090
+- context_id: protein
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: Recombinant MeCP2, RBFOX2 and comparator proteins outside cells
+- context_id: methyl
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: Public HEK293 CpG methylation profiles, distinct from HEK293T binding assay
+  cell_line:
+    kind: cell_line
+    label: HEK293
+    id: CVCL_0045
+- context_id: intersection
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: Alternative splicing overlap between HEK293T knockout and truncation versus WT
+- context_id: common
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebral cortex
+    id: UBERON:0000956
+  cell_type: []
+  model_system: in_silico
+  sex: male
+  age_or_stage: Shared differential splicing in six-week-old males
+- context_id: wtCx
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebral cortex
+    id: UBERON:0000956
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 6 weeks
+  strain_or_population: WT controls
+- context_id: wtIF
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebral cortex
+    id: UBERON:0000956
+  cell_type:
+  - kind: cell_type
+    label: neuron
+    id: CL:0000540
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 6 weeks
+  strain_or_population: WT controls
+- context_id: nullCx
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebral cortex
+    id: UBERON:0000956
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 6 weeks
+  strain_or_population: NesCre conditional Mecp2 loss and WT littermates
+  model_id: KO
+- context_id: nullCb
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebellum
+    id: UBERON:0002037
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 6 weeks
+  strain_or_population: NesCre conditional Mecp2 loss and WT littermates
+  model_id: KO
+- context_id: nullIF
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebral cortex
+    id: UBERON:0000956
+  cell_type:
+  - kind: cell_type
+    label: neuron
+    id: CL:0000540
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 6 weeks
+  strain_or_population: NesCre conditional Mecp2 loss and WT littermates
+  model_id: KO
+- context_id: missCx
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebral cortex
+    id: UBERON:0000956
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 6 weeks
+  strain_or_population: Mecp2-GFP-T158M and WT littermates
+  model_id: T158M
+- context_id: missCb
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebellum
+    id: UBERON:0002037
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 6 weeks
+  strain_or_population: Mecp2-GFP-T158M and WT littermates
+  model_id: T158M
+- context_id: missIF
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebral cortex
+    id: UBERON:0000956
+  cell_type:
+  - kind: cell_type
+    label: neuron
+    id: CL:0000540
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 6 weeks
+  strain_or_population: Mecp2-GFP-T158M and WT littermates
+  model_id: T158M
+experiments:
+- experiment_id: nuclear
+  locator: Supplementary Figure 1B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Supplementary Figure 1B
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: MECP2
+      id: ENSG00000169057
+    detail: Tagged full-length human protein
+    delivery:
+      mode: in_culture
+- experiment_id: native
+  locator: Supplementary Figure 1C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: wtCx
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Supplementary Figure 1C
+- experiment_id: mass
+  locator: Figure 1A
+  assay: OBI:0000470
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PXD021650
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: MECP2
+      id: ENSG00000169057
+    detail: Tagged full-length human protein
+    delivery:
+      mode: in_culture
+  datasets:
+  - dataset_id: PXD021650
+    repository: iProX
+    use: deposited
+    source_kind: repository
+    locatable: true
+    described_as: MeCP2 immunoprecipitate mass spectrometry
+- experiment_id: ip
+  locator: Figure 1B
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 1B
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: MECP2
+      id: ENSG00000169057
+    detail: Tagged full-length human protein
+    delivery:
+      mode: in_culture
+- experiment_id: fraction
+  locator: Figure 1C, glycerol gradient
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 1C, glycerol gradient
+- experiment_id: coCTD
+  locator: Figure 2B, ΔCTD
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 2B, ΔCTD
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MECP2
+      id: ENSG00000169057
+    detail: Deletion of CTD
+    delivery:
+      mode: in_culture
+- experiment_id: sedCTD
+  locator: Figure 2F–G, ΔCTD
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 2F–G, ΔCTD
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MECP2
+      id: ENSG00000169057
+    detail: Deletion of CTD
+    delivery:
+      mode: in_culture
+- experiment_id: coNTD
+  locator: Figure 2B, ΔNTD
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 2B, ΔNTD
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MECP2
+      id: ENSG00000169057
+    detail: Deletion of NTD
+    delivery:
+      mode: in_culture
+- experiment_id: sedNTD
+  locator: Figure 2F–G, ΔNTD
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 2F–G, ΔNTD
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MECP2
+      id: ENSG00000169057
+    detail: Deletion of NTD
+    delivery:
+      mode: in_culture
+- experiment_id: coMBD
+  locator: Figure 2B, ΔMBD
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 2B, ΔMBD
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MECP2
+      id: ENSG00000169057
+    detail: Deletion of MBD
+    delivery:
+      mode: in_culture
+- experiment_id: sedMBD
+  locator: Figure 2F–G, ΔMBD
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 2F–G, ΔMBD
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MECP2
+      id: ENSG00000169057
+    detail: Deletion of MBD
+    delivery:
+      mode: in_culture
+- experiment_id: coID
+  locator: Figure 2B, ΔID
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 2B, ΔID
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MECP2
+      id: ENSG00000169057
+    detail: Deletion of ID
+    delivery:
+      mode: in_culture
+- experiment_id: sedID
+  locator: Figure 2F–G, ΔID
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 2F–G, ΔID
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MECP2
+      id: ENSG00000169057
+    detail: Deletion of ID
+    delivery:
+      mode: in_culture
+- experiment_id: coTRD
+  locator: Figure 2B, ΔTRD
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 2B, ΔTRD
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MECP2
+      id: ENSG00000169057
+    detail: Deletion of TRD
+    delivery:
+      mode: in_culture
+- experiment_id: sedTRD
+  locator: Figure 2F–G, ΔTRD
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 2F–G, ΔTRD
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MECP2
+      id: ENSG00000169057
+    detail: Deletion of TRD
+    delivery:
+      mode: in_culture
+- experiment_id: partner
+  locator: Figure 2C
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 2C
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: RBFOX2
+      id: ENSG00000100320
+    detail: Deletion of the C-terminal domain in the transient comparison
+    delivery:
+      mode: in_culture
+- experiment_id: direct
+  locator: Figure 2D–E
+  assay: OBI:0000288
+  design: controlled_laboratory_experiment
+  context_id: protein
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 2D–E
+- experiment_id: directMBD
+  locator: Figure 2D, ΔMBD
+  assay: OBI:0000288
+  design: controlled_laboratory_experiment
+  context_id: protein
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 2D, ΔMBD
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MECP2
+      id: ENSG00000169057
+    detail: Deletion of MBD
+    delivery:
+      mode: in_culture
+- experiment_id: directID
+  locator: Figure 2D, ΔID
+  assay: OBI:0000288
+  design: controlled_laboratory_experiment
+  context_id: protein
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 2D, ΔID
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MECP2
+      id: ENSG00000169057
+    detail: Deletion of ID
+    delivery:
+      mode: in_culture
+- experiment_id: lossExp
+  locator: Supplementary Figure 2
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: loss
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Supplementary Figure 2
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: MECP2
+      id: ENSG00000169057
+    detail: Stable MECP2 knockout
+- experiment_id: lossGrad
+  locator: Figure 3A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: loss
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 3A
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: MECP2
+      id: ENSG00000169057
+    detail: Stable MECP2 knockout
+- experiment_id: lossIP
+  locator: Figure 3B
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: loss
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 3B
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: MECP2
+      id: ENSG00000169057
+    detail: Stable MECP2 knockout
+- experiment_id: kiGrad
+  locator: Figure 3C and Supplementary Figure 2
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: trunc
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 3C and Supplementary
+      Figure 2
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: RBFOX2
+      id: ENSG00000100320
+    detail: Endogenous C-terminal truncation with appended nuclear localization signal
+- experiment_id: cellKO
+  locator: Figure 3D–E, MeCP2 KO
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: loss
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Data 1
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: MECP2
+      id: ENSG00000169057
+    detail: Stable MECP2 knockout
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE142716
+    repository: GEO
+    use: deposited
+    locatable: true
+    described_as: Sequencing from human cell models and mouse brain, including splicing and binding
+      measurements
+- experiment_id: cellKI
+  locator: Figure 3D–E, RBFOX2 ΔCTD KI
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: trunc
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Data 1
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: RBFOX2
+      id: ENSG00000100320
+    detail: Endogenous C-terminal truncation with appended nuclear localization signal
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE142716
+    repository: GEO
+    use: deposited
+    locatable: true
+    described_as: Sequencing from human cell models and mouse brain, including splicing and binding
+      measurements
+- experiment_id: effectMap
+  locator: Figure 3D–E, shared event comparison
+  assay: UNRESOLVED:correlation of splicing changes
+  design: in_silico_reanalysis
+  context_id: intersection
+  reported_n: 591 common events
+  reported_unit: event
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 3E
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE142716
+    repository: GEO
+    use: deposited
+    locatable: true
+    described_as: Sequencing from human cell models and mouse brain, including splicing and binding
+      measurements
+- experiment_id: iclip
+  locator: Figure 3F, Supplementary Data 2
+  assay: OBI:0002043
+  design: controlled_laboratory_experiment
+  context_id: loss
+  reported_n: 3 replicates per genotype and a no-antibody control
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Data 2
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: MECP2
+      id: ENSG00000169057
+    detail: Stable MECP2 knockout
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE142716
+    repository: GEO
+    use: deposited
+    locatable: true
+    described_as: Sequencing from human cell models and mouse brain, including splicing and binding
+      measurements
+- experiment_id: chipMap
+  locator: Figure 3G, Supplementary Figure 3
+  assay: OBI:0000716
+  design: cross_sectional
+  context_id: hek
+  reported_n: 2 ChIP replicates in reporting summary
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE142716
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE142716
+    repository: GEO
+    use: deposited
+    locatable: true
+    described_as: Sequencing from human cell models and mouse brain, including splicing and binding
+      measurements
+- experiment_id: bisulfite
+  locator: Figure 3H, Supplementary Figure 3
+  assay: EFO:0008985
+  design: in_silico_reanalysis
+  context_id: methyl
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE94055
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE94055
+    repository: GEO
+    use: reused
+    locatable: true
+    described_as: Whole-genome bisulfite sequencing in HEK293 cells
+- experiment_id: bridge
+  locator: Supplementary Figure 4
+  assay: EFO:0022951
+  design: controlled_laboratory_experiment
+  context_id: protein
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Supplementary Figure 4
+- experiment_id: sedaza
+  locator: Supplementary Figure 5A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Supplementary Figure 5A
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 5-aza-2′-deoxycytidine
+      id: CHEBI:50131
+    dose:
+      value: 5
+      unit: µM
+    time:
+      value: 72
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: spotsaza
+  locator: Supplementary Figure 14A
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 30
+  reported_unit: cell
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Supplementary Figure 14A
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 5-aza-2′-deoxycytidine
+      id: CHEBI:50131
+    dose:
+      value: 5
+      unit: µM
+    time:
+      value: 72
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: seddrb
+  locator: Supplementary Figure 5B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Supplementary Figure 5B
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: DRB
+      id: CHEBI:49852
+    dose:
+      value: 100
+      unit: µM
+    time:
+      value: 2
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: spotsdrb
+  locator: Supplementary Figure 14B
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 30
+  reported_unit: cell
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Supplementary Figure 14B
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: DRB
+      id: CHEBI:49852
+    dose:
+      value: 100
+      unit: µM
+    time:
+      value: 2
+      unit: hours
+    delivery:
+      mode: in_culture
+- experiment_id: sedwash
+  locator: Supplementary Figure 5B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Supplementary Figure 5B
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: DRB washout
+    detail: Two hours of recovery after withdrawal of DRB
+    delivery:
+      mode: in_culture
+- experiment_id: spotswash
+  locator: Supplementary Figure 14B
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 30
+  reported_unit: cell
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Supplementary Figure 14B
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: DRB washout
+    detail: Two hours of recovery after withdrawal of DRB
+    delivery:
+      mode: in_culture
+- experiment_id: mouseIP
+  locator: Figure 4A
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: wtCx
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 4A
+- experiment_id: nullheavy
+  locator: Figure 4B, KO
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: nullCx
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 4B, KO
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: Hemizygous male with NesCre-mediated loss of exon 3 in the neural lineage
+- experiment_id: nullcb
+  locator: Supplementary Figure 6, KO
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: nullCb
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Supplementary Figure 6,
+      KO
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: Hemizygous male with NesCre-mediated loss of exon 3 in the neural lineage
+- experiment_id: nullblot
+  locator: Supplementary Figure 7A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: nullCx
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Supplementary Figure 7A
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: Hemizygous male with NesCre-mediated loss of exon 3 in the neural lineage
+- experiment_id: nullrna
+  locator: Results and Supplementary Data 3
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: nullCx
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE142716
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: Hemizygous male with NesCre-mediated loss of exon 3 in the neural lineage
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE142716
+    repository: GEO
+    use: deposited
+    locatable: true
+    described_as: Sequencing from human cell models and mouse brain, including splicing and binding
+      measurements
+- experiment_id: nullhits
+  locator: Results, overlap with prior predictions, KO
+  assay: UNRESOLVED:overlap with Bayesian Rbfox target predictions
+  design: in_silico_reanalysis
+  context_id: nullCx
+  reported_n: 384
+  reported_unit: event
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Data 3
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: Hemizygous male with NesCre-mediated loss of exon 3 in the neural lineage
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE142716
+    repository: GEO
+    use: deposited
+    locatable: true
+    described_as: Sequencing from human cell models and mouse brain, including splicing and binding
+      measurements
+  - source_kind: repository
+    use: reused
+    locatable: false
+    described_as: Integrative Bayesian predictions of Rbfox cassette exon targets cited in reference
+      29
+- experiment_id: missheavy
+  locator: Figure 4B, T158M
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: missCx
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 4B, T158M
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: Hemizygous male T158M missense allele with GFP tag
+- experiment_id: misscb
+  locator: Supplementary Figure 6, T158M
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: missCb
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Supplementary Figure 6,
+      T158M
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: Hemizygous male T158M missense allele with GFP tag
+- experiment_id: missblot
+  locator: Supplementary Figure 7B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: missCx
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Supplementary Figure 7B
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: Hemizygous male T158M missense allele with GFP tag
+- experiment_id: missrna
+  locator: Results and Supplementary Data 4
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: missCx
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE142716
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: Hemizygous male T158M missense allele with GFP tag
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE142716
+    repository: GEO
+    use: deposited
+    locatable: true
+    described_as: Sequencing from human cell models and mouse brain, including splicing and binding
+      measurements
+- experiment_id: misshits
+  locator: Results, overlap with prior predictions, T158M
+  assay: UNRESOLVED:overlap with Bayesian Rbfox target predictions
+  design: in_silico_reanalysis
+  context_id: missCx
+  reported_n: 380
+  reported_unit: event
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Data 4
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: Hemizygous male T158M missense allele with GFP tag
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE142716
+    repository: GEO
+    use: deposited
+    locatable: true
+    described_as: Sequencing from human cell models and mouse brain, including splicing and binding
+      measurements
+  - source_kind: repository
+    use: reused
+    locatable: false
+    described_as: Integrative Bayesian predictions of Rbfox cassette exon targets cited in reference
+      29
+- experiment_id: go
+  locator: Supplementary Figure 8A and Supplementary Data 5
+  assay: UNRESOLVED:Gene Ontology enrichment analysis
+  design: in_silico_reanalysis
+  context_id: common
+  reported_n: 84
+  reported_unit: event
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Data 5
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE142716
+    repository: GEO
+    use: deposited
+    locatable: true
+    described_as: Sequencing from human cell models and mouse brain, including splicing and binding
+      measurements
+  - source_kind: web_tool
+    use: reused
+    locatable: false
+    described_as: Gene Ontology categories
+- experiment_id: predictions
+  locator: Results, shared Rbfox predictions
+  assay: UNRESOLVED:overlap with Bayesian Rbfox target predictions
+  design: in_silico_reanalysis
+  context_id: common
+  reported_n: 69
+  reported_unit: event
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Data 5
+  datasets:
+  - source_kind: repository
+    dataset_id: GSE142716
+    repository: GEO
+    use: deposited
+    locatable: true
+    described_as: Sequencing from human cell models and mouse brain, including splicing and binding
+      measurements
+  - source_kind: repository
+    use: reused
+    locatable: false
+    described_as: Integrative Bayesian predictions of Rbfox cassette exon targets cited in reference
+      29
+- experiment_id: nullSS4
+  locator: Figure 5A, KO
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: nullCx
+  reported_n: 4 biological replicates
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 5A, KO
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: Hemizygous male with NesCre-mediated loss of exon 3 in the neural lineage
+- experiment_id: nulltargets
+  locator: Supplementary Figure 8B–C, KO
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: nullCx
+  reported_n: 4 biological replicates
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Supplementary Figure 8B–C,
+      KO
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: Hemizygous male with NesCre-mediated loss of exon 3 in the neural lineage
+- experiment_id: nulltotal
+  locator: Supplementary Figure 10A
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: nullCx
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Supplementary Figure 10A
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: Hemizygous male with NesCre-mediated loss of exon 3 in the neural lineage
+- experiment_id: missSS4
+  locator: Figure 5A, T158M
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: missCx
+  reported_n: 4 biological replicates
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 5A, T158M
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: Hemizygous male T158M missense allele with GFP tag
+- experiment_id: misstargets
+  locator: Supplementary Figure 8B–D, T158M
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: missCx
+  reported_n: 4 biological replicates
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Supplementary Figure 8B–D,
+      T158M
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: Hemizygous male T158M missense allele with GFP tag
+- experiment_id: misstotal
+  locator: Supplementary Figure 10B
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: missCx
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Supplementary Figure 10B
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: Hemizygous male T158M missense allele with GFP tag
+- experiment_id: Nrxn3Ref
+  locator: Figure 5B, intact reporter
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: report
+  reported_n: 3 independent replicates
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 5B, intact reporter
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: RBFOX2
+        id: ENSG00000100320
+      detail: Tagged full-length human protein
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Nrxn3
+        id: ENSMUSG00000066392
+        taxon: NCBITaxon:10090
+      detail: Mouse Nrxn3 minigene, intact downstream binding motif
+    delivery:
+      mode: in_culture
+- experiment_id: Nrxn3Mut
+  locator: Figure 5B, mutant reporter
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: report
+  reported_n: 3 independent replicates
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 5B, mutant reporter
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: RBFOX2
+        id: ENSG00000100320
+      detail: Tagged full-length human protein
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Nrxn3
+        id: ENSMUSG00000066392
+        taxon: NCBITaxon:10090
+      detail: Mouse Nrxn3 minigene, downstream binding motif altered
+    delivery:
+      mode: in_culture
+- experiment_id: Nlgn1Ref
+  locator: Supplementary Figure 9A, intact reporter
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: report
+  reported_n: 3 independent replicates
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Supplementary Figure 9A,
+      intact reporter
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: RBFOX2
+        id: ENSG00000100320
+      detail: Tagged full-length human protein
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Nlgn1
+        id: ENSMUSG00000063887
+        taxon: NCBITaxon:10090
+      detail: Mouse Nlgn1 minigene, intact downstream binding motif
+    delivery:
+      mode: in_culture
+- experiment_id: Nlgn1Mut
+  locator: Supplementary Figure 9A, mutant reporter
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: report
+  reported_n: 3 independent replicates
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Supplementary Figure 9A,
+      mutant reporter
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: RBFOX2
+        id: ENSG00000100320
+      detail: Tagged full-length human protein
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Nlgn1
+        id: ENSMUSG00000063887
+        taxon: NCBITaxon:10090
+      detail: Mouse Nlgn1 minigene, downstream binding motif altered
+    delivery:
+      mode: in_culture
+- experiment_id: baseMini
+  locator: Figure 5C, without ectopic RBFOX2
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: koReport
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 5C, without ectopic
+      RBFOX2
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: MECP2
+      id: ENSG00000169057
+    detail: Stable MECP2 knockout
+- experiment_id: controlMini
+  locator: Figure 5C, RBFOX2 response in WT
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: report
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 5C, RBFOX2 response
+      in WT
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: RBFOX2
+        id: ENSG00000100320
+      detail: Tagged full-length human protein
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Nrxn3
+        id: ENSMUSG00000066392
+        taxon: NCBITaxon:10090
+      detail: Mouse Nrxn3 minigene, intact downstream binding motif
+    delivery:
+      mode: in_culture
+- experiment_id: koMini
+  locator: Figure 5C, RBFOX2 response in MECP2 KO
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: koReport
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 5C, RBFOX2 response
+      in MECP2 KO
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: RBFOX2
+        id: ENSG00000100320
+      detail: Tagged full-length human protein
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Nrxn3
+        id: ENSMUSG00000066392
+        taxon: NCBITaxon:10090
+      detail: Mouse Nrxn3 minigene, intact downstream binding motif
+    delivery:
+      mode: in_culture
+- experiment_id: occupancyNrxn3
+  locator: Figure 5F
+  assay: OBI:0002161
+  design: controlled_laboratory_experiment
+  context_id: wtCx
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 5F
+- experiment_id: occupancyNlgn1
+  locator: Supplementary Figure 9D
+  assay: OBI:0002161
+  design: controlled_laboratory_experiment
+  context_id: wtCx
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Supplementary Figure 9D
+- experiment_id: Nrxn3nullRNA
+  locator: Figure 5D CLIP-RT-qPCR
+  assay: EFO:0005033
+  design: controlled_laboratory_experiment
+  context_id: nullCx
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 5D CLIP-RT-qPCR
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: Hemizygous male with NesCre-mediated loss of exon 3 in the neural lineage
+- experiment_id: Nrxn3missRNA
+  locator: Figure 5E CLIP-RT-qPCR
+  assay: EFO:0005033
+  design: controlled_laboratory_experiment
+  context_id: missCx
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 5E CLIP-RT-qPCR
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: Hemizygous male T158M missense allele with GFP tag
+- experiment_id: Nrxn3nullDNA
+  locator: Figure 5G ChIP-qPCR
+  assay: OBI:0002161
+  design: controlled_laboratory_experiment
+  context_id: nullCx
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 5G ChIP-qPCR
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: Hemizygous male with NesCre-mediated loss of exon 3 in the neural lineage
+- experiment_id: Nrxn3missDNA
+  locator: Figure 5H ChIP-qPCR
+  assay: OBI:0002161
+  design: controlled_laboratory_experiment
+  context_id: missCx
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 5H ChIP-qPCR
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: Hemizygous male T158M missense allele with GFP tag
+- experiment_id: Nlgn1nullRNA
+  locator: Supplementary Figure 9B CLIP-RT-qPCR
+  assay: EFO:0005033
+  design: controlled_laboratory_experiment
+  context_id: nullCx
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Supplementary Figure 9B
+      CLIP-RT-qPCR
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: Hemizygous male with NesCre-mediated loss of exon 3 in the neural lineage
+- experiment_id: Nlgn1missRNA
+  locator: Supplementary Figure 9C CLIP-RT-qPCR
+  assay: EFO:0005033
+  design: controlled_laboratory_experiment
+  context_id: missCx
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Supplementary Figure 9C
+      CLIP-RT-qPCR
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: Hemizygous male T158M missense allele with GFP tag
+- experiment_id: Nlgn1nullDNA
+  locator: Supplementary Figure 9E ChIP-qPCR
+  assay: OBI:0002161
+  design: controlled_laboratory_experiment
+  context_id: nullCx
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Supplementary Figure 9E
+      ChIP-qPCR
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: Hemizygous male with NesCre-mediated loss of exon 3 in the neural lineage
+- experiment_id: Nlgn1missDNA
+  locator: Supplementary Figure 9F ChIP-qPCR
+  assay: OBI:0002161
+  design: controlled_laboratory_experiment
+  context_id: missCx
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Supplementary Figure 9F
+      ChIP-qPCR
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: Hemizygous male T158M missense allele with GFP tag
+- experiment_id: droplets
+  locator: Supplementary Figure 11A–B
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: protein
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: liquid
+  locator: Supplementary Figure 11C–D
+  assay: CHMO:0000065
+  design: controlled_laboratory_experiment
+  context_id: protein
+  reported_n: 12, described as cells in the caption despite the cell-free assay
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Supplementary Figure 11C–D
+- experiment_id: puncta
+  locator: Supplementary Figure 11F–H
+  assay: CHMO:0001074
+  design: controlled_laboratory_experiment
+  context_id: tagged
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: joint
+  locator: Figure 6A
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: protein
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: other
+  locator: Supplementary Figure 12
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: protein
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: live
+  locator: Figure 6B–C
+  assay: CHMO:0001074
+  design: controlled_laboratory_experiment
+  context_id: twoTags
+  reported_n: 15
+  reported_unit: cell
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 6B–C
+- experiment_id: FRAP
+  locator: Figure 6D
+  assay: CHMO:0000065
+  design: controlled_laboratory_experiment
+  context_id: twoTags
+  reported_n: 20
+  reported_unit: cell
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 6D
+- experiment_id: recovery
+  locator: Supplementary Figure 13A–B
+  assay: CHMO:0000065
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 28
+  reported_unit: cell
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Supplementary Figure 13A–B
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: MECP2
+        id: ENSG00000169057
+      detail: Tagged full-length human protein
+    - action: overexpression
+      entity:
+        kind: gene
+        label: RBFOX2
+        id: ENSG00000100320
+      detail: Tagged full-length human protein
+    delivery:
+      mode: in_culture
+- experiment_id: koFRAP
+  locator: Supplementary Figure 13C–D, WT add-back
+  assay: CHMO:0000065
+  design: controlled_laboratory_experiment
+  context_id: loss
+  reported_n: 30
+  reported_unit: cell
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Supplementary Figure 13C–D,
+      WT add-back
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: MECP2
+        id: ENSG00000169057
+      detail: Tagged full-length human protein
+    - action: overexpression
+      entity:
+        kind: gene
+        label: RBFOX2
+        id: ENSG00000100320
+      detail: Tagged full-length human protein
+    delivery:
+      mode: in_culture
+- experiment_id: singleR106W
+  locator: Supplementary Figure 11E, R106W
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: protein
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MECP2
+      id: ENSG00000169057
+    detail: R106W missense substitution
+    delivery:
+      mode: in_culture
+- experiment_id: liveR106W
+  locator: Figure 6E, R106W
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 30
+  reported_unit: cell
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 6E, R106W
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MECP2
+      id: ENSG00000169057
+    detail: R106W missense substitution
+    delivery:
+      mode: in_culture
+- experiment_id: FRAPR106W
+  locator: Supplementary Figure 13D, R106W add-back
+  assay: CHMO:0000065
+  design: controlled_laboratory_experiment
+  context_id: loss
+  reported_n: 30
+  reported_unit: cell
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Supplementary Figure 13D,
+      R106W add-back
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: MECP2
+        id: ENSG00000169057
+      detail: R106W add-back
+    - action: overexpression
+      entity:
+        kind: gene
+        label: RBFOX2
+        id: ENSG00000100320
+      detail: Tagged full-length human protein
+    delivery:
+      mode: in_culture
+- experiment_id: singleT158M
+  locator: Supplementary Figure 11E, T158M
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: protein
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MECP2
+      id: ENSG00000169057
+    detail: T158M missense substitution
+    delivery:
+      mode: in_culture
+- experiment_id: liveT158M
+  locator: Figure 6E, T158M
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: 30
+  reported_unit: cell
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 6E, T158M
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MECP2
+      id: ENSG00000169057
+    detail: T158M missense substitution
+    delivery:
+      mode: in_culture
+- experiment_id: FRAPT158M
+  locator: Supplementary Figure 13D, T158M add-back
+  assay: CHMO:0000065
+  design: controlled_laboratory_experiment
+  context_id: loss
+  reported_n: 30
+  reported_unit: cell
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Supplementary Figure 13D,
+      T158M add-back
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: MECP2
+        id: ENSG00000169057
+      detail: T158M add-back
+    - action: overexpression
+      entity:
+        kind: gene
+        label: RBFOX2
+        id: ENSG00000100320
+      detail: Tagged full-length human protein
+    delivery:
+      mode: in_culture
+- experiment_id: coDropMBD
+  locator: Figure 6A, MBD
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: protein
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MECP2
+      id: ENSG00000169057
+    detail: Deletion of MBD
+    delivery:
+      mode: in_culture
+- experiment_id: coDropID
+  locator: Figure 6A, ID
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: protein
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MECP2
+      id: ENSG00000169057
+    detail: Deletion of ID
+    delivery:
+      mode: in_culture
+- experiment_id: coDropTRD
+  locator: Figure 6A, TRD
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: protein
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MECP2
+      id: ENSG00000169057
+    detail: Deletion of TRD
+    delivery:
+      mode: in_culture
+- experiment_id: coDropR106W
+  locator: Figure 6A, R106W
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: protein
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MECP2
+      id: ENSG00000169057
+    detail: R106W missense substitution
+    delivery:
+      mode: in_culture
+- experiment_id: coDropT158M
+  locator: Figure 6A, T158M
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: protein
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MECP2
+      id: ENSG00000169057
+    detail: T158M missense substitution
+    delivery:
+      mode: in_culture
+- experiment_id: brainWT
+  locator: Supplementary Figure 15 and Figure 7A
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: wtIF
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: brainMut
+  locator: Figure 7A
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: missIF
+  reported_n: 30
+  reported_unit: cell
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 7A
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: Hemizygous male T158M missense allele with GFP tag
+- experiment_id: brainPair
+  locator: Supplementary Figure 16A–B
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: missIF
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Supplementary Figure 16A–B
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: Hemizygous male T158M missense allele with GFP tag
+- experiment_id: nullpuncts
+  locator: Figure 7B, KO
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: nullIF
+  reported_n: 100
+  reported_unit: cell
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 7B, KO
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: Hemizygous male with NesCre-mediated loss of exon 3 in the neural lineage
+- experiment_id: nullhn
+  locator: Figure 7C and Supplementary Figure 17, KO
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: nullIF
+  reported_n: 30
+  reported_unit: cell
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 7C and Supplementary
+      Figure 17, KO
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: Hemizygous male with NesCre-mediated loss of exon 3 in the neural lineage
+- experiment_id: misspuncts
+  locator: Figure 7B, T158M
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: missIF
+  reported_n: 100
+  reported_unit: cell
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 7B, T158M
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: Hemizygous male T158M missense allele with GFP tag
+- experiment_id: misshn
+  locator: Figure 7C and Supplementary Figure 17, T158M
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: missIF
+  reported_n: 30
+  reported_unit: cell
+  data_availability:
+    kind: source_data_file
+    accession_or_file: 41467_2021_26084_MOESM9_ESM.zip, Source Data.xlsx, Figure 7C and Supplementary
+      Figure 17, T158M
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Mecp2
+      id: ENSMUSG00000031393
+    detail: Hemizygous male T158M missense allele with GFP tag
