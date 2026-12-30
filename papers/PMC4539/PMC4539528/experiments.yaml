@@ -1,0 +1,668 @@
+schema_version: '0.4'
+paper_id: PMC4539528
+models: []
+contexts:
+- context_id: emb
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebral cortex
+    id: UBERON:0000956
+  - kind: anatomy
+    label: cortical intermediate zone
+    id: UBERON:0004040
+  - kind: anatomy
+    label: ventricular zone
+    id: UBERON:0003053
+  cell_type: []
+  model_system: animal_in_vivo
+  age_or_stage: E16
+  sex: not_reported
+- context_id: brain
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type: []
+  model_system: animal_primary_ex_vivo
+  age_or_stage: E17
+  sex: not_reported
+- context_id: dist
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebral cortex
+    id: UBERON:0000956
+  - kind: anatomy
+    label: cortical plate
+    id: UBERON:0005343
+  - kind: anatomy
+    label: cortical intermediate zone
+    id: UBERON:0004040
+  - kind: anatomy
+    label: cerebral cortex subventricular zone
+    id: UBERON:0014940
+  - kind: anatomy
+    label: ventricular zone
+    id: UBERON:0003053
+  cell_type:
+  - kind: cell_type
+    label: cerebral cortex neuron
+    id: CL:0010012
+  model_system: animal_in_vivo
+  age_or_stage: E15.5 manipulation, E18.5 readout
+  sex: not_reported
+- context_id: morph
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebral cortex
+    id: UBERON:0000956
+  - kind: anatomy
+    label: cortical plate
+    id: UBERON:0005343
+  - kind: anatomy
+    label: cortical intermediate zone
+    id: UBERON:0004040
+  cell_type:
+  - kind: cell_type
+    label: cerebral cortex neuron
+    id: CL:0010012
+  model_system: animal_in_vivo
+  age_or_stage: E18.5 upper intermediate zone and lower cortical plate, three days after manipulation
+  sex: not_reported
+- context_id: slice
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebral cortex
+    id: UBERON:0000956
+  cell_type:
+  - kind: cell_type
+    label: cerebral cortex neuron
+    id: CL:0010012
+  model_system: animal_primary_ex_vivo
+  age_or_stage: Living slices from E17.5 embryos after E15.5 intervention, followed for 15 hours
+  sex: not_reported
+- context_id: cells
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: telencephalon
+    id: UBERON:0001893
+  - kind: anatomy
+    label: cerebral cortex
+    id: UBERON:0000956
+  cell_type:
+  - kind: cell_type
+    label: cerebral cortex neuron
+    id: CL:0010012
+  model_system: animal_primary_ex_vivo
+  age_or_stage: E16 in Methods and E16.5 in Results, assayed after overnight culture
+  sex: not_reported
+- context_id: hek
+  taxon: NCBITaxon:9606
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  age_or_stage: not_reported
+  sex: not_reported
+- context_id: nlt
+  taxon: NCBITaxon:10090
+  cell_line:
+    kind: cell_line
+    label: NLT
+    id: CVCL_ZL27
+  anatomy: []
+  cell_type: []
+  model_system: animal_cell_line
+  age_or_stage: not_reported
+  sex: not_reported
+experiments:
+- experiment_id: myo
+  context_id: dist
+  locator: Figure 1A,B
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  reported_n: At least three brains per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Myo10
+      id: ENSMUSG00000022272
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+- experiment_id: cad
+  context_id: dist
+  locator: Figure 1A,B
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  reported_n: At least three brains per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Cdh2
+      id: ENSMUSG00000024304
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+- experiment_id: base
+  context_id: dist
+  locator: Figure 2A,B
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  reported_n: Myo10 knockdown 4 and add-back 5, control at least three
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Myo10
+      id: ENSMUSG00000022272
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+- experiment_id: rescue
+  context_id: dist
+  locator: Figure 2A,B
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  reported_n: Myo10 knockdown 4 and add-back 5, control at least three
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Myo10
+        id: ENSMUSG00000022272
+    - action: overexpression
+      entity:
+        kind: gene
+        label: N-cadherin, donor unspecified
+      detail: RFP-tagged full length
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+- experiment_id: bip
+  context_id: morph
+  locator: Figure 1C,D
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  reported_n: 4
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Myo10
+      id: ENSMUSG00000022272
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+- experiment_id: distance
+  context_id: morph
+  locator: Figure 1E,F
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  reported_n: 32 controls and 35 depleted cells
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Myo10
+      id: ENSMUSG00000022272
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+- experiment_id: attach
+  context_id: cells
+  locator: Figure 1G,H
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Myo10
+      id: ENSMUSG00000022272
+    delivery:
+      mode: in_culture
+- experiment_id: adhcad
+  context_id: cells
+  locator: Figure 1G,H
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Cdh2
+      id: ENSMUSG00000024304
+    delivery:
+      mode: in_culture
+- experiment_id: adhadd
+  context_id: cells
+  locator: Figure 1G,H
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Myo10
+        id: ENSMUSG00000022272
+    - action: overexpression
+      entity:
+        kind: gene
+        label: N-cadherin, donor unspecified
+      detail: RFP-tagged full length
+    delivery:
+      mode: in_culture
+- experiment_id: live
+  context_id: slice
+  locator: Figure 2C,D
+  assay: CHMO:0001074
+  design: controlled_laboratory_experiment
+  reported_n: Control 21, depleted 22 and add-back 20
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Myo10
+      id: ENSMUSG00000022272
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+- experiment_id: faster
+  context_id: slice
+  locator: Figure 2C,D
+  assay: CHMO:0001074
+  design: controlled_laboratory_experiment
+  reported_n: Control 21, depleted 22 and add-back 20
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Myo10
+        id: ENSMUSG00000022272
+    - action: overexpression
+      entity:
+        kind: gene
+        label: N-cadherin, donor unspecified
+      detail: RFP-tagged full length
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+- experiment_id: shape
+  context_id: morph
+  locator: Figure 2E–H
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  reported_n: At least three controls, four knockdown and five add-back
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Myo10
+      id: ENSMUSG00000022272
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+- experiment_id: shapeadd
+  context_id: morph
+  locator: Figure 2E–H
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  reported_n: At least three controls, four knockdown and five add-back
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Myo10
+        id: ENSMUSG00000022272
+    - action: overexpression
+      entity:
+        kind: gene
+        label: N-cadherin, donor unspecified
+      detail: RFP-tagged full length
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+- experiment_id: map
+  context_id: emb
+  locator: Figure 3A–C
+  assay: OBI:0003857
+  design: cross_sectional
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: nltpair
+  context_id: nlt
+  locator: Figure 3D
+  assay: OBI:0001700
+  design: cross_sectional
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: brainpair
+  context_id: brain
+  locator: Figure 3E
+  assay: OBI:0001700
+  design: cross_sectional
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: tail
+  context_id: hek
+  locator: Figure 3F
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Myo10, donor unspecified
+    detail: Separate head, tail, MF and FERM fragments
+    delivery:
+      mode: in_culture
+- experiment_id: fermpair
+  context_id: hek
+  locator: Figure 3G
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Myo10, donor unspecified
+      detail: HA-tagged FERM domain
+    - action: overexpression
+      entity:
+        kind: gene
+        label: N-cadherin, donor unspecified
+      detail: RFP-tagged full length
+    delivery:
+      mode: in_culture
+- experiment_id: short
+  context_id: hek
+  locator: Figure 3H
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Myo10, donor unspecified
+    detail: HA-tagged FERM domain
+    delivery:
+      mode: in_culture
+- experiment_id: ratio
+  context_id: hek
+  locator: Figure 4A,B
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  reported_n: Control 31, knockdown 33
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MYO10
+      id: ENSG00000145555
+    delivery:
+      mode: in_culture
+- experiment_id: area
+  context_id: hek
+  locator: Figure 4C
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  reported_n: At least three independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MYO10
+      id: ENSG00000145555
+    delivery:
+      mode: in_culture
+- experiment_id: surface
+  context_id: hek
+  locator: Figure 4D,E
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MYO10
+      id: ENSG00000145555
+    delivery:
+      mode: in_culture
+- experiment_id: fraction
+  context_id: hek
+  locator: Figure 4F,G
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: MYO10
+      id: ENSG00000145555
+    delivery:
+      mode: in_culture
+- experiment_id: int
+  context_id: dist
+  locator: Supplementary Figure S2
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Myo10
+      id: ENSMUSG00000022272
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+- experiment_id: vesicles
+  context_id: nlt
+  locator: Figure 5A
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Myo10, donor unspecified
+    detail: mCherry-tagged protein
+    delivery:
+      mode: in_culture
+- experiment_id: redistribute
+  context_id: nlt
+  locator: Figure 5B
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Myo10
+      id: ENSMUSG00000022272
+    delivery:
+      mode: in_culture
+- experiment_id: tagneur
+  context_id: dist
+  locator: Supplementary Figure S1A
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: Myo10
+        id: ENSMUSG00000022272
+    - action: overexpression
+      entity:
+        kind: gene
+        label: N-cadherin, donor unspecified
+      detail: RFP-tagged full length
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cerebral cortex
+        id: UBERON:0000956
+- experiment_id: taghek
+  context_id: hek
+  locator: Supplementary Figure S1B
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: MYO10
+        id: ENSG00000145555
+    - action: overexpression
+      entity:
+        kind: gene
+        label: N-cadherin, donor unspecified
+      detail: RFP-tagged full length
+    delivery:
+      mode: in_culture
