@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+from functools import lru_cache
 import argparse
 import json
 import os
@@ -38,6 +40,8 @@ PROGRESS_HANDLER_STEPS = 1000
 MAP_SEARCH_PAPERS_PER_LINK = 2
 MAP_SEARCH_CLAIMS_PER_PAPER = 2
 MAP_SEARCH_DATASETS_PER_PAPER = 3
+_FTS_STREAM_BATCH = 2000
+_FTS_LOOKUP_CACHE_SIZE = 65536
 
 ALLOWED_SEARCH_KINDS: frozenset[str] = frozenset(
     {
@@ -289,13 +293,93 @@ def _link_direction_summary_text(d0: str, *, directed: bool, agree: bool) -> str
     return d0.replace("_", " ")
 
 
+class _NodeLabelLookup:
+    """Bounded LRU-cached label lookup backed by indexed SQLite queries on `nodes`."""
+
+    def __init__(self, conn: sqlite3.Connection, *, maxsize: int = _FTS_LOOKUP_CACHE_SIZE) -> None:
+        @lru_cache(maxsize=maxsize)
+        def _resolve(key: str) -> tuple[bool, str]:
+            row = conn.execute("SELECT label FROM nodes WHERE node_id = ? LIMIT 1", (key,)).fetchone()
+            if row is not None:
+                return True, str(row[0] or "")
+            row = conn.execute(
+                "SELECT label FROM nodes WHERE registry_id = ? ORDER BY node_id DESC LIMIT 1",
+                (key,),
+            ).fetchone()
+            if row is not None:
+                return True, str(row[0] or "")
+            return False, ""
+
+        self._resolve = _resolve
+
+    def __bool__(self) -> bool:
+        return True
+
+    def __contains__(self, key: object) -> bool:
+        if not isinstance(key, str):
+            return False
+        found, _ = self._resolve(key)
+        return found
+
+    def __getitem__(self, key: str) -> str:
+        if not isinstance(key, str):
+            raise KeyError(key)
+        found, val = self._resolve(key)
+        if not found:
+            raise KeyError(key)
+        return val
+
+    def get(self, key: str, default: str | None = None) -> str | None:
+        if not isinstance(key, str):
+            return default
+        found, val = self._resolve(key)
+        return val if found else default
+
+
+class _PaperYearLookup:
+    """Bounded LRU-cached paper year lookup backed by indexed SQLite queries on `papers`."""
+
+    def __init__(self, conn: sqlite3.Connection, *, maxsize: int = _FTS_LOOKUP_CACHE_SIZE) -> None:
+        @lru_cache(maxsize=maxsize)
+        def _resolve(paper_id: str) -> tuple[bool, int | None]:
+            row = conn.execute("SELECT year FROM papers WHERE paper_id = ? LIMIT 1", (paper_id,)).fetchone()
+            if row is None:
+                return False, None
+            return True, row[0]
+
+        self._resolve = _resolve
+
+    def __bool__(self) -> bool:
+        return True
+
+    def __contains__(self, key: object) -> bool:
+        if not isinstance(key, str):
+            return False
+        found, _ = self._resolve(key)
+        return found
+
+    def __getitem__(self, key: str) -> int | None:
+        if not isinstance(key, str):
+            raise KeyError(key)
+        found, val = self._resolve(key)
+        if not found:
+            raise KeyError(key)
+        return val
+
+    def get(self, key: str, default: int | None = None) -> int | None:
+        if not isinstance(key, str):
+            return default
+        found, val = self._resolve(key)
+        return val if found else default
+
+
 def _build_link_payload(
-    link_row: sqlite3.Row,
-    src_row: sqlite3.Row,
-    tgt_row: sqlite3.Row,
+    link_row: sqlite3.Row | Mapping[str, Any],
+    src_row: sqlite3.Row | Mapping[str, Any],
+    tgt_row: sqlite3.Row | Mapping[str, Any],
     claims_rows: list[sqlite3.Row],
-    paper_years: dict[str, int | None],
-    labels_by_id: dict[str, str],
+    paper_years: Mapping[str, int | None] | _PaperYearLookup,
+    labels_by_id: Mapping[str, str] | _NodeLabelLookup,
     *,
     has_variants: bool = False,
 ) -> tuple[dict[str, Any], str, str]:
@@ -415,8 +499,9 @@ def build_fts_index(
     out_fts_path: str | Path,
     *,
     concepts_dir: str | Path | None = None,
+    include_doc_keys: bool = False,
 ) -> dict[str, Any]:
-    """Build a separate read-only FTS5 SQLite index from `a4b_map.sqlite`."""
+    """Build a separate read-only FTS5 SQLite index from `a4b_map.sqlite` via streaming merge-join."""
     src_db = Path(map_db_path)
     dst_fts = Path(out_fts_path)
     if src_db.is_symlink() or not src_db.is_file():
@@ -424,40 +509,6 @@ def build_fts_index(
     if dst_fts.is_symlink():
         raise ValueError(f"refusing to overwrite symlink FTS index: {dst_fts}")
 
-    src_conn = open_ro_immutable(src_db)
-    try:
-        validate_map_sqlite_no_quotes(src_conn)
-        meta_rows = src_conn.execute("SELECT * FROM meta").fetchall()
-        if len(meta_rows) != 1:
-            raise ValueError(f"expected 1 row in meta table, got {len(meta_rows)}")
-        meta_row = meta_rows[0]
-
-        nodes_rows = src_conn.execute("SELECT * FROM nodes ORDER BY node_id").fetchall()
-        links_rows = src_conn.execute("SELECT * FROM links ORDER BY link_id").fetchall()
-        paper_rows = src_conn.execute("SELECT paper_id, year FROM papers").fetchall()
-        claim_rows = src_conn.execute(
-            "SELECT claim_id, paper_id, link_key, predicate_label, direction, direction_label, significance_label, dataset_ids_json "
-            "FROM claims ORDER BY claim_id"
-        ).fetchall()
-    finally:
-        src_conn.close()
-
-    nodes_by_id = {str(r["node_id"]): r for r in nodes_rows}
-    labels_by_id: dict[str, str] = {}
-    for r in nodes_rows:
-        lbl = str(r["label"] or "")
-        labels_by_id[str(r["node_id"])] = lbl
-        if r["registry_id"]:
-            labels_by_id[str(r["registry_id"])] = lbl
-    paper_years = {str(r["paper_id"]): r["year"] for r in paper_rows}
-    claims_by_link: dict[str, list[sqlite3.Row]] = {}
-    for cl in claim_rows:
-        claims_by_link.setdefault(str(cl["link_key"]), []).append(cl)
-
-    doc_rows: list[tuple[int, str, str, int | None, str, str, int, str, str, str]] = []
-    doc_id = 1
-
-    # Nodes first in doc_id order; rank_score orders search results cleanly.
     concept_meta_by_id: dict[str, dict[str, Any]] = {}
     from a4b.concepts import load_concept_cards
     from a4b.registry import find_repo_root
@@ -472,153 +523,313 @@ def build_fts_index(
         for cc in load_concept_cards(resolved_cdir):
             concept_meta_by_id[cc["concept_id"]] = cc
 
-    for nd in nodes_rows:
-        payload = {
-            "node_id": str(nd["node_id"]),
-            "registry_id": str(nd["registry_id"]) if nd["registry_id"] is not None else None,
-            "label": str(nd["label"]),
-            "kind": str(nd["kind"]),
-            "kind_label": str(nd["kind_label"]),
-            "namespace": str(nd["namespace"]) if nd["namespace"] is not None else None,
-            "taxon": str(nd["taxon"]) if nd["taxon"] is not None else None,
-            "has_registry_id": bool(nd["has_registry_id"]),
-            "n_claims": int(nd["claim_count"]),
-            "n_papers": int(nd["paper_count"]),
-        }
-        assert_no_quote_fields(payload)
-        rank_score = int(nd["paper_count"]) * 1000 + int(nd["claim_count"])
-        title_text = " ".join(
-            x for x in (str(nd["label"]), str(nd["registry_id"] or ""), str(nd["node_id"])) if x
-        )
-        cc_meta = concept_meta_by_id.get(str(nd["registry_id"] or "")) if str(nd["kind"]) == "concept" else None
-        meta_parts = [
-            str(nd["kind"]),
-            str(nd["kind_label"]),
-            str(nd["namespace"] or ""),
-            str(nd["taxon"] or ""),
-        ]
-        if cc_meta is not None:
-            meta_parts.append(str(cc_meta.get("short_definition") or ""))
-            meta_parts.extend(str(s) for s in (cc_meta.get("synonyms") or ()))
-        meta_text = " ".join(x for x in meta_parts if x)
-        doc_rows.append(
-            (
-                doc_id,
-                "node",
-                str(nd["kind"]),
-                None,
-                str(nd["kind"]),
-                "",
-                rank_score,
-                json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
-                title_text,
-                meta_text,
-            )
-        )
-        doc_id += 1
-
-    pair_counts: dict[tuple[str, str, str], int] = {}
-    for lk in links_rows:
-        pk = (str(lk["source_id"]), str(lk["predicate_family"]), str(lk["target_id"]))
-        pair_counts[pk] = pair_counts.get(pk, 0) + 1
-
-    for lk in links_rows:
-        src_nd = nodes_by_id[str(lk["source_id"])]
-        tgt_nd = nodes_by_id[str(lk["target_id"])]
-        pk = (str(lk["source_id"]), str(lk["predicate_family"]), str(lk["target_id"]))
-        rec, title_text, meta_text = _build_link_payload(
-            lk,
-            src_nd,
-            tgt_nd,
-            claims_by_link.get(str(lk["link_key"]), []),
-            paper_years,
-            labels_by_id,
-            has_variants=pair_counts[pk] > 1,
-        )
-        assert_no_quote_fields(rec)
-        is_edge = lk["status"] == "edge"
-        rank_score = (1_000_000 if is_edge else 0) + int(lk["paper_count"]) * 1000 + int(lk["claim_count"])
-        doc_rows.append(
-            (
-                doc_id,
-                "link",
-                str(lk["status"]),
-                1 if lk["directed"] else 0,
-                "",
-                str(lk["status"]),
-                rank_score,
-                json.dumps(rec, ensure_ascii=False, separators=(",", ":")),
-                title_text,
-                meta_text,
-            )
-        )
-        doc_id += 1
-
     dst_fts.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_str = tempfile.mkstemp(dir=dst_fts.parent, prefix=f".{dst_fts.name}.")
     os.close(fd)
     tmp_path = Path(tmp_str)
+    build_commit = ""
+    built_at = ""
+    node_count = 0
+    link_count = 0
     try:
-        out_conn = sqlite3.connect(tmp_path)
+        src_conn = open_ro_immutable(src_db)
         try:
-            out_conn.executescript(
-                """
-                PRAGMA journal_mode = DELETE;
-                PRAGMA synchronous = NORMAL;
+            validate_map_sqlite_no_quotes(src_conn)
+            meta_rows = src_conn.execute("SELECT * FROM meta").fetchall()
+            if len(meta_rows) != 1:
+                raise ValueError(f"expected 1 row in meta table, got {len(meta_rows)}")
+            meta_row = meta_rows[0]
+            build_commit = str(meta_row["build_commit"])
+            built_at = str(meta_row["built_at"])
 
-                CREATE TABLE fts_meta (
-                    schema_version TEXT NOT NULL,
-                    build_commit TEXT NOT NULL,
-                    built_at TEXT NOT NULL,
-                    node_count INTEGER NOT NULL,
-                    link_count INTEGER NOT NULL
-                );
+            out_conn = sqlite3.connect(tmp_path)
+            try:
+                out_conn.executescript(
+                    """
+                    PRAGMA journal_mode = DELETE;
+                    PRAGMA synchronous = NORMAL;
 
-                CREATE TABLE search_docs (
-                    doc_id INTEGER PRIMARY KEY,
-                    item_type TEXT NOT NULL,
-                    subtype TEXT NOT NULL,
-                    directed INTEGER,
-                    node_kind TEXT NOT NULL,
-                    status TEXT NOT NULL,
-                    rank_score INTEGER NOT NULL,
-                    payload_json TEXT NOT NULL
-                );
+                    CREATE TABLE fts_meta (
+                        schema_version TEXT NOT NULL,
+                        build_commit TEXT NOT NULL,
+                        built_at TEXT NOT NULL,
+                        node_count INTEGER NOT NULL,
+                        link_count INTEGER NOT NULL
+                    );
 
-                CREATE INDEX idx_sdocs_type_rank ON search_docs(item_type, rank_score DESC, doc_id ASC);
-                CREATE INDEX idx_sdocs_status_rank ON search_docs(item_type, status, rank_score DESC, doc_id ASC);
-                CREATE INDEX idx_sdocs_dir_rank ON search_docs(item_type, directed, rank_score DESC, doc_id ASC);
-                CREATE INDEX idx_sdocs_nkind_rank ON search_docs(item_type, node_kind, rank_score DESC, doc_id ASC);
+                    CREATE TABLE search_docs (
+                        doc_id INTEGER PRIMARY KEY,
+                        item_type TEXT NOT NULL,
+                        subtype TEXT NOT NULL,
+                        directed INTEGER,
+                        node_kind TEXT NOT NULL,
+                        status TEXT NOT NULL,
+                        rank_score INTEGER NOT NULL,
+                        payload_json TEXT NOT NULL
+                    );
 
-                CREATE VIRTUAL TABLE search_fts USING fts5(
-                    title_text,
-                    meta_text,
-                    tokenize='unicode61'
-                );
-                """
-            )
-            out_conn.execute(
-                "INSERT INTO fts_meta VALUES (?,?,?,?,?)",
-                (
-                    API_VERSION,
-                    str(meta_row["build_commit"]),
-                    str(meta_row["built_at"]),
-                    len(nodes_rows),
-                    len(links_rows),
-                ),
-            )
-            out_conn.executemany(
-                "INSERT INTO search_docs VALUES (?,?,?,?,?,?,?,?)",
-                [r[:8] for r in doc_rows],
-            )
-            out_conn.executemany(
-                "INSERT INTO search_fts(rowid, title_text, meta_text) VALUES (?,?,?)",
-                [(r[0], r[8], r[9]) for r in doc_rows],
-            )
-            out_conn.commit()
-            out_conn.execute("VACUUM")
+                    CREATE INDEX idx_sdocs_type_rank ON search_docs(item_type, rank_score DESC, doc_id ASC);
+                    CREATE INDEX idx_sdocs_status_rank ON search_docs(item_type, status, rank_score DESC, doc_id ASC);
+                    CREATE INDEX idx_sdocs_dir_rank ON search_docs(item_type, directed, rank_score DESC, doc_id ASC);
+                    CREATE INDEX idx_sdocs_nkind_rank ON search_docs(item_type, node_kind, rank_score DESC, doc_id ASC);
+
+                    CREATE VIRTUAL TABLE search_fts USING fts5(
+                        title_text,
+                        meta_text,
+                        tokenize='unicode61'
+                    );
+                    """
+                )
+                if include_doc_keys:
+                    out_conn.executescript(
+                        """
+                        CREATE TABLE IF NOT EXISTS _fts_doc_keys (
+                            item_type TEXT NOT NULL,
+                            item_key TEXT NOT NULL,
+                            doc_id INTEGER NOT NULL UNIQUE,
+                            PRIMARY KEY (item_type, item_key)
+                        );
+                        CREATE INDEX IF NOT EXISTS idx_fts_doc_keys_doc ON _fts_doc_keys(doc_id);
+                        CREATE TABLE IF NOT EXISTS _fts_incremental_meta (
+                            keyed_version INTEGER PRIMARY KEY,
+                            doc_count INTEGER NOT NULL
+                        );
+                        """
+                    )
+
+                docs_batch: list[tuple[int, str, str, int | None, str, str, int, str]] = []
+                fts_batch: list[tuple[int, str, str]] = []
+                keys_batch: list[tuple[str, str, int]] = []
+
+                def _flush_batches() -> None:
+                    if not docs_batch:
+                        return
+                    out_conn.executemany(
+                        "INSERT INTO search_docs VALUES (?,?,?,?,?,?,?,?)",
+                        docs_batch,
+                    )
+                    out_conn.executemany(
+                        "INSERT INTO search_fts(rowid, title_text, meta_text) VALUES (?,?,?)",
+                        fts_batch,
+                    )
+                    if include_doc_keys and keys_batch:
+                        out_conn.executemany(
+                            "INSERT INTO _fts_doc_keys(item_type, item_key, doc_id) VALUES (?,?,?)",
+                            keys_batch,
+                        )
+                    docs_batch.clear()
+                    fts_batch.clear()
+                    keys_batch.clear()
+
+                doc_id = 1
+
+                # Nodes first in doc_id order; rank_score orders search results cleanly.
+                node_cur = src_conn.execute("SELECT * FROM nodes ORDER BY node_id")
+                try:
+                    while True:
+                        nd_chunk = node_cur.fetchmany(_FTS_STREAM_BATCH)
+                        if not nd_chunk:
+                            break
+                        for nd in nd_chunk:
+                            node_id_str = str(nd["node_id"])
+                            payload = {
+                                "node_id": node_id_str,
+                                "registry_id": str(nd["registry_id"]) if nd["registry_id"] is not None else None,
+                                "label": str(nd["label"]),
+                                "kind": str(nd["kind"]),
+                                "kind_label": str(nd["kind_label"]),
+                                "namespace": str(nd["namespace"]) if nd["namespace"] is not None else None,
+                                "taxon": str(nd["taxon"]) if nd["taxon"] is not None else None,
+                                "has_registry_id": bool(nd["has_registry_id"]),
+                                "n_claims": int(nd["claim_count"]),
+                                "n_papers": int(nd["paper_count"]),
+                            }
+                            assert_no_quote_fields(payload)
+                            rank_score = int(nd["paper_count"]) * 1000 + int(nd["claim_count"])
+                            title_text = " ".join(
+                                x for x in (str(nd["label"]), str(nd["registry_id"] or ""), node_id_str) if x
+                            )
+                            cc_meta = (
+                                concept_meta_by_id.get(str(nd["registry_id"] or ""))
+                                if str(nd["kind"]) == "concept"
+                                else None
+                            )
+                            meta_parts = [
+                                str(nd["kind"]),
+                                str(nd["kind_label"]),
+                                str(nd["namespace"] or ""),
+                                str(nd["taxon"] or ""),
+                            ]
+                            if cc_meta is not None:
+                                meta_parts.append(str(cc_meta.get("short_definition") or ""))
+                                meta_parts.extend(str(s) for s in (cc_meta.get("synonyms") or ()))
+                            meta_text = " ".join(x for x in meta_parts if x)
+                            docs_batch.append(
+                                (
+                                    doc_id,
+                                    "node",
+                                    str(nd["kind"]),
+                                    None,
+                                    str(nd["kind"]),
+                                    "",
+                                    rank_score,
+                                    json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
+                                )
+                            )
+                            fts_batch.append((doc_id, title_text, meta_text))
+                            if include_doc_keys:
+                                keys_batch.append(("node", node_id_str, doc_id))
+                            doc_id += 1
+                            node_count += 1
+                            if len(docs_batch) >= _FTS_STREAM_BATCH:
+                                _flush_batches()
+                finally:
+                    node_cur.close()
+                _flush_batches()
+
+                multi_variant_pairs: set[tuple[str, str, str]] = {
+                    (str(r[0]), str(r[1]), str(r[2]))
+                    for r in src_conn.execute(
+                        "SELECT source_id, predicate_family, target_id FROM links "
+                        "GROUP BY source_id, predicate_family, target_id HAVING COUNT(*) > 1"
+                    )
+                }
+
+                labels_by_id = _NodeLabelLookup(src_conn)
+                paper_years = _PaperYearLookup(src_conn)
+
+                link_cur = src_conn.execute(
+                    "SELECT "
+                    "l.link_id, l.link_key, l.source_id, l.target_id, l.directed, "
+                    "l.predicate_family, l.predicate_family_label, l.status, "
+                    "l.directions_agree, l.directions_json, l.independence_rule, "
+                    "l.claim_count, l.paper_count, l.supporting_papers, l.context_json, "
+                    "sn.node_id AS src_node_id, sn.registry_id AS src_registry_id, "
+                    "sn.has_registry_id AS src_has_registry_id, sn.label AS src_label, "
+                    "tn.node_id AS tgt_node_id, tn.registry_id AS tgt_registry_id, "
+                    "tn.has_registry_id AS tgt_has_registry_id, tn.label AS tgt_label "
+                    "FROM links l "
+                    "LEFT JOIN nodes sn ON sn.node_id = l.source_id "
+                    "LEFT JOIN nodes tn ON tn.node_id = l.target_id "
+                    "ORDER BY l.link_key ASC, l.link_id ASC"
+                )
+                claim_cur = src_conn.execute(
+                    "SELECT claim_id, paper_id, link_key, predicate_label, direction, "
+                    "direction_label, significance_label, dataset_ids_json "
+                    "FROM claims ORDER BY link_key ASC, claim_id ASC"
+                )
+                try:
+                    claim_buf: list[sqlite3.Row] = []
+                    claim_idx = 0
+                    claim_exhausted = False
+
+                    def _next_claim() -> sqlite3.Row | None:
+                        nonlocal claim_buf, claim_idx, claim_exhausted
+                        if claim_idx < len(claim_buf):
+                            row = claim_buf[claim_idx]
+                            claim_idx += 1
+                            return row
+                        if claim_exhausted:
+                            return None
+                        claim_buf = claim_cur.fetchmany(_FTS_STREAM_BATCH)
+                        claim_idx = 0
+                        if not claim_buf:
+                            claim_exhausted = True
+                            return None
+                        row = claim_buf[claim_idx]
+                        claim_idx += 1
+                        return row
+
+                    pending_claim = _next_claim()
+
+                    while True:
+                        lk_chunk = link_cur.fetchmany(_FTS_STREAM_BATCH)
+                        if not lk_chunk:
+                            break
+                        for lk in lk_chunk:
+                            link_key = str(lk["link_key"])
+                            if lk["src_node_id"] is None:
+                                raise KeyError(
+                                    f"link {link_key!r} references missing source node {lk['source_id']!r}"
+                                )
+                            if lk["tgt_node_id"] is None:
+                                raise KeyError(
+                                    f"link {link_key!r} references missing target node {lk['target_id']!r}"
+                                )
+                            while pending_claim is not None and str(pending_claim["link_key"]) < link_key:
+                                pending_claim = _next_claim()
+                            link_claims: list[sqlite3.Row] = []
+                            while pending_claim is not None and str(pending_claim["link_key"]) == link_key:
+                                link_claims.append(pending_claim)
+                                pending_claim = _next_claim()
+
+                            src_nd = {
+                                "registry_id": lk["src_registry_id"],
+                                "has_registry_id": lk["src_has_registry_id"],
+                                "label": lk["src_label"],
+                            }
+                            tgt_nd = {
+                                "registry_id": lk["tgt_registry_id"],
+                                "has_registry_id": lk["tgt_has_registry_id"],
+                                "label": lk["tgt_label"],
+                            }
+                            pk = (str(lk["source_id"]), str(lk["predicate_family"]), str(lk["target_id"]))
+                            rec, title_text, meta_text = _build_link_payload(
+                                lk,
+                                src_nd,
+                                tgt_nd,
+                                link_claims,
+                                paper_years,
+                                labels_by_id,
+                                has_variants=pk in multi_variant_pairs,
+                            )
+                            assert_no_quote_fields(rec)
+                            is_edge = lk["status"] == "edge"
+                            rank_score = (
+                                (1_000_000 if is_edge else 0)
+                                + int(lk["paper_count"]) * 1000
+                                + int(lk["claim_count"])
+                            )
+                            docs_batch.append(
+                                (
+                                    doc_id,
+                                    "link",
+                                    str(lk["status"]),
+                                    1 if lk["directed"] else 0,
+                                    "",
+                                    str(lk["status"]),
+                                    rank_score,
+                                    json.dumps(rec, ensure_ascii=False, separators=(",", ":")),
+                                )
+                            )
+                            fts_batch.append((doc_id, title_text, meta_text))
+                            if include_doc_keys:
+                                keys_batch.append(("link", link_key, doc_id))
+                            doc_id += 1
+                            link_count += 1
+                            if len(docs_batch) >= _FTS_STREAM_BATCH:
+                                _flush_batches()
+                finally:
+                    claim_cur.close()
+                    link_cur.close()
+                _flush_batches()
+
+                total_docs = node_count + link_count
+                out_conn.execute(
+                    "INSERT INTO fts_meta VALUES (?,?,?,?,?)",
+                    (API_VERSION, build_commit, built_at, node_count, link_count),
+                )
+                if include_doc_keys:
+                    out_conn.execute(
+                        "INSERT INTO _fts_incremental_meta(keyed_version, doc_count) VALUES (?, ?)",
+                        (1, total_docs),
+                    )
+                out_conn.commit()
+            finally:
+                out_conn.close()
         finally:
-            out_conn.close()
+            src_conn.close()
+
         os.chmod(tmp_path, 0o644)
         os.replace(tmp_path, dst_fts)
     finally:
@@ -627,10 +838,10 @@ def build_fts_index(
 
     return {
         "fts_path": str(dst_fts),
-        "build_commit": str(meta_row["build_commit"]),
-        "built_at": str(meta_row["built_at"]),
-        "node_count": len(nodes_rows),
-        "link_count": len(links_rows),
+        "build_commit": build_commit,
+        "built_at": built_at,
+        "node_count": node_count,
+        "link_count": link_count,
     }
 
 

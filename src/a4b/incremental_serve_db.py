@@ -5,10 +5,13 @@ from __future__ import annotations
 import collections
 from collections.abc import Mapping, Sequence
 from contextlib import contextmanager
+import errno
+import fcntl
 import json
 import os
 from pathlib import Path
 import tempfile
+import time
 from typing import Any, Iterator
 
 from a4b._release import sha256_file
@@ -100,6 +103,9 @@ REQUIRED_SERVE_TABLES: frozenset[str] = frozenset(
 
 _SQL_IN_BATCH = 500
 _FAMILY_LABELS: dict[str, str] = {**PREDICATES, **FAMILIES}
+_AUX_V2_META_KEY = "aux_v2"
+_FTS_KEYED_VERSION = 1
+_FICLONE = 0x40049409
 
 
 def _chunks(items: Sequence[Any], size: int = _SQL_IN_BATCH) -> Iterator[Sequence[Any]]:
@@ -110,6 +116,82 @@ def _chunks(items: Sequence[Any], size: int = _SQL_IN_BATCH) -> Iterator[Sequenc
 def _ensure_not_symlink(path: Path, label: str) -> None:
     if path.is_symlink():
         raise ValueError(f"refusing to use symlink for {label}: {path}")
+
+
+def _checkpoint_sqlite_delete_journal(db_path: Path) -> None:
+    """Checkpoint any WAL state and switch `db_path` to DELETE journal mode with no sidecars."""
+    _ensure_not_symlink(db_path, str(db_path))
+    if not db_path.is_file():
+        raise FileNotFoundError(f"SQLite file not found: {db_path}")
+    wal_path = db_path.with_name(db_path.name + "-wal")
+    shm_path = db_path.with_name(db_path.name + "-shm")
+    conn = sqlite3.connect(db_path)
+    try:
+        mode = str(conn.execute("PRAGMA journal_mode").fetchone()[0]).lower()
+        if mode != "delete" or wal_path.exists() or shm_path.exists():
+            conn.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            conn.execute("PRAGMA journal_mode = DELETE")
+            conn.commit()
+    finally:
+        conn.close()
+    for sidecar in (wal_path, shm_path):
+        if sidecar.exists():
+            raise RuntimeError(f"SQLite sidecar remains after checkpoint: {sidecar}")
+
+
+def _hardlink_atomic(src_path: Path, dst_path: Path) -> None:
+    """Atomically hardlink `src_path` onto `dst_path`, falling back to backup copy on EXDEV."""
+    _ensure_not_symlink(src_path, str(src_path))
+    _ensure_not_symlink(dst_path, str(dst_path))
+    if not src_path.is_file():
+        raise FileNotFoundError(f"SQLite source file not found: {src_path}")
+    dst_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = dst_path.parent / f".{dst_path.name}.{os.getpid()}.{time.monotonic_ns()}.link"
+    try:
+        os.link(src_path, tmp_path)
+        os.replace(tmp_path, dst_path)
+    except OSError as exc:
+        if exc.errno == errno.EXDEV:
+            _sqlite_backup_file(src_path, dst_path, set_delete_journal=True)
+            return
+        raise
+    finally:
+        if tmp_path.exists():
+            tmp_path.unlink()
+
+
+def _try_ficlone_or_backup(src_path: Path, dst_path: Path) -> None:
+    """Create an isolated copy via FICLONE on same-device DELETE-journal DBs, else `.backup()`."""
+    _ensure_not_symlink(src_path, str(src_path))
+    _ensure_not_symlink(dst_path, str(dst_path))
+    if not src_path.is_file():
+        raise FileNotFoundError(f"SQLite source file not found: {src_path}")
+    dst_path.parent.mkdir(parents=True, exist_ok=True)
+    wal_path = src_path.with_name(src_path.name + "-wal")
+    shm_path = src_path.with_name(src_path.name + "-shm")
+    same_dev = src_path.stat().st_dev == dst_path.parent.stat().st_dev
+    if same_dev and not wal_path.exists() and not shm_path.exists():
+        conn = sqlite3.connect(f"{src_path.resolve(strict=True).as_uri()}?mode=ro", uri=True)
+        try:
+            mode = str(conn.execute("PRAGMA journal_mode").fetchone()[0]).lower()
+        finally:
+            conn.close()
+        if mode == "delete":
+            fd, tmp_str = tempfile.mkstemp(dir=dst_path.parent, prefix=f".{dst_path.name}.")
+            os.close(fd)
+            tmp_path = Path(tmp_str)
+            try:
+                with open(src_path, "rb") as src_fh, open(tmp_path, "wb") as dst_fh:
+                    fcntl.ioctl(dst_fh.fileno(), _FICLONE, src_fh.fileno())
+                os.chmod(tmp_path, 0o644)
+                os.replace(tmp_path, dst_path)
+                return
+            except (OSError, AttributeError):
+                pass
+            finally:
+                if tmp_path.exists():
+                    tmp_path.unlink()
+    _sqlite_backup_file(src_path, dst_path, set_delete_journal=True)
 
 
 def _sqlite_backup_file(src_path: Path, dst_path: Path, *, set_delete_journal: bool = True) -> None:
@@ -164,6 +246,83 @@ def _set_incremental_meta(conn: sqlite3.Connection, values: Mapping[str, str]) -
     )
 
 
+def _ensure_incremental_aux_structures(conn: sqlite3.Connection) -> None:
+    """Ensure partial indexes and O(batch) auxiliary tables exist and are backfilled once."""
+    _create_incremental_meta_table(conn)
+    conn.execute(
+        "CREATE INDEX IF NOT EXISTS idx_claims_nonempty_evidence_summary "
+        "ON claims(claim_id) WHERE evidence_summary IS NOT NULL AND TRIM(evidence_summary) != ''"
+    )
+    conn.execute(
+        "CREATE INDEX IF NOT EXISTS idx_nodes_kind_disease "
+        "ON nodes(registry_id, label, claim_count, paper_count) "
+        "WHERE kind = 'disease' AND registry_id IS NOT NULL"
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS _node_paper_counts (
+            node_id TEXT NOT NULL,
+            paper_id TEXT NOT NULL,
+            total_refs INTEGER NOT NULL,
+            non_oq_claims INTEGER NOT NULL,
+            PRIMARY KEY (node_id, paper_id)
+        )
+        """
+    )
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_npc_paper ON _node_paper_counts(paper_id)")
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS _contributor_stats (
+            contributor_handle TEXT PRIMARY KEY,
+            paper_count INTEGER NOT NULL,
+            claim_count INTEGER NOT NULL
+        )
+        """
+    )
+    conn.execute(
+        "CREATE INDEX IF NOT EXISTS idx_contrib_stats_rank "
+        "ON _contributor_stats(paper_count DESC, claim_count DESC, contributor_handle ASC)"
+    )
+    row = conn.execute(
+        "SELECT value FROM _incremental_meta WHERE key = ? LIMIT 1",
+        (_AUX_V2_META_KEY,),
+    ).fetchone()
+    if row is not None:
+        return
+
+    conn.execute("DELETE FROM _node_paper_counts")
+    conn.execute(
+        """
+        INSERT INTO _node_paper_counts(node_id, paper_id, total_refs, non_oq_claims)
+        SELECT
+            node_id,
+            paper_id,
+            COUNT(*) AS total_refs,
+            SUM(CASE WHEN claim_type != 'open_question' THEN 1 ELSE 0 END) AS non_oq_claims
+        FROM (
+            SELECT subject_id AS node_id, paper_id, claim_id, claim_type FROM claims
+            UNION
+            SELECT object_id AS node_id, paper_id, claim_id, claim_type FROM claims
+        )
+        GROUP BY node_id, paper_id
+        """
+    )
+    conn.execute("DELETE FROM _contributor_stats")
+    conn.execute(
+        """
+        INSERT INTO _contributor_stats(contributor_handle, paper_count, claim_count)
+        SELECT
+            contributor_handle,
+            COUNT(*) AS paper_count,
+            COALESCE(SUM(claim_count), 0) AS claim_count
+        FROM papers
+        WHERE contributor_handle IS NOT NULL AND TRIM(contributor_handle) != ''
+        GROUP BY contributor_handle
+        """
+    )
+    _set_incremental_meta(conn, {_AUX_V2_META_KEY: "1"})
+
+
 def _validate_map_tables(conn: sqlite3.Connection, label: str) -> None:
     tables = {
         str(r[0])
@@ -198,6 +357,26 @@ def _ensure_fts_key_table(conn: sqlite3.Connection) -> None:
     conn.execute("CREATE INDEX IF NOT EXISTS idx_fts_doc_keys_doc ON _fts_doc_keys(doc_id)")
 
 
+def _ensure_fts_incremental_meta_table(conn: sqlite3.Connection) -> None:
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS _fts_incremental_meta (
+            keyed_version INTEGER PRIMARY KEY,
+            doc_count INTEGER NOT NULL
+        )
+        """
+    )
+
+
+def _set_fts_incremental_meta(conn: sqlite3.Connection, doc_count: int) -> None:
+    _ensure_fts_incremental_meta_table(conn)
+    conn.execute("DELETE FROM _fts_incremental_meta")
+    conn.execute(
+        "INSERT INTO _fts_incremental_meta(keyed_version, doc_count) VALUES (?, ?)",
+        (_FTS_KEYED_VERSION, int(doc_count)),
+    )
+
+
 def _build_fts_with_keys(
     map_db_path: Path,
     fts_db_path: Path,
@@ -213,36 +392,31 @@ def _build_fts_with_keys(
     tmp_path = Path(tmp_str)
     try:
         tmp_path.unlink()
-        res = build_fts_index(map_db_path, tmp_path, concepts_dir=concepts_dir)
-
-        map_uri = f"{map_db_path.resolve(strict=True).as_uri()}?mode=ro"
-        map_conn = sqlite3.connect(map_uri, uri=True)
-        try:
-            node_ids = [str(r[0]) for r in map_conn.execute("SELECT node_id FROM nodes ORDER BY node_id").fetchall()]
-            link_keys = [str(r[0]) for r in map_conn.execute("SELECT link_key FROM links ORDER BY link_id").fetchall()]
-        finally:
-            map_conn.close()
-
+        res = build_fts_index(
+            map_db_path,
+            tmp_path,
+            concepts_dir=concepts_dir,
+            include_doc_keys=True,
+        )
         fts_conn = sqlite3.connect(tmp_path)
         try:
-            _ensure_fts_key_table(fts_conn)
-            fts_conn.execute("DELETE FROM _fts_doc_keys")
-            doc_count = int(fts_conn.execute("SELECT COUNT(*) FROM search_docs").fetchone()[0])
-            expected_count = len(node_ids) + len(link_keys)
-            if doc_count != expected_count:
+            if not _table_exists(fts_conn, "_fts_doc_keys"):
+                raise ValueError("build_fts_index(include_doc_keys=True) did not create _fts_doc_keys")
+            if not _table_exists(fts_conn, "_fts_incremental_meta"):
+                raise ValueError("build_fts_index(include_doc_keys=True) did not create _fts_incremental_meta")
+            fts_meta_row = fts_conn.execute(
+                "SELECT node_count, link_count FROM fts_meta LIMIT 1"
+            ).fetchone()
+            inc_meta_row = fts_conn.execute(
+                "SELECT doc_count FROM _fts_incremental_meta WHERE keyed_version = 1 LIMIT 1"
+            ).fetchone()
+            if fts_meta_row is None or inc_meta_row is None:
+                raise ValueError("fts_meta or _fts_incremental_meta missing after build_fts_index")
+            expected_docs = int(fts_meta_row[0]) + int(fts_meta_row[1])
+            if int(inc_meta_row[0]) != expected_docs:
                 raise ValueError(
-                    f"FTS doc count mismatch while indexing keys: search_docs={doc_count} vs expected={expected_count}"
+                    f"FTS incremental meta mismatch: doc_count={inc_meta_row[0]} vs expected={expected_docs}"
                 )
-            key_rows: list[tuple[str, str, int]] = []
-            doc_id = 1
-            for nid in node_ids:
-                key_rows.append(("node", nid, doc_id))
-                doc_id += 1
-            for lk in link_keys:
-                key_rows.append(("link", lk, doc_id))
-                doc_id += 1
-            _insert_batches(fts_conn, "INSERT INTO _fts_doc_keys(item_type, item_key, doc_id) VALUES (?,?,?)", key_rows)
-            fts_conn.commit()
         finally:
             fts_conn.close()
 
@@ -603,6 +777,7 @@ class IncrementalServeDB:
         conn = sqlite3.connect(self.map_db_path)
         conn.row_factory = sqlite3.Row
         try:
+            _ensure_incremental_aux_structures(conn)
             _set_incremental_meta(
                 conn,
                 {
@@ -674,6 +849,7 @@ class IncrementalServeDB:
                 conn.execute("PRAGMA synchronous = NORMAL")
                 _create_schema(conn)
                 _create_incremental_meta_table(conn)
+                _ensure_incremental_aux_structures(conn)
                 ot_count = 0
                 if views_dir is not None:
                     ot_count = _populate_open_targets_from_views(
@@ -1044,10 +1220,20 @@ class IncrementalServeDB:
         try:
             _validate_map_tables(conn, str(self.map_db_path))
             _create_incremental_meta_table(conn)
+            _ensure_incremental_aux_structures(conn)
 
-            # 1. Collect old link_keys, node_ids, and (source_id, target_id, predicate_family) groups for affected papers.
+            prev_meta = conn.execute(
+                "SELECT paper_count, claim_count, node_count, link_count, edge_count, "
+                "method_performance_claim_count, open_targets_row_count FROM meta LIMIT 1"
+            ).fetchone()
+
+            # 1. Collect old link_keys, node_ids, contributor deltas, node-paper counts, and groups for affected papers.
             old_link_keys: set[str] = set()
             old_claim_ids: list[str] = []
+            contrib_deltas: dict[str, list[int]] = {}
+            old_papers_deleted = 0
+            old_mp_deleted = 0
+            old_npc: dict[tuple[str, str], tuple[int, int]] = {}
             for chunk in _chunks(affected_pids):
                 ph = ",".join("?" for _ in chunk)
                 for row in conn.execute(
@@ -1060,6 +1246,31 @@ class IncrementalServeDB:
                     touched_node_ids.add(str(row["subject_id"]))
                     touched_node_ids.add(str(row["object_id"]))
                     touched_groups.add((str(row["subject_id"]), str(row["object_id"]), str(row["predicate_family"])))
+                for row in conn.execute(
+                    f"SELECT contributor_handle, claim_count FROM papers WHERE paper_id IN ({ph})",
+                    list(chunk),
+                ).fetchall():
+                    old_papers_deleted += 1
+                    handle = row["contributor_handle"]
+                    if isinstance(handle, str) and handle.strip() != "":
+                        delta = contrib_deltas.setdefault(handle, [0, 0])
+                        delta[0] -= 1
+                        delta[1] -= int(row["claim_count"] or 0)
+                old_mp_deleted += int(
+                    conn.execute(
+                        f"SELECT COUNT(*) FROM method_performance_claims WHERE paper_id IN ({ph})",
+                        list(chunk),
+                    ).fetchone()[0]
+                )
+                for row in conn.execute(
+                    f"SELECT node_id, paper_id, total_refs, non_oq_claims "
+                    f"FROM _node_paper_counts WHERE paper_id IN ({ph})",
+                    list(chunk),
+                ).fetchall():
+                    old_npc[(str(row["node_id"]), str(row["paper_id"]))] = (
+                        int(row["total_refs"]),
+                        int(row["non_oq_claims"]),
+                    )
             touched_link_keys |= old_link_keys
 
             # Preserve existing node rows for touched nodes (to keep metadata/tie-break if not re-parsed).
@@ -1075,6 +1286,7 @@ class IncrementalServeDB:
                 conn.execute(f"DELETE FROM claim_diseases WHERE claim_id IN ({ph})", list(chunk))
             for chunk in _chunks(affected_pids):
                 ph = ",".join("?" for _ in chunk)
+                conn.execute(f"DELETE FROM _node_paper_counts WHERE paper_id IN ({ph})", list(chunk))
                 conn.execute(f"DELETE FROM claims WHERE paper_id IN ({ph})", list(chunk))
                 conn.execute(f"DELETE FROM method_performance_claims WHERE paper_id IN ({ph})", list(chunk))
                 conn.execute(f"DELETE FROM papers WHERE paper_id IN ({ph})", list(chunk))
@@ -1090,6 +1302,38 @@ class IncrementalServeDB:
                 "INSERT INTO method_performance_claims VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 sorted(new_mp_rows, key=lambda r: r[0]),
             )
+
+            # Apply O(batch) _contributor_stats deltas.
+            for p_row in new_paper_rows:
+                handle = p_row[12]
+                if isinstance(handle, str) and handle.strip() != "":
+                    delta = contrib_deltas.setdefault(handle, [0, 0])
+                    delta[0] += 1
+                    delta[1] += int(p_row[14] or 0)
+            for handle, (dp, dc) in sorted(contrib_deltas.items()):
+                if dp == 0 and dc == 0:
+                    continue
+                cur = conn.execute(
+                    "SELECT paper_count, claim_count FROM _contributor_stats WHERE contributor_handle = ?",
+                    (handle,),
+                ).fetchone()
+                new_pc = (int(cur["paper_count"]) if cur is not None else 0) + dp
+                new_cc = (int(cur["claim_count"]) if cur is not None else 0) + dc
+                if new_pc <= 0:
+                    if new_pc < 0 or new_cc != 0:
+                        raise RuntimeError(
+                            f"_contributor_stats invariant violated for {handle!r}: "
+                            f"paper_count={new_pc}, claim_count={new_cc}"
+                        )
+                    conn.execute("DELETE FROM _contributor_stats WHERE contributor_handle = ?", (handle,))
+                else:
+                    conn.execute(
+                        "INSERT INTO _contributor_stats(contributor_handle, paper_count, claim_count) "
+                        "VALUES (?, ?, ?) "
+                        "ON CONFLICT(contributor_handle) DO UPDATE SET "
+                        "paper_count = excluded.paper_count, claim_count = excluded.claim_count",
+                        (handle, new_pc, new_cc),
+                    )
 
             # 4. Collect existing strains on touched links from remaining claims before inserting new claims.
             existing_strains_by_link: dict[str, set[str]] = collections.defaultdict(set)
@@ -1199,28 +1443,69 @@ class IncrementalServeDB:
             )
             _insert_batches(conn, "INSERT INTO claim_diseases VALUES (?,?)", sorted(claim_disease_pairs))
 
-            # 6. Recompute ONLY touched nodes (deleting orphaned nodes with 0 remaining claims).
+            # 6. Recompute ONLY touched nodes via O(batch) _node_paper_counts deltas.
+            new_npc: dict[tuple[str, str], list[int]] = {}
+            for item in new_claim_items:
+                pid = item["paper_id"]
+                is_non_oq = 1 if item["claim_type"] != "open_question" else 0
+                for nid in {item["subject_id"], item["object_id"]}:
+                    pair = (nid, pid)
+                    counts = new_npc.get(pair)
+                    if counts is None:
+                        new_npc[pair] = [1, is_non_oq]
+                    else:
+                        counts[0] += 1
+                        counts[1] += is_non_oq
+
+            _insert_batches(
+                conn,
+                "INSERT INTO _node_paper_counts(node_id, paper_id, total_refs, non_oq_claims) VALUES (?,?,?,?)",
+                [(nid, pid, tot, non_oq) for (nid, pid), (tot, non_oq) in sorted(new_npc.items())],
+            )
+
+            node_claim_delta: dict[str, int] = collections.defaultdict(int)
+            node_paper_delta: dict[str, int] = collections.defaultdict(int)
+            for pair in set(old_npc) | set(new_npc):
+                nid = pair[0]
+                _, old_non_oq = old_npc.get(pair, (0, 0))
+                new_vals = new_npc.get(pair)
+                new_non_oq = new_vals[1] if new_vals is not None else 0
+                node_claim_delta[nid] += new_non_oq - old_non_oq
+                node_paper_delta[nid] += (1 if new_non_oq > 0 else 0) - (1 if old_non_oq > 0 else 0)
+
+            nodes_with_new_refs = {nid for nid, _pid in new_npc}
             remaining_node_rows: dict[str, dict[str, Any]] = {}
             deleted_node_ids: set[str] = set()
+            nodes_inserted = 0
+            nodes_deleted = 0
             for nid in sorted(touched_node_ids):
-                total_refs = int(
-                    conn.execute(
-                        "SELECT COUNT(*) FROM claims WHERE subject_id = ? OR object_id = ?",
-                        (nid, nid),
-                    ).fetchone()[0]
-                )
-                if total_refs == 0:
-                    conn.execute("DELETE FROM nodes WHERE node_id = ?", (nid,))
-                    deleted_node_ids.add(nid)
-                    continue
-
-                agg = conn.execute(
-                    "SELECT COUNT(DISTINCT claim_id) AS nc, COUNT(DISTINCT paper_id) AS np "
-                    "FROM claims WHERE (subject_id = ? OR object_id = ?) AND claim_type != 'open_question'",
-                    (nid, nid),
-                ).fetchone()
-                nc, np_cnt = int(agg["nc"]), int(agg["np"])
                 old_nd = existing_nodes.get(nid)
+                if nid not in nodes_with_new_refs:
+                    has_remaining = (
+                        conn.execute(
+                            "SELECT 1 FROM _node_paper_counts WHERE node_id = ? LIMIT 1",
+                            (nid,),
+                        ).fetchone()
+                        is not None
+                    )
+                    if not has_remaining:
+                        conn.execute("DELETE FROM nodes WHERE node_id = ?", (nid,))
+                        deleted_node_ids.add(nid)
+                        if old_nd is not None:
+                            nodes_deleted += 1
+                        continue
+
+                if old_nd is not None:
+                    nc = int(old_nd["claim_count"]) + node_claim_delta.get(nid, 0)
+                    np_cnt = int(old_nd["paper_count"]) + node_paper_delta.get(nid, 0)
+                else:
+                    nc = node_claim_delta.get(nid, 0)
+                    np_cnt = node_paper_delta.get(nid, 0)
+                    nodes_inserted += 1
+                if nc < 0 or np_cnt < 0:
+                    raise RuntimeError(
+                        f"negative node count delta for {nid!r}: claim_count={nc}, paper_count={np_cnt}"
+                    )
                 new_nd = new_node_descriptors.get(nid)
                 if new_nd is not None:
                     has_reg = bool(new_nd["has_registry_id"])
@@ -1326,6 +1611,9 @@ class IncrementalServeDB:
 
             tpe_rows_to_insert: list[tuple[Any, ...]] = []
             deleted_link_keys: set[str] = set()
+            links_inserted = 0
+            links_deleted = 0
+            edges_delta = 0
             for lk in recompute_link_keys:
                 c_rows = conn.execute(
                     "SELECT c.*, p.retracted AS paper_retracted, p.year AS paper_year "
@@ -1334,6 +1622,11 @@ class IncrementalServeDB:
                     (lk,),
                 ).fetchall()
                 if not c_rows:
+                    old_link = conn.execute("SELECT status FROM links WHERE link_key = ?", (lk,)).fetchone()
+                    if old_link is not None:
+                        links_deleted += 1
+                        if str(old_link["status"]) == "edge":
+                            edges_delta -= 1
                     conn.execute("DELETE FROM links WHERE link_key = ?", (lk,))
                     conn.execute("DELETE FROM two_paper_edges WHERE edge_key = ?", (lk,))
                     deleted_link_keys.add(lk)
@@ -1440,8 +1733,16 @@ class IncrementalServeDB:
                 )
                 self._leak_checker.check_row(l_row, f"links[{lk}]")
 
-                existing_link = conn.execute("SELECT link_id FROM links WHERE link_key = ?", (lk,)).fetchone()
+                existing_link = conn.execute(
+                    "SELECT link_id, status FROM links WHERE link_key = ?", (lk,)
+                ).fetchone()
+                new_is_edge = status == "edge"
                 if existing_link is not None:
+                    old_is_edge = str(existing_link["status"]) == "edge"
+                    if new_is_edge and not old_is_edge:
+                        edges_delta += 1
+                    elif old_is_edge and not new_is_edge:
+                        edges_delta -= 1
                     conn.execute(
                         "UPDATE links SET source_id=?, target_id=?, directed=?, predicate_family=?, "
                         "predicate_family_label=?, status=?, direction_consensus=?, directions_agree=?, "
@@ -1450,6 +1751,9 @@ class IncrementalServeDB:
                         (*l_row[1:], lk),
                     )
                 else:
+                    links_inserted += 1
+                    if new_is_edge:
+                        edges_delta += 1
                     conn.execute(
                         "INSERT INTO links (link_key, source_id, target_id, directed, predicate_family, "
                         "predicate_family_label, status, direction_consensus, directions_agree, "
@@ -1512,15 +1816,30 @@ class IncrementalServeDB:
                 sorted(tpe_rows_to_insert, key=lambda r: r[0]),
             )
 
-            # 8. Update meta row counts from indexed SQLite counts.
-            paper_count = int(conn.execute("SELECT COUNT(*) FROM papers").fetchone()[0])
-            claim_count = int(conn.execute("SELECT COUNT(*) FROM claims").fetchone()[0])
-            node_count = int(conn.execute("SELECT COUNT(*) FROM nodes").fetchone()[0])
-            link_count = int(conn.execute("SELECT COUNT(*) FROM links").fetchone()[0])
-            edge_count = int(conn.execute("SELECT COUNT(*) FROM links WHERE status = 'edge'").fetchone()[0])
+            # 8. Update meta row counts via O(batch) deltas (full COUNT(*) only if meta is empty).
+            if prev_meta is not None:
+                paper_count = int(prev_meta["paper_count"]) + len(new_paper_rows) - old_papers_deleted
+                claim_count = int(prev_meta["claim_count"]) + len(claim_insert_rows) - len(old_claim_ids)
+                node_count = int(prev_meta["node_count"]) + nodes_inserted - nodes_deleted
+                link_count = int(prev_meta["link_count"]) + links_inserted - links_deleted
+                edge_count = int(prev_meta["edge_count"]) + edges_delta
+                mp_count = int(prev_meta["method_performance_claim_count"]) + len(new_mp_rows) - old_mp_deleted
+                ot_count = int(prev_meta["open_targets_row_count"])
+            else:
+                paper_count = int(conn.execute("SELECT COUNT(*) FROM papers").fetchone()[0])
+                claim_count = int(conn.execute("SELECT COUNT(*) FROM claims").fetchone()[0])
+                node_count = int(conn.execute("SELECT COUNT(*) FROM nodes").fetchone()[0])
+                link_count = int(conn.execute("SELECT COUNT(*) FROM links").fetchone()[0])
+                edge_count = int(conn.execute("SELECT COUNT(*) FROM links WHERE status = 'edge'").fetchone()[0])
+                mp_count = int(conn.execute("SELECT COUNT(*) FROM method_performance_claims").fetchone()[0])
+                ot_count = int(conn.execute("SELECT COUNT(*) FROM open_targets_derived").fetchone()[0])
             single_claim_count = link_count - edge_count
-            mp_count = int(conn.execute("SELECT COUNT(*) FROM method_performance_claims").fetchone()[0])
-            ot_count = int(conn.execute("SELECT COUNT(*) FROM open_targets_derived").fetchone()[0])
+            if min(paper_count, claim_count, node_count, link_count, edge_count, single_claim_count, mp_count) < 0:
+                raise RuntimeError(
+                    "meta count delta underflow: "
+                    f"papers={paper_count}, claims={claim_count}, nodes={node_count}, "
+                    f"links={link_count}, edges={edge_count}, mp={mp_count}"
+                )
 
             meta_row = (
                 MAP_SQLITE_SCHEMA_VERSION,
@@ -1608,10 +1927,27 @@ class IncrementalServeDB:
                     if not _table_exists(check_conn, "_fts_doc_keys"):
                         needs_rebuild = True
                     else:
-                        n_keys = int(check_conn.execute("SELECT COUNT(*) FROM _fts_doc_keys").fetchone()[0])
-                        n_docs = int(check_conn.execute("SELECT COUNT(*) FROM search_docs").fetchone()[0])
-                        if n_keys != n_docs:
-                            needs_rebuild = True
+                        fts_meta_row = check_conn.execute(
+                            "SELECT node_count, link_count FROM fts_meta LIMIT 1"
+                        ).fetchone()
+                        expected_docs = (
+                            int(fts_meta_row[0]) + int(fts_meta_row[1]) if fts_meta_row is not None else -1
+                        )
+                        if _table_exists(check_conn, "_fts_incremental_meta"):
+                            im_row = check_conn.execute(
+                                "SELECT keyed_version, doc_count FROM _fts_incremental_meta LIMIT 1"
+                            ).fetchone()
+                            if (
+                                im_row is None
+                                or int(im_row[0]) != _FTS_KEYED_VERSION
+                                or int(im_row[1]) != expected_docs
+                            ):
+                                needs_rebuild = True
+                        else:
+                            n_keys = int(check_conn.execute("SELECT COUNT(*) FROM _fts_doc_keys").fetchone()[0])
+                            n_docs = int(check_conn.execute("SELECT COUNT(*) FROM search_docs").fetchone()[0])
+                            if n_keys != n_docs or n_docs != expected_docs:
+                                needs_rebuild = True
                 finally:
                     check_conn.close()
 
@@ -1755,14 +2091,14 @@ class IncrementalServeDB:
                 ).fetchall():
                     existing_link_doc_ids[str(item_key)] = int(doc_id)
 
+            # Compute next_doc_id before deletes so newly inserted docs never collide with reused doc_ids.
+            next_doc_id = int(fts_conn.execute("SELECT COALESCE(MAX(doc_id), 0) FROM search_docs").fetchone()[0]) + 1
             doc_ids_to_delete = list(existing_node_doc_ids.values()) + list(existing_link_doc_ids.values())
             for chunk in _chunks(doc_ids_to_delete):
                 ph = ",".join("?" for _ in chunk)
                 fts_conn.execute(f"DELETE FROM search_fts WHERE rowid IN ({ph})", list(chunk))
                 fts_conn.execute(f"DELETE FROM search_docs WHERE doc_id IN ({ph})", list(chunk))
                 fts_conn.execute(f"DELETE FROM _fts_doc_keys WHERE doc_id IN ({ph})", list(chunk))
-
-            next_doc_id = int(fts_conn.execute("SELECT COALESCE(MAX(doc_id), 0) FROM search_docs").fetchone()[0]) + 1
 
             new_doc_rows: list[tuple[int, str, str, int | None, str, str, int, str]] = []
             new_fts_rows: list[tuple[int, str, str]] = []
@@ -1829,14 +2165,21 @@ class IncrementalServeDB:
                 "INSERT INTO fts_meta VALUES (?,?,?,?,?)",
                 (API_VERSION, build_commit, built_at, node_count, link_count),
             )
+            _set_fts_incremental_meta(fts_conn, node_count + link_count)
             fts_conn.commit()
         finally:
             fts_conn.close()
 
         return "incremental"
 
-    def snapshot_for_release(self, dst_map_dir: Path | str) -> dict[str, Any]:
-        """Write WAL-clean release snapshots (`a4b_map.sqlite`, `.sha256`, `a4b_map_fts.sqlite`) atomically."""
+    def snapshot_for_release(
+        self,
+        dst_map_dir: Path | str,
+        *,
+        link_in_place: bool = False,
+        compute_sha256: bool = True,
+    ) -> dict[str, Any]:
+        """Write WAL-clean release snapshots (`a4b_map.sqlite`, optional `.sha256`, `a4b_map_fts.sqlite`)."""
         dst_dir = Path(dst_map_dir)
         _ensure_not_symlink(dst_dir, "dst_map_dir")
         dst_dir.mkdir(parents=True, exist_ok=True)
@@ -1845,22 +2188,35 @@ class IncrementalServeDB:
         dst_sha_path = dst_dir / MAP_SQLITE_SHA256_FILENAME
         dst_fts_db = dst_dir / FTS_DB_FILENAME
 
-        _sqlite_backup_file(self.map_db_path, dst_map_db, set_delete_journal=True)
-        sha256_hex = sha256_file(dst_map_db)
+        if link_in_place:
+            _checkpoint_sqlite_delete_journal(self.map_db_path)
+            _checkpoint_sqlite_delete_journal(self.fts_db_path)
+            _hardlink_atomic(self.map_db_path, dst_map_db)
+            _hardlink_atomic(self.fts_db_path, dst_fts_db)
+        else:
+            _try_ficlone_or_backup(self.map_db_path, dst_map_db)
+            _try_ficlone_or_backup(self.fts_db_path, dst_fts_db)
+
         size_bytes = dst_map_db.stat().st_size
-
-        fd, tmp_sha_str = tempfile.mkstemp(dir=dst_dir, prefix=f".{MAP_SQLITE_SHA256_FILENAME}.")
-        os.close(fd)
-        tmp_sha = Path(tmp_sha_str)
-        try:
-            tmp_sha.write_text(f"{sha256_hex}  {MAP_SQLITE_FILENAME}\n", encoding="utf-8")
-            os.chmod(tmp_sha, 0o644)
-            os.replace(tmp_sha, dst_sha_path)
-        finally:
-            if tmp_sha.exists():
-                tmp_sha.unlink()
-
-        _sqlite_backup_file(self.fts_db_path, dst_fts_db, set_delete_journal=True)
+        sha256_hex: str | None = None
+        sha256_path_str: str | None = None
+        if compute_sha256:
+            sha256_hex = sha256_file(dst_map_db)
+            fd, tmp_sha_str = tempfile.mkstemp(dir=dst_dir, prefix=f".{MAP_SQLITE_SHA256_FILENAME}.")
+            os.close(fd)
+            tmp_sha = Path(tmp_sha_str)
+            try:
+                tmp_sha.write_text(f"{sha256_hex}  {MAP_SQLITE_FILENAME}\n", encoding="utf-8")
+                os.chmod(tmp_sha, 0o644)
+                os.replace(tmp_sha, dst_sha_path)
+            finally:
+                if tmp_sha.exists():
+                    tmp_sha.unlink()
+            sha256_path_str = str(dst_sha_path)
+        else:
+            _ensure_not_symlink(dst_sha_path, str(dst_sha_path))
+            if dst_sha_path.exists():
+                dst_sha_path.unlink()
 
         health = read_health_payload(dst_map_db)
         fts_info = validate_fts_db(dst_fts_db, expected_commit=health["build_commit"])
@@ -1868,7 +2224,7 @@ class IncrementalServeDB:
         return {
             "dst_map_dir": str(dst_dir),
             "map_db_path": str(dst_map_db),
-            "sha256_path": str(dst_sha_path),
+            "sha256_path": sha256_path_str,
             "fts_db_path": str(dst_fts_db),
             "sha256": sha256_hex,
             "size_bytes": size_bytes,

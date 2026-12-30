@@ -696,7 +696,6 @@ def test_bootable_release_layout_and_serve_db_delta(tmp_path: Path) -> None:
         IU.REVIEWS_DB_FILENAME,
         IU.LAYOUT_DB_FILENAME,
         "map/a4b_map.sqlite",
-        "map/a4b_map.sqlite.sha256",
         "map/a4b_map_fts.sqlite",
         "map/map_layout.sqlite",
         "site/index.html",
@@ -705,6 +704,7 @@ def test_bootable_release_layout_and_serve_db_delta(tmp_path: Path) -> None:
     ):
         p = rel1 / rel_path
         assert p.is_file() and not p.is_symlink() and p.stat().st_size > 0, f"missing or empty {rel_path}"
+    assert not (rel1 / "map/a4b_map.sqlite.sha256").exists()
     assert (rel1 / IU.TILES_DIRNAME).is_dir()
 
     bmeta1 = json.loads((rel1 / "meta" / "bundle_meta.json").read_text(encoding="utf-8"))
@@ -744,7 +744,7 @@ def test_bootable_release_layout_and_serve_db_delta(tmp_path: Path) -> None:
     rc, res2 = IU.run_incremental_update(repo, deploy_root, no_restart=True)
     assert rc == 0
     assert res2["mode"] == "incremental"
-    assert res2["stores"]["serve"]["mode"] == "incremental"
+    assert res2["stores"]["serve"]["mode"] == "seed_plus_delta"
     rel2 = Path(res2["release_dir"])
 
     bmeta2 = json.loads((rel2 / "meta" / "bundle_meta.json").read_text(encoding="utf-8"))

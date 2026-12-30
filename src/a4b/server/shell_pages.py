@@ -411,10 +411,22 @@ def _load_map_summary(map_db_path: Path) -> dict[str, Any]:
         recent_rows = conn.execute(
             "SELECT paper_id, title, journal, year, contributor_handle, claim_count, added_at, retracted "
             "FROM papers "
-            "ORDER BY (added_at IS NULL) ASC, added_at DESC, paper_id ASC "
+            "WHERE added_at IS NOT NULL "
+            "ORDER BY added_at DESC, paper_id ASC "
             "LIMIT ?",
             (_RECENT_PAPERS_LIMIT,),
         ).fetchall()
+        if len(recent_rows) < _RECENT_PAPERS_LIMIT:
+            recent_rows.extend(
+                conn.execute(
+                    "SELECT paper_id, title, journal, year, contributor_handle, claim_count, added_at, retracted "
+                    "FROM papers "
+                    "WHERE added_at IS NULL "
+                    "ORDER BY paper_id ASC "
+                    "LIMIT ?",
+                    (_RECENT_PAPERS_LIMIT - len(recent_rows),),
+                ).fetchall()
+            )
         recent_papers = [
             {
                 "paper_id": str(r["paper_id"]),
@@ -490,16 +502,30 @@ def _load_map_summary(map_db_path: Path) -> dict[str, Any]:
                 for r in ot_rows
             ]
 
-        contrib_rows = conn.execute(
-            "SELECT contributor_handle, COUNT(*) AS paper_count, "
-            "COALESCE(SUM(claim_count), 0) AS claim_count "
-            "FROM papers "
-            "WHERE contributor_handle IS NOT NULL AND TRIM(contributor_handle) != '' "
-            "GROUP BY contributor_handle "
-            "ORDER BY paper_count DESC, claim_count DESC, contributor_handle ASC "
-            "LIMIT ?",
-            (_TOP_CONTRIBUTORS_LIMIT,),
-        ).fetchall()
+        if "_contributor_stats" in tables:
+            contrib_rows = conn.execute(
+                "SELECT contributor_handle, paper_count, claim_count "
+                "FROM _contributor_stats "
+                "ORDER BY paper_count DESC, claim_count DESC, contributor_handle ASC "
+                "LIMIT ?",
+                (_TOP_CONTRIBUTORS_LIMIT,),
+            ).fetchall()
+            distinct_row = conn.execute("SELECT COUNT(*) FROM _contributor_stats").fetchone()
+        else:
+            contrib_rows = conn.execute(
+                "SELECT contributor_handle, COUNT(*) AS paper_count, "
+                "COALESCE(SUM(claim_count), 0) AS claim_count "
+                "FROM papers "
+                "WHERE contributor_handle IS NOT NULL AND TRIM(contributor_handle) != '' "
+                "GROUP BY contributor_handle "
+                "ORDER BY paper_count DESC, claim_count DESC, contributor_handle ASC "
+                "LIMIT ?",
+                (_TOP_CONTRIBUTORS_LIMIT,),
+            ).fetchall()
+            distinct_row = conn.execute(
+                "SELECT COUNT(DISTINCT contributor_handle) FROM papers "
+                "WHERE contributor_handle IS NOT NULL AND TRIM(contributor_handle) != ''"
+            ).fetchone()
         top_contributors = [
             {
                 "contributor_handle": str(r["contributor_handle"]),
@@ -508,10 +534,6 @@ def _load_map_summary(map_db_path: Path) -> dict[str, Any]:
             }
             for r in contrib_rows
         ]
-        distinct_row = conn.execute(
-            "SELECT COUNT(DISTINCT contributor_handle) FROM papers "
-            "WHERE contributor_handle IS NOT NULL AND TRIM(contributor_handle) != ''"
-        ).fetchone()
         counts["contributors"] = int(distinct_row[0]) if distinct_row is not None else 0
 
         summary = {

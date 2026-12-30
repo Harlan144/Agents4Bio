@@ -813,6 +813,7 @@ def _create_indexes(conn: sqlite3.Connection) -> None:
         CREATE INDEX idx_claims_claim_type ON claims(claim_type);
         CREATE INDEX idx_claims_verification_status ON claims(verification_status);
         CREATE INDEX idx_claims_disease_ctx ON claims(disease_context);
+        CREATE INDEX IF NOT EXISTS idx_claims_nonempty_evidence_summary ON claims(claim_id) WHERE evidence_summary IS NOT NULL AND TRIM(evidence_summary) != '';
         CREATE INDEX idx_papers_added_at ON papers(added_at DESC, paper_id ASC);
         CREATE INDEX idx_claim_diseases_disease ON claim_diseases(disease_id, claim_id);
         CREATE INDEX idx_links_source ON links(source_id);
@@ -821,6 +822,7 @@ def _create_indexes(conn: sqlite3.Connection) -> None:
         CREATE INDEX idx_nodes_label ON nodes(label);
         CREATE INDEX idx_nodes_registry_id ON nodes(registry_id);
         CREATE INDEX idx_nodes_kind ON nodes(kind);
+        CREATE INDEX IF NOT EXISTS idx_nodes_kind_disease ON nodes(registry_id, label, claim_count, paper_count) WHERE kind = 'disease' AND registry_id IS NOT NULL;
         CREATE INDEX idx_ot_disease_entity ON open_targets_derived(disease_id, entity_id);
         CREATE INDEX idx_mp_claims_paper ON method_performance_claims(paper_id);
         CREATE INDEX idx_node_clusters_layer ON node_clusters(layer, registry_id);

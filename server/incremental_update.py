@@ -43,6 +43,10 @@ TILES_DIRNAME = "tiles"
 SERVE_MAP_DB_FILENAME = "a4b_map.sqlite"
 SERVE_MAP_SHA256_FILENAME = "a4b_map.sqlite.sha256"
 SERVE_FTS_DB_FILENAME = "a4b_map_fts.sqlite"
+SERVE_SLOTS_DIRNAME = "serve_slots"
+SERVE_SLOT_A = "slot_a"
+SERVE_SLOT_B = "slot_b"
+VALID_SERVE_SLOTS = (SERVE_SLOT_A, SERVE_SLOT_B)
 
 DEFAULT_KEEP_RELEASES = 3
 DEFAULT_STEP_TIMEOUT = 120
@@ -523,15 +527,62 @@ def _run_python_json_step(
     return parsed
 
 
-def _probe_seed_source(sqlite3_mod: Any, active_release: Path | None) -> tuple[Path, Path | None, str] | None:
-    """Return `(src_map_db, src_fts_db_or_none, seed_commit)` if `current/map/a4b_map.sqlite` is valid."""
-    if active_release is None:
-        return None
-    src_map = active_release / "map" / SERVE_MAP_DB_FILENAME
-    if src_map.is_symlink() or not src_map.is_file() or src_map.stat().st_size <= 0:
+def _other_slot(active_slot: str | None) -> str:
+    return SERVE_SLOT_B if active_slot == SERVE_SLOT_A else SERVE_SLOT_A
+
+
+def _slot_dir(state_dir: Path, slot_name: str) -> Path:
+    if slot_name not in VALID_SERVE_SLOTS:
+        raise IncrementalUpdateError(f"invalid serve slot name: {slot_name!r}")
+    slots_root = _validate_real_dir(state_dir / SERVE_SLOTS_DIRNAME, SERVE_SLOTS_DIRNAME, must_exist=False)
+    return _validate_real_dir(slots_root / slot_name, f"{SERVE_SLOTS_DIRNAME}/{slot_name}", must_exist=False)
+
+
+def _assert_inactive_slot_safe(
+    deploy_root: Path,
+    inactive_slot_dir: Path,
+    slot_name: str,
+) -> None:
+    """Refuse to touch an inactive slot whose SQLite inode matches live current/map/*."""
+    for fname in (SERVE_MAP_DB_FILENAME, SERVE_FTS_DB_FILENAME):
+        _refuse_db_symlinks(inactive_slot_dir / fname, f"{slot_name}/{fname}")
+
+    current_link = deploy_root / "current"
+    if not current_link.is_symlink():
+        return
+    try:
+        live_dir = current_link.resolve(strict=True)
+    except OSError:
+        return
+    if not live_dir.is_dir():
+        return
+
+    for fname in (SERVE_MAP_DB_FILENAME, SERVE_FTS_DB_FILENAME):
+        live_path = live_dir / "map" / fname
+        slot_path = inactive_slot_dir / fname
+        if not live_path.exists() or not slot_path.exists():
+            continue
+        live_st = os.stat(live_path)
+        slot_st = os.stat(slot_path)
+        if (live_st.st_dev, live_st.st_ino) == (slot_st.st_dev, slot_st.st_ino):
+            raise IncrementalUpdateError(
+                f"refusing to mutate {slot_name}/{fname}: inode "
+                f"({slot_st.st_dev}, {slot_st.st_ino}) matches live current/map/{fname}"
+            )
+
+
+def _probe_serve_db(
+    sqlite3_mod: Any,
+    map_db: Path,
+    fts_db: Path,
+    *,
+    bundle_meta_path: Path | None = None,
+) -> tuple[Path, Path | None, str] | None:
+    """Return `(map_db, fts_db_or_none, commit)` if `map_db` is a valid serving SQLite DB."""
+    if map_db.is_symlink() or not map_db.is_file() or map_db.stat().st_size <= 0:
         return None
     try:
-        conn = sqlite3_mod.connect(f"{src_map.resolve(strict=True).as_uri()}?mode=ro&immutable=1", uri=True)
+        conn = sqlite3_mod.connect(f"{map_db.resolve(strict=True).as_uri()}?mode=ro&immutable=1", uri=True)
     except sqlite3_mod.Error:
         return None
     try:
@@ -547,41 +598,52 @@ def _probe_seed_source(sqlite3_mod: Any, active_release: Path | None) -> tuple[P
         if len(meta_rows) != 1:
             return None
         meta_commit = str(meta_rows[0][0] or "").strip().lower()
-        inc_commit = ""
+        inc_last_commit = ""
+        inc_seed_commit = ""
         if "_incremental_meta" in tables:
             for k, v in conn.execute("SELECT key, value FROM _incremental_meta WHERE key IN ('last_commit', 'seed_commit')"):
-                if str(k) == "last_commit" and str(v).strip():
-                    inc_commit = str(v).strip().lower()
-                    break
-                if str(k) == "seed_commit" and str(v).strip() and not inc_commit:
-                    inc_commit = str(v).strip().lower()
+                val = str(v).strip().lower()
+                if str(k) == "last_commit" and val:
+                    inc_last_commit = val
+                elif str(k) == "seed_commit" and val:
+                    inc_seed_commit = val
     except sqlite3_mod.Error:
         return None
     finally:
         conn.close()
 
-    seed_commit = ""
-    bundle_meta_path = active_release / "meta" / "bundle_meta.json"
-    if bundle_meta_path.is_file() and not bundle_meta_path.is_symlink():
+    commit = ""
+    if bundle_meta_path is not None and bundle_meta_path.is_file() and not bundle_meta_path.is_symlink():
         try:
             bmeta = _loads_strict_json(bundle_meta_path.read_text(encoding="utf-8"), str(bundle_meta_path))
             if isinstance(bmeta, dict):
                 cand = str(bmeta.get("build_commit") or "").strip().lower()
                 if _COMMIT_PREFIX_RE.fullmatch(cand):
-                    seed_commit = cand
+                    commit = cand
         except IncrementalUpdateError:
             pass
-    if not seed_commit:
-        for cand in (meta_commit, inc_commit):
+    if not commit:
+        for cand in (inc_last_commit, meta_commit, inc_seed_commit):
             if _COMMIT_PREFIX_RE.fullmatch(cand):
-                seed_commit = cand
+                commit = cand
                 break
-    if not seed_commit:
+    if not commit:
         return None
 
-    src_fts = active_release / "map" / SERVE_FTS_DB_FILENAME
-    fts_opt = src_fts if (src_fts.is_file() and not src_fts.is_symlink() and src_fts.stat().st_size > 0) else None
-    return src_map, fts_opt, seed_commit
+    fts_opt = fts_db if (fts_db.is_file() and not fts_db.is_symlink() and fts_db.stat().st_size > 0) else None
+    return map_db, fts_opt, commit
+
+
+def _probe_seed_source(sqlite3_mod: Any, active_release: Path | None) -> tuple[Path, Path | None, str] | None:
+    """Return `(src_map_db, src_fts_db_or_none, seed_commit)` if `current/map/a4b_map.sqlite` is valid."""
+    if active_release is None:
+        return None
+    return _probe_serve_db(
+        sqlite3_mod,
+        active_release / "map" / SERVE_MAP_DB_FILENAME,
+        active_release / "map" / SERVE_FTS_DB_FILENAME,
+        bundle_meta_path=active_release / "meta" / "bundle_meta.json",
+    )
 
 
 def _smoke_check_server(
@@ -710,10 +772,16 @@ elif p["op"] == "incremental":
             _papers_root=papers_root,
         )
     }
+elif p["op"] == "reuse":
+    out = {}
 else:
     raise ValueError(f"unknown serve db op: {p['op']!r}")
 
-out["snapshot"] = db.snapshot_for_release(p["stage_map_dir"])
+out["snapshot"] = db.snapshot_for_release(
+    p["stage_map_dir"],
+    link_in_place=True,
+    compute_sha256=bool(p.get("compute_sha256", False)),
+)
 print(json.dumps(out))
 """
 
@@ -782,6 +850,7 @@ def _run_serve_db_update(
     src_fts_db: Path | None = None,
     seed_commit: str = "",
     apply_delta: bool = False,
+    compute_serve_sha256: bool = False,
 ) -> dict[str, Any]:
     papers_root = repo_root / "papers"
     verif_dir = repo_root / "trusted_verifications"
@@ -810,6 +879,7 @@ def _run_serve_db_update(
         "src_fts_db": str(src_fts_db) if src_fts_db is not None else None,
         "seed_commit": seed_commit,
         "apply_delta": bool(apply_delta),
+        "compute_sha256": bool(compute_serve_sha256),
     }
 
     if not _same_interpreter(chosen_py, Path(sys.executable)):
@@ -880,9 +950,15 @@ def _run_serve_db_update(
                     _papers_root=papers_opt,
                 )
             }
+        elif op == "reuse":
+            out = {}
         else:
             raise IncrementalUpdateError(f"unknown serve db op: {op!r}")
-        out["snapshot"] = db.snapshot_for_release(stage_map_dir)
+        out["snapshot"] = db.snapshot_for_release(
+            stage_map_dir,
+            link_in_place=True,
+            compute_sha256=bool(compute_serve_sha256),
+        )
         return out
 
 
@@ -1643,6 +1719,8 @@ def _validate_stage_release(
     stage_dir: Path,
     head_commit: str,
     generation: int,
+    *,
+    compute_serve_sha256: bool = False,
 ) -> dict[str, Any]:
     map_db = stage_dir / MAP_DB_FILENAME
     rev_db = stage_dir / REVIEWS_DB_FILENAME
@@ -1759,7 +1837,13 @@ def _validate_stage_release(
     serve_map_db = serve_map_dir / SERVE_MAP_DB_FILENAME
     serve_fts_db = serve_map_dir / SERVE_FTS_DB_FILENAME
     serve_layout_db = serve_map_dir / LAYOUT_DB_FILENAME
-    serve_map_sha = _verify_sha256_sidecar(serve_map_db)
+    _refuse_symlink(serve_map_db, f"map/{SERVE_MAP_DB_FILENAME}")
+    if not serve_map_db.is_file() or serve_map_db.stat().st_size <= 0:
+        raise IncrementalUpdateError(f"smoke validation failed: map/{SERVE_MAP_DB_FILENAME} missing or empty")
+    serve_map_sha_path = Path(f"{serve_map_db}.sha256")
+    serve_map_sha: str | None = None
+    if compute_serve_sha256 or serve_map_sha_path.exists() or serve_map_sha_path.is_symlink():
+        serve_map_sha = _verify_sha256_sidecar(serve_map_db)
 
     conn = sqlite3_mod.connect(f"{serve_map_db.resolve().as_uri()}?mode=ro&immutable=1", uri=True)
     try:
@@ -1805,7 +1889,7 @@ def _validate_stage_release(
         fts_meta_rows = fconn.execute("SELECT schema_version, build_commit FROM fts_meta").fetchall()
         if len(fts_meta_rows) != 1 or str(fts_meta_rows[0][0]) != "1":
             raise IncrementalUpdateError(f"smoke validation failed: malformed fts_meta in map/{SERVE_FTS_DB_FILENAME}")
-        fconn.execute("SELECT count(*) FROM search_docs").fetchone()
+        fconn.execute("SELECT doc_id FROM search_docs LIMIT 1").fetchone()
         fconn.execute("SELECT rowid FROM search_fts WHERE search_fts MATCH '\"a4b_smoke_probe\"' LIMIT 1").fetchall()
     except sqlite3_mod.Error as exc:
         raise IncrementalUpdateError(f"smoke validation failed: map/{SERVE_FTS_DB_FILENAME} query error: {exc}") from exc
@@ -1832,15 +1916,18 @@ def _validate_stage_release(
     if not isinstance(bmeta, dict) or bmeta.get("build_commit") != head_commit:
         raise IncrementalUpdateError("smoke validation failed: meta/bundle_meta.json build_commit mismatch")
 
+    sha256_out = {
+        MAP_DB_FILENAME: map_sha,
+        REVIEWS_DB_FILENAME: rev_sha,
+        LAYOUT_DB_FILENAME: lay_sha,
+    }
+    if serve_map_sha is not None:
+        sha256_out[f"map/{SERVE_MAP_DB_FILENAME}"] = serve_map_sha
+
     return {
         "build_commit": head_commit,
         "generation": generation,
-        "sha256": {
-            MAP_DB_FILENAME: map_sha,
-            REVIEWS_DB_FILENAME: rev_sha,
-            LAYOUT_DB_FILENAME: lay_sha,
-            f"map/{SERVE_MAP_DB_FILENAME}": serve_map_sha,
-        },
+        "sha256": sha256_out,
         "counts": {
             "papers": int(m_papers),
             "claims": int(m_claims),
@@ -1875,11 +1962,23 @@ def _load_state(state_path: Path) -> dict[str, Any] | None:
     last_commit = str(doc.get("last_applied_commit") or "").strip().lower()
     if last_commit and not _COMMIT_40_RE.fullmatch(last_commit):
         raise IncrementalUpdateError(f"{state_path}: invalid last_applied_commit {last_commit!r}")
+    active_slot = doc.get("active_slot")
+    if active_slot is not None and active_slot not in VALID_SERVE_SLOTS:
+        raise IncrementalUpdateError(f"{state_path}: invalid active_slot {active_slot!r}")
     return doc
 
 
-def _save_state(state_path: Path, *, last_applied_commit: str, generation: int, needs_bootstrap: bool = False) -> None:
-    payload = {
+def _save_state(
+    state_path: Path,
+    *,
+    last_applied_commit: str,
+    generation: int,
+    needs_bootstrap: bool = False,
+    active_slot: str | None = None,
+) -> None:
+    if active_slot is not None and active_slot not in VALID_SERVE_SLOTS:
+        raise IncrementalUpdateError(f"invalid active_slot: {active_slot!r}")
+    payload: dict[str, Any] = {
         "schema_version": STATE_SCHEMA_VERSION,
         "last_applied_commit": last_applied_commit,
         "generation": generation,
@@ -1890,8 +1989,11 @@ def _save_state(state_path: Path, *, last_applied_commit: str, generation: int, 
             "reviews_db": REVIEWS_DB_FILENAME,
             "layout_db": LAYOUT_DB_FILENAME,
             "tiles_dir": TILES_DIRNAME,
+            "serve_slots_dir": SERVE_SLOTS_DIRNAME,
         },
     }
+    if active_slot is not None:
+        payload["active_slot"] = active_slot
     _atomic_write_text(state_path, json.dumps(payload, indent=2, sort_keys=True) + "\n", mode=0o644)
 
 
@@ -2072,8 +2174,6 @@ def _replace_state_tree(src_dir: Path, state_dir: Path) -> None:
         MAP_DB_FILENAME,
         REVIEWS_DB_FILENAME,
         LAYOUT_DB_FILENAME,
-        SERVE_MAP_DB_FILENAME,
-        SERVE_FTS_DB_FILENAME,
     ):
         src_db = src_dir / name
         dst_db = state_dir / name
@@ -2357,6 +2457,7 @@ def _incremental_update_locked(
     restart_cmd: list[str] | None,
     no_restart: bool,
     layout_max_zoom: int,
+    compute_serve_sha256: bool = False,
 ) -> tuple[int, dict[str, Any]]:
     t_start = time.perf_counter()
     current_link = deploy_root / "current"
@@ -2368,15 +2469,11 @@ def _incremental_update_locked(
     reviews_db = state_dir / REVIEWS_DB_FILENAME
     layout_db = state_dir / LAYOUT_DB_FILENAME
     tiles_dir = state_dir / TILES_DIRNAME
-    serve_map_db = state_dir / SERVE_MAP_DB_FILENAME
-    serve_fts_db = state_dir / SERVE_FTS_DB_FILENAME
 
     for db_p, lbl in (
         (map_db, MAP_DB_FILENAME),
         (reviews_db, REVIEWS_DB_FILENAME),
         (layout_db, LAYOUT_DB_FILENAME),
-        (serve_map_db, SERVE_MAP_DB_FILENAME),
-        (serve_fts_db, SERVE_FTS_DB_FILENAME),
     ):
         _refuse_db_symlinks(db_p, lbl)
     _refuse_symlink(tiles_dir, TILES_DIRNAME)
@@ -2387,6 +2484,10 @@ def _incremental_update_locked(
     last_commit = str(state.get("last_applied_commit") or "").strip().lower() if state else ""
     prev_gen = int(state.get("generation", 0)) if state else 0
     needs_bootstrap = bool(state.get("needs_bootstrap", False)) if state else True
+    active_slot = state.get("active_slot") if state else None
+    active_slot_dir = _slot_dir(state_dir, active_slot) if active_slot is not None else None
+    inactive_slot = _other_slot(active_slot)
+    inactive_slot_dir = _slot_dir(state_dir, inactive_slot)
 
     def _record_failure(result_code: str, msg: str) -> None:
         status_path = deploy_root / "status.json"
@@ -2427,6 +2528,11 @@ def _incremental_update_locked(
             "reason": msg,
         }
 
+    active_slot_ready = (
+        active_slot_dir is not None
+        and (active_slot_dir / SERVE_MAP_DB_FILENAME).is_file()
+        and (active_slot_dir / SERVE_FTS_DB_FILENAME).is_file()
+    )
     all_state_present = (
         state is not None
         and bool(last_commit)
@@ -2435,8 +2541,7 @@ def _incremental_update_locked(
         and reviews_db.is_file()
         and layout_db.is_file()
         and tiles_dir.is_dir()
-        and serve_map_db.is_file()
-        and serve_fts_db.is_file()
+        and active_slot_ready
     )
     active_release = _current_release_dir(deploy_root, releases_dir)
     if (
@@ -2579,15 +2684,15 @@ def _incremental_update_locked(
             work_reviews_db = bootstrap_tmp_dir / REVIEWS_DB_FILENAME
             work_layout_db = bootstrap_tmp_dir / LAYOUT_DB_FILENAME
             work_tiles_dir = bootstrap_tmp_dir / TILES_DIRNAME
-            work_serve_map_db = bootstrap_tmp_dir / SERVE_MAP_DB_FILENAME
-            work_serve_fts_db = bootstrap_tmp_dir / SERVE_FTS_DB_FILENAME
         else:
             work_map_db = map_db
             work_reviews_db = reviews_db
             work_layout_db = layout_db
             work_tiles_dir = tiles_dir
-            work_serve_map_db = serve_map_db
-            work_serve_fts_db = serve_fts_db
+
+        _assert_inactive_slot_safe(deploy_root, inactive_slot_dir, inactive_slot)
+        work_serve_map_db = inactive_slot_dir / SERVE_MAP_DB_FILENAME
+        work_serve_fts_db = inactive_slot_dir / SERVE_FTS_DB_FILENAME
 
         store_summary = _apply_delta_to_stores(
             mods,
@@ -2624,8 +2729,39 @@ def _incremental_update_locked(
         serve_apply_delta = False
         serve_upsert_dirs: list[Path] = []
         serve_delete_ids: list[str] = []
-        if is_bootstrap:
-            seed_info = _probe_seed_source(sqlite3_mod, active_release) if not serve_map_db.is_file() else None
+        slot_map_exists = work_serve_map_db.exists()
+        if slot_map_exists:
+            slot_info = _probe_serve_db(sqlite3_mod, work_serve_map_db, work_serve_fts_db)
+            if slot_info is None:
+                raise IncrementalUpdateError(
+                    f"inactive serve slot {inactive_slot} has invalid database: {work_serve_map_db}"
+                )
+            _, _, slot_commit = slot_info
+            slot_full_sha = _git_resolve_commit(repo_root, slot_commit, timeout=min(step_timeout, 60))
+            if slot_full_sha == head_sha:
+                serve_op = "reuse"
+                serve_mode = "slot_reuse"
+            else:
+                if not _git_is_ancestor(repo_root, slot_full_sha, head_sha, timeout=min(step_timeout, 60)):
+                    raise IncrementalUpdateError(
+                        f"inactive slot {inactive_slot} commit {slot_full_sha[:12]} is not an ancestor of HEAD {head_sha[:12]}"
+                    )
+                slot_raw = _git_diff_name_status(repo_root, slot_full_sha, head_sha, timeout=min(step_timeout, 60))
+                slot_cls = classify_git_delta(repo_root, slot_raw)
+                serve_op = "incremental"
+                serve_mode = "incremental"
+                serve_upsert_dirs = [repo_root / rel for _, rel in slot_cls.changed_paper_dirs]
+                serve_delete_ids = list(slot_cls.deleted_paper_ids)
+        else:
+            seed_info = None
+            if active_slot_dir is not None and (active_slot_dir / SERVE_MAP_DB_FILENAME).is_file():
+                seed_info = _probe_serve_db(
+                    sqlite3_mod,
+                    active_slot_dir / SERVE_MAP_DB_FILENAME,
+                    active_slot_dir / SERVE_FTS_DB_FILENAME,
+                )
+            if seed_info is None:
+                seed_info = _probe_seed_source(sqlite3_mod, active_release)
             if seed_info is not None:
                 serve_src_map, serve_src_fts, serve_seed_commit = seed_info
                 seed_full_sha = _git_resolve_commit(repo_root, serve_seed_commit, timeout=min(step_timeout, 60))
@@ -2646,12 +2782,8 @@ def _incremental_update_locked(
             else:
                 serve_op = "bootstrap_streaming"
                 serve_mode = "bootstrap_streaming"
-        else:
-            serve_op = "incremental"
-            serve_mode = "incremental"
-            serve_upsert_dirs = [repo_root / rel for _, rel in paper_dirs]
-            serve_delete_ids = list(deleted_papers)
 
+        inactive_slot_dir.mkdir(parents=True, exist_ok=True)
         serve_summary = _run_serve_db_update(
             serve_py=serve_py,
             python_bin=python_bin,
@@ -2673,8 +2805,9 @@ def _incremental_update_locked(
             src_fts_db=serve_src_fts,
             seed_commit=serve_seed_commit,
             apply_delta=serve_apply_delta,
+            compute_serve_sha256=compute_serve_sha256,
         )
-        store_summary["serve"] = {"mode": serve_mode, **serve_summary}
+        store_summary["serve"] = {"mode": serve_mode, "slot": inactive_slot, **serve_summary}
 
         _link_or_copy_file(stage_dir / LAYOUT_DB_FILENAME, stage_map_dir / LAYOUT_DB_FILENAME)
         _link_or_copy_file(
@@ -2712,7 +2845,13 @@ def _incremental_update_locked(
             mode=0o644,
         )
 
-        val_info = _validate_stage_release(sqlite3_mod, stage_dir, head_commit=head_sha, generation=new_gen)
+        val_info = _validate_stage_release(
+            sqlite3_mod,
+            stage_dir,
+            head_commit=head_sha,
+            generation=new_gen,
+            compute_serve_sha256=compute_serve_sha256,
+        )
 
         smoke_python: Path | None = None
         if reusable_venv is not None:
@@ -2749,6 +2888,7 @@ def _incremental_update_locked(
             "tiles_snapshotted": tiles_copied,
             "delta": delta_summary,
             "serve_mode": serve_mode,
+            "active_slot": inactive_slot,
         }
         _atomic_write_text(
             stage_dir / "release_meta.json",
@@ -2774,7 +2914,13 @@ def _incremental_update_locked(
             if not no_restart:
                 _run_restart(effective_restart_cmd)
                 restarted = True
-            _save_state(state_path, last_applied_commit=head_sha, generation=new_gen, needs_bootstrap=False)
+            _save_state(
+                state_path,
+                last_applied_commit=head_sha,
+                generation=new_gen,
+                needs_bootstrap=False,
+                active_slot=inactive_slot,
+            )
             _write_status(
                 deploy_root,
                 last_deploy_result="deployed",
@@ -2815,6 +2961,7 @@ def _incremental_update_locked(
             "build_commit": head_sha,
             "generation": new_gen,
             "release_dir": str(final_dir),
+            "active_slot": inactive_slot,
             "sha256": val_info["sha256"],
             "counts": val_info["counts"],
             "delta": delta_summary,
@@ -2857,6 +3004,7 @@ def run_incremental_update(
     no_restart: bool = False,
     lock_file: str | Path | None = None,
     layout_max_zoom: int = 6,
+    compute_serve_sha256: bool = False,
 ) -> tuple[int, dict[str, Any]]:
     """Run an atomic incremental local release update under `<deploy-root>/.deploy.lock`."""
     if isinstance(keep_releases, bool) or keep_releases < 1:
@@ -2916,6 +3064,7 @@ def run_incremental_update(
             restart_cmd=restart_cmd,
             no_restart=no_restart,
             layout_max_zoom=layout_max_zoom,
+            compute_serve_sha256=compute_serve_sha256,
         )
     finally:
         if installed_sigterm and prev_sigterm is not None:
@@ -2990,6 +3139,11 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--layout-max-zoom", type=int, default=6)
     parser.add_argument("--restart-cmd", default=None)
     parser.add_argument("--no-restart", action="store_true", help="Skip restarting a4b-server.service")
+    parser.add_argument(
+        "--compute-serve-sha256",
+        action="store_true",
+        help="Compute and verify map/a4b_map.sqlite.sha256 sidecar",
+    )
     parser.add_argument("--lock-file", default=None)
     return parser
 
@@ -3027,6 +3181,7 @@ def main(argv: list[str] | None = None) -> int:
             no_restart=args.no_restart,
             lock_file=args.lock_file,
             layout_max_zoom=args.layout_max_zoom,
+            compute_serve_sha256=args.compute_serve_sha256,
         )
     except (IncrementalUpdateError, OSError, ValueError) as exc:
         print(json.dumps({"status": "failed", "error": str(exc)}, indent=2, sort_keys=True))
