@@ -431,3 +431,59 @@ def test_method_performance_claims_skipped_in_map_store_and_indexed_in_serve_db(
         conn.close()
     assert {"PMC1000010.c02", "PMC1000011.c01"}.issubset(mp_ids)
 
+
+def test_duplicate_local_claim_ids_qualified_across_papers_and_reviews(tmp_path: Path) -> None:
+    import yaml
+
+    repo, _ = _init_corpus_repo(tmp_path)
+    deploy_root = tmp_path / "deploy"
+    p1 = _write_paper(
+        repo,
+        "PMC1000020",
+        2026,
+        [_claim("C10", "ENSG00000012048", "BRCA1", "MONDO:0004975", "Alzheimer disease")],
+    )
+    p2 = _write_paper(
+        repo,
+        "PMC1000021",
+        2026,
+        [_claim("C10", "ENSG00000146648", "EGFR", "MONDO:0004975", "Alzheimer disease")],
+    )
+    rev_dir = p1 / "reviews"
+    rev_dir.mkdir(parents=True, exist_ok=True)
+    (rev_dir / "alice.yaml").write_text(
+        yaml.safe_dump(
+            {
+                "paper_id": "PMC1000020",
+                "provenance": {"reviewer": "alice", "reviewer_id": 101},
+                "verdicts": [{"claim_id": "C10", "verdict": "agrees"}],
+            },
+            sort_keys=False,
+        ),
+        encoding="utf-8",
+    )
+    _commit_all(repo, "add two papers with local C10 and review")
+
+    doc1, real1, _ = IU._parse_paper_folder(p1, "PMC1000020", yaml.safe_load)
+    doc2, real2, _ = IU._parse_paper_folder(p2, "PMC1000021", yaml.safe_load)
+    assert [c["claim_id"] for c in doc1["claims"]] == ["PMC1000020.C10"]
+    assert [c["claim_id"] for c in doc2["claims"]] == ["PMC1000021.C10"]
+    assert real1 == {"C10", "PMC1000020.C10"}
+    assert real2 == {"C10", "PMC1000021.C10"}
+
+    info = IU._find_paper_claims_info(repo, "PMC1000020", yaml.safe_load)
+    assert info is not None
+    assert info[0] == {"C10", "PMC1000020.C10"}
+
+    rc, res = IU.run_incremental_update(repo, deploy_root, bootstrap=True, no_restart=True)
+    assert rc == 0
+    assert res["status"] == "deployed"
+    rel = Path(res["release_dir"])
+    conn = sqlite3.connect(f"{(rel / IU.MAP_DB_FILENAME).resolve().as_uri()}?mode=ro&immutable=1", uri=True)
+    try:
+        cids = {str(r[0]) for r in conn.execute("SELECT claim_id FROM claims WHERE claim_id LIKE '%C10'").fetchall()}
+    finally:
+        conn.close()
+    assert cids == {"PMC1000020.C10", "PMC1000021.C10"}
+
+

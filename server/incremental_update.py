@@ -1144,6 +1144,10 @@ def _slugify_label(value: str) -> str:
     return slug or "unnamed"
 
 
+def _qualify_claim_id(paper_id: str, claim_id: str) -> str:
+    return claim_id if claim_id.startswith(f"{paper_id}.") else f"{paper_id}.{claim_id}"
+
+
 def _strip_forbidden_fields(value: Any) -> Any:
     if isinstance(value, dict):
         return {
@@ -1238,9 +1242,11 @@ def _parse_paper_folder(
     for idx, cl in enumerate(claims_doc["claims"]):
         if not isinstance(cl, dict):
             raise IncrementalUpdateError(f"{paper_dir / 'claims.yaml'}: claims[{idx}] must be a mapping")
-        claim_id = str(cl.get("claim_id") or "").strip()
-        if not claim_id:
+        raw_claim_id = str(cl.get("claim_id") or "").strip()
+        if not raw_claim_id:
             raise IncrementalUpdateError(f"{paper_dir / 'claims.yaml'}: claims[{idx}] missing claim_id")
+        claim_id = _qualify_claim_id(paper_id, raw_claim_id)
+        real_claim_ids.add(raw_claim_id)
         real_claim_ids.add(claim_id)
         if cl.get("claim_kind") == "method_performance":
             continue
@@ -1401,12 +1407,33 @@ def _find_paper_claims_info(
     papers_root = repo_root / "papers"
     if not papers_root.is_dir():
         return None
-    for claims_path in sorted(papers_root.glob(f"*/{paper_id}/claims.yaml")):
+    candidates: list[Path] = []
+    if len(paper_id) >= 7:
+        bucket_dir = papers_root / paper_id[:7]
+        paper_dir = bucket_dir / paper_id
+        direct = paper_dir / "claims.yaml"
+        if bucket_dir.is_symlink():
+            _refuse_symlink(bucket_dir, f"paper bucket for {paper_id}")
+        if paper_dir.is_symlink():
+            _refuse_symlink(paper_dir, f"paper directory for {paper_id}")
+        if direct.is_symlink():
+            _refuse_symlink(direct, f"claims.yaml for {paper_id}")
+        if direct.is_file():
+            candidates = [direct]
+    if not candidates:
+        candidates = sorted(papers_root.glob(f"*/{paper_id}/claims.yaml"))
+    for claims_path in candidates:
         _refuse_symlink(claims_path, f"claims.yaml for {paper_id}")
         raw = _read_regular_bytes(claims_path, str(claims_path), max_bytes=_MAX_YAML_BYTES)
         doc = safe_yaml_load(raw.decode("utf-8"))
         if isinstance(doc, dict) and isinstance(doc.get("claims"), list):
-            cids = {str(c.get("claim_id")).strip() for c in doc["claims"] if isinstance(c, dict) and c.get("claim_id")}
+            cids: set[str] = set()
+            for c in doc["claims"]:
+                if isinstance(c, dict) and c.get("claim_id"):
+                    raw_cid = str(c["claim_id"]).strip()
+                    if raw_cid:
+                        cids.add(raw_cid)
+                        cids.add(_qualify_claim_id(paper_id, raw_cid))
             return cids, raw
     return None
 
