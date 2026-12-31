@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from functools import lru_cache
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -42,6 +43,18 @@ MAP_SEARCH_CLAIMS_PER_PAPER = 2
 MAP_SEARCH_DATASETS_PER_PAPER = 3
 _FTS_STREAM_BATCH = 2000
 _FTS_LOOKUP_CACHE_SIZE = 65536
+
+
+def _compute_fts_doc_hash(rank_score: int, payload_json: str, title_text: str, meta_text: str) -> str:
+    h = hashlib.sha256()
+    h.update(str(rank_score).encode("utf-8"))
+    h.update(b"\x00")
+    h.update(payload_json.encode("utf-8"))
+    h.update(b"\x00")
+    h.update(title_text.encode("utf-8"))
+    h.update(b"\x00")
+    h.update(meta_text.encode("utf-8"))
+    return h.hexdigest()
 
 ALLOWED_SEARCH_KINDS: frozenset[str] = frozenset(
     {
@@ -508,6 +521,10 @@ def build_fts_index(
         raise FileNotFoundError(f"a4b_map.sqlite missing or is a symlink: {src_db}")
     if dst_fts.is_symlink():
         raise ValueError(f"refusing to overwrite symlink FTS index: {dst_fts}")
+    if sqlite3.sqlite_version_info < (3, 43, 0):
+        raise RuntimeError(
+            f"SQLite >= 3.43.0 is required for FTS5 contentless_delete=1 (found {sqlite3.sqlite_version})"
+        )
 
     concept_meta_by_id: dict[str, dict[str, Any]] = {}
     from a4b.concepts import load_concept_cards
@@ -548,6 +565,7 @@ def build_fts_index(
                     """
                     PRAGMA journal_mode = DELETE;
                     PRAGMA synchronous = NORMAL;
+                    PRAGMA cache_size = -131072;
 
                     CREATE TABLE fts_meta (
                         schema_version TEXT NOT NULL,
@@ -576,6 +594,8 @@ def build_fts_index(
                     CREATE VIRTUAL TABLE search_fts USING fts5(
                         title_text,
                         meta_text,
+                        content='',
+                        contentless_delete=1,
                         tokenize='unicode61'
                     );
                     """
@@ -589,7 +609,10 @@ def build_fts_index(
                             doc_id INTEGER NOT NULL UNIQUE,
                             PRIMARY KEY (item_type, item_key)
                         );
-                        CREATE INDEX IF NOT EXISTS idx_fts_doc_keys_doc ON _fts_doc_keys(doc_id);
+                        CREATE TABLE IF NOT EXISTS _fts_doc_hashes (
+                            doc_id INTEGER PRIMARY KEY,
+                            fts_hash TEXT NOT NULL
+                        );
                         CREATE TABLE IF NOT EXISTS _fts_incremental_meta (
                             keyed_version INTEGER PRIMARY KEY,
                             doc_count INTEGER NOT NULL
@@ -600,6 +623,7 @@ def build_fts_index(
                 docs_batch: list[tuple[int, str, str, int | None, str, str, int, str]] = []
                 fts_batch: list[tuple[int, str, str]] = []
                 keys_batch: list[tuple[str, str, int]] = []
+                hashes_batch: list[tuple[int, str]] = []
 
                 def _flush_batches() -> None:
                     if not docs_batch:
@@ -617,9 +641,15 @@ def build_fts_index(
                             "INSERT INTO _fts_doc_keys(item_type, item_key, doc_id) VALUES (?,?,?)",
                             keys_batch,
                         )
+                    if include_doc_keys and hashes_batch:
+                        out_conn.executemany(
+                            "INSERT INTO _fts_doc_hashes(doc_id, fts_hash) VALUES (?,?)",
+                            hashes_batch,
+                        )
                     docs_batch.clear()
                     fts_batch.clear()
                     keys_batch.clear()
+                    hashes_batch.clear()
 
                 doc_id = 1
 
@@ -664,6 +694,7 @@ def build_fts_index(
                                 meta_parts.append(str(cc_meta.get("short_definition") or ""))
                                 meta_parts.extend(str(s) for s in (cc_meta.get("synonyms") or ()))
                             meta_text = " ".join(x for x in meta_parts if x)
+                            payload_json = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
                             docs_batch.append(
                                 (
                                     doc_id,
@@ -673,12 +704,15 @@ def build_fts_index(
                                     str(nd["kind"]),
                                     "",
                                     rank_score,
-                                    json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
+                                    payload_json,
                                 )
                             )
                             fts_batch.append((doc_id, title_text, meta_text))
                             if include_doc_keys:
                                 keys_batch.append(("node", node_id_str, doc_id))
+                                hashes_batch.append(
+                                    (doc_id, _compute_fts_doc_hash(rank_score, payload_json, title_text, meta_text))
+                                )
                             doc_id += 1
                             node_count += 1
                             if len(docs_batch) >= _FTS_STREAM_BATCH:
@@ -790,6 +824,7 @@ def build_fts_index(
                                 + int(lk["paper_count"]) * 1000
                                 + int(lk["claim_count"])
                             )
+                            payload_json = json.dumps(rec, ensure_ascii=False, separators=(",", ":"))
                             docs_batch.append(
                                 (
                                     doc_id,
@@ -799,12 +834,15 @@ def build_fts_index(
                                     "",
                                     str(lk["status"]),
                                     rank_score,
-                                    json.dumps(rec, ensure_ascii=False, separators=(",", ":")),
+                                    payload_json,
                                 )
                             )
                             fts_batch.append((doc_id, title_text, meta_text))
                             if include_doc_keys:
                                 keys_batch.append(("link", link_key, doc_id))
+                                hashes_batch.append(
+                                    (doc_id, _compute_fts_doc_hash(rank_score, payload_json, title_text, meta_text))
+                                )
                             doc_id += 1
                             link_count += 1
                             if len(docs_batch) >= _FTS_STREAM_BATCH:

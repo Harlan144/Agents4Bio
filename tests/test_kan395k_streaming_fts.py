@@ -489,33 +489,55 @@ def test_streaming_fts_payload_and_search_parity(tmp_path: Path, monkeypatch: py
 
     # Exact row parity across plain, keyed, and small-batch builds.
     docs_sql = "SELECT doc_id, item_type, subtype, directed, node_kind, status, rank_score, payload_json FROM search_docs ORDER BY doc_id"
-    fts_sql = "SELECT rowid, title_text, meta_text FROM search_fts ORDER BY rowid"
+    fts_rowid_sql = "SELECT rowid FROM search_fts ORDER BY rowid"
+    fts_docsize_sql = "SELECT id, sz FROM search_fts_docsize ORDER BY id"
     assert _dump_table(fts_plain, docs_sql) == _dump_table(fts_keyed, docs_sql)
     assert _dump_table(fts_plain, docs_sql) == _dump_table(fts_batched, docs_sql)
-    assert _dump_table(fts_plain, fts_sql) == _dump_table(fts_keyed, fts_sql)
-    assert _dump_table(fts_plain, fts_sql) == _dump_table(fts_batched, fts_sql)
+    assert _dump_table(fts_plain, fts_rowid_sql) == _dump_table(fts_keyed, fts_rowid_sql)
+    assert _dump_table(fts_plain, fts_rowid_sql) == _dump_table(fts_batched, fts_rowid_sql)
+    assert _dump_table(fts_plain, fts_docsize_sql) == _dump_table(fts_keyed, fts_docsize_sql)
+    assert _dump_table(fts_plain, fts_docsize_sql) == _dump_table(fts_batched, fts_docsize_sql)
 
-    # Verify exact payload and FTS text parity against in-memory reference.
+    # Verify exact payload parity and contentless FTS indexing against in-memory reference.
     conn = sqlite3.connect(fts_keyed)
     try:
         rows = conn.execute(
-            "SELECT k.item_type, k.item_key, d.payload_json, f.title_text, f.meta_text "
+            "SELECT k.item_type, k.item_key, k.doc_id, d.payload_json, f.title_text, f.meta_text "
             "FROM _fts_doc_keys k "
             "JOIN search_docs d ON d.doc_id = k.doc_id "
             "JOIN search_fts f ON f.rowid = k.doc_id "
             "WHERE k.item_type = 'link'"
         ).fetchall()
+        assert len(rows) == len(ref_links)
+        for _, lk, doc_id, payload_json, title_text, meta_text in rows:
+            expected_rec, expected_title, expected_meta = ref_links[lk]
+            assert json.loads(payload_json) == expected_rec
+            assert title_text is None
+            assert meta_text is None
+            if expected_title:
+                title_expr = fts_mod.quote_fts5_query(expected_title)
+                hit_ids = {
+                    int(r[0])
+                    for r in conn.execute(
+                        "SELECT rowid FROM search_fts WHERE search_fts MATCH ?",
+                        (f"title_text : ({title_expr})",),
+                    ).fetchall()
+                }
+                assert doc_id in hit_ids
+            if expected_meta:
+                meta_expr = fts_mod.quote_fts5_query(expected_meta)
+                hit_ids = {
+                    int(r[0])
+                    for r in conn.execute(
+                        "SELECT rowid FROM search_fts WHERE search_fts MATCH ?",
+                        (f"meta_text : ({meta_expr})",),
+                    ).fetchall()
+                }
+                assert doc_id in hit_ids
     finally:
         conn.close()
 
-    assert len(rows) == len(ref_links)
-    for _, lk, payload_json, title_text, meta_text in rows:
-        expected_rec, expected_title, expected_meta = ref_links[lk]
-        assert json.loads(payload_json) == expected_rec
-        assert title_text == expected_title
-        assert meta_text == expected_meta
-
-    by_key = {lk: json.loads(pj) for _, lk, pj, _, _ in rows}
+    by_key = {lk: json.loads(pj) for _, lk, _, pj, _, _ in rows}
 
     # Edge link: claim_id ASC order, paper years (2024 and None), more_p/pids, resolved context labels.
     edge = by_key[keys["k_edge"]]
@@ -587,7 +609,7 @@ def test_streaming_fts_doc_keys_and_meta_integrity(tmp_path: Path) -> None:
         assert "_fts_incremental_meta" in tables
 
         indexes = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='index'").fetchall()}
-        assert "idx_fts_doc_keys_doc" in indexes
+        assert "idx_fts_doc_keys_doc" not in indexes
 
         cols = [(r[1], r[2], r[3], r[5]) for r in conn.execute("PRAGMA table_info(_fts_doc_keys)").fetchall()]
         assert cols == [

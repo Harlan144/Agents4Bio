@@ -810,6 +810,7 @@ def _create_indexes(conn: sqlite3.Connection) -> None:
         CREATE INDEX idx_claims_paper ON claims(paper_id);
         CREATE INDEX idx_claims_predicate ON claims(predicate);
         CREATE INDEX idx_claims_link_key ON claims(link_key);
+        CREATE INDEX IF NOT EXISTS idx_claims_link_key_cid ON claims(link_key, claim_id);
         CREATE INDEX idx_claims_claim_type ON claims(claim_type);
         CREATE INDEX idx_claims_verification_status ON claims(verification_status);
         CREATE INDEX idx_claims_disease_ctx ON claims(disease_context);
@@ -818,6 +819,7 @@ def _create_indexes(conn: sqlite3.Connection) -> None:
         CREATE INDEX idx_claim_diseases_disease ON claim_diseases(disease_id, claim_id);
         CREATE INDEX idx_links_source ON links(source_id);
         CREATE INDEX idx_links_target ON links(target_id);
+        CREATE INDEX IF NOT EXISTS idx_links_src_fam_tgt ON links(source_id, predicate_family, target_id);
         CREATE INDEX idx_links_status ON links(status);
         CREATE INDEX idx_nodes_label ON nodes(label);
         CREATE INDEX idx_nodes_registry_id ON nodes(registry_id);
@@ -833,6 +835,7 @@ def _create_indexes(conn: sqlite3.Connection) -> None:
         CREATE INDEX idx_unresolved_rank ON unresolved_term_candidates(paper_count DESC, occurrence_count DESC);
         CREATE INDEX idx_two_paper_edges_src ON two_paper_edges(source_id);
         CREATE INDEX idx_two_paper_edges_tgt ON two_paper_edges(target_id);
+        CREATE INDEX IF NOT EXISTS idx_two_paper_edges_src_fam_tgt ON two_paper_edges(source_id, predicate_family, target_id);
         CREATE INDEX idx_two_paper_edges_dir_status ON two_paper_edges(direction_status);
         """
     )
