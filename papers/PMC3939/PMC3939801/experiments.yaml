@@ -1,0 +1,1761 @@
+schema_version: '0.4'
+paper_id: PMC3939801
+models:
+- model_id: hek_full_model
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+    detail: Full-length human α1A Q11
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: pc_full_model
+  taxon: NCBITaxon:10116
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Human full-length α1A with Q11
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: pc_wt_model
+  taxon: NCBITaxon:10116
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Human C-terminal α1ACT with normal polyglutamine tract (Q11)
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: pc_expanded_model
+  taxon: NCBITaxon:10116
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Human α1ACT with SCA6 expansion (Q33)
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: 'null'
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Cacna1a
+      id: ENSMUSG00000034656
+    detail: Constitutive homozygous loss, independent of any Purkinje transgene
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: restore
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Cacna1a
+      id: ENSMUSG00000034656
+    detail: Constitutive homozygous loss, independent of any Purkinje transgene
+  - action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Purkinje cell expression of human α1ACT Q4
+  delivery:
+    mode: conditional
+    driver:
+      label: Pcp2-tTA
+      cell_type:
+      - kind: cell_type
+        label: Purkinje cell
+        id: CL:0000121
+  models_disease: []
+- model_id: expanded_pc
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Purkinje cell expression of human α1ACT Q33
+  delivery:
+    mode: conditional
+    driver:
+      label: Pcp2-tTA
+      cell_type:
+      - kind: cell_type
+        label: Purkinje cell
+        id: CL:0000121
+  models_disease:
+  - disease:
+      kind: disease
+      label: spinocerebellar ataxia type 6
+      id: MONDO:0008457
+    sentence_sha256: 82f2fbed76df3c6dc928d7e9db09e1a2bc7efab48d867fbe8987dc99e2edff8b
+    short_anchor: These findings are the first
+- model_id: normal_pc
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Purkinje cell expression of human α1ACT Q4
+  delivery:
+    mode: conditional
+    driver:
+      label: Pcp2-tTA
+      cell_type:
+      - kind: cell_type
+        label: Purkinje cell
+        id: CL:0000121
+  models_disease: []
+contexts:
+- context_id: hek
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: Cultured cells
+  cell_line:
+    kind: cell_line
+    label: HEK293
+    id: CVCL_0045
+- context_id: human_cerebellum
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: cerebellum
+    id: UBERON:0002037
+  cell_type: []
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: Age not reported
+- context_id: pc
+  taxon: NCBITaxon:10116
+  anatomy: []
+  cell_type: []
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: Cultured cells
+  cell_line:
+    kind: cell_line
+    label: PC12
+    id: CVCL_0481
+- context_id: hek_full
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: Stable expression in culture
+  cell_line:
+    kind: cell_line
+    label: HEK293
+    id: CVCL_0045
+  model_id: hek_full_model
+- context_id: pc_full
+  taxon: NCBITaxon:10116
+  anatomy: []
+  cell_type: []
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: Stable expression in culture
+  cell_line:
+    kind: cell_line
+    label: PC12
+    id: CVCL_0481
+  model_id: pc_full_model
+- context_id: pc_wt
+  taxon: NCBITaxon:10116
+  anatomy: []
+  cell_type: []
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: Stable expression in culture
+  cell_line:
+    kind: cell_line
+    label: PC12
+    id: CVCL_0481
+  model_id: pc_wt_model
+- context_id: pc_expanded
+  taxon: NCBITaxon:10116
+  anatomy: []
+  cell_type: []
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: Stable expression in culture
+  cell_line:
+    kind: cell_line
+    label: PC12
+    id: CVCL_0481
+  model_id: pc_expanded_model
+- context_id: extract
+  taxon: NCBITaxon:10116
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: Nuclear extracts from PC12 cells
+  co_taxa:
+  - NCBITaxon:9606
+- context_id: weight
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: P14
+  model_id: restore
+- context_id: movement
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Early postnatal period
+  model_id: restore
+- context_id: survival
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Postnatal follow-up
+  model_id: restore
+- context_id: dendrite_null
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebellum
+    id: UBERON:0002037
+  cell_type:
+  - kind: cell_type
+    label: Purkinje cell
+    id: CL:0000121
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: P16
+  model_id: 'null'
+- context_id: dendrite_restore
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebellum
+    id: UBERON:0002037
+  cell_type:
+  - kind: cell_type
+    label: Purkinje cell
+    id: CL:0000121
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: P16
+  model_id: restore
+- context_id: reach
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebellum
+    id: UBERON:0002037
+  cell_type:
+  - kind: cell_type
+    label: Purkinje cell
+    id: CL:0000121
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: P16
+  model_id: restore
+- context_id: rna_null
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebellum
+    id: UBERON:0002037
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Postnatal, collection day not specified in Results
+  model_id: 'null'
+- context_id: rna_restore
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebellum
+    id: UBERON:0002037
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Postnatal, collection day not specified in Results
+  model_id: restore
+- context_id: rna_expanded_pc
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebellum
+    id: UBERON:0002037
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 2 years
+  model_id: expanded_pc
+- context_id: pf_loss
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebellum
+    id: UBERON:0002037
+  cell_type:
+  - kind: cell_type
+    label: Purkinje cell
+    id: CL:0000121
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: P16–18
+  model_id: 'null'
+- context_id: cf_loss
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebellum
+    id: UBERON:0002037
+  cell_type:
+  - kind: cell_type
+    label: Purkinje cell
+    id: CL:0000121
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: P16–18
+  model_id: 'null'
+- context_id: count_loss
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebellum
+    id: UBERON:0002037
+  cell_type:
+  - kind: cell_type
+    label: Purkinje cell
+    id: CL:0000121
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: P16–18
+  model_id: 'null'
+- context_id: pf_rescue
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebellum
+    id: UBERON:0002037
+  cell_type:
+  - kind: cell_type
+    label: Purkinje cell
+    id: CL:0000121
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: P16–18
+  model_id: restore
+- context_id: cf_rescue
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebellum
+    id: UBERON:0002037
+  cell_type:
+  - kind: cell_type
+    label: Purkinje cell
+    id: CL:0000121
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: P16–18
+  model_id: restore
+- context_id: count_rescue
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebellum
+    id: UBERON:0002037
+  cell_type:
+  - kind: cell_type
+    label: Purkinje cell
+    id: CL:0000121
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: P16–18
+  model_id: restore
+- context_id: pf_residual
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebellum
+    id: UBERON:0002037
+  cell_type:
+  - kind: cell_type
+    label: Purkinje cell
+    id: CL:0000121
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: P16–18
+  model_id: restore
+- context_id: cf_residual
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebellum
+    id: UBERON:0002037
+  cell_type:
+  - kind: cell_type
+    label: Purkinje cell
+    id: CL:0000121
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: P16–18
+  model_id: restore
+- context_id: count_residual
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebellum
+    id: UBERON:0002037
+  cell_type:
+  - kind: cell_type
+    label: Purkinje cell
+    id: CL:0000121
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: P16–18
+  model_id: restore
+- context_id: nuc_normal_pc
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebellum
+    id: UBERON:0002037
+  cell_type:
+  - kind: cell_type
+    label: Purkinje cell
+    id: CL:0000121
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Age not specified
+  model_id: normal_pc
+- context_id: nuc_expanded_pc
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebellum
+    id: UBERON:0002037
+  cell_type:
+  - kind: cell_type
+    label: Purkinje cell
+    id: CL:0000121
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Age not specified
+  model_id: expanded_pc
+- context_id: match
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebellum
+    id: UBERON:0002037
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Age not specified
+  model_id: expanded_pc
+- context_id: life
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Lifetime
+  model_id: expanded_pc
+- context_id: gait
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Young adulthood through two years
+  model_id: expanded_pc
+- context_id: aged
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cerebellum
+    id: UBERON:0002037
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: 20–26 months
+  model_id: expanded_pc
+- context_id: progeny
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Offspring assessed for genotype
+  co_taxa:
+  - NCBITaxon:9606
+experiments:
+- experiment_id: product
+  locator: Figure 1A–C. Detection of the C-terminal product
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: hek_full
+  reported_n: Not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: mass
+  locator: Figure 1D. Mass spectrometry of the C-terminal product
+  assay: OBI:0003097
+  design: controlled_laboratory_experiment
+  context_id: hek_full
+  reported_n: Not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: blot_start
+  locator: Figure 1F. Q11 and Q33 comparisons
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: Not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+    detail: In-frame deletion around the assigned initiation site
+    delivery:
+      mode: in_culture
+- experiment_id: blot_stop
+  locator: Figure 1G. Q11 and Q33 comparisons
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: Not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+    detail: Premature termination upstream of the C-terminal region
+    delivery:
+      mode: in_culture
+- experiment_id: blot_small
+  locator: Figure 1H. Q11 and Q33 comparisons
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: Not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+    detail: Shorter upstream deletion
+    delivery:
+      mode: in_culture
+- experiment_id: blot_large
+  locator: Figure 1H. Q11 and Q33 comparisons
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: Not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+    detail: Longer upstream deletion
+    delivery:
+      mode: in_culture
+- experiment_id: translation_longer
+  locator: Figure 2B, D and G. Second reporter expression in HEK293
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 3 determinations, each in triplicate
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+    detail: Longest region in the RNA reporter
+    delivery:
+      mode: in_culture
+- experiment_id: translation_long
+  locator: Figure 2B, D and G. Second reporter expression in HEK293
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 3 determinations, each in triplicate
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+    detail: Second-longest region in the RNA reporter
+    delivery:
+      mode: in_culture
+- experiment_id: reporter_shorter
+  locator: Figure 2B
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 3 determinations, each in triplicate
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+    detail: Two shorter CACNA1A reporter segments, tested separately
+    delivery:
+      mode: in_culture
+- experiment_id: reporter_site
+  locator: Figure 2D
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 3 determinations, each in triplicate
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+    detail: Altered spacing at the proposed internal initiation site
+    delivery:
+      mode: in_culture
+- experiment_id: reporter_promoter
+  locator: Figure 2F–G
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 3 determinations, each in triplicate
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+    detail: Four upstream regions examined separately for intrinsic promoter activity
+    delivery:
+      mode: in_culture
+- experiment_id: reporter_rna
+  locator: Figure 2H. RNA abundance across reporter regions
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 3 determinations, each in triplicate
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: ends_cells_he
+  locator: Figure 2I–J. CACNA1A transcript balance
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least 3 determinations, each in triplicate
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: ends_cells_pc
+  locator: Figure 2I–J. CACNA1A transcript balance
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: pc
+  reported_n: At least 3 determinations, each in triplicate
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: ends_brain
+  locator: Figure 2I–J. CACNA1A transcript balance
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: human_cerebellum
+  reported_n: Legend says at least three determinations, donor count unspecified
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: chip_full
+  locator: Figure 3A–B. Chromatin occupancy
+  assay: OBI:0002169
+  design: controlled_laboratory_experiment
+  context_id: pc
+  reported_n: At least 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Human full-length α1A with Q11
+    delivery:
+      mode: in_culture
+- experiment_id: chip_wt
+  locator: Figure 3A–B. Chromatin occupancy
+  assay: OBI:0002169
+  design: controlled_laboratory_experiment
+  context_id: pc
+  reported_n: At least 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Human C-terminal α1ACT with normal polyglutamine tract (Q11)
+    delivery:
+      mode: in_culture
+- experiment_id: readout_full
+  locator: Figure 3C–D. Promoter and enhancer reporters
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: pc
+  reported_n: At least 3 determinations, each in triplicate
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Human full-length α1A with Q11
+    delivery:
+      mode: in_culture
+- experiment_id: readout_wt
+  locator: Figure 3C–D. Promoter and enhancer reporters
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: pc
+  reported_n: At least 3 determinations, each in triplicate
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Human C-terminal α1ACT with normal polyglutamine tract (Q11)
+    delivery:
+      mode: in_culture
+- experiment_id: readout_expanded
+  locator: Figure 3C–D. Promoter and enhancer reporters
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: pc
+  reported_n: At least 3 determinations, each in triplicate
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Human α1ACT with SCA6 expansion (Q33)
+    delivery:
+      mode: in_culture
+- experiment_id: shift_binding
+  locator: Figure 3F–G. Electrophoretic mobility shifts
+  assay: OBI:0001671
+  design: controlled_laboratory_experiment
+  context_id: extract
+  reported_n: Not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: shift_compete
+  locator: Figure 3F. Electrophoretic mobility shifts
+  assay: OBI:0001671
+  design: controlled_laboratory_experiment
+  context_id: extract
+  reported_n: Not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Unlabeled BTG1 enhancer
+    delivery:
+      mode: not_stated
+- experiment_id: shift_expanded
+  locator: Figure 3F. Electrophoretic mobility shifts
+  assay: OBI:0001671
+  design: controlled_laboratory_experiment
+  context_id: extract
+  reported_n: Not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Human α1ACT with SCA6 expansion (Q33)
+    delivery:
+      mode: not_stated
+- experiment_id: shift_native
+  locator: Figure 3G. Electrophoretic mobility shifts
+  assay: OBI:0001671
+  design: controlled_laboratory_experiment
+  context_id: extract
+  reported_n: Not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Unlabeled AT-rich element
+    delivery:
+      mode: not_stated
+- experiment_id: shift_altered
+  locator: Figure 3G. Electrophoretic mobility shifts
+  assay: OBI:0001671
+  design: controlled_laboratory_experiment
+  context_id: extract
+  reported_n: Not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Altered AT-rich competitors Mut1 and Mut3, separately
+    delivery:
+      mode: not_stated
+- experiment_id: shift_probe1
+  locator: Figure 3H. Electrophoretic mobility shifts
+  assay: OBI:0001671
+  design: controlled_laboratory_experiment
+  context_id: extract
+  reported_n: Not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: BTG1 motif variant Mut1
+    delivery:
+      mode: not_stated
+- experiment_id: shift_probe2
+  locator: Figure 3H. Electrophoretic mobility shifts
+  assay: OBI:0001671
+  design: controlled_laboratory_experiment
+  context_id: extract
+  reported_n: Not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: BTG1 motif variant Mut2
+    delivery:
+      mode: not_stated
+- experiment_id: shift_probe4
+  locator: Figure 3H. Electrophoretic mobility shifts
+  assay: OBI:0001671
+  design: controlled_laboratory_experiment
+  context_id: extract
+  reported_n: Not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: BTG1 motif variant Mut4
+    delivery:
+      mode: not_stated
+- experiment_id: btg_var_1
+  locator: Figure 3I. Site perturbation in the BTG1 630 reporter
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: pc
+  reported_n: At least 3 determinations, each in triplicate
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: BTG1 630 Mut1 regulatory variant
+    delivery:
+      mode: in_culture
+- experiment_id: btg_var_2
+  locator: Figure 3I. Site perturbation in the BTG1 630 reporter
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: pc
+  reported_n: At least 3 determinations, each in triplicate
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: BTG1 630 Mut2 regulatory variant
+    delivery:
+      mode: in_culture
+- experiment_id: btg_var_4
+  locator: Figure 3I. Site perturbation in the BTG1 630 reporter
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: pc
+  reported_n: At least 3 determinations, each in triplicate
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: BTG1 630 Mut4 regulatory variant
+    delivery:
+      mode: in_culture
+- experiment_id: targets_full
+  locator: Figure 4A. Endogenous expression in PC12
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: pc
+  reported_n: At least 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Human full-length α1A with Q11
+    delivery:
+      mode: in_culture
+- experiment_id: protein_full
+  locator: Figure 4B–C. Immunoblot quantification
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: pc
+  reported_n: Not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Human full-length α1A with Q11
+    delivery:
+      mode: in_culture
+- experiment_id: targets_wt
+  locator: Figure 4A. Endogenous expression in PC12
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: pc
+  reported_n: At least 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Human C-terminal α1ACT with normal polyglutamine tract (Q11)
+    delivery:
+      mode: in_culture
+- experiment_id: protein_wt
+  locator: Figure 4B–C. Immunoblot quantification
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: pc
+  reported_n: Not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Human C-terminal α1ACT with normal polyglutamine tract (Q11)
+    delivery:
+      mode: in_culture
+- experiment_id: targets_expanded
+  locator: Figure 4A. Endogenous expression in PC12
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: pc
+  reported_n: At least 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Human α1ACT with SCA6 expansion (Q33)
+    delivery:
+      mode: in_culture
+- experiment_id: neurites_full
+  locator: Figure 4E–H. Differentiation after nerve growth factor
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: pc_full
+  reported_n: 200
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Human full-length α1A with Q11
+- experiment_id: neurites_wt
+  locator: Figure 4E–H. Differentiation after nerve growth factor
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: pc_wt
+  reported_n: 200
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Human C-terminal α1ACT with normal polyglutamine tract (Q11)
+- experiment_id: neurites_expanded
+  locator: Figure 4E–H. Differentiation after nerve growth factor
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: pc_expanded
+  reported_n: 200
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Human α1ACT with SCA6 expansion (Q33)
+- experiment_id: indep_function
+  locator: Figure S4E. Differentiation of α1ACT-expressing cells, Results text
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: pc_wt
+  reported_n: Not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Blockade of P/Q channel activity
+    delivery:
+      mode: in_culture
+- experiment_id: indep_abundance
+  locator: Figure S4E–K. Differentiation of α1ACT-expressing cells, Results text
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: pc_wt
+  reported_n: Not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Cacna1a
+      id: ENSRNOG00000052707
+    detail: Depletion directed at full-length channel expression
+    delivery:
+      mode: in_culture
+- experiment_id: complex_wt
+  locator: Figure 4I. Recovery of PRMT1 in BTG1 precipitate
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: pc_wt
+  reported_n: Not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Human C-terminal α1ACT with normal polyglutamine tract (Q11)
+- experiment_id: complex_expanded
+  locator: Figure 4I. Recovery of PRMT1 in BTG1 precipitate
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: pc_expanded
+  reported_n: Not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Human α1ACT with SCA6 expansion (Q33)
+- experiment_id: btg_loss_full
+  locator: Figure 4J–L. Differentiation after Btg1 depletion
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: pc_full
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Btg1
+      id: ENSRNOG00000004284
+    detail: siRNA against rBtg1
+    delivery:
+      mode: in_culture
+- experiment_id: btg_loss_wt
+  locator: Figure 4J–L. Differentiation after Btg1 depletion
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: pc_wt
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Btg1
+      id: ENSRNOG00000004284
+    detail: siRNA against rBtg1
+    delivery:
+      mode: in_culture
+- experiment_id: btg_loss_expanded
+  locator: Figure 4J–L. Differentiation after Btg1 depletion
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: pc_expanded
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Btg1
+      id: ENSRNOG00000004284
+    detail: siRNA against rBtg1
+    delivery:
+      mode: in_culture
+- experiment_id: weight
+  locator: Figure 5B–C
+  assay: UNRESOLVED:postnatal body weight measurement
+  design: controlled_laboratory_experiment
+  context_id: weight
+  reported_n: Not stated
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Purkinje cell expression of human α1ACT Q4
+- experiment_id: movement
+  locator: Figure 5B and Supplemental Video 1
+  assay: UNRESOLVED:home cage mobility assessment
+  design: controlled_laboratory_experiment
+  context_id: movement
+  reported_n: Not stated
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Purkinje cell expression of human α1ACT Q4
+- experiment_id: survival
+  locator: Figure 5D
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: survival
+  reported_n: Not stated
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Purkinje cell expression of human α1ACT Q4
+- experiment_id: dendrite_null
+  locator: Figure 5E–I. Purkinje arborization
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: dendrite_null
+  reported_n: 5 per group, 100 arbors per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Cacna1a
+      id: ENSMUSG00000034656
+    detail: Constitutive homozygous loss, independent of any Purkinje transgene
+- experiment_id: dendrite_restore
+  locator: Figure 5E–I. Purkinje arborization
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: dendrite_restore
+  reported_n: 5 per group, 100 arbors per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Purkinje cell expression of human α1ACT Q4
+- experiment_id: reach
+  locator: Figure 5J–L. Climbing fiber innervation
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: reach
+  reported_n: 100 climbing fibers, number of animals unspecified
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Purkinje cell expression of human α1ACT Q4
+- experiment_id: rna_null
+  locator: Figure S5A–D. Target transcripts in cerebellum, text only
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: rna_null
+  reported_n: Not reported in accessible article
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Cacna1a
+      id: ENSMUSG00000034656
+    detail: Constitutive homozygous loss, independent of any Purkinje transgene
+- experiment_id: rna_restore
+  locator: Figure S5A–D. Target transcripts in cerebellum, text only
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: rna_restore
+  reported_n: Not reported in accessible article
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Purkinje cell expression of human α1ACT Q4
+- experiment_id: rna_expanded_pc
+  locator: Figure S6C–F. Target transcripts in cerebellum, text only
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: rna_expanded_pc
+  reported_n: Not reported in accessible article
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Purkinje cell expression of human α1ACT Q33
+- experiment_id: pf_loss
+  locator: Figure 6A–B. Purkinje cell responses
+  assay: OBI:0002176
+  design: controlled_laboratory_experiment
+  context_id: pf_loss
+  reported_n: Knockout n=9, N=4. Rescue n=16, N=6. Wild type n=11, N=3. Unit distinction not explicit in caption.
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Cacna1a
+      id: ENSMUSG00000034656
+    detail: Constitutive homozygous loss, independent of any Purkinje transgene
+- experiment_id: cf_loss
+  locator: Figure 6C. Purkinje cell responses
+  assay: OBI:0002176
+  design: controlled_laboratory_experiment
+  context_id: cf_loss
+  reported_n: Knockout n=10, rescue n=11, wild type n=8. N=3 in each. Unit distinction not explicit in caption.
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Cacna1a
+      id: ENSMUSG00000034656
+    detail: Constitutive homozygous loss, independent of any Purkinje transgene
+- experiment_id: count_loss
+  locator: Figure 6D. Purkinje cell responses
+  assay: OBI:0002176
+  design: controlled_laboratory_experiment
+  context_id: count_loss
+  reported_n: 13 recorded knockout cells, 13 rescue and 9 wild type. N=3 per group.
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Cacna1a
+      id: ENSMUSG00000034656
+    detail: Constitutive homozygous loss, independent of any Purkinje transgene
+- experiment_id: pf_rescue
+  locator: Figure 6A–B. Purkinje cell responses
+  assay: OBI:0002176
+  design: controlled_laboratory_experiment
+  context_id: pf_rescue
+  reported_n: Knockout n=9, N=4. Rescue n=16, N=6. Wild type n=11, N=3. Unit distinction not explicit in caption.
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Purkinje cell expression of human α1ACT Q4
+- experiment_id: cf_rescue
+  locator: Figure 6C. Purkinje cell responses
+  assay: OBI:0002176
+  design: controlled_laboratory_experiment
+  context_id: cf_rescue
+  reported_n: Knockout n=10, rescue n=11, wild type n=8. N=3 in each. Unit distinction not explicit in caption.
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Purkinje cell expression of human α1ACT Q4
+- experiment_id: count_rescue
+  locator: Figure 6D. Purkinje cell responses
+  assay: OBI:0002176
+  design: controlled_laboratory_experiment
+  context_id: count_rescue
+  reported_n: 13 recorded knockout cells, 13 rescue and 9 wild type. N=3 per group.
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Purkinje cell expression of human α1ACT Q4
+- experiment_id: pf_residual
+  locator: Figure 6A–B. Purkinje cell responses
+  assay: OBI:0002176
+  design: controlled_laboratory_experiment
+  context_id: pf_residual
+  reported_n: Knockout n=9, N=4. Rescue n=16, N=6. Wild type n=11, N=3. Unit distinction not explicit in caption.
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Cacna1a
+        id: ENSMUSG00000034656
+      detail: Constitutive homozygous loss, independent of any Purkinje transgene
+    - action: overexpression
+      entity:
+        kind: gene
+        label: CACNA1A
+        id: ENSG00000141837
+        taxon: NCBITaxon:9606
+      detail: Purkinje cell expression of human α1ACT Q4
+- experiment_id: cf_residual
+  locator: Figure 6C. Purkinje cell responses
+  assay: OBI:0002176
+  design: controlled_laboratory_experiment
+  context_id: cf_residual
+  reported_n: Knockout n=10, rescue n=11, wild type n=8. N=3 in each. Unit distinction not explicit in caption.
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Cacna1a
+        id: ENSMUSG00000034656
+      detail: Constitutive homozygous loss, independent of any Purkinje transgene
+    - action: overexpression
+      entity:
+        kind: gene
+        label: CACNA1A
+        id: ENSG00000141837
+        taxon: NCBITaxon:9606
+      detail: Purkinje cell expression of human α1ACT Q4
+- experiment_id: count_residual
+  locator: Figure 6D. Purkinje cell responses
+  assay: OBI:0002176
+  design: controlled_laboratory_experiment
+  context_id: count_residual
+  reported_n: 13 recorded knockout cells, 13 rescue and 9 wild type. N=3 per group.
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: knockout
+      entity:
+        kind: gene
+        label: Cacna1a
+        id: ENSMUSG00000034656
+      detail: Constitutive homozygous loss, independent of any Purkinje transgene
+    - action: overexpression
+      entity:
+        kind: gene
+        label: CACNA1A
+        id: ENSG00000141837
+        taxon: NCBITaxon:9606
+      detail: Purkinje cell expression of human α1ACT Q4
+- experiment_id: mortality_wt
+  locator: Figure 7A–C. Membrane permeability and annexin staining
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: pc_wt
+  reported_n: Not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Human C-terminal α1ACT with normal polyglutamine tract (Q11)
+- experiment_id: mortality_expanded
+  locator: Figure 7A–C. Membrane permeability and annexin staining
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: pc_expanded
+  reported_n: Not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Human α1ACT with SCA6 expansion (Q33)
+- experiment_id: leakage
+  locator: Figure 7D. LDH release in stable PC12 cultures
+  assay: OBI:0003759
+  design: controlled_laboratory_experiment
+  context_id: pc_expanded
+  reported_n: Not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Human α1ACT with SCA6 expansion (Q33)
+- experiment_id: nuc_normal_pc
+  locator: Figure S6A–B. Purkinje cells, main text
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: nuc_normal_pc
+  reported_n: Not reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Purkinje cell expression of human α1ACT Q4
+- experiment_id: nuc_expanded_pc
+  locator: Figure S6A–B. Purkinje cells, main text
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: nuc_expanded_pc
+  reported_n: Not reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Purkinje cell expression of human α1ACT Q33
+- experiment_id: match
+  locator: Figure 7E. Relative transgene expression
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: match
+  reported_n: Not reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Purkinje cell expression of human α1ACT Q33
+- experiment_id: life
+  locator: Results on survival of the two Purkinje transgenic lines
+  assay: OBI:0000699
+  design: controlled_laboratory_experiment
+  context_id: life
+  reported_n: Not stated
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Purkinje cell expression of human α1ACT Q33
+- experiment_id: gait
+  locator: Figure 7F. Treadmill analysis
+  assay: UNRESOLVED:treadmill gait assessment
+  design: controlled_laboratory_experiment
+  context_id: gait
+  reported_n: Not stated
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Purkinje cell expression of human α1ACT Q33
+- experiment_id: aged
+  locator: Figure 7G–H. Aged cerebellum
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: aged
+  reported_n: Not reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Purkinje cell expression of human α1ACT Q33
+- experiment_id: genotype
+  locator: Results on recovery of double mutant animals
+  assay: UNRESOLVED:offspring genotyping
+  design: controlled_laboratory_experiment
+  context_id: progeny
+  reported_n: Offspring count not specified
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
