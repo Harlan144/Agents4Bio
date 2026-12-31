@@ -355,3 +355,79 @@ def test_non_ancestor_slot_commit_fails_loudly(tmp_path: Path) -> None:
     assert _read_state(deploy_root)["last_applied_commit"] == c2
     assert (deploy_root / "current").resolve() == rel2.resolve()
     _assert_commit_matches(_read_build_commit(rel1 / "map" / IU.SERVE_MAP_DB_FILENAME), c1)
+
+
+def test_method_performance_claims_skipped_in_map_store_and_indexed_in_serve_db(tmp_path: Path) -> None:
+    import yaml
+
+    def _mp_claim(cid: str) -> dict[str, Any]:
+        return {
+            "claim_id": cid,
+            "claim_kind": "method_performance",
+            "method": {"kind": "method", "label": "Synthetic benchmark method"},
+            "task": {"label": "Synthetic classification task"},
+            "comparator": {"kind": "method", "label": "Synthetic baseline method"},
+            "comparison_outcome": "outperforms",
+            "metrics": [
+                {
+                    "name": "accuracy",
+                    "higher_is_better": True,
+                    "method_value": 0.92,
+                    "comparator_value": 0.81,
+                    "unit": "fraction",
+                }
+            ],
+            "significance": "asserted_without_test",
+            "evaluation_split": "authors_own_data",
+            "is_authors_own_method": True,
+            "context_id": "ctx1",
+            "backed_by": ["exp1"],
+            "rests_on": "text",
+            "locator": {
+                "section": "Results",
+                "figure_or_table": "Table 1",
+                "quote": "Synthetic benchmark method outperformed the baseline.",
+            },
+        }
+
+    repo, _ = _init_corpus_repo(tmp_path)
+    deploy_root = tmp_path / "deploy"
+    mixed_dir = _write_paper(
+        repo,
+        "PMC1000010",
+        2026,
+        [
+            _claim("PMC1000010.c01", "ENSG00000012048", "BRCA1", "MONDO:0004975", "Alzheimer disease"),
+            _mp_claim("PMC1000010.c02"),
+        ],
+    )
+    mp_only_dir = _write_paper(
+        repo,
+        "PMC1000011",
+        2026,
+        [_mp_claim("PMC1000011.c01")],
+    )
+    _commit_all(repo, "add mixed and method_performance-only papers")
+
+    parsed_mixed, real_mixed, _ = IU._parse_paper_folder(mixed_dir, "PMC1000010", yaml.safe_load)
+    assert real_mixed == {"PMC1000010.c01", "PMC1000010.c02"}
+    assert [c["claim_id"] for c in parsed_mixed["claims"]] == ["PMC1000010.c01"]
+
+    parsed_only, real_only, _ = IU._parse_paper_folder(mp_only_dir, "PMC1000011", yaml.safe_load)
+    assert real_only == {"PMC1000011.c01"}
+    assert parsed_only["claims"] == []
+
+    rc, res = IU.run_incremental_update(repo, deploy_root, bootstrap=True, no_restart=True)
+    assert rc == 0
+    assert res["status"] == "deployed"
+    rel = Path(res["release_dir"])
+    conn = sqlite3.connect(f"{(rel / 'map' / IU.SERVE_MAP_DB_FILENAME).resolve().as_uri()}?mode=ro&immutable=1", uri=True)
+    try:
+        mp_ids = {
+            str(r[0])
+            for r in conn.execute("SELECT claim_id FROM method_performance_claims").fetchall()
+        }
+    finally:
+        conn.close()
+    assert {"PMC1000010.c02", "PMC1000011.c01"}.issubset(mp_ids)
+

@@ -1242,6 +1242,8 @@ def _parse_paper_folder(
         if not claim_id:
             raise IncrementalUpdateError(f"{paper_dir / 'claims.yaml'}: claims[{idx}] missing claim_id")
         real_claim_ids.add(claim_id)
+        if cl.get("claim_kind") == "method_performance":
+            continue
 
         src_id, src_label, src_reg, src_form, src_end = _endpoint_to_node(paper_id, cl.get("subject"), "subject", claim_id)
         tgt_id, tgt_label, tgt_reg, tgt_form, tgt_end = _endpoint_to_node(paper_id, cl.get("object"), "object", claim_id)
