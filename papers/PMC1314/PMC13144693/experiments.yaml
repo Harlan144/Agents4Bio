@@ -1,0 +1,604 @@
+schema_version: "0.4"
+paper_id: "PMC13144693"
+models:
+- model_id: m_cd122
+  taxon: "NCBITaxon:10090"
+  perturbations:
+  - action: knockout
+    entity: {kind: gene, id: ENSMUSG00000003068, label: Stk11}
+    detail: "Stk11 floxed allele deleted by CD122Cre from the NK progenitor stage (Stk11fl/flCD122Cre)"
+  delivery:
+    mode: conditional
+    driver:
+      label: "CD122Cre, deleting Stk11 from the NK progenitor stage"
+      cell_type:
+      - {kind: cell_type, id: "CL:0000623", label: natural killer cell}
+  models_disease: []
+- model_id: m_ncr1
+  taxon: "NCBITaxon:10090"
+  perturbations:
+  - action: knockout
+    entity: {kind: gene, id: ENSMUSG00000003068, label: Stk11}
+    detail: "Stk11 floxed allele deleted by the Ncr1-iCre transgene in NKp46-expressing NK cells (Stk11fl/flNcr1iCre)"
+  delivery:
+    mode: conditional
+    driver:
+      label: "Ncr1-iCre, deleting Stk11 in NKp46-expressing NK cells"
+      cell_type:
+      - {kind: cell_type, id: "CL:0000623", label: natural killer cell}
+  models_disease: []
+- model_id: m_ert2
+  taxon: "NCBITaxon:10090"
+  perturbations:
+  - action: knockout
+    entity: {kind: gene, id: ENSMUSG00000003068, label: Stk11}
+    detail: "Stk11 floxed allele deleted on tamoxifen in NKp46-expressing NK cells of Stk11fl/flNcr1ERT2-Cre mice"
+  delivery:
+    mode: conditional
+    driver:
+      label: "Ncr1-ERT2-Cre, tamoxifen-inducible deletion of Stk11 in NK cells"
+      cell_type:
+      - {kind: cell_type, id: "CL:0000623", label: natural killer cell}
+  models_disease: []
+- model_id: m_rptor
+  taxon: "NCBITaxon:10090"
+  perturbations:
+  - action: knockout
+    entity: {kind: gene, id: ENSMUSG00000003068, label: Stk11}
+    detail: "Stk11 floxed allele deleted by CD122Cre"
+  - action: knockout
+    entity: {kind: gene, id: ENSMUSG00000025583, label: Rptor}
+    detail: "one floxed Rptor allele deleted by CD122Cre, giving Rptor haploinsufficiency in Lkb1-deficient NK cells (Stk11fl/flRptorfl/+CD122Cre)"
+  delivery:
+    mode: conditional
+    driver:
+      label: "CD122Cre, deleting Stk11 and one Rptor allele from the NK progenitor stage"
+      cell_type:
+      - {kind: cell_type, id: "CL:0000623", label: natural killer cell}
+  models_disease: []
+contexts:
+- context_id: ctx_cd122
+  taxon: "NCBITaxon:10090"
+  model_id: m_cd122
+  strain_or_population: "C57BL/6 Stk11fl/flCD122Cre mice and Stk11fl/fl littermate controls"
+  anatomy:
+  - {kind: anatomy, id: "UBERON:0002106", label: spleen}
+  - {kind: anatomy, id: "UBERON:0002371", label: bone marrow}
+  - {kind: anatomy, id: "UBERON:0000029", label: lymph node}
+  - {kind: anatomy, id: "UBERON:0002107", label: liver}
+  - {kind: anatomy, id: "UBERON:0002048", label: lung}
+  cell_type:
+  - {kind: cell_type, id: "CL:0000623", label: natural killer cell}
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state: healthy
+- context_id: ctx_ncr1
+  taxon: "NCBITaxon:10090"
+  model_id: m_ncr1
+  strain_or_population: "C57BL/6 Stk11fl/flNcr1iCre mice and Stk11fl/fl littermate controls"
+  anatomy:
+  - {kind: anatomy, id: "UBERON:0002106", label: spleen}
+  - {kind: anatomy, id: "UBERON:0002371", label: bone marrow}
+  - {kind: anatomy, id: "UBERON:0000029", label: lymph node}
+  - {kind: anatomy, id: "UBERON:0002107", label: liver}
+  - {kind: anatomy, id: "UBERON:0002048", label: lung}
+  cell_type:
+  - {kind: cell_type, id: "CL:0000623", label: natural killer cell}
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state: healthy
+- context_id: ctx_ert2
+  taxon: "NCBITaxon:10090"
+  model_id: m_ert2
+  strain_or_population: "tamoxifen-treated C57BL/6 Stk11fl/flNcr1ERT2-Cre mice and Stk11fl/fl controls"
+  anatomy:
+  - {kind: anatomy, id: "UBERON:0002106", label: spleen}
+  - {kind: anatomy, id: "UBERON:0002371", label: bone marrow}
+  cell_type:
+  - {kind: cell_type, id: "CL:0000623", label: natural killer cell}
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state: healthy
+- context_id: ctx_ert2_cult
+  taxon: "NCBITaxon:10090"
+  model_id: m_ert2
+  strain_or_population: "splenic NK cells of Stk11fl/flNcr1ERT2-Cre and Stk11fl/fl mice cultured with tamoxifen for six days, then with inhibitors for 24 h"
+  anatomy:
+  - {kind: anatomy, id: "UBERON:0002106", label: spleen}
+  cell_type:
+  - {kind: cell_type, id: "CL:0000623", label: natural killer cell}
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state: healthy
+- context_id: ctx_cd122_cult
+  taxon: "NCBITaxon:10090"
+  model_id: m_cd122
+  strain_or_population: "splenic NK cells of Stk11fl/flCD122Cre and Stk11fl/fl mice cultured with inhibitors"
+  anatomy:
+  - {kind: anatomy, id: "UBERON:0002106", label: spleen}
+  cell_type:
+  - {kind: cell_type, id: "CL:0000623", label: natural killer cell}
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state: healthy
+- context_id: ctx_chimera
+  taxon: "NCBITaxon:10090"
+  model_id: m_cd122
+  strain_or_population: "sub-lethally irradiated CD45.1+CD45.2+ recipients reconstituted eight weeks earlier with a 1:1 mix of CD45.1 wildtype and CD45.2 Stk11fl/flCD122Cre bone marrow"
+  anatomy:
+  - {kind: anatomy, id: "UBERON:0002106", label: spleen}
+  - {kind: anatomy, id: "UBERON:0002371", label: bone marrow}
+  cell_type:
+  - {kind: cell_type, id: "CL:0000623", label: natural killer cell}
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state: healthy
+- context_id: ctx_rptor
+  taxon: "NCBITaxon:10090"
+  model_id: m_rptor
+  strain_or_population: "C57BL/6 Stk11fl/flRptorfl/+CD122Cre mice with Stk11fl/flCD122Cre and Stk11fl/fl controls"
+  anatomy:
+  - {kind: anatomy, id: "UBERON:0002106", label: spleen}
+  - {kind: anatomy, id: "UBERON:0002371", label: bone marrow}
+  cell_type:
+  - {kind: cell_type, id: "CL:0000623", label: natural killer cell}
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state: healthy
+- context_id: ctx_reject
+  taxon: "NCBITaxon:10090"
+  strain_or_population: "poly(I:C)-treated Stk11fl/fl, Stk11fl/flCD122Cre and Stk11fl/flNcr1iCre recipients given CFSE-labelled wildtype and beta2-microglobulin-deficient splenocytes, or GFP-RMA-S plus DsRed-RMA cells"
+  anatomy:
+  - {kind: anatomy, id: "UBERON:0002106", label: spleen}
+  cell_type:
+  - {kind: cell_type, id: "CL:0000623", label: natural killer cell}
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state: healthy
+- context_id: ctx_b16
+  taxon: "NCBITaxon:10090"
+  strain_or_population: "eight-week-old co-housed Stk11fl/fl, Stk11fl/flCD122Cre and Stk11fl/flNcr1iCre littermates injected intravenously with B16F10 melanoma cells"
+  anatomy:
+  - {kind: anatomy, id: "UBERON:0002048", label: lung}
+  cell_type:
+  - {kind: cell_type, id: "CL:0000623", label: natural killer cell}
+  model_system: animal_in_vivo
+  sex: mixed
+  age_or_stage: adult
+  disease_state: {kind: disease, id: "MONDO:0005105", label: melanoma}
+experiments:
+- experiment_id: PMC13144693.e01
+  locator: "Figure 1A, B"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_cd122
+  reported_n: 4
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e02
+  locator: "Figure 1C-E"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_cd122
+  reported_n: 4
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e03
+  locator: "Figure 1F, G"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_cd122
+  reported_n: 4
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e04
+  locator: "Figure 1H"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_cd122
+  reported_n: 4
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e05
+  locator: "Figure S1B"
+  assay: "UNRESOLVED:RT-qPCR of Stk11 normalised to Gapdh"
+  design: controlled_laboratory_experiment
+  context_id: ctx_cd122
+  reported_n: 4
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e06
+  locator: "Figure 2A-C"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_chimera
+  reported_n: 4
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e07
+  locator: "Figure 2D, E"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_ncr1
+  reported_n: 4
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e08
+  locator: "Figure 2F, G"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_ncr1
+  reported_n: 4
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e09
+  locator: "Figure 2H"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_ncr1
+  reported_n: 4
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e10
+  locator: "Figure 2I-L"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_ert2
+  reported_n: 4
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity: {kind: chemical, id: "CHEBI:41774", label: tamoxifen}
+    detail: "100 mg/kg tamoxifen in corn oil every other day for five doses, versus corn oil alone"
+    dose: {value: 100, unit: "mg/kg"}
+    delivery: {mode: systemic}
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e11
+  locator: "Figure S4B, D"
+  assay: "UNRESOLVED:RT-qPCR of Stk11 normalised to Gapdh"
+  design: controlled_laboratory_experiment
+  context_id: ctx_ncr1
+  reported_n: 4
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e12
+  locator: "Figure 3A-D"
+  assay: "OBI:0001177"
+  design: controlled_laboratory_experiment
+  context_id: ctx_cd122
+  reported_n: 5
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e13
+  locator: "Figure 3E"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_cd122
+  reported_n: "not reported in the legend; five to six points per group are plotted"
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e14
+  locator: "Figure 4A, B"
+  assay: "UNRESOLVED:gene set enrichment analysis of RNA-seq data"
+  design: in_silico_reanalysis
+  context_id: ctx_cd122
+  reported_n: 5
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e15
+  locator: "Figure 4C and Figure S5"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_cd122_cult
+  reported_n: "4-5"
+  reported_unit: animal
+  variable:
+    components:
+    - action: treatment
+      entity: {kind: chemical, id: "CHEBI:3638", label: chloroquine}
+      detail: "30 micromolar chloroquine for 4 h, versus DMSO, in the autophagosome (DAPRed) readout"
+      dose: {value: 30, unit: "micromolar"}
+    - action: treatment
+      entity: {kind: chemical, id: "CHEBI:22689", label: bafilomycin A1}
+      detail: "bafilomycin A1 for 6 h, versus DMSO, in the LC3B and P62 readouts"
+    delivery: {mode: in_culture}
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e16
+  locator: "Figure 4D, E"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_cd122
+  reported_n: "4-5"
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e17
+  locator: "Figure 4F-I"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_cd122
+  reported_n: "4-7"
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e18
+  locator: "Figure 4J, K"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_chimera
+  reported_n: 4
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e19
+  locator: "Figure 4L"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_ert2_cult
+  reported_n: 4
+  reported_unit: animal
+  variable:
+    components:
+    - action: treatment
+      entity: {kind: chemical, id: "CHEBI:28939", label: N-acetyl-L-cysteine}
+      detail: "25 mM N-acetyl-L-cysteine for 24 h, versus DMSO"
+      dose: {value: 25, unit: "mM"}
+      time: {value: 24, unit: hours}
+    - action: treatment
+      entity: {kind: chemical, label: Mito-TEMPO}
+      detail: "15 micromolar Mito-TEMPO, a mitochondria-targeted ROS scavenger, for 24 h, versus DMSO"
+      dose: {value: 15, unit: "micromolar"}
+      time: {value: 24, unit: hours}
+    delivery: {mode: in_culture}
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e20
+  locator: "Figure S6A-H"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_ncr1
+  reported_n: "4-5"
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e21
+  locator: "Figure 5A, B"
+  assay: "UNRESOLVED:gene set enrichment analysis of RNA-seq data"
+  design: in_silico_reanalysis
+  context_id: ctx_cd122
+  reported_n: 5
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e22
+  locator: "Figure 5C-E"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_cd122
+  reported_n: "4-7"
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e23
+  locator: "Figure S7A, B"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_ncr1
+  reported_n: 4
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e24
+  locator: "Figure S7C-E"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_ncr1
+  reported_n: 4
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e25
+  locator: "Figure 5F"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_ert2_cult
+  reported_n: "4-5"
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity: {kind: chemical, id: "CHEBI:4356", label: desferrioxamine B}
+    detail: "100 micromolar deferoxamine, an iron chelator, for 24 h, versus DMSO"
+    dose: {value: 100, unit: "micromolar"}
+    time: {value: 24, unit: hours}
+    delivery: {mode: in_culture}
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e26
+  locator: "Figure 5G"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_ert2_cult
+  reported_n: 4
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity: {kind: chemical, id: "CHEBI:173086", label: ferrostatin-1}
+    detail: "1 micromolar ferrostatin-1, a ferroptosis inhibitor, for 24 h, versus DMSO"
+    dose: {value: 1, unit: "micromolar"}
+    time: {value: 24, unit: hours}
+    delivery: {mode: in_culture}
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e27
+  locator: "Figure 5H"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_ert2_cult
+  reported_n: 4
+  reported_unit: animal
+  variable:
+    components:
+    - action: treatment
+      entity: {kind: chemical, id: "CHEBI:173109", label: RSL3}
+      detail: "1 micromolar RSL3, a ferroptosis inducer, for 24 h"
+      dose: {value: 1, unit: "micromolar"}
+      time: {value: 24, unit: hours}
+    - action: treatment
+      entity: {kind: chemical, id: "CHEBI:173086", label: ferrostatin-1}
+      detail: "1 micromolar ferrostatin-1 added with RSL3 in the combination arm"
+      dose: {value: 1, unit: "micromolar"}
+      time: {value: 24, unit: hours}
+    delivery: {mode: in_culture}
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e28
+  locator: "Figure 5I-K"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_cd122
+  reported_n: "4-5"
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e29
+  locator: "Figure 5L"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_cd122_cult
+  reported_n: 5
+  reported_unit: animal
+  variable:
+    components:
+    - action: treatment
+      entity: {kind: chemical, id: "CHEBI:137045", label: "Z-Val-Ala-Asp(OMe)-CH2F"}
+      detail: "Z-VAD-FMK, a pan-caspase inhibitor"
+    - action: treatment
+      entity: {kind: chemical, id: "CHEBI:4356", label: desferrioxamine B}
+      detail: "deferoxamine added with Z-VAD-FMK in the combination arm"
+    delivery: {mode: in_culture}
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e30
+  locator: "Figure 6A-C and Figure S8A, B"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_cd122
+  reported_n: "3-4"
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity: {kind: chemical, label: A-769662}
+    detail: "25 mg/kg A-769662, an AMPK activator, intraperitoneally every other day for 3 to 4 weeks, versus vehicle"
+    dose: {value: 25, unit: "mg/kg"}
+    delivery: {mode: systemic}
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e31
+  locator: "Figure 6D-F and Figure S8C, D"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_cd122
+  reported_n: "4-5"
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e32
+  locator: "Figure 6G-K and Figure S8E-G"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_cd122
+  reported_n: 4
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity: {kind: chemical, id: "CHEBI:9168", label: sirolimus}
+    detail: "2 mg/kg rapamycin intraperitoneally every other day for 3 to 4 weeks, versus vehicle"
+    dose: {value: 2, unit: "mg/kg"}
+    delivery: {mode: systemic}
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e33
+  locator: "Figure S9A-D"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_rptor
+  reported_n: 4
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e34
+  locator: "Figure 7A"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_cd122
+  reported_n: 4
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e35
+  locator: "Figure 7B-E"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_cd122
+  reported_n: 4
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e36
+  locator: "Figure 7F and Figure S10A"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_ert2_cult
+  reported_n: 4
+  reported_unit: animal
+  variable:
+    components:
+    - action: treatment
+      entity: {kind: chemical, id: "CHEBI:28939", label: N-acetyl-L-cysteine}
+      detail: "25 mM N-acetyl-L-cysteine for 24 h, versus DMSO"
+      dose: {value: 25, unit: "mM"}
+      time: {value: 24, unit: hours}
+    - action: treatment
+      entity: {kind: chemical, id: "CHEBI:173086", label: ferrostatin-1}
+      detail: "1 micromolar ferrostatin-1 for 24 h, versus DMSO"
+      dose: {value: 1, unit: "micromolar"}
+      time: {value: 24, unit: hours}
+    delivery: {mode: in_culture}
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e37
+  locator: "Figure S10B, C"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_ert2_cult
+  reported_n: 4
+  reported_unit: animal
+  variable:
+    components:
+    - action: treatment
+      entity: {kind: chemical, id: "CHEBI:28939", label: N-acetyl-L-cysteine}
+      detail: "N-acetyl-L-cysteine before RMA-S stimulation, versus DMSO"
+    - action: treatment
+      entity: {kind: chemical, id: "CHEBI:173086", label: ferrostatin-1}
+      detail: "ferrostatin-1 before RMA-S stimulation, versus DMSO"
+    delivery: {mode: in_culture}
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e38
+  locator: "Figure 7G"
+  assay: "UNRESOLVED:in vivo missing-self rejection assay of CFSE-labelled splenocytes"
+  design: controlled_laboratory_experiment
+  context_id: ctx_reject
+  reported_n: "4-5"
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e39
+  locator: "Figure 7H"
+  assay: "UNRESOLVED:in vivo RMA-S tumour cell clearance assay"
+  design: controlled_laboratory_experiment
+  context_id: ctx_reject
+  reported_n: "4-5"
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e40
+  locator: "Figure 7I"
+  assay: "UNRESOLVED:B16F10 melanoma lung metastasis assay"
+  design: controlled_laboratory_experiment
+  context_id: ctx_b16
+  reported_n: "5-9"
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13144693.e41
+  locator: "Figure 6F"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_chimera
+  reported_n: 4
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
