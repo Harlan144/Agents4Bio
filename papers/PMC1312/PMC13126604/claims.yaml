@@ -3,16 +3,16 @@ paper_id: PMC13126604
 claims:
 - claim_id: PMC13126604.c01
   subject:
-    kind: disease
-    label: endometrial cancer
-    id: MONDO:0001610
-  predicate: increases
-  object:
     kind: measured_outcome
     label: pan-histone lactylation level
+  predicate: differs_between
+  object:
+    kind: disease
+    label: endometrial cancer
+    id: MONDO:0011962
   direction: increase
   context_id: ctx_ec_tissue
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: associational
   author_certainty: demonstrated
   backed_by:
@@ -21,26 +21,29 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 1A,B
-    quote: We detected significantly higher levels of pan-histone lactylation (Pan Kla) in endometrial
-      carcinoma tissues compared to normal endometrial tissues via Western blotting (WB) (p < 0.05, Fig.
-      1A,B)
+    quote: We detected significantly higher levels of pan-histone lactylation (Pan Kla) in endometrial carcinoma tissues
+      compared to normal endometrial tissues via Western blotting (WB) (p < 0.05, Fig. 1A,B)
   comparison:
     type: two_group
     comparator:
       label: normal endometrial tissues
   significance: significant
+  reported_stats:
+    read_from_figure: true
+    stars: 1
+    threshold_p: 0.05
 - claim_id: PMC13126604.c02
   subject:
-    kind: disease
-    label: endometrial cancer
-    id: MONDO:0001610
-  predicate: increases
-  object:
     kind: measured_outcome
     label: H3K18 lactylation level
+  predicate: differs_between
+  object:
+    kind: disease
+    label: endometrial cancer
+    id: MONDO:0011962
   direction: increase
   context_id: ctx_ec_tissue
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: associational
   author_certainty: demonstrated
   backed_by:
@@ -49,25 +52,29 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 1C,D
-    quote: Further validation assays revealed that the level of H3K18 lactylation (H3K18la) was significantly
-      increased in EC tissues compared with normal tissues (p < 0.001, Fig. 1C,D)
+    quote: Further validation assays revealed that the level of H3K18 lactylation (H3K18la) was significantly increased
+      in EC tissues compared with normal tissues (p < 0.001, Fig. 1C,D)
   comparison:
     type: two_group
     comparator:
       label: normal endometrial tissues
   significance: significant
+  reported_stats:
+    read_from_figure: true
+    stars: 3
+    threshold_p: 0.001
 - claim_id: PMC13126604.c03
   subject:
-    kind: disease
-    label: endometrial cancer
-    id: MONDO:0001610
-  predicate: increases
-  object:
     kind: measured_outcome
     label: lactate concentration
+  predicate: differs_between
+  object:
+    kind: disease
+    label: endometrial cancer
+    id: MONDO:0011962
   direction: increase
   context_id: ctx_ec_tissue
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: associational
   author_certainty: demonstrated
   backed_by:
@@ -76,54 +83,62 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 1E
-    quote: lactate concentrations were measured in both endometrial carcinoma and normal endometrial tissues,
-      revealing markedly higher lactate levels in the cancerous tissues (p < 0.001, Fig. 1E)
+    quote: lactate concentrations were measured in both endometrial carcinoma and normal endometrial tissues, revealing
+      markedly higher lactate levels in the cancerous tissues (p < 0.001, Fig. 1E)
   comparison:
     type: two_group
     comparator:
       label: normal endometrial tissues
   significance: significant
+  reported_stats:
+    read_from_figure: true
+    stars: 3
+    threshold_p: 0.001
+  notes: Panel E gives lactate concentrations. The legend assigns this measurement to D, which plots the H3K18la ratio.
 - claim_id: PMC13126604.c04
   subject:
-    kind: gene
+    kind: rna
     label: HPDL
     id: ENSG00000186603
-  predicate: increases
+  predicate: differs_between
   object:
-    kind: measured_outcome
-    label: HPDL expression in endometrial cancer
+    kind: disease
+    label: endometrial cancer
+    id: MONDO:0011962
   direction: increase
-  context_id: ctx_ec_tissue
-  claim_type: quantitative_result
+  context_id: ctx_ec_db
+  claim_type: qualitative_result
   asserted_strength: associational
   author_certainty: demonstrated
   backed_by:
   - e05
   - e06
-  - e07
   rests_on: both
   locator:
     section: Results
-    figure_or_table: Figure 2A-E
-    quote: The analysis of the TCGA + GTEx database revealed that HPDL gene expression levels were significantly
-      higher in endometrial carcinoma (EC) patient tissues compared to both normal and endometrial carcinoma-adjacent
-      non-cancerous tissues
+    figure_or_table: Figure 2A,C
+    quote: The analysis of the TCGA + GTEx database revealed that HPDL gene expression levels were significantly higher
+      in endometrial carcinoma (EC) patient tissues compared to both normal and endometrial carcinoma-adjacent non-cancerous
+      tissues
   comparison:
     type: two_group
     comparator:
       label: normal and adjacent non-cancerous tissues
   significance: significant
+  notes: The TCGA plus GTEx comparison and the separate qPCR assay show higher expression. The plots pool the comparator
+    as normal. Staining intensity across histologies is a separate measurement.
 - claim_id: PMC13126604.c05
   subject:
-    kind: gene
-    label: HPDL
-    id: ENSG00000186603
-  predicate: increases
-  object:
     kind: measured_outcome
-    label: mortality risk in endometrial cancer
-  direction: increase
-  context_id: ctx_ec_tissue
+    label: Overall survival
+    id: EFO:0000638
+  predicate: differs_between
+  object:
+    kind: rna
+    label: Higher HPDL expression
+    id: ENSG00000186603
+  direction: decrease
+  context_id: ctx_ec_db
   claim_type: quantitative_result
   asserted_strength: associational
   author_certainty: demonstrated
@@ -139,18 +154,26 @@ claims:
     comparator:
       label: low HPDL expression patients
   significance: significant
+  reported_stats:
+    p_value: 0.006
+    read_from_figure: true
+  notes: High versus low expression in the database analysis. The authors report worse prognosis. The Kaplan–Meier curves
+    cross in the tail. The log-rank P value does not give a hazard ratio or a causal effect.
 - claim_id: PMC13126604.c06
   subject:
-    kind: gene
-    label: HPDL
-    id: ENSG00000186603
+    action: knockdown
+    entity:
+      kind: gene
+      label: HPDL
+      id: ENSG00000186603
+    detail: HPDL reduction
   predicate: decreases
   object:
     kind: measured_outcome
     label: intracellular lactate
   direction: decrease
   context_id: ctx_an3ca
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   backed_by:
@@ -159,8 +182,8 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 3E,F
-    quote: we observed a significant reduction in the lactate content in AN3CA and HEC-1-B cell lines
-      with transient HPDL knockdown (Fig. 3E,F)
+    quote: we observed a significant reduction in the lactate content in AN3CA and HEC-1-B cell lines with transient HPDL
+      knockdown (Fig. 3E,F)
   comparison:
     type: two_group
     comparator:
@@ -168,16 +191,19 @@ claims:
   significance: significant
 - claim_id: PMC13126604.c07
   subject:
-    kind: gene
-    label: HPDL
-    id: ENSG00000186603
+    action: knockdown
+    entity:
+      kind: gene
+      label: HPDL
+      id: ENSG00000186603
+    detail: HPDL reduction
   predicate: decreases
   object:
     kind: measured_outcome
     label: pan-Kla lactylation level
   direction: decrease
   context_id: ctx_an3ca
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   backed_by:
@@ -186,8 +212,8 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 3A,B
-    quote: Western blot analysis of the Pan Kla and H3K18la levels in HPDL-knockdown AN3CA and HEC-1-B
-      cells indicated that the levels of Pan Kla and H3K18la were significantly reduced by HPDL knockdown
+    quote: Western blot analysis of the Pan Kla and H3K18la levels in HPDL-knockdown AN3CA and HEC-1-B cells indicated
+      that the levels of Pan Kla and H3K18la were significantly reduced by HPDL knockdown
   comparison:
     type: two_group
     comparator:
@@ -195,16 +221,19 @@ claims:
   significance: significant
 - claim_id: PMC13126604.c08
   subject:
-    kind: gene
-    label: HPDL
-    id: ENSG00000186603
+    action: knockdown
+    entity:
+      kind: gene
+      label: HPDL
+      id: ENSG00000186603
+    detail: HPDL reduction
   predicate: decreases
   object:
     kind: measured_outcome
     label: H3K18la lactylation level
   direction: decrease
   context_id: ctx_an3ca
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   backed_by:
@@ -225,15 +254,18 @@ claims:
     entity:
       kind: chemical
       label: sodium lactate
-      id: CHEBI:16503
-    detail: 0-30 mmol/L supplementation
+      id: CHEBI:75228
+    detail: Supplementation in the HPDL-depleted background
+    dose:
+      value: 30
+      unit: mmol/L
   predicate: increases
   object:
     kind: measured_outcome
     label: H3K18la lactylation level
   direction: increase
   context_id: ctx_an3ca
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   backed_by:
@@ -241,24 +273,29 @@ claims:
   rests_on: both
   locator:
     section: Results
-    figure_or_table: Figure 3G-I
+    figure_or_table: Figure 3G
     quote: the level of H3K18la was significantly elevated after the addition of 30 mmol/L lactate
   comparison:
-    type: dose_response
-    dose:
-      min: 0
-      max: 30
-      unit: mmol/L
+    type: two_group
     comparator:
-      label: untreated control
+      label: HPDL knockdown without added lactate
   significance: significant
+  conditions:
+  - role: under
+    entity:
+      action: knockdown
+      entity:
+        kind: gene
+        label: HPDL
+        id: ENSG00000186603
+      detail: HPDL reduction
 - claim_id: PMC13126604.c10
   subject:
     action: treatment
     entity:
       kind: chemical
       label: sodium lactate
-      id: CHEBI:16503
+      id: CHEBI:75228
     detail: 0-30 mmol/L supplementation
   predicate: no_effect_on
   object:
@@ -267,7 +304,7 @@ claims:
     id: ENSG00000186603
   direction: 'null'
   context_id: ctx_an3ca
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   backed_by:
@@ -276,8 +313,8 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 3H,I
-    quote: the histone lactylation level in endometrial carcinoma cells was elevated, but there was no
-      significant increase in HPDL expression
+    quote: the histone lactylation level in endometrial carcinoma cells was elevated, but there was no significant increase
+      in HPDL expression
   comparison:
     type: dose_response
     dose:
@@ -287,18 +324,23 @@ claims:
     comparator:
       label: untreated control
   significance: not_significant
+  notes: In the zero-to-30 series the authors report no significant increase in HPDL in the control and depleted backgrounds.
+    No equivalence test.
 - claim_id: PMC13126604.c11
   subject:
-    kind: gene
-    label: HPDL
-    id: ENSG00000186603
+    action: overexpression
+    entity:
+      kind: gene
+      label: HPDL
+      id: ENSG00000186603
+    detail: Elevated HPDL expression
   predicate: increases
   object:
     kind: measured_outcome
     label: pan-Kla lactylation level
   direction: increase
   context_id: ctx_hec1b
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   backed_by:
@@ -307,29 +349,28 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 4A
-    quote: Western Blot (WB) analysis revealed a significant increase in HPDL expression in the HPDL-overexpressing
-      HEC-1-B cell line, as well as a notable increase in the signal of the anti-Pan Kla antibody in the
-      HPDL-overexpressing group
+    quote: Western Blot (WB) analysis revealed a significant increase in HPDL expression in the HPDL-overexpressing HEC-1-B
+      cell line, as well as a notable increase in the signal of the anti-Pan Kla antibody in the HPDL-overexpressing group
   comparison:
     type: two_group
     comparator:
       label: vector control
-  significance: significant
+  significance: not_reported
+  notes: A higher pan-lactylation signal is described. The explicit significance statement in Results refers to HPDL expression.
 - claim_id: PMC13126604.c12
   subject:
     action: treatment
     entity:
       kind: chemical
       label: sodium oxamate
-      id: CHEBI:78992
-    detail: 0-30 mmol treatment
+    detail: Concentration series in HPDL-overexpressing cells
   predicate: decreases
   object:
     kind: measured_outcome
     label: pan-Kla and H3K18la lactylation levels
   direction: decrease
   context_id: ctx_hec1b
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   backed_by:
@@ -338,31 +379,34 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 4B
-    quote: The histone lactylation inhibitor sodium oxamate was added to HPDL-overexpressing HEC-1-B cells
-      at concentrations of 0, 10, 20, and 30 mmol. WB analysis showed that the signals of the anti-Pan
-      Kla and anti-H3K18la antibodies were significantly reduced in these cells, although HPDL expression
-      remained unchanged
+    quote: WB analysis showed that the signals of the anti-Pan Kla and anti-H3K18la antibodies were significantly reduced
+      in these cells, although HPDL expression remained unchanged (Fig.
   comparison:
     type: dose_response
     dose:
       min: 0
       max: 30
-      unit: mmol
+      unit: mM
     comparator:
       label: untreated HPDL-overexpressing cells
   significance: significant
+  notes: The Results describe lower signals for both marks. H3K18la falls in B, but the displayed pan-lactylation band
+    appears darker at the high end. The axis reads mM where the prose gives mmol.
 - claim_id: PMC13126604.c13
   subject:
-    kind: gene
-    label: HPDL
-    id: ENSG00000186603
+    action: overexpression
+    entity:
+      kind: gene
+      label: HPDL
+      id: ENSG00000186603
+    detail: Elevated HPDL expression
   predicate: increases
   object:
     kind: measured_outcome
     label: intracellular lactate
   direction: increase
-  context_id: ctx_an3ca
-  claim_type: quantitative_result
+  context_id: ctx_an3ca_high
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   backed_by:
@@ -371,8 +415,8 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 4C,D
-    quote: Lactate content assays indicated that lactate levels were significantly higher in HPDL-overexpressing
-      cells but markedly lower in HPDL-knockdown cells (Fig. 4C,D)
+    quote: Lactate content assays indicated that lactate levels were significantly higher in HPDL-overexpressing cells
+      but markedly lower in HPDL-knockdown cells (Fig. 4C,D)
   comparison:
     type: two_group
     comparator:
@@ -380,16 +424,19 @@ claims:
   significance: significant
 - claim_id: PMC13126604.c14
   subject:
-    kind: gene
-    label: HPDL
-    id: ENSG00000186603
+    action: overexpression
+    entity:
+      kind: gene
+      label: HPDL
+      id: ENSG00000186603
+    detail: Elevated HPDL expression
   predicate: increases
   object:
     kind: measured_outcome
     label: cell proliferation
   direction: increase
-  context_id: ctx_an3ca
-  claim_type: quantitative_result
+  context_id: ctx_an3ca_high
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   backed_by:
@@ -399,8 +446,8 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 5A-E
-    quote: the cell proliferation rate of the LVHPDL group was significantly increased compared to that
-      of the SiNC group. The cell proliferation of SiHPDL group was significantly decreased
+    quote: the cell proliferation rate of the LVHPDL group was significantly increased compared to that of the SiNC group.
+      The cell proliferation of SiHPDL group was significantly decreased
   comparison:
     type: two_group
     comparator:
@@ -408,21 +455,24 @@ claims:
   significance: significant
 - claim_id: PMC13126604.c15
   subject:
-    kind: gene
-    label: HPDL
-    id: ENSG00000186603
+    action: knockdown
+    entity:
+      kind: gene
+      label: HPDL
+      id: ENSG00000186603
+    detail: HPDL reduction
   predicate: decreases
   object:
     kind: measured_outcome
     label: cell proliferation
   direction: decrease
   context_id: ctx_an3ca
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   backed_by:
-  - e15
-  - e16
+  - e15low
+  - e16low
   rests_on: both
   locator:
     section: Results
@@ -435,15 +485,18 @@ claims:
   significance: significant
 - claim_id: PMC13126604.c16
   subject:
-    kind: gene
-    label: HPDL
-    id: ENSG00000186603
+    action: overexpression
+    entity:
+      kind: gene
+      label: HPDL
+      id: ENSG00000186603
+    detail: Elevated HPDL expression
   predicate: increases
   object:
     kind: measured_outcome
     label: S phase cell proportion
   direction: increase
-  context_id: ctx_an3ca
+  context_id: ctx_an3ca_high
   claim_type: quantitative_result
   asserted_strength: causal
   author_certainty: demonstrated
@@ -453,26 +506,35 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 5F
-    quote: the results showed that the proportion of S phase, which reflects the proliferation ability
-      of cells, increased in the LVHPDL group, and the proportion of G0/G1 decreased
+    quote: the results showed that the proportion of S phase, which reflects the proliferation ability of cells, increased
+      in the LVHPDL group, and the proportion of G0/G1 decreased
   comparison:
     type: two_group
     comparator:
       label: SiNC control
-  significance: significant
+  significance: not_reported
+  reported_stats:
+    control_s_phase_percent: 50.62
+    overexpression_s_phase_percent: 60.04
+    read_from_figure: true
+  notes: The histogram labels give S-phase percentages without a panel-specific significance test. The knockdown group
+    instead shows 43.64%. The printed fractions for the high-expression panel do not sum to 100%.
 - claim_id: PMC13126604.c17
   subject:
-    kind: gene
-    label: HPDL
-    id: ENSG00000186603
+    action: overexpression
+    entity:
+      kind: gene
+      label: HPDL
+      id: ENSG00000186603
+    detail: Elevated HPDL expression
   predicate: increases
   object:
     kind: measured_outcome
     label: cell migration
     id: GO:0016477
   direction: increase
-  context_id: ctx_an3ca
-  claim_type: quantitative_result
+  context_id: ctx_an3ca_high
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   backed_by:
@@ -482,8 +544,8 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 6A-F
-    quote: the scratch healing rate was significantly higher in the LV-HPDL group compared with the SiNC
-      group, while it was significantly lower in the SiHPDL group
+    quote: the scratch healing rate was significantly higher in the LV-HPDL group compared with the SiNC group, while
+      it was significantly lower in the SiHPDL group
   comparison:
     type: two_group
     comparator:
@@ -491,16 +553,19 @@ claims:
   significance: significant
 - claim_id: PMC13126604.c18
   subject:
-    kind: gene
-    label: HPDL
-    id: ENSG00000186603
+    action: overexpression
+    entity:
+      kind: gene
+      label: HPDL
+      id: ENSG00000186603
+    detail: Elevated HPDL expression
   predicate: increases
   object:
     kind: measured_outcome
     label: cell invasion
   direction: increase
-  context_id: ctx_an3ca
-  claim_type: quantitative_result
+  context_id: ctx_an3ca_high
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   backed_by:
@@ -509,29 +574,30 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 6E,G
-    quote: Transwell invasion assay showed that the number of membrane-penetrating cells was significantly
-      increased in the LV-HPDL group compared to the SiNC group, whereas it was significantly decreased
-      in the SiHPDL group
+    quote: Transwell invasion assay showed that the number of membrane-penetrating cells was significantly increased in
+      the LV-HPDL group compared to the SiNC group, whereas it was significantly decreased in the SiHPDL group
   comparison:
     type: two_group
     comparator:
       label: SiNC control
   significance: significant
+  notes: The increase is in the overexpression arm. In panel G both lines are imaged. The numerical bars in E are labeled
+    HEC-1-B, so the AN3CA result relies on the prose and G. Panel H also plots overexpression and control but names the
+    assay differently.
 - claim_id: PMC13126604.c19
   subject:
     action: treatment
     entity:
       kind: chemical
       label: sodium oxamate
-      id: CHEBI:78992
     detail: histone lactylation inhibitor
   predicate: decreases
   object:
     kind: measured_outcome
-    label: cell invasion in HPDL-overexpressing cells
+    label: Transwell cell count
   direction: decrease
-  context_id: ctx_an3ca
-  claim_type: quantitative_result
+  context_id: ctx_an3ca_high
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   backed_by:
@@ -540,21 +606,34 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 6H
-    quote: the LV-HPDL group had a significant increase in the number of membrane-penetrating cells compared
-      with the SiNC group, while the LV-HPDL+oxalic acid group had a significant decrease compared with
-      the LV-HPDL group
+    quote: 6-well plate Transwell invasion experiments were performed by establishing the SiNC group, LV-HPDL group and
+      LV-HPDL+oxalate group of AN3CA and HEC-1-B cells, and found that the LV-HPDL group had a significant increase in
+      the number of membrane-penetrating cells compared with the SiNC group, while the LV-HPDL+oxalic acid group had a
+      significant decrease compared with the LV-HPDL group (Fig.
   comparison:
     type: two_group
     comparator:
       label: LV-HPDL group
   significance: significant
+  notes: Both the text and H show fewer cells following inhibitor exposure. The plotted label is oxamate and the axis
+    says migration. The text calls it oxalate or oxalic acid and describes invasion. Chemical identity and assay naming
+    remain discrepant.
+  conditions:
+  - role: under
+    entity:
+      action: overexpression
+      entity:
+        kind: gene
+        label: HPDL
+        id: ENSG00000186603
+      detail: Elevated HPDL expression
 - claim_id: PMC13126604.c20
   subject:
     action: treatment
     entity:
       kind: chemical
       label: sodium lactate
-      id: CHEBI:16503
+      id: CHEBI:75228
     detail: histone lactylation enhancer
   predicate: increases
   object:
@@ -562,7 +641,7 @@ claims:
     label: cell invasion in HPDL-knockdown cells
   direction: increase
   context_id: ctx_an3ca
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   backed_by:
@@ -571,26 +650,39 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 6I
-    quote: the number of membrane-penetrating cells in the SiHPDL group was significantly fewer than the
-      SiNC group, whereas the SiHPDL+sodium lactate group had significantly more than the SiHPDL group
+    quote: the number of membrane-penetrating cells in the SiHPDL group was significantly fewer than the SiNC group, whereas
+      the SiHPDL+sodium lactate group had significantly more than the SiHPDL group
   comparison:
     type: two_group
     comparator:
       label: SiHPDL group
   significance: significant
+  conditions:
+  - role: under
+    entity:
+      action: knockdown
+      entity:
+        kind: gene
+        label: HPDL
+        id: ENSG00000186603
+      detail: HPDL reduction
+  notes: The Results discuss invasion. The graph shows recovery of cell counts above the knockdown group with supplementation.
 - claim_id: PMC13126604.c21
   subject:
-    kind: gene
-    label: HPDL
-    id: ENSG00000186603
+    action: overexpression
+    entity:
+      kind: gene
+      label: HPDL
+      id: ENSG00000186603
+    detail: Elevated HPDL expression
   predicate: increases
   object:
     kind: gene
     label: LDHA
     id: ENSG00000134333
   direction: increase
-  context_id: ctx_an3ca
-  claim_type: quantitative_result
+  context_id: ctx_an3ca_high
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   backed_by:
@@ -599,54 +691,63 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 7D,E
-    quote: the expression of LDHA/LDHB was significantly downregulated in the SiHPDL group and significantly
-      upregulated in the LV-HPDL group (Fig. 7D)
+    quote: the expression of LDHA/LDHB was significantly downregulated in the SiHPDL group and significantly upregulated
+      in the LV-HPDL group (Fig. 7D)
   comparison:
     type: two_group
     comparator:
       label: SiNC control
   significance: significant
+  notes: The bottom blot in D and the mRNA plot in E are labeled LDHA. The text gives significance. The E brackets do
+    not establish a direct overexpression versus SiNC P value.
 - claim_id: PMC13126604.c22
   subject:
-    kind: gene
-    label: HPDL
-    id: ENSG00000186603
+    action: overexpression
+    entity:
+      kind: gene
+      label: HPDL
+      id: ENSG00000186603
+    detail: Elevated HPDL expression
   predicate: increases
   object:
     kind: gene
     label: LDHB
     id: ENSG00000111716
   direction: increase
-  context_id: ctx_an3ca
-  claim_type: quantitative_result
+  context_id: ctx_an3ca_high
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   backed_by:
   - e23
-  rests_on: both
+  rests_on: text
   locator:
     section: Results
-    figure_or_table: Figure 7D,E
-    quote: the expression of LDHA/LDHB was significantly downregulated in the SiHPDL group and significantly
-      upregulated in the LV-HPDL group (Fig. 7D)
+    quote: the expression of LDHA/LDHB was significantly downregulated in the SiHPDL group and significantly upregulated
+      in the LV-HPDL group (Fig. 7D)
   comparison:
     type: two_group
     comparator:
       label: SiNC control
   significance: significant
+  notes: LDHB expression is reported in Results. Neither the lower blot in D nor the E axis names LDHB. Both identify
+    LDHA. Significance for LDHB is attributed to the text only.
 - claim_id: PMC13126604.c23
   subject:
-    kind: gene
-    label: LDHA
-    id: ENSG00000134333
+    action: knockdown
+    entity:
+      kind: gene
+      label: LDHA
+      id: ENSG00000134333
+    detail: SiLDHA
   predicate: no_effect_on
   object:
     kind: gene
     label: HPDL
     id: ENSG00000186603
   direction: 'null'
-  context_id: ctx_an3ca
-  claim_type: quantitative_result
+  context_id: ctx_an3ca_base
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   backed_by:
@@ -654,27 +755,31 @@ claims:
   rests_on: both
   locator:
     section: Results
-    figure_or_table: Figure 7C,D
-    quote: after knocking down LDHA and LDHB, quantitative PCR results showed no significant changes in
-      HPDL mRNA expression levels (Fig. 7C), and HPDL protein expression did not exhibit significant differences
+    figure_or_table: Figure 7C
+    quote: after knocking down LDHA and LDHB, quantitative PCR results showed no significant changes in HPDL mRNA expression
+      levels (Fig. 7C), and HPDL protein expression did not exhibit significant differences
   comparison:
     type: two_group
     comparator:
       label: SiNC control
-  notes: LDHA/LDHB knockdown
+  notes: The authors describe both depletion arms. This claim addresses the LDHA arm. LDHB was tested separately as shown
+    by the distinct lanes and bars.
   significance: not_significant
 - claim_id: PMC13126604.c24
   subject:
-    kind: gene
-    label: LDHA
-    id: ENSG00000134333
+    action: knockdown
+    entity:
+      kind: gene
+      label: LDHA
+      id: ENSG00000134333
+    detail: SiLDHA
   predicate: decreases
   object:
     kind: measured_outcome
     label: pan-Kla and H3K18la lactylation levels
   direction: decrease
-  context_id: ctx_an3ca
-  claim_type: quantitative_result
+  context_id: ctx_an3ca_base
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   backed_by:
@@ -683,27 +788,31 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 7B
-    quote: Following the knockdown of LDHA and LDHB, Western blot analysis revealed that the signals from
-      the anti-Pan Kla and anti-H3K18la antibodies were significantly suppressed. This indicates that
-      the knockdown of LDHA/LDHB markedly inhibited histone lactylation in EC cells
+    quote: Following the knockdown of LDHA and LDHB, Western blot analysis revealed that the signals from the anti-Pan
+      Kla and anti-H3K18la antibodies were significantly suppressed. This indicates that the knockdown of LDHA/LDHB markedly
+      inhibited histone lactylation in EC cells
   comparison:
     type: two_group
     comparator:
       label: SiNC control
-  notes: LDHA/LDHB knockdown
+  notes: LDHA depletion versus control. Panel B has separate LDHA and LDHB depletion lanes. The text states significance
+    without a plotted P value.
   significance: significant
 - claim_id: PMC13126604.c25
   subject:
-    kind: gene
-    label: HPDL
-    id: ENSG00000186603
+    action: overexpression
+    entity:
+      kind: gene
+      label: HPDL
+      id: ENSG00000186603
+    detail: Elevated HPDL expression
   predicate: increases
   object:
     kind: measured_outcome
     label: H3K18la enrichment at LDHA and LDHB promoters
   direction: increase
-  context_id: ctx_an3ca
-  claim_type: quantitative_result
+  context_id: ctx_an3ca_high
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   backed_by:
@@ -712,13 +821,15 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 7F,G
-    quote: The levels of H3K18la in the promoter regions of LDHA and LDHB were elevated in the HPDL-overexpressing
-      AN3CA cell line and subsequently decreased upon the addition of oxalate (Fig. 7F,G)
+    quote: The levels of H3K18la in the promoter regions of LDHA and LDHB were elevated in the HPDL-overexpressing AN3CA
+      cell line and subsequently decreased upon the addition of oxalate (Fig. 7F,G)
   comparison:
     type: two_group
     comparator:
       label: SiNC control
-  significance: significant
+  significance: not_reported
+  notes: For overexpression versus SiNC, no significance bracket joins the first two groups. The figure labels F as LDHB
+    and G as LDHA. The caption reverses that order. Both distributions shift upward.
 - claim_id: PMC13126604.c26
   subject:
     action: overexpression
@@ -734,7 +845,7 @@ claims:
     label: tumor volume
   direction: increase
   context_id: ctx_xenograft
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   backed_by:
@@ -743,15 +854,15 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 8D,E
-    quote: The tumor volume of the LV-HPDL overexpression group was significantly larger than that of
-      the SiNC group and AN3CA control group
+    quote: The tumor volume of the LV-HPDL overexpression group was significantly larger than that of the SiNC group and
+      AN3CA control group
   comparison:
     type: two_group
     comparator:
       label: SiNC group
   significance: significant
-  notes: Human AN3CA cells with LV-HPDL overexpression xenografted into BALB/c nude mouse host (compared
-    with SiNC and AN3CA control groups).
+  notes: Human AN3CA cells with LV-HPDL overexpression xenografted into BALB/c nude mouse host (compared with SiNC and
+    AN3CA control groups).
 - claim_id: PMC13126604.c27
   subject:
     action: knockdown
@@ -767,7 +878,7 @@ claims:
     label: tumor volume
   direction: decrease
   context_id: ctx_xenograft
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   backed_by:
@@ -776,12 +887,128 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 8D,E
-    quote: the tumor volume of the HPDL knockdown (SiHPDL) group was significantly smaller than that of
-      the SiNC group
+    quote: the tumor volume of the HPDL knockdown (SiHPDL) group was significantly smaller than that of the SiNC group
   comparison:
     type: two_group
     comparator:
       label: SiNC group
   significance: significant
-  notes: Human AN3CA cells with SiHPDL knockdown xenografted into BALB/c nude mouse host (compared with
-    SiNC group).
+  notes: Human AN3CA cells with SiHPDL knockdown xenografted into BALB/c nude mouse host (compared with SiNC group).
+discrepancies:
+- discrepancy_id: d1
+  kind: within_paper
+  claim_ids:
+  - PMC13126604.c02
+  - PMC13126604.c03
+  statements:
+  - locator:
+      section: Results
+    quote: (A) Expression of Pan Kla and H3K18la in EC tissues; (B) Western blot (WB) quantification results of Pan Kla
+      expression in EC versus normal endometrial tissues; (C) WB quantification results of H3K18la expression in EC versus
+      normal endometrial tissues; (D) Detection of lactate levels in EC tissues; (E) Pan Kla expression in cancer tissues,
+      paracancerous tissues, and normal endometrial tissues with immunohistochemical quantification results; (F) H3K18la
+      expression in cancer tissues, paracancerous tissues, and normal endometrial tissues with immunohistochemical quantification
+      results.
+  - locator:
+      section: Results
+      figure_or_table: Figure 1C–E
+    quote: The site-specific blot is C and its quantification D. Lactate concentration is plotted in E.
+    read_from_figure: true
+- discrepancy_id: d2
+  kind: within_paper
+  claim_ids:
+  - PMC13126604.c12
+  statements:
+  - locator:
+      section: Results
+    quote: WB analysis showed that the signals of the anti-Pan Kla and anti-H3K18la antibodies were significantly reduced
+      in these cells, although HPDL expression remained unchanged (Fig.
+  - locator:
+      section: Results
+      figure_or_table: Figure 4B
+    quote: Pan Kla appears darker at 30 mM than at zero in this blot. H3K18la appears lighter. Signal also varies in the
+      H3 loading row.
+    read_from_figure: true
+- discrepancy_id: d3
+  kind: within_paper
+  claim_ids:
+  - PMC13126604.c12
+  statements:
+  - locator:
+      section: Results
+    quote: The histone lactylation inhibitor sodium oxamate was added to HPDL-overexpressing HEC-1-B cells at concentrations
+      of 0, 10, 20, and 30 mmol.
+  - locator:
+      section: Results
+      figure_or_table: Figure 4B
+    quote: The plot labels the concentration series in mM. The text gives amounts in mmol.
+    read_from_figure: true
+- discrepancy_id: d4
+  kind: within_paper
+  claim_ids:
+  - PMC13126604.c17
+  - PMC13126604.c18
+  statements:
+  - locator:
+      section: Results
+    quote: (A) Cell scratch assay of the normal, overexpression and knockdown groups of the HPDL gene in AN3CA cells,
+      scale bar is 50 μm; (B) Cell scratch assay of the normal, overexpression and knockdown groups of the HPDL gene in
+      HEC-1-B cells; (C) AN3CA and HEC-1-B cells with the normal, overexpression and knockdown groups of the HPDL gene
+      in the quantitative histograms of cell scratch assay cells; (D) quantitative histograms of Transwell migration assay
+      of AN3CA cells; (E) quantitative histograms of Transwell migration assay of HEC-1-B cells; (F) Transwell migration
+      assay of AN3CA and HEC-1-B cells, scale bar is 50 μm; (G) AN3CA and HEC-1-B cells Transwell invasion assay; (H)
+      AN3CA and HEC-1-B cell HPDL overexpression Transwell invasion assay; (I) Transwell invasion assay with HPDL knockdown
+      in AN3CA and HEC-1-B cells, ***indicating p < 0.001
+  - locator:
+      section: Results
+      figure_or_table: Figure 6D–G
+    quote: The E axis specifies Transwell invasion and the header names HEC-1-B. G shows invasion images of both lines.
+    read_from_figure: true
+- discrepancy_id: d5
+  kind: within_paper
+  claim_ids:
+  - PMC13126604.c19
+  statements:
+  - locator:
+      section: Results
+    quote: 6-well plate Transwell invasion experiments were performed by establishing the SiNC group, LV-HPDL group and
+      LV-HPDL+oxalate group of AN3CA and HEC-1-B cells, and found that the LV-HPDL group had a significant increase in
+      the number of membrane-penetrating cells compared with the SiNC group, while the LV-HPDL+oxalic acid group had a
+      significant decrease compared with the LV-HPDL group (Fig.
+  - locator:
+      section: Results
+      figure_or_table: Figure 6H
+    quote: The x-axis uses oxamate as the name of the added substance and the experiment is labeled Transwell migration
+      for both lines.
+    read_from_figure: true
+- discrepancy_id: d6
+  kind: within_paper
+  claim_ids:
+  - PMC13126604.c21
+  - PMC13126604.c22
+  statements:
+  - locator:
+      section: Results
+    quote: Western blot (WB) analysis revealed that the expression of LDHA/LDHB was significantly downregulated in the
+      SiHPDL group and significantly upregulated in the LV-HPDL group (Fig.
+  - locator:
+      section: Results
+      figure_or_table: Figure 7D–E
+    quote: The bands compared across HPDL conditions are labeled LDHA in D and the mRNA axis names LDHA in E. No corresponding
+      LDHB expression readout is labeled in either panel.
+    read_from_figure: true
+- discrepancy_id: d7
+  kind: within_paper
+  claim_ids:
+  - PMC13126604.c25
+  statements:
+  - locator:
+      section: Results
+      figure_or_table: Figure 7F,G
+    quote: (F) H3K18la expression in the LDHA promoter region in AN3CA cells with SiNC, LV-HPDL, and LV-HPDL+Oxmate; (G)
+      H3K18la expression in the LDHB promoter region in AN3CA cells with SiNC, LV-HPDL, and LV-HPDL+Oxmate
+  - locator:
+      section: Results
+      figure_or_table: Figure 7F–G
+    quote: The vertical label in F names LDHB and the label in G names LDHA.
+    read_from_figure: true
