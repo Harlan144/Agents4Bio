@@ -1,0 +1,481 @@
+schema_version: '0.4'
+paper_id: PMC12787047
+claims:
+- subject:
+    kind: measured_outcome
+    label: initial positive pleural biopsy
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: suspected diffuse pleural mesothelioma
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: Overall, DPM was diagnosed in 178 cases (32%), and no false-positive PBs were observed.
+  reported_stats:
+    percent: 32
+    false_positives: 0
+    numerator: 178
+    denominator: 552
+  notes: S104 calls this overall. T1 distinguishes 178 initial positives vs 192 final cases.
+  claim_id: PMC12787047.c01
+  context_id: ctx1
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: VATS pleural biopsy
+  task:
+    label: detection of diffuse pleural mesothelioma
+    outcome_ref:
+      kind: measured_outcome
+      label: registry-confirmed mesothelioma status
+  comparison_outcome: standalone
+  metrics:
+  - name: sensitivity
+    method_value: 0.93
+    higher_is_better: true
+  - name: specificity
+    method_value: 1.0
+    higher_is_better: true
+  significance: not_tested
+  evaluation_split: authors_own_data
+  is_authors_own_method: false
+  backed_by:
+  - e01
+  rests_on: text
+  locator:
+    section: Results
+    quote: The Sensitivity and specificity were 93% and 100%, respectively.
+  notes: Percentages converted to proportions. Final Piedmont registry classification as reference. Pre-routine molecular
+    testing era, referral and spectrum bias possible.
+  claim_id: PMC12787047.c02
+  context_id: ctx1
+- subject:
+    kind: measured_outcome
+    label: initial false-negative biopsy
+  predicate: occurs_in
+  object:
+    kind: measured_outcome
+    label: suspected diffuse pleural mesothelioma
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: The number of false-negative PBs was 14 (2%).
+  reported_stats:
+    percent: 2
+    numerator: 14
+    denominator: 552
+  notes: Printed 2% refers to all biopsies with imprecise rounding. There are 14 missed cases among 192 final cases. Avoid
+    conflating denominators.
+  claim_id: PMC12787047.c03
+  context_id: ctx1
+- subject:
+    kind: measured_outcome
+    label: initial findings after a missed diagnosis
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: malignant pleural mesothelioma
+    id: MONDO:0005112
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: Of those, 10 (71%) were initially diagnosed with chronic pleuritis, 3 (28.5%) with atypical mesothelial proliferation,
+      and 1 with reactive mesothelial proliferation.
+  reported_stats:
+    chronic_pleuritis: 10
+    atypical_proliferation: 3
+    reactive_proliferation: 1
+  notes: Among 14 missed cases. S107 gives 28.5% for 3/14. S137 and S141 appear to reverse conditioning. Rates of subsequent
+    malignancy among all patients with these initial findings cannot be estimated here.
+  claim_id: PMC12787047.c04
+  context_id: ctx2
+- subject:
+    kind: other
+    label: clinical comparisons
+    description: Sex, age and prior asbestos exposure
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: initially false-negative biopsy
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: A history of asbestos exposure was reported in all false-negative PBs patients (14, 2%) and in 148 cases (83%)
+      of actual positive patients.
+  reported_stats:
+    sex_p: 0.239
+    age_p: 0.23
+    exposure_p: 0.408
+    exposed_fn: 14
+    exposed_tp: 148
+    age_fn: 71
+    age_tp: 73
+    male_fn: 8
+    male_tp: 128
+  comparison:
+    type: two_group
+    comparator:
+      label: true positive biopsy
+  notes: All 14 missed cases vs 148 of 178 initial positives reported exposure, 12 unknown in positive group. T1 complete-case
+    tests, ages are medians.
+  claim_id: PMC12787047.c05
+  context_id: ctx2
+- subject:
+    kind: measured_outcome
+    label: histologic subtype
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: initially false-negative biopsy
+  direction: not_stated
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 1
+    quote: Biphasic 31 (17.4) - 0.022 Epithelioid 129 (72.5) 9 (64.3) Not specified 6 (3.4) 2 (14.3) Sarcomatoid 10 (5.6)
+      3 (21.4)
+  reported_stats:
+    epithelioid_fn: 9
+    epithelioid_tp: 129
+    biphasic_fn: 0
+    biphasic_tp: 31
+    unspecified_fn: 2
+    unspecified_tp: 6
+    sarcomatoid_fn: 3
+    sarcomatoid_tp: 10
+    p_value: 0.022
+  comparison:
+    type: two_group
+    comparator:
+      label: true positive biopsy
+  notes: Overall distribution test. S110 72.5% refers to true positives. T2 histology counts sum to 190 vs T1 192, with six
+    vs eight unspecified respectively.
+  claim_id: PMC12787047.c06
+  context_id: ctx2
+- subject:
+    kind: measured_outcome
+    label: time to final diagnosis
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: malignant pleural mesothelioma
+    id: MONDO:0005112
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: 'In patients resulting as false negatives, the correct diagnosis was reached after a median of 160 days (interquartile
+      range 86-243) as follows: 9 (64%) after a further PB by VATS, 3 (22%) by cytology examination of a pleural effusion,
+      1 (7%) by fine-needle biopsy and 1 (7%) by open surgery.'
+  reported_stats:
+    median_days: 160
+    iqr_low: 86
+    iqr_high: 243
+  notes: After initial false-negative biopsy. T3 includes two final nonspecific pleural neoplasm labels. Aggregate interval
+    from Results.
+  claim_id: PMC12787047.c07
+  context_id: ctx2
+- subject:
+    kind: measured_outcome
+    label: diagnostic confirmation after initial false negative
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: malignant pleural mesothelioma
+    id: MONDO:0005112
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 3
+    quote: 'In patients resulting as false negatives, the correct diagnosis was reached after a median of 160 days (interquartile
+      range 86-243) as follows: 9 (64%) after a further PB by VATS, 3 (22%) by cytology examination of a pleural effusion,
+      1 (7%) by fine-needle biopsy and 1 (7%) by open surgery.'
+  reported_stats:
+    repeat_vats: 9
+    cytology: 3
+    needle_biopsy: 1
+    open_surgery: 1
+  notes: Counts per Results. Table 3 shows two cytology and two needle biopsy entries. Timing of repeat evaluation remains
+    unsettled.
+  claim_id: PMC12787047.c08
+  context_id: ctx2
+- subject:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: malignant pleural mesothelioma
+    id: MONDO:0005112
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: 'The median survival time of the patients with eventual DPM diagnosis was 13.8 months (CI 95%: 10.3-16.6).'
+  reported_stats:
+    median_months: 13.8
+    ci:
+      low: 10.3
+      high: 16.6
+      level: 95
+  notes: From diagnosis among 192 eventual cases. Vital status through December 2023.
+  claim_id: PMC12787047.c09
+  context_id: ctx2
+- subject:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: malignant pleural mesothelioma
+    id: MONDO:0005112
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: In the whole cohort, the 1- and 4-year OS were 52.1% (CI 95% 44.8-58.9) and 10.4% (CI 95% 6.6-15.2), respectively
+      (Figure 2).
+  reported_stats:
+    years: 1
+    percent: 52.1
+    ci:
+      low: 44.8
+      high: 58.9
+      level: 95
+  notes: Figure 2 starts at 192 despite wording suggesting the entire biopsy cohort.
+  claim_id: PMC12787047.c10
+  context_id: ctx2
+- subject:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: malignant pleural mesothelioma
+    id: MONDO:0005112
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: In the whole cohort, the 1- and 4-year OS were 52.1% (CI 95% 44.8-58.9) and 10.4% (CI 95% 6.6-15.2), respectively
+      (Figure 2).
+  reported_stats:
+    years: 4
+    percent: 10.4
+    ci:
+      low: 6.6
+      high: 15.2
+      level: 95
+  notes: Figure 2 starts at 192 despite wording suggesting the entire biopsy cohort.
+  claim_id: PMC12787047.c11
+  context_id: ctx2
+- subject:
+    kind: measured_outcome
+    label: initially false-negative biopsy
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: overall survival
+    id: EFO:0000638
+  direction: 'null'
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3
+    quote: The 1- and 4-year survival was 52.2% (CI 95% 44.7-59.3) and 10.1% (CI 95% 6.2-15.1) in DPM PB positive cases and
+      50.0% (CI 95% 22.9-72.2) and 14.3% (CI 95% 2.3-36.6) in false-negative cases (log-rank test p = 0.813), respectively
+      (Figure 3).
+  reported_stats:
+    one_year_fn: 50
+    one_year_tp: 52.2
+    four_year_fn: 14.3
+    four_year_tp: 10.1
+    p_value: 0.813
+  comparison:
+    type: survival
+    comparator:
+      label: true positive biopsy
+  notes: Log-rank across follow-up. One-year 95% intervals in percent 22.9–72.2 vs 44.7–59.3, four-year 2.3–36.6 vs 6.2–15.1.
+    Abstract gives 19% at four years for missed cases. Exploratory, unadjusted, low power.
+  claim_id: PMC12787047.c12
+  context_id: ctx2
+- subject:
+    kind: measured_outcome
+    label: survival beyond five years
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: malignant pleural mesothelioma
+    id: MONDO:0005112
+  direction: present
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Discussion
+    quote: Interestingly, a small subset of patients demonstrated survival exceeding five years despite a diagnosis of malignant
+      pleural mesothelioma, a finding that warrants consideration given the typically poor prognosis of this disease. Several
+      factors may account for this observation. First, these patients were predominantly affected by the epithelioid histologic
+      subtype, which is well recognized to confer a more indolent disease course and a more prolonged median survival than
+      the biphasic or sarcomatoid variants.
+  notes: Small subset, mainly epithelioid by author account. Proposed reasons untested.
+  claim_id: PMC12787047.c13
+  context_id: ctx2
+discrepancies:
+- discrepancy_id: PMC12787047.d01
+  kind: within_paper
+  statements:
+  - locator:
+      section: Results
+    quote: Of those, 10 (71%) were initially diagnosed with chronic pleuritis, 3 (28.5%) with atypical mesothelial proliferation,
+      and 1 with reactive mesothelial proliferation.
+  - locator:
+      section: Discussion
+    quote: Trying to mitigate this situation, in our study, biopsy was repeated in a short time in patients whose first pathological
+      report was identifying the disease as chronic pleuritis if they reportedly had any clinical history of asbestos exposure
+      and suggestive radiological findings, and 71% of patients with an initial diagnosis of chronic pleuritis were diagnosed
+      as mesothelioma.
+  claim_ids:
+  - PMC12787047.c04
+- discrepancy_id: PMC12787047.d02
+  kind: within_paper
+  statements:
+  - locator:
+      section: Results
+    quote: Of those, 10 (71%) were initially diagnosed with chronic pleuritis, 3 (28.5%) with atypical mesothelial proliferation,
+      and 1 with reactive mesothelial proliferation.
+  - locator:
+      section: Discussion
+    quote: The results of our series show that 28.5% of patients with an initial diagnosis of atypical mesothelial hyperplasia
+      were diagnosed with mesothelioma.
+  claim_ids:
+  - PMC12787047.c04
+- discrepancy_id: PMC12787047.d03
+  kind: within_paper
+  statements:
+  - locator:
+      section: Results
+      figure_or_table: Table 1
+    quote: Not specified 6 (3.4) 2 (14.3)
+  - locator:
+      section: Results
+      figure_or_table: Table 2
+    quote: Not specified 8 (4.2%)
+  claim_ids:
+  - PMC12787047.c06
+- discrepancy_id: PMC12787047.d04
+  kind: within_paper
+  statements:
+  - locator:
+      section: Results
+    quote: 'In patients resulting as false negatives, the correct diagnosis was reached after a median of 160 days (interquartile
+      range 86-243) as follows: 9 (64%) after a further PB by VATS, 3 (22%) by cytology examination of a pleural effusion,
+      1 (7%) by fine-needle biopsy and 1 (7%) by open surgery.'
+  - quote: Two final diagnoses by fluid cytology and two by repeat fine-needle biopsy.
+    read_from_figure: true
+    locator:
+      section: Results
+      figure_or_table: Table 3
+  claim_ids:
+  - PMC12787047.c08
+- discrepancy_id: PMC12787047.d05
+  kind: within_paper
+  statements:
+  - locator:
+      section: Abstract
+    quote: One- and four-year survival rates were 52% and 10% in DPM PB-positive cases and 50% and 19% in false-negative cases.
+  - locator:
+      section: Results
+      figure_or_table: Figure 3
+    quote: The 1- and 4-year survival was 52.2% (CI 95% 44.7-59.3) and 10.1% (CI 95% 6.2-15.1) in DPM PB positive cases and
+      50.0% (CI 95% 22.9-72.2) and 14.3% (CI 95% 2.3-36.6) in false-negative cases (log-rank test p = 0.813), respectively
+      (Figure 3).
+  claim_ids:
+  - PMC12787047.c12
