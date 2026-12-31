@@ -1,0 +1,2158 @@
+schema_version: '0.4'
+paper_id: PMC7299405
+claims:
+- claim_id: PMC7299405.c001
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SCATS
+  task:
+    label: Estimate exon inclusion relative to simulated truth
+  metrics:
+  - name: correlation
+    higher_is_better: true
+    method_value: 0.83
+    comparator_value: 0.66
+  comparison_outcome: outperforms
+  backed_by:
+  - parametric
+  significance: not_tested
+  evaluation_split: synthetic_or_simulation
+  is_authors_own_method: true
+  context_id: synthetic
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2A
+    quote: Our simulations indicate that SCATS's estimates are strongly correlated with the true levels (R = 0.83),
+      whereas naïve estimation that ignores technical noise in scRNA-seq only leads to a correlation of 0.66 (Fig
+      2A).
+  notes: 1,842 true inclusion levels plotted. The simulation assumes the model used by SCATS. Correlation coefficients
+    are not tests of performance differences.
+  comparator:
+    kind: method
+    label: Naive informative read ratio
+- claim_id: PMC7299405.c002
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SCATS
+  task:
+    label: Limit false positives at zero inclusion difference
+  metrics:
+  - name: type_i_error_alpha_0_05
+    higher_is_better: false
+    method_value: 0.03
+    comparator_value: 0.235
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: type_i_error_alpha_0_01
+    higher_is_better: false
+    method_value: 0.012
+    comparator_value: 0.145
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: type_i_error_alpha_0_005
+    higher_is_better: false
+    method_value: 0.01
+    comparator_value: 0.12
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  comparison_outcome: outperforms
+  backed_by:
+  - parametric
+  significance: not_tested
+  evaluation_split: synthetic_or_simulation
+  is_authors_own_method: true
+  context_id: synthetic
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2B–C
+    quote: Our results indicate that SCATS has well controlled type I error rates (Fig 2B, Fig 2C), whereas Census
+      tends to yield false positive results with enrichment of p-values near zero, and DEXSeq is overly conservative
+      with enrichment of p-values near one.
+  notes: Estimated bar heights including any grey excess above nominal. SCATS is closer to nominal and shows less
+    extreme low P values in the QQ plots. The strictest parametric threshold still appears to be exceeded.
+  comparator:
+    kind: method
+    label: Census
+- claim_id: PMC7299405.c003
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: DEXSeq
+  task:
+    label: Evaluate conservative null rejection in differential splicing tests
+  metrics:
+  - name: type_i_error_alpha_0_05
+    higher_is_better: false
+    method_value: 0.015
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: type_i_error_alpha_0_01
+    higher_is_better: false
+    method_value: 0.007
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: type_i_error_alpha_0_005
+    higher_is_better: false
+    method_value: 0.004
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  comparison_outcome: standalone
+  backed_by:
+  - parametric
+  significance: not_tested
+  evaluation_split: synthetic_or_simulation
+  is_authors_own_method: false
+  context_id: synthetic
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2B–C
+    quote: Our results indicate that SCATS has well controlled type I error rates (Fig 2B, Fig 2C), whereas Census
+      tends to yield false positive results with enrichment of p-values near zero, and DEXSeq is overly conservative
+      with enrichment of p-values near one.
+  notes: Authors describe DEXSeq as conservative. Lower false positive rates than the nominal levels are not evidence
+    of higher power.
+- claim_id: PMC7299405.c004
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SCATS
+  task:
+    label: Limit false positives at zero inclusion difference
+  metrics:
+  - name: type_i_error_alpha_0_05
+    higher_is_better: false
+    method_value: 0.025
+    comparator_value: 0.07
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: type_i_error_alpha_0_01
+    higher_is_better: false
+    method_value: 0.006
+    comparator_value: 0.046
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: type_i_error_alpha_0_005
+    higher_is_better: false
+    method_value: 0.004
+    comparator_value: 0.035
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  comparison_outcome: outperforms
+  backed_by:
+  - nonparametric
+  significance: not_tested
+  evaluation_split: synthetic_or_simulation
+  is_authors_own_method: true
+  context_id: synthetic
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure S2A–B
+    quote: Results for data generated from this new simulation scheme are shown in S2 Fig, which indicate that SCATS
+      has well controlled type I error rates (S2A Fig, S2B Fig), whereas Census tends to yield false positive results
+      with enrichment of p-values near zero, and DEXSeq is overly conservative with enrichment of p-values near
+      one.
+  notes: Nonparametric simulation. Census shows excess small P values and exceeds the three nominal levels. Thresholds
+    apply to event calls, not method comparisons.
+  comparator:
+    kind: method
+    label: Census
+- claim_id: PMC7299405.c005
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: DEXSeq
+  task:
+    label: Evaluate conservative null rejection in differential splicing tests
+  metrics:
+  - name: type_i_error_alpha_0_05
+    higher_is_better: false
+    method_value: 0.013
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: type_i_error_alpha_0_01
+    higher_is_better: false
+    method_value: 0.002
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: type_i_error_alpha_0_005
+    higher_is_better: false
+    method_value: 0
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  comparison_outcome: standalone
+  backed_by:
+  - nonparametric
+  significance: not_tested
+  evaluation_split: synthetic_or_simulation
+  is_authors_own_method: false
+  context_id: synthetic
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure S2A–B
+    quote: Results for data generated from this new simulation scheme are shown in S2 Fig, which indicate that SCATS
+      has well controlled type I error rates (S2A Fig, S2B Fig), whereas Census tends to yield false positive results
+      with enrichment of p-values near zero, and DEXSeq is overly conservative with enrichment of p-values near
+      one.
+  notes: Authors describe DEXSeq as conservative. Lower false positive rates than the nominal levels are not evidence
+    of higher power. At 0.005 the bar is indistinguishable from zero at this resolution.
+- claim_id: PMC7299405.c006
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SCATS
+  task:
+    label: Detect exon group usage differences in simulated cells
+  metrics:
+  - name: power_alpha_0_05_delta_0_1
+    higher_is_better: true
+    method_value: 0.62
+    comparator_value: 0.62
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_05_delta_0_2
+    higher_is_better: true
+    method_value: 0.78
+    comparator_value: 0.73
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_05_delta_0_3
+    higher_is_better: true
+    method_value: 0.85
+    comparator_value: 0.79
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_05_delta_0_4
+    higher_is_better: true
+    method_value: 0.91
+    comparator_value: 0.8
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_01_delta_0_1
+    higher_is_better: true
+    method_value: 0.55
+    comparator_value: 0.54
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_01_delta_0_2
+    higher_is_better: true
+    method_value: 0.72
+    comparator_value: 0.67
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_01_delta_0_3
+    higher_is_better: true
+    method_value: 0.8
+    comparator_value: 0.74
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_01_delta_0_4
+    higher_is_better: true
+    method_value: 0.87
+    comparator_value: 0.76
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_005_delta_0_1
+    higher_is_better: true
+    method_value: 0.51
+    comparator_value: 0.51
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_005_delta_0_2
+    higher_is_better: true
+    method_value: 0.69
+    comparator_value: 0.65
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_005_delta_0_3
+    higher_is_better: true
+    method_value: 0.78
+    comparator_value: 0.73
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_005_delta_0_4
+    higher_is_better: true
+    method_value: 0.84
+    comparator_value: 0.75
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  comparison_outcome: outperforms
+  backed_by:
+  - parametric
+  significance: not_tested
+  evaluation_split: synthetic_or_simulation
+  is_authors_own_method: true
+  context_id: synthetic
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2D
+    quote: SCATS outperformed Census and DEXSeq across all effect sizes, especially when Δ = 0.1.
+  notes: Generative simulation. Rounded estimates of power for differences of 0.1–0.4 at nominal levels of 5%, 1%
+    and 0.5%. The methods are nearly tied at the smallest effect, despite the overall advantage claimed by the authors.
+    Census exceeds nominal false positive rates.
+  comparator:
+    kind: method
+    label: Census
+- claim_id: PMC7299405.c007
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SCATS
+  task:
+    label: Detect exon group usage differences in simulated cells
+  metrics:
+  - name: power_alpha_0_05_delta_0_1
+    higher_is_better: true
+    method_value: 0.62
+    comparator_value: 0.31
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_05_delta_0_2
+    higher_is_better: true
+    method_value: 0.78
+    comparator_value: 0.57
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_05_delta_0_3
+    higher_is_better: true
+    method_value: 0.85
+    comparator_value: 0.67
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_05_delta_0_4
+    higher_is_better: true
+    method_value: 0.91
+    comparator_value: 0.76
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_01_delta_0_1
+    higher_is_better: true
+    method_value: 0.55
+    comparator_value: 0.24
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_01_delta_0_2
+    higher_is_better: true
+    method_value: 0.72
+    comparator_value: 0.46
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_01_delta_0_3
+    higher_is_better: true
+    method_value: 0.8
+    comparator_value: 0.62
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_01_delta_0_4
+    higher_is_better: true
+    method_value: 0.87
+    comparator_value: 0.72
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_005_delta_0_1
+    higher_is_better: true
+    method_value: 0.51
+    comparator_value: 0.21
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_005_delta_0_2
+    higher_is_better: true
+    method_value: 0.69
+    comparator_value: 0.41
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_005_delta_0_3
+    higher_is_better: true
+    method_value: 0.78
+    comparator_value: 0.59
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_005_delta_0_4
+    higher_is_better: true
+    method_value: 0.84
+    comparator_value: 0.7
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  comparison_outcome: outperforms
+  backed_by:
+  - parametric
+  significance: not_tested
+  evaluation_split: synthetic_or_simulation
+  is_authors_own_method: true
+  context_id: synthetic
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2D
+    quote: SCATS outperformed Census and DEXSeq across all effect sizes, especially when Δ = 0.1.
+  notes: Generative simulation. Rounded estimates of power for differences of 0.1–0.4 at nominal levels of 5%, 1%
+    and 0.5%. DEXSeq is also more conservative in the null simulations.
+  comparator:
+    kind: method
+    label: DEXSeq
+- claim_id: PMC7299405.c008
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SCATS
+  task:
+    label: Detect exon group usage differences in simulated cells
+  metrics:
+  - name: power_alpha_0_05_delta_0_1
+    higher_is_better: true
+    method_value: 0.62
+    comparator_value: 0.62
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_05_delta_0_2
+    higher_is_better: true
+    method_value: 0.78
+    comparator_value: 0.73
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_05_delta_0_3
+    higher_is_better: true
+    method_value: 0.85
+    comparator_value: 0.79
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_05_delta_0_4
+    higher_is_better: true
+    method_value: 0.91
+    comparator_value: 0.8
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_01_delta_0_1
+    higher_is_better: true
+    method_value: 0.55
+    comparator_value: 0.54
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_01_delta_0_2
+    higher_is_better: true
+    method_value: 0.71
+    comparator_value: 0.67
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_01_delta_0_3
+    higher_is_better: true
+    method_value: 0.8
+    comparator_value: 0.74
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_01_delta_0_4
+    higher_is_better: true
+    method_value: 0.86
+    comparator_value: 0.76
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_005_delta_0_1
+    higher_is_better: true
+    method_value: 0.51
+    comparator_value: 0.51
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_005_delta_0_2
+    higher_is_better: true
+    method_value: 0.69
+    comparator_value: 0.65
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_005_delta_0_3
+    higher_is_better: true
+    method_value: 0.78
+    comparator_value: 0.73
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_005_delta_0_4
+    higher_is_better: true
+    method_value: 0.84
+    comparator_value: 0.75
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  comparison_outcome: outperforms
+  backed_by:
+  - nonparametric
+  significance: not_tested
+  evaluation_split: synthetic_or_simulation
+  is_authors_own_method: true
+  context_id: synthetic
+  rests_on: both
+  locator:
+    section: Supporting information
+    figure_or_table: Figure S2C
+    quote: SCATS outperformed Census and DEXSeq across all effect sizes, especially when Δ = 0.4.
+  notes: Nonparametric simulation. Rounded estimates of power for differences of 0.1–0.4 at nominal levels of 5%,
+    1% and 0.5%. The methods are nearly tied at the smallest effect, despite the overall advantage claimed by the
+    authors. Census exceeds nominal false positive rates.
+  comparator:
+    kind: method
+    label: Census
+- claim_id: PMC7299405.c009
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SCATS
+  task:
+    label: Detect exon group usage differences in simulated cells
+  metrics:
+  - name: power_alpha_0_05_delta_0_1
+    higher_is_better: true
+    method_value: 0.62
+    comparator_value: 0.31
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_05_delta_0_2
+    higher_is_better: true
+    method_value: 0.78
+    comparator_value: 0.57
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_05_delta_0_3
+    higher_is_better: true
+    method_value: 0.85
+    comparator_value: 0.67
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_05_delta_0_4
+    higher_is_better: true
+    method_value: 0.91
+    comparator_value: 0.76
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_01_delta_0_1
+    higher_is_better: true
+    method_value: 0.55
+    comparator_value: 0.23
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_01_delta_0_2
+    higher_is_better: true
+    method_value: 0.71
+    comparator_value: 0.45
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_01_delta_0_3
+    higher_is_better: true
+    method_value: 0.8
+    comparator_value: 0.62
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_01_delta_0_4
+    higher_is_better: true
+    method_value: 0.86
+    comparator_value: 0.73
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_005_delta_0_1
+    higher_is_better: true
+    method_value: 0.51
+    comparator_value: 0.21
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_005_delta_0_2
+    higher_is_better: true
+    method_value: 0.69
+    comparator_value: 0.42
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_005_delta_0_3
+    higher_is_better: true
+    method_value: 0.78
+    comparator_value: 0.59
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_005_delta_0_4
+    higher_is_better: true
+    method_value: 0.84
+    comparator_value: 0.71
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  comparison_outcome: outperforms
+  backed_by:
+  - nonparametric
+  significance: not_tested
+  evaluation_split: synthetic_or_simulation
+  is_authors_own_method: true
+  context_id: synthetic
+  rests_on: both
+  locator:
+    section: Supporting information
+    figure_or_table: Figure S2C
+    quote: SCATS outperformed Census and DEXSeq across all effect sizes, especially when Δ = 0.4.
+  notes: Nonparametric simulation. Rounded estimates of power for differences of 0.1–0.4 at nominal levels of 5%,
+    1% and 0.5%. DEXSeq is also more conservative in the null simulations.
+  comparator:
+    kind: method
+    label: DEXSeq
+- claim_id: PMC7299405.c010
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SCATS with 50% of isoforms
+  task:
+    label: Measure power loss from incomplete annotation
+  metrics:
+  - name: power_change
+    delta: -4
+    unit: percent
+    higher_is_better: true
+  comparison_outcome: underperforms
+  backed_by:
+  - annotations
+  significance: not_tested
+  evaluation_split: synthetic_or_simulation
+  is_authors_own_method: true
+  context_id: synthetic
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure S3
+    quote: Compared to full annotation, when only using 50% of the annotated isoforms in analysis, the power of
+      SCATS only decreased by 4% on average across different significance levels.
+  notes: Reported mean decrease with half the annotation. The text does not distinguish relative percent from percentage
+    points. Loss is small at large differences.
+  comparator:
+    kind: method
+    label: SCATS with all isoforms
+- claim_id: PMC7299405.c011
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SCATS with 75% of isoforms
+  task:
+    label: Evaluate detection with three quarters of isoforms annotated
+  metrics:
+  - name: power_alpha_0_05_delta_0_1
+    higher_is_better: true
+    method_value: 0.6
+    comparator_value: 0.62
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_05_delta_0_2
+    higher_is_better: true
+    method_value: 0.76
+    comparator_value: 0.78
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_05_delta_0_3
+    higher_is_better: true
+    method_value: 0.84
+    comparator_value: 0.85
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_05_delta_0_4
+    higher_is_better: true
+    method_value: 0.9
+    comparator_value: 0.91
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_01_delta_0_1
+    higher_is_better: true
+    method_value: 0.53
+    comparator_value: 0.55
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_01_delta_0_2
+    higher_is_better: true
+    method_value: 0.7
+    comparator_value: 0.71
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_01_delta_0_3
+    higher_is_better: true
+    method_value: 0.79
+    comparator_value: 0.8
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_01_delta_0_4
+    higher_is_better: true
+    method_value: 0.85
+    comparator_value: 0.86
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_005_delta_0_1
+    higher_is_better: true
+    method_value: 0.49
+    comparator_value: 0.51
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_005_delta_0_2
+    higher_is_better: true
+    method_value: 0.67
+    comparator_value: 0.69
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_005_delta_0_3
+    higher_is_better: true
+    method_value: 0.77
+    comparator_value: 0.78
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_005_delta_0_4
+    higher_is_better: true
+    method_value: 0.84
+    comparator_value: 0.84
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  comparison_outcome: underperforms
+  backed_by:
+  - annotations
+  significance: not_tested
+  evaluation_split: synthetic_or_simulation
+  is_authors_own_method: true
+  context_id: synthetic
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure S3
+    quote: SCATS is robust to under-annotation in all scenarios especially when effect size was large.
+  notes: Rounded estimates from the intermediate coverage series. Much of the power remains and the largest differences
+    show little penalty. No inferential test of differences in power.
+  comparator:
+    kind: method
+    label: SCATS with all isoforms
+- claim_id: PMC7299405.c012
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SCATS at 130 to below 388 bp
+  task:
+    label: Compare power across exon group lengths
+  metrics:
+  - name: power_alpha_0_05_delta_0_1
+    higher_is_better: true
+    method_value: 0.66
+    comparator_value: 0.27
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_05_delta_0_2
+    higher_is_better: true
+    method_value: 0.94
+    comparator_value: 0.42
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_05_delta_0_3
+    higher_is_better: true
+    method_value: 0.96
+    comparator_value: 0.58
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_05_delta_0_4
+    higher_is_better: true
+    method_value: 0.98
+    comparator_value: 0.75
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_01_delta_0_1
+    higher_is_better: true
+    method_value: 0.57
+    comparator_value: 0.18
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_01_delta_0_2
+    higher_is_better: true
+    method_value: 0.88
+    comparator_value: 0.3
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_01_delta_0_3
+    higher_is_better: true
+    method_value: 0.92
+    comparator_value: 0.49
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_01_delta_0_4
+    higher_is_better: true
+    method_value: 0.98
+    comparator_value: 0.62
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_005_delta_0_1
+    higher_is_better: true
+    method_value: 0.5
+    comparator_value: 0.17
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_005_delta_0_2
+    higher_is_better: true
+    method_value: 0.85
+    comparator_value: 0.25
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_005_delta_0_3
+    higher_is_better: true
+    method_value: 0.92
+    comparator_value: 0.43
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_005_delta_0_4
+    higher_is_better: true
+    method_value: 0.97
+    comparator_value: 0.58
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  comparison_outcome: outperforms
+  backed_by:
+  - length
+  significance: not_tested
+  evaluation_split: synthetic_or_simulation
+  is_authors_own_method: true
+  context_id: synthetic
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure S4
+    quote: As shown in S4 Fig, all different length groups have well controlled type-I error rate when effect size
+      equals to 0 and SCATS is more powerful as exon group length increased.
+  notes: Reported ordering is clearest at small differences. Bars are near the baseline at zero difference in all
+    classes. The latter does not imply zero error.
+  comparator:
+    kind: method
+    label: SCATS below 130 bp
+- claim_id: PMC7299405.c013
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SCATS at at least 388 bp
+  task:
+    label: Compare power across exon group lengths
+  metrics:
+  - name: power_alpha_0_05_delta_0_1
+    higher_is_better: true
+    method_value: 0.92
+    comparator_value: 0.27
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_05_delta_0_2
+    higher_is_better: true
+    method_value: 0.98
+    comparator_value: 0.42
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_05_delta_0_3
+    higher_is_better: true
+    method_value: 0.97
+    comparator_value: 0.58
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_05_delta_0_4
+    higher_is_better: true
+    method_value: 0.98
+    comparator_value: 0.75
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_01_delta_0_1
+    higher_is_better: true
+    method_value: 0.87
+    comparator_value: 0.18
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_01_delta_0_2
+    higher_is_better: true
+    method_value: 0.98
+    comparator_value: 0.3
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_01_delta_0_3
+    higher_is_better: true
+    method_value: 0.98
+    comparator_value: 0.49
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_01_delta_0_4
+    higher_is_better: true
+    method_value: 0.98
+    comparator_value: 0.62
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_005_delta_0_1
+    higher_is_better: true
+    method_value: 0.85
+    comparator_value: 0.17
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_005_delta_0_2
+    higher_is_better: true
+    method_value: 0.98
+    comparator_value: 0.25
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_005_delta_0_3
+    higher_is_better: true
+    method_value: 0.98
+    comparator_value: 0.43
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_005_delta_0_4
+    higher_is_better: true
+    method_value: 0.98
+    comparator_value: 0.58
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  comparison_outcome: outperforms
+  backed_by:
+  - length
+  significance: not_tested
+  evaluation_split: synthetic_or_simulation
+  is_authors_own_method: true
+  context_id: synthetic
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure S4
+    quote: As shown in S4 Fig, all different length groups have well controlled type-I error rate when effect size
+      equals to 0 and SCATS is more powerful as exon group length increased.
+  notes: Reported ordering is clearest at small differences. Bars are near the baseline at zero difference in all
+    classes. The latter does not imply zero error.
+  comparator:
+    kind: method
+    label: SCATS below 130 bp
+- claim_id: PMC7299405.c014
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SCATS
+  task:
+    label: Compare power at 5% with pooled fold change calls
+  metrics:
+  - name: power_alpha_0_05_delta_0_1
+    higher_is_better: true
+    method_value: 0.35
+    comparator_value: 0.07
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_05_delta_0_2
+    higher_is_better: true
+    method_value: 0.75
+    comparator_value: 0.32
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_05_delta_0_3
+    higher_is_better: true
+    method_value: 0.85
+    comparator_value: 0.87
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_05_delta_0_4
+    higher_is_better: true
+    method_value: 0.88
+    comparator_value: 0.97
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  comparison_outcome: mixed
+  backed_by:
+  - pooled
+  significance: not_tested
+  evaluation_split: synthetic_or_simulation
+  is_authors_own_method: true
+  context_id: synthetic
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure S5
+    quote: When effect size is greater than 0.2, FC>1.2 is more powerful than SCATS. However, FC>1.2 has severely
+      inflated type-I error rate.
+  notes: Only one pooled observation per condition. Pseudo-bulk calls are not tests. Bars at baseline rounded to
+    zero. The lower cutoff beats SCATS at 0.3 and 0.4 at a cost in false positives.
+  comparator:
+    kind: method
+    label: Pseudo-bulk fold change over 1.2
+  house_model_setting_ref:
+  - setting: models.pseudobulk_aggregation
+    relation: informs
+    note: Pooling all cells leaves one observation per condition. The comparator uses a fold cutoff only.
+- claim_id: PMC7299405.c015
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Pseudo-bulk fold change over 1.2
+  task:
+    label: Assess false positive calls with no difference
+  metrics:
+  - name: type_i_error
+    higher_is_better: false
+    method_value: 0.07
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  comparison_outcome: standalone
+  backed_by:
+  - pooled
+  significance: not_tested
+  evaluation_split: synthetic_or_simulation
+  is_authors_own_method: false
+  context_id: synthetic
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure S5
+    quote: However, FC>1.2 has severely inflated type-I error rate.
+  notes: Approximate bar height at effect zero. Pooled ratio threshold only. SCATS appears near one percent at the
+    5% cutoff. The authors describe excess error for the lower fold threshold.
+- claim_id: PMC7299405.c016
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SCATS
+  task:
+    label: Compare power at 5% with pooled fold change calls
+  metrics:
+  - name: power_alpha_0_05_delta_0_1
+    higher_is_better: true
+    method_value: 0.35
+    comparator_value: 0
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_05_delta_0_2
+    higher_is_better: true
+    method_value: 0.75
+    comparator_value: 0
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_05_delta_0_3
+    higher_is_better: true
+    method_value: 0.85
+    comparator_value: 0.25
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  - name: power_alpha_0_05_delta_0_4
+    higher_is_better: true
+    method_value: 0.88
+    comparator_value: 0.62
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  comparison_outcome: outperforms
+  backed_by:
+  - pooled
+  significance: not_tested
+  evaluation_split: synthetic_or_simulation
+  is_authors_own_method: true
+  context_id: synthetic
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure S5
+    quote: As shown in S5 Fig, SCATS has higher power for FC>1.5 across all scenarios, especially when effect sizes
+      are relatively small. SCATS and FC>1.5 both have well controlled type-I error rate.
+  notes: Only one pooled observation per condition, so no inferential test in this comparator. Bars at baseline
+    treated as approximately zero. Higher power for SCATS across the series.
+  comparator:
+    kind: method
+    label: Pseudo-bulk fold change over 1.5
+  house_model_setting_ref:
+  - setting: models.pseudobulk_aggregation
+    relation: informs
+    note: Pooling all cells leaves one observation per condition. The comparator uses a fold cutoff only.
+- claim_id: PMC7299405.c017
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Pseudo-bulk fold change over 1.5
+  task:
+    label: Assess false positive calls with no difference
+  metrics:
+  - name: type_i_error
+    higher_is_better: false
+    method_value: 0
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  comparison_outcome: standalone
+  backed_by:
+  - pooled
+  significance: not_tested
+  evaluation_split: synthetic_or_simulation
+  is_authors_own_method: false
+  context_id: synthetic
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure S5
+    quote: SCATS and FC>1.5 both have well controlled type-I error rate.
+  notes: Approximate bar height at effect zero. Pooled ratio threshold only. SCATS appears near one percent at the
+    5% cutoff. The authors describe excess error for the lower fold threshold.
+- claim_id: PMC7299405.c018
+  subject:
+    kind: measured_outcome
+    label: Flip exon inclusion fraction
+    measures:
+      kind: rna
+      label: Gria1
+      id: ENSMUSG00000020524
+  predicate: differs_between
+  object:
+    kind: other
+    label: L2-Ngb
+    description: Tasic cortical glutamatergic subtype
+  direction: increase
+  context_id: tasic_layers
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - flip
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3A
+    quote: 'As shown in Fig 3A and Fig 3B, the estimated exon-inclusion levels of the flip exon in cell types L2-Ngb
+      (layer II) and L2/3-Ptgs2 (layer II/III) are over 80%, whereas the estimates are around 50% in cell type L6a
+      (layer VI) (Gria1: ψ^flip=0.5 and Gria2: ψ^flip=0.46).'
+  significance: not_reported
+  comparison:
+    type: two_group
+    comparator:
+      label: L6a cortical group
+  reported_stats:
+    read_from_figure: true
+    flip_psi: 0.9
+    l6a_psi: 0.5
+  notes: SCATS estimated fraction, not total expression. L6a is the layer comparator stated in the text. No pair-specific
+    P value is quoted for this contrast.
+- claim_id: PMC7299405.c019
+  subject:
+    kind: measured_outcome
+    label: Flip exon inclusion fraction
+    measures:
+      kind: rna
+      label: Gria1
+      id: ENSMUSG00000020524
+  predicate: differs_between
+  object:
+    kind: other
+    label: L2/3-Ptgs2
+    description: Tasic cortical glutamatergic subtype
+  direction: increase
+  context_id: tasic_layers
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - flip
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3A
+    quote: 'As shown in Fig 3A and Fig 3B, the estimated exon-inclusion levels of the flip exon in cell types L2-Ngb
+      (layer II) and L2/3-Ptgs2 (layer II/III) are over 80%, whereas the estimates are around 50% in cell type L6a
+      (layer VI) (Gria1: ψ^flip=0.5 and Gria2: ψ^flip=0.46).'
+  significance: not_reported
+  comparison:
+    type: two_group
+    comparator:
+      label: L6a cortical group
+  reported_stats:
+    read_from_figure: true
+    flip_psi: 0.87
+    l6a_psi: 0.5
+  notes: SCATS estimated fraction, not total expression. L6a is the layer comparator stated in the text. No pair-specific
+    P value is quoted for this contrast.
+- claim_id: PMC7299405.c020
+  subject:
+    kind: measured_outcome
+    label: Flip exon inclusion fraction
+    measures:
+      kind: rna
+      label: Gria2
+      id: ENSMUSG00000033981
+  predicate: differs_between
+  object:
+    kind: other
+    label: L2-Ngb
+    description: Tasic cortical glutamatergic subtype
+  direction: increase
+  context_id: tasic_layers
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - flip
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3B
+    quote: 'As shown in Fig 3A and Fig 3B, the estimated exon-inclusion levels of the flip exon in cell types L2-Ngb
+      (layer II) and L2/3-Ptgs2 (layer II/III) are over 80%, whereas the estimates are around 50% in cell type L6a
+      (layer VI) (Gria1: ψ^flip=0.5 and Gria2: ψ^flip=0.46).'
+  significance: not_reported
+  comparison:
+    type: two_group
+    comparator:
+      label: L6a cortical group
+  reported_stats:
+    read_from_figure: true
+    flip_psi: 0.89
+    l6a_psi: 0.46
+  notes: SCATS estimated fraction, not total expression. L6a is the layer comparator stated in the text. No pair-specific
+    P value is quoted for this contrast.
+- claim_id: PMC7299405.c021
+  subject:
+    kind: measured_outcome
+    label: Flip exon inclusion fraction
+    measures:
+      kind: rna
+      label: Gria2
+      id: ENSMUSG00000033981
+  predicate: differs_between
+  object:
+    kind: other
+    label: L2/3-Ptgs2
+    description: Tasic cortical glutamatergic subtype
+  direction: increase
+  context_id: tasic_layers
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - flip
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3B
+    quote: 'As shown in Fig 3A and Fig 3B, the estimated exon-inclusion levels of the flip exon in cell types L2-Ngb
+      (layer II) and L2/3-Ptgs2 (layer II/III) are over 80%, whereas the estimates are around 50% in cell type L6a
+      (layer VI) (Gria1: ψ^flip=0.5 and Gria2: ψ^flip=0.46).'
+  significance: not_reported
+  comparison:
+    type: two_group
+    comparator:
+      label: L6a cortical group
+  reported_stats:
+    read_from_figure: true
+    flip_psi: 0.83
+    l6a_psi: 0.46
+  notes: SCATS estimated fraction, not total expression. L6a is the layer comparator stated in the text. No pair-specific
+    P value is quoted for this contrast.
+- claim_id: PMC7299405.c022
+  subject:
+    kind: measured_outcome
+    label: Flop exon inclusion fraction
+    measures:
+      kind: rna
+      label: Gria1
+      id: ENSMUSG00000020524
+  predicate: associated_with
+  object:
+    kind: other
+    label: Cortical subtype
+    description: Sixteen selected groups spanning GABAergic, glutamatergic and non-neuronal cells.
+  direction: not_stated
+  context_id: tasic
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - gria_profiles
+  rests_on: both
+  locator:
+    section: Supporting information
+    figure_or_table: Figure S6C
+    quote: As expected, SCATS results also showed highly cell type-specific splicing pattern of the Gria genes.
+  significance: not_reported
+  comparison:
+    type: multi_level
+  notes: The paper describes heterogeneous utilization over the selected populations. The figure gives a matrix
+    of pairwise tests without an overall P value.
+- claim_id: PMC7299405.c023
+  subject:
+    kind: measured_outcome
+    label: Flop exon inclusion fraction
+    measures:
+      kind: rna
+      label: Gria2
+      id: ENSMUSG00000033981
+  predicate: associated_with
+  object:
+    kind: other
+    label: Cortical subtype
+    description: Sixteen selected groups spanning GABAergic, glutamatergic and non-neuronal cells.
+  direction: not_stated
+  context_id: tasic
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - gria_profiles
+  rests_on: both
+  locator:
+    section: Supporting information
+    figure_or_table: Figure S6D
+    quote: As expected, SCATS results also showed highly cell type-specific splicing pattern of the Gria genes.
+  significance: not_reported
+  comparison:
+    type: multi_level
+  notes: The paper describes heterogeneous utilization over the selected populations. The figure gives a matrix
+    of pairwise tests without an overall P value.
+- claim_id: PMC7299405.c024
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SCATS
+  task:
+    label: Evaluate within-class and between-class QQ patterns for 296 previously selected genes
+  metrics:
+  - name: within_class_transition_alpha
+    higher_is_better: false
+    method_value: 0.01
+  - name: between_class_transition_negative_log10_alpha
+    higher_is_better: false
+    method_value: 1.5
+  comparison_outcome: standalone
+  backed_by:
+  - tasic_subset
+  significance: not_tested
+  evaluation_split: unclear
+  is_authors_own_method: true
+  context_id: tasic
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure S7A–B
+    quote: For tests within GABAergic, glutamatergic and non-neurons, the p-values from SCATS are distributed slightly
+      below the red diagonal line until when the significance level α reaches to 0.01. This pattern is consistent
+      with the QQ plot shown in the simulations (Fig 2B). In contrast, there is a sharp deviation from the diagonal
+      line at α = 10−1.5 for all three cross-major cell class subsets, indicating that more DAS events were detected
+      at less stringent significance thresholds.
+  notes: Approximate thresholds highlighted by the authors for departures from the diagonal. Cross-class contrasts
+    show an earlier departure with more small P values, whereas within-class departures occur later. Not measured
+    specificity.
+  dataset_count: 1
+  split_notes: Reanalysis of an external dataset, without a stated held-out test partition.
+- claim_id: PMC7299405.c025
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SCATS
+  task:
+    label: Recover major cortical classes using 966 exon groups from 296 MISO-selected genes
+  metrics:
+  - name: broad_classes_identified
+    higher_is_better: true
+    method_value: 3
+  comparison_outcome: standalone
+  backed_by:
+  - tasic_tree
+  significance: not_tested
+  evaluation_split: unclear
+  is_authors_own_method: true
+  context_id: tasic
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure S8A–B
+    quote: 'The heatmap shows three clusters, consistent with the three labeled major cell classes: GABAergic, glutamatergic,
+      and non-neuronal.'
+  notes: GABAergic, glutamatergic and non-neuronal groups emerge. MISO had also recovered the broad structure in
+    the prior study. Finer separation within classes is the authors’ claimed advantage.
+  dataset_count: 1
+  split_notes: Reanalysis of an external dataset, without a stated held-out test partition.
+- claim_id: PMC7299405.c026
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Census
+  task:
+    label: Measure within-class pairwise differential splicing call rates
+  metrics:
+  - name: within_class_call_rate
+    higher_is_better: false
+    method_value: 0.6
+    approximate: true
+    unit: proportion
+  comparison_outcome: standalone
+  backed_by:
+  - tasic_subset
+  significance: not_tested
+  evaluation_split: unclear
+  is_authors_own_method: false
+  context_id: tasic
+  rests_on: both
+  locator:
+    section: Supporting information
+    figure_or_table: Figure S8C and S12
+    quote: For within major cell class comparison (GABAergic, Glutamatergic, Non-neuronal), Census yielded much
+      higher DAS detection rate (~0.6) than SCATS (<0.1), indicating possible inflated false positive results for
+      Census as we expect to see smaller splicing differences for cells within the same major cell class.
+  notes: Authors report about 60% for Census versus below 10% for SCATS. Lower rates are treated as preferable in
+    these presumed similar groups. The actual false positive fractions in this dataset are unknown. S12 compares
+    three thresholds.
+  dataset_count: 1
+  split_notes: Reanalysis of an external dataset, without a stated held-out test partition.
+- claim_id: PMC7299405.c027
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SCATS
+  task:
+    label: Recover GABAergic subclusters among 17 subtypes with 296 selected genes
+  metrics:
+  - name: matched_subclusters
+    higher_is_better: true
+    method_value: 3
+  comparison_outcome: outperforms
+  backed_by:
+  - gaba_tree
+  significance: not_tested
+  evaluation_split: unclear
+  is_authors_own_method: true
+  context_id: tasic_gaba
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3C–D
+    quote: The three sub-clusters (purple, orange, red) were identified by SCATS but missed by Census and DEXSeq.
+  notes: Authors identify the three expression-based groups with SCATS and state the comparator misses the structure,
+    with no exact comparator score. Purple separates from the other two at the first split. The dendrogram still
+    has interspersed leaf colors. Same Tasic dataset and previously defined marker groups.
+  dataset_count: 1
+  split_notes: Reanalysis of an external dataset, without a stated held-out test partition.
+  comparator:
+    kind: method
+    label: Census
+- claim_id: PMC7299405.c028
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SCATS
+  task:
+    label: Recover GABAergic subclusters among 17 subtypes with 296 selected genes
+  metrics:
+  - name: matched_subclusters
+    higher_is_better: true
+    method_value: 3
+  comparison_outcome: outperforms
+  backed_by:
+  - gaba_tree
+  significance: not_tested
+  evaluation_split: unclear
+  is_authors_own_method: true
+  context_id: tasic_gaba
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3C and 3E
+    quote: The three sub-clusters (purple, orange, red) were identified by SCATS but missed by Census and DEXSeq.
+  notes: Authors identify the three expression-based groups with SCATS and state the comparator misses the structure,
+    with no exact comparator score. Purple separates from the other two at the first split. The dendrogram still
+    has interspersed leaf colors. Same Tasic dataset and previously defined marker groups.
+  dataset_count: 1
+  split_notes: Reanalysis of an external dataset, without a stated held-out test partition.
+  comparator:
+    kind: method
+    label: DEXSeq
+- claim_id: PMC7299405.c029
+  subject:
+    kind: measured_outcome
+    label: Flip exon inclusion fraction
+    measures:
+      kind: rna
+      label: Gria1
+      id: ENSMUSG00000020524
+  predicate: differs_between
+  object:
+    kind: other
+    label: Sst Cbln4
+    description: Cortical interneuron subtype from the Tasic data
+  direction: increase
+  context_id: tasic_gaba
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - sst_comparison
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure S9A–B and 3A
+    quote: S9 Fig shows the empirical evidence of a DAS event at the flip-flop exons between Sst-Cdk6 and Sst-Cbln4
+      for gene Gria1, which is consistent with SCATS (P = 0.018).
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: Sst Cdk6
+  reported_stats:
+    p_value: 0.018
+    flip_psi: 0.58
+    other_flip_psi: 0.28
+    read_from_figure: true
+  notes: P from Results, direction from Figure 3A and the supporting read coverage. Six cells per group are illustrated
+    and the scatter uses all 87. No adjusted significance stated.
+- claim_id: PMC7299405.c030
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SCATS
+  task:
+    label: Identify the Gria1 flip/flop event distinguishing the two Sst subtypes
+  metrics:
+  - name: events_detected
+    higher_is_better: true
+    method_value: 1
+    comparator_value: 0
+  comparison_outcome: outperforms
+  backed_by:
+  - sst_comparison
+  significance: not_tested
+  evaluation_split: unclear
+  is_authors_own_method: true
+  context_id: tasic_gaba
+  rests_on: text
+  locator:
+    section: Supporting information
+    figure_or_table: Figure S9
+    quote: These differentially spliced flip-flop exons were identified by SCATS but missed by Census and DEXSeq.
+  notes: One specific event in a selected pair. The sashimi plot shows read support from the same cells. It is not
+    independent validation.
+  dataset_count: 1
+  split_notes: Reanalysis of an external dataset, without a stated held-out test partition.
+  comparator:
+    kind: method
+    label: Census
+- claim_id: PMC7299405.c031
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SCATS
+  task:
+    label: Identify the Gria1 flip/flop event distinguishing the two Sst subtypes
+  metrics:
+  - name: events_detected
+    higher_is_better: true
+    method_value: 1
+    comparator_value: 0
+  comparison_outcome: outperforms
+  backed_by:
+  - sst_comparison
+  significance: not_tested
+  evaluation_split: unclear
+  is_authors_own_method: true
+  context_id: tasic_gaba
+  rests_on: text
+  locator:
+    section: Supporting information
+    figure_or_table: Figure S9
+    quote: These differentially spliced flip-flop exons were identified by SCATS but missed by Census and DEXSeq.
+  notes: One specific event in a selected pair. The sashimi plot shows read support from the same cells. It is not
+    independent validation.
+  dataset_count: 1
+  split_notes: Reanalysis of an external dataset, without a stated held-out test partition.
+  comparator:
+    kind: method
+    label: DEXSeq
+- claim_id: PMC7299405.c032
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SCATS
+  task:
+    label: Assess informative coverage among 12,073 candidate exon groups
+  metrics:
+  - name: mean_covered_groups_per_cell
+    higher_is_better: true
+    method_value: 4311
+  - name: mean_eligible_groups_per_comparison
+    higher_is_better: true
+    method_value: 985
+  comparison_outcome: standalone
+  backed_by:
+  - broad_tasic
+  significance: not_tested
+  evaluation_split: unclear
+  is_authors_own_method: true
+  context_id: tasic
+  rests_on: text
+  locator:
+    section: Materials and methods
+    quote: On average, 4,311 exon groups were covered by at least one splicing informative read in each cell. We
+      treat an exon group as qualified for analysis when at least three cells have at least one informative read
+      in each condition. Pairwise DAS comparison was conducted between these 49 sub-cell types with 985 qualified
+      exon groups on average for each comparison.
+  notes: Non-UMI Tasic reanalysis of 6,275 genes. Pairwise eligibility requires at least three cells with informative
+    reads per group. These are coverage measures, not significant events.
+  dataset_count: 1
+  split_notes: Reanalysis of an external dataset, without a stated held-out test partition.
+- claim_id: PMC7299405.c033
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SCATS
+  task:
+    label: Distinguish GABAergic subgroups with the expanded 6,275-gene panel
+  metrics:
+  - name: author_preference_rank
+    higher_is_better: false
+    method_value: 1
+    unit: ordinal rank among three methods
+  comparison_outcome: outperforms
+  backed_by:
+  - expanded_tree
+  significance: not_tested
+  evaluation_split: unclear
+  is_authors_own_method: true
+  context_id: tasic_gaba
+  rests_on: both
+  locator:
+    section: Supporting information
+    figure_or_table: Figure S10
+    quote: SCATS outperformed Census and DEXSeq in detecting splicing heterogeneity across different cell types,
+      while controlling false positive rate.
+  notes: Author ranking of overall detection with false positive control, not a reported accuracy fraction. Some
+    colors intermix and no per-method error count is stated. This is the Tasic cohort with a wider feature set.
+  dataset_count: 1
+  split_notes: Reanalysis of an external dataset, without a stated held-out test partition.
+  comparator:
+    kind: method
+    label: Census
+- claim_id: PMC7299405.c034
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SCATS
+  task:
+    label: Distinguish GABAergic subgroups with the expanded 6,275-gene panel
+  metrics:
+  - name: author_preference_rank
+    higher_is_better: false
+    method_value: 1
+    unit: ordinal rank among three methods
+  comparison_outcome: outperforms
+  backed_by:
+  - expanded_tree
+  significance: not_tested
+  evaluation_split: unclear
+  is_authors_own_method: true
+  context_id: tasic_gaba
+  rests_on: both
+  locator:
+    section: Supporting information
+    figure_or_table: Figure S10
+    quote: SCATS outperformed Census and DEXSeq in detecting splicing heterogeneity across different cell types,
+      while controlling false positive rate.
+  notes: Author ranking of overall detection with false positive control, not a reported accuracy fraction. Some
+    colors intermix and no per-method error count is stated. This is the Tasic cohort with a wider feature set.
+  dataset_count: 1
+  split_notes: Reanalysis of an external dataset, without a stated held-out test partition.
+  comparator:
+    kind: method
+    label: DEXSeq
+- claim_id: PMC7299405.c035
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SCATS
+  task:
+    label: Assess informative coverage among 3,542 mouse marker exon groups
+  metrics:
+  - name: mean_covered_groups_per_cell
+    higher_is_better: true
+    method_value: 465
+  - name: mean_eligible_groups_per_comparison
+    higher_is_better: true
+    method_value: 568
+  comparison_outcome: standalone
+  backed_by:
+  - zeisel_coverage
+  significance: not_tested
+  evaluation_split: unclear
+  is_authors_own_method: true
+  context_id: zeisel
+  rests_on: text
+  locator:
+    section: Materials and methods
+    quote: For each cell, there are 465 exon groups on average covered by at least one splicing informative UMI
+      read. Given these informative counts, DAS analysis between each pair of the 47 sub-cell types was conducted.
+      To compare the ability of DAS detection, we also performed pairwise DAS analysis across sub-cell types using
+      DEXSeq and Census. For each comparison, we required at least three cells having at least one informative UMI
+      in each condition, leading to 568 qualified exon groups on average for each DAS comparison.
+  notes: Zeisel UMI data. Mean eligibility under a minimum of three covered cells per condition, not the count of
+    significant events.
+  dataset_count: 1
+  split_notes: Reanalysis of an external dataset, without a stated held-out test partition.
+- claim_id: PMC7299405.c036
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: UMI counting
+  task:
+    label: Assess sparsity for the same exon group and cell
+  metrics:
+  - name: fraction_in_lowest_log_count_bin
+    higher_is_better: false
+    method_value: 0.19
+    comparator_value: 0.1
+    read_from_figure: true
+    approximate: true
+    unit: proportion
+  comparison_outcome: underperforms
+  backed_by:
+  - zeisel_coverage
+  significance: not_tested
+  evaluation_split: unclear
+  is_authors_own_method: false
+  context_id: zeisel
+  rests_on: both
+  locator:
+    section: Supporting information
+    figure_or_table: Figure S11A–B
+    quote: UMI counts are much smaller than non-UMI counts, suggesting that splicing analysis using UMI counts is
+      more challenging.
+  notes: Approximate leftmost histogram fractions. UMI consolidation leaves sparser informative counts. This endpoint
+    concerns read support and says nothing about improved molecule counting accuracy.
+  dataset_count: 1
+  split_notes: Reanalysis of an external dataset, without a stated held-out test partition.
+  comparator:
+    kind: method
+    label: Non-UMI counts before consolidation
+- claim_id: PMC7299405.c037
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SCATS
+  task:
+    label: Recover annotated mouse neuronal and non-neuronal subtypes
+  metrics:
+  - name: misclassified_neuronal_labels
+    higher_is_better: false
+    method_value: 1
+  - name: misclassified_non_neuronal_labels
+    higher_is_better: false
+    method_value: 4
+  comparison_outcome: standalone
+  backed_by:
+  - zeisel_tree
+  significance: not_tested
+  evaluation_split: unclear
+  is_authors_own_method: true
+  context_id: zeisel
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4B
+    quote: For SCATS, the separation in neuron cells agrees well with labeled cell types, with only one CA1 Pyramidal
+      cell type (ClauPyr) misclassified as Interneurons. For non-neuronal cells, SCATS clearly separated the Oligodendrocytes
+      and Astrocytes cell classes from others, with four labels in Ependyma, Microglia and Mural misclassified.
+  notes: Misclassified subtype labels, not error counts for individual cells. ClauPyr clusters with interneurons.
+    Astrocytic and oligodendrocytic groups separate more clearly than ependymal, microglial and mural groups.
+  dataset_count: 1
+  split_notes: Reanalysis of an external dataset, without a stated held-out test partition.
+- claim_id: PMC7299405.c038
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Census
+  task:
+    label: Assess apparent differential splicing within major classes
+  metrics:
+  - name: within_class_call_rate_lower_bound_for_most_pairs
+    higher_is_better: false
+    method_value: 0.4
+    unit: proportion
+  comparison_outcome: standalone
+  backed_by:
+  - zeisel_calls
+  significance: not_tested
+  evaluation_split: unclear
+  is_authors_own_method: false
+  context_id: zeisel
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4C and S13
+    quote: Census may yield more false positive results because it detected more than 40% DAS events across most
+      pairwise comparisons, even for those comparisons within major cell classes (Fig 4C, Fig 4D).
+  notes: Authors report a rate above 40% for most pairs and suspect excess false positives. The plotted quantity
+    is a detection rate, not a direct estimate of error. S13 also shows threshold dependence.
+  dataset_count: 1
+  split_notes: Reanalysis of an external dataset, without a stated held-out test partition.
+- claim_id: PMC7299405.c039
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SCATS
+  task:
+    label: Separate major classes by differential splicing in UMI data
+  metrics:
+  - name: misclassified_neuronal_labels
+    higher_is_better: false
+    method_value: 1
+  - name: misclassified_non_neuronal_labels
+    higher_is_better: false
+    method_value: 4
+  comparison_outcome: outperforms
+  backed_by:
+  - zeisel_tree
+  - zeisel_calls
+  significance: not_tested
+  evaluation_split: unclear
+  is_authors_own_method: true
+  context_id: zeisel
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4A–B and S11C–D
+    quote: In contrast, DEXSeq and MISO missed most of the DAS events and the hierarchical clustering analysis failed
+      to separate different major cell classes for both neurons and non-neurons (Fig 4E, Fig 4F, S11C Fig, S11D
+      Fig).
+  notes: SCATS misclassification counts from the Results. The authors report incomplete separation by the comparator
+    without providing comparable error totals. The published dendrograms still show structure in some cell groups.
+  dataset_count: 1
+  split_notes: Reanalysis of an external dataset, without a stated held-out test partition.
+  comparator:
+    kind: method
+    label: MISO
+- claim_id: PMC7299405.c040
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SCATS
+  task:
+    label: Separate major classes by differential splicing in UMI data
+  metrics:
+  - name: misclassified_neuronal_labels
+    higher_is_better: false
+    method_value: 1
+  - name: misclassified_non_neuronal_labels
+    higher_is_better: false
+    method_value: 4
+  comparison_outcome: outperforms
+  backed_by:
+  - zeisel_tree
+  - zeisel_calls
+  significance: not_tested
+  evaluation_split: unclear
+  is_authors_own_method: true
+  context_id: zeisel
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4A–B, 4E–F
+    quote: In contrast, DEXSeq and MISO missed most of the DAS events and the hierarchical clustering analysis failed
+      to separate different major cell classes for both neurons and non-neurons (Fig 4E, Fig 4F, S11C Fig, S11D
+      Fig).
+  notes: SCATS misclassification counts from the Results. The authors report incomplete separation by the comparator
+    without providing comparable error totals. The published dendrograms still show structure in some cell groups.
+  dataset_count: 1
+  split_notes: Reanalysis of an external dataset, without a stated held-out test partition.
+  comparator:
+    kind: method
+    label: DEXSeq
+- claim_id: PMC7299405.c041
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: MISO
+  task:
+    label: Cluster subtypes by differential splicing in the Zeisel data
+  metrics:
+  - name: classification_rank
+    higher_is_better: false
+    method_value: 4
+    unit: ordinal position among four methods
+  comparison_outcome: standalone
+  backed_by:
+  - zeisel_tree
+  significance: not_tested
+  evaluation_split: unclear
+  is_authors_own_method: false
+  context_id: zeisel
+  rests_on: both
+  locator:
+    section: Supporting information
+    figure_or_table: Figure S11D and 4B, D, F
+    quote: MISO showed the worst performance in cell type classification as compared to SCATS, Census and DEXSeq
+      in Fig 3.
+  notes: Authors rank MISO last. The legend references Figure 3 although the other three methods on the Zeisel data
+    are in Figure 4. No quantitative classification score was given.
+  dataset_count: 1
+  split_notes: Reanalysis of an external dataset, without a stated held-out test partition.
+- claim_id: PMC7299405.c042
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: SCATS flip exon inclusion
+  task:
+    label: Distinguish cell subtype profiles of Gria1 in the Zeisel dataset
+    target_entity:
+      kind: rna
+      label: Gria1
+      id: ENSMUSG00000020524
+  metrics:
+  - name: author_resolution_rank
+    higher_is_better: false
+    method_value: 1
+    unit: ordinal position among two readouts
+  comparison_outcome: outperforms
+  backed_by:
+  - zeisel_gria
+  significance: not_tested
+  evaluation_split: unclear
+  is_authors_own_method: true
+  context_id: zeisel
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure S11E
+    quote: As shown in S11E Fig, exon-inclusion levels showed more distinct patterns across cell types for gene
+      Gria1 than total gene expression.
+  notes: The authors favor flip-exon inclusion over total Gria1 UMI counts for visual separation. High inclusion
+    in Oligo1 contrasts with low inclusion in Oligo2 despite a larger gene count in Oligo2. This is descriptive,
+    with no subtype-specific significance tests.
+  dataset_count: 1
+  split_notes: Reanalysis of an external dataset, without a stated held-out test partition.
+  comparator:
+    kind: method
+    label: Gene-level UMI count
+discrepancies:
+- discrepancy_id: PMC7299405.d01
+  kind: within_paper
+  statements:
+  - locator:
+      section: Results
+    quote: Our results indicate that SCATS has well controlled type I error rates (Fig 2B, Fig 2C), whereas Census
+      tends to yield false positive results with enrichment of p-values near zero, and DEXSeq is overly conservative
+      with enrichment of p-values near one.
+  - locator:
+      section: Results
+      figure_or_table: Figure 2C
+    read_from_figure: true
+    quote: Authors describe good error control. Grey SCATS bar segments extend beyond the dashed thresholds at 1%
+      and 0.5%, particularly the latter.
+  claim_ids:
+  - PMC7299405.c002
+- discrepancy_id: PMC7299405.d02
+  kind: within_paper
+  statements:
+  - locator:
+      section: Results
+    quote: SCATS outperformed Census and DEXSeq across all effect sizes, especially when Δ = 0.1.
+  - locator:
+      section: Results
+      figure_or_table: Figure 2D
+    read_from_figure: true
+    quote: SCATS and Census bars at a difference of 0.1 are nearly equal at this resolution. Their separation is
+      clearer at 0.4.
+  claim_ids:
+  - PMC7299405.c006
+- discrepancy_id: PMC7299405.d03
+  kind: within_paper
+  statements:
+  - locator:
+      section: Supporting information
+    quote: SCATS outperformed Census and DEXSeq across all effect sizes, especially when Δ = 0.4.
+  - locator:
+      section: Supporting information
+      figure_or_table: Figure S2C
+    read_from_figure: true
+    quote: The visible gap between SCATS and DEXSeq is larger at 0.1 than at 0.4 for each threshold.
+  claim_ids:
+  - PMC7299405.c009
+- discrepancy_id: PMC7299405.d04
+  kind: within_paper
+  statements:
+  - locator:
+      section: Supporting information
+    quote: (A,B) Flip-flop exons of genes Gria1 (A) and Gria2 (B).
+  - locator:
+      section: Supporting information
+      figure_or_table: Figure S6B
+    read_from_figure: true
+    quote: The legend describes complementary flip and flop exons, but both Gria2 isoform diagrams carry the word
+      flop.
+  claim_ids:
+  - PMC7299405.c020
+  - PMC7299405.c021
+- discrepancy_id: PMC7299405.d05
+  kind: within_paper
+  statements:
+  - locator:
+      section: Results
+    quote: The distance metric between two cell types is the proportion of detected DAS exon groups by SCATS (A),
+      DAS exons by Census (B) and DEXSeq (C).
+  - locator:
+      section: Results
+      figure_or_table: Figure 3C–E
+    read_from_figure: true
+    quote: The legend keys the three method distances to A, B and C. The heatmaps and dendrograms are C, D and E.
+      A and B are inclusion estimates.
+  claim_ids:
+  - PMC7299405.c027
+  - PMC7299405.c028
+- discrepancy_id: PMC7299405.d06
+  kind: within_paper
+  statements:
+  - locator:
+      section: Supporting information
+    quote: Dendrograms depicting cell classification results of the 17 GABAergic cell types.
+  - locator:
+      section: Supporting information
+      figure_or_table: Figure S10
+    read_from_figure: true
+    quote: All three dendrograms have 23 labeled leaves each. The caption gives 17 subtypes.
+  claim_ids:
+  - PMC7299405.c033
+  - PMC7299405.c034
+- discrepancy_id: PMC7299405.d07
+  kind: within_paper
+  statements:
+  - locator:
+      section: Supporting information
+    quote: MISO showed the worst performance in cell type classification as compared to SCATS, Census and DEXSeq
+      in Fig 3.
+  - locator:
+      section: Results
+      figure_or_table: Figure 4B, D, F
+    read_from_figure: true
+    quote: These panels show the Zeisel analyses by SCATS, Census and DEXSeq. Figure 3 instead reports the Tasic
+      analyses.
+  claim_ids:
+  - PMC7299405.c041
+- discrepancy_id: PMC7299405.d08
+  kind: within_paper
+  statements:
+  - locator:
+      section: Results
+    quote: In contrast, DEXSeq and MISO missed most of the DAS events and the hierarchical clustering analysis failed
+      to separate different major cell classes for both neurons and non-neurons (Fig 4E, Fig 4F, S11C Fig, S11D
+      Fig).
+  - locator:
+      section: Results
+      figure_or_table: Figure S11C and S13
+    read_from_figure: true
+    quote: Although the text says MISO misses most events, its heatmap shows high call proportions across many pairs.
+      This panel does not supply known true events.
+  claim_ids:
+  - PMC7299405.c039
+- discrepancy_id: PMC7299405.d09
+  kind: paper_vs_repository
+  statements:
+  - locator:
+      section: Materials and methods
+    quote: Another adult mouse brain data used for evaluation was acquired from Zeisel et al.[16], which includes
+      sequencing data of 3,005 cells from various regions of mouse brain.
+  - repository: GEO
+    accession: GSE60361
+    field: Series_overall_design
+    quote: We isolated cells fresh from somatosensory cortex (S1) and hippocampus CA1 area of juvenile (P22 - P32)
+      CD1 mice, 33 males and 34 females.
+  claim_ids:
+  - PMC7299405.c035
+  - PMC7299405.c036
+  - PMC7299405.c037
+  - PMC7299405.c038
+  - PMC7299405.c039
+  - PMC7299405.c040
+  - PMC7299405.c041
+  - PMC7299405.c042
