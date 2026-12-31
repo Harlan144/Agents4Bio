@@ -1,0 +1,221 @@
+schema_version: '0.4'
+paper_id: PMC10415389
+models:
+- model_id: induced_model
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: NEUROG2
+      id: ENSG00000178403
+    detail: Stable inducible Ngn2 expression system in the neuronal differentiation arm
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: hco
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_organoid_or_stem
+  sex: not_reported
+  age_or_stage: Developing cerebral organoids, embryoid body to day 120
+  strain_or_population: Control iPSC-derived cultures for representative images and LBSL cultures for gross morphology
+    comparison
+- context_id: single
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_organoid_or_stem
+  sex: not_reported
+  age_or_stage: Day 70 cerebral organoids
+  disease_state:
+    kind: disease
+    label: LBSL
+    id: MONDO:0012622
+  strain_or_population: Control and LBSL iPSC-derived organoids, MIS and SPLICE subgroups
+- context_id: induced
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: Pluripotent stem cell
+    id: CL:0002248
+  - kind: cell_type
+    label: Neuron
+    id: CL:0000540
+  model_system: human_organoid_or_stem
+  sex: not_reported
+  age_or_stage: iPSCs and day 21 induced neurons
+  disease_state:
+    kind: disease
+    label: LBSL
+    id: MONDO:0012622
+  model_id: induced_model
+  strain_or_population: Aggregate controls and LBSL
+- context_id: early
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: Neuron
+    id: CL:0000540
+  model_system: human_organoid_or_stem
+  sex: not_reported
+  age_or_stage: Early induced neurons tracked after day 4 replating
+  disease_state:
+    kind: disease
+    label: LBSL
+    id: MONDO:0012622
+  model_id: induced_model
+  strain_or_population: Aggregate controls and LBSL
+experiments:
+- experiment_id: morph
+  locator: Figure 1A and accompanying text. Morphology during organoid formation
+  assay: OBI:0003854
+  design: case_control
+  context_id: hco
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: markers
+  locator: Figure 1B. Developmental markers in cerebral organoids
+  assay: EFO:0022944
+  design: cross_sectional
+  context_id: hco
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: celltype
+  locator: Supplemental Figures 1–2. Cluster-associated expression, marker enrichment and DARS2 distribution
+  assay: EFO:0008913
+  design: case_control
+  context_id: single
+  reported_n: 809 filtered cells from control and LBSL human cerebral organoids
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - described_as: Gene Ontology categories for transcriptomic enrichment
+    use: reused
+    source_kind: web_tool
+    locatable: false
+- experiment_id: de
+  locator: Figures 2A, 3 and 5, Supplemental Figures 3–4. MAST expression analysis by genotype group versus control
+  assay: EFO:0008913
+  design: case_control
+  context_id: single
+  reported_n: 809 filtered cells from control and LBSL human cerebral organoids
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+- experiment_id: go
+  locator: Figure 2B. PANTHER overrepresentation in differential expression sets
+  assay: EFO:0008913
+  design: case_control
+  context_id: single
+  reported_n: 809 filtered cells from control and LBSL human cerebral organoids
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - described_as: PANTHER classification and Gene Ontology biological process annotations
+    use: reused
+    source_kind: web_tool
+    locatable: false
+- experiment_id: usage
+  locator: Figures 4A and 5, Supplemental Table 2. DTUrtle transcript usage within genes
+  assay: EFO:0008913
+  design: case_control
+  context_id: single
+  reported_n: 809 filtered cells from control and LBSL human cerebral organoids
+  reported_unit: cell
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: 41598_2023_40107_MOESM1_ESM.pdf, Supplemental Table 2
+- experiment_id: react
+  locator: Figure 4B–D. Reactome analysis by mode of dysregulation
+  assay: EFO:0008913
+  design: case_control
+  context_id: single
+  reported_n: 809 filtered cells from control and LBSL human cerebral organoids
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - described_as: Reactome pathway definitions for overrepresentation analysis
+    use: reused
+    source_kind: web_tool
+    locatable: false
+- experiment_id: exons
+  locator: Figure 6A–B and Supplemental Table 3. BRIE2 differential exon splicing by disease state
+  assay: EFO:0008913
+  design: case_control
+  context_id: single
+  reported_n: 809 filtered cells from control and LBSL human cerebral organoids
+  reported_unit: cell
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: 41598_2023_40107_MOESM1_ESM.pdf, Supplemental Table 3
+- experiment_id: sashimi
+  locator: Figure 6C. Merged read support for exon inclusion by genotype group
+  assay: EFO:0008913
+  design: case_control
+  context_id: single
+  reported_n: 809 filtered cells from control and LBSL human cerebral organoids
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+- experiment_id: dsego
+  locator: Results accompanying Figure 6. Functional enrichment of genes containing differential exons
+  assay: EFO:0008913
+  design: case_control
+  context_id: single
+  reported_n: 809 filtered cells from control and LBSL human cerebral organoids
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - described_as: Gene Ontology categories for transcriptomic enrichment
+    use: reused
+    source_kind: web_tool
+    locatable: false
+- experiment_id: gel
+  locator: Figure 7A and Supplemental Figure 5. DARS2 junction products
+  assay: OBI:0002692
+  design: case_control
+  context_id: induced
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: qpcr
+  locator: Figure 7A. Quantification of transcripts including or omitting DARS2 exon 3
+  assay: OBI:0000911
+  design: case_control
+  context_id: induced
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: blot
+  locator: Figure 7B. Relative DARS2 protein in stem cells and induced neurons
+  assay: OBI:0000854
+  design: case_control
+  context_id: induced
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: growth
+  locator: Figure 7C. Hourly live imaging of neurites with mixed-effects analysis
+  assay: CHMO:0001074
+  design: case_control
+  context_id: early
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
