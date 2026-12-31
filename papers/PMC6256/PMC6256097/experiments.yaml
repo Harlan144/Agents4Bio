@@ -1,0 +1,782 @@
+schema_version: '0.4'
+paper_id: PMC6256097
+models:
+- model_id: shEPRS
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: knockdown
+    entity:
+      kind: gene
+      label: EPRS1
+      id: ENSG00000136628
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: Eprs_het
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Eprs1
+      id: ENSMUSG00000026615
+    detail: Heterozygous loss of Eprs (Eprs−/+), not a homozygous knockout.
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: pulmonary fibrosis
+      id: MONDO:0002771
+    quote: These results suggest that the bleomycin-mediated fibrotic phenotypes in animal lungs are dependent on
+      EPRS expression.
+contexts:
+- context_id: a549
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: pulmonary alveolar type 2 cell
+    id: CL:0002063
+  cell_line:
+    kind: cell_line
+    label: A549
+    id: CVCL_0023
+  putative_source_organ: lung
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not reported
+- context_id: a549_low
+  model_id: shEPRS
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: pulmonary alveolar type 2 cell
+    id: CL:0002063
+  cell_line:
+    kind: cell_line
+    label: A549
+    id: CVCL_0023
+  putative_source_organ: lung
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not reported
+- context_id: lung_wt
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: not reported
+  strain_or_population: C57BL/6, wild type (Eprs+/+)
+- context_id: lung_het
+  model_id: Eprs_het
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: not reported
+  strain_or_population: C57BL/6, Eprs−/+
+experiments:
+- experiment_id: e1A
+  locator: 'Figure 1A: control A549 cells, matrix and mesenchymal proteins'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: TGFβ1 (TGFB1)
+      id: ENSG00000105329
+    delivery:
+      mode: in_culture
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: e1Ak
+  locator: 'Figure 1A: EPRS knockdown arm, matrix and mesenchymal proteins'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: a549_low
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: TGFβ1 (TGFB1)
+      id: ENSG00000105329
+    delivery:
+      mode: in_culture
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: e1B
+  locator: 'Figure 1B: matrix proteins, PRS versus control'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: EPRS1
+      id: ENSG00000136628
+    detail: Prolyl-tRNA synthetase domain (PRS) alone.
+    delivery:
+      mode: in_culture
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: e1C
+  locator: 'Figure 1C: matrix proteins, ERS versus control'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: EPRS1
+      id: ENSG00000136628
+    detail: Glutamyl-tRNA synthetase domain (ERS) alone.
+    delivery:
+      mode: in_culture
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: e1Cp
+  locator: 'Figure 1C: endogenous EPRS protein in the control lanes'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: TGFβ1 (TGFB1)
+      id: ENSG00000105329
+    delivery:
+      mode: in_culture
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: e1D
+  locator: 'Figure 1D: control A549 cells, relative transcript abundance'
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: TGFβ1 (TGFB1)
+      id: ENSG00000105329
+    delivery:
+      mode: in_culture
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: e1Dk
+  locator: 'Figure 1D: EPRS knockdown arm, relative transcript abundance'
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: a549_low
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: TGFβ1 (TGFB1)
+      id: ENSG00000105329
+    delivery:
+      mode: in_culture
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: e2A
+  locator: 'Figure 2A: control A549 cells, STAT3 and STAT6 phosphorylation'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: TGFβ1 (TGFB1)
+      id: ENSG00000105329
+    delivery:
+      mode: in_culture
+  reported_n: 3 isolated experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: e2Ak
+  locator: 'Figure 2A: EPRS knockdown arm, STAT3 and STAT6 phosphorylation'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: a549_low
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: TGFβ1 (TGFB1)
+      id: ENSG00000105329
+    delivery:
+      mode: in_culture
+  reported_n: 3 isolated experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: e2B
+  locator: 'Figure 2B: STAT3 and STAT6 phosphorylation'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: EPRS1
+      id: ENSG00000136628
+    detail: Results name EPRS, but the panel labels the variable PRS. Construct scope is unresolved.
+    delivery:
+      mode: in_culture
+  reported_n: 3 isolated experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: e2C
+  locator: 'Figure 2C: STAT6 overexpression in the EPRS-positive arm'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: STAT6
+      id: ENSG00000166888
+    delivery:
+      mode: in_culture
+  reported_n: 3 isolated experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: e2Ck
+  locator: 'Figure 2C: STAT6 overexpression in the EPRS knockdown arm'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: a549_low
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: STAT6
+      id: ENSG00000166888
+    delivery:
+      mode: in_culture
+  reported_n: 3 isolated experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: e2D
+  locator: 'Figure 2D: STAT6 suppression and matrix protein levels in the EPRS-positive arm'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: STAT6
+      id: ENSG00000166888
+    delivery:
+      mode: in_culture
+  reported_n: 3 isolated experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: e2E
+  locator: 'Figure 2E: STAT3 overexpression in the EPRS-positive arm'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: STAT3
+      id: ENSG00000168610
+    delivery:
+      mode: in_culture
+  reported_n: 3 isolated experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: e2Ek
+  locator: 'Figure 2E: STAT3 overexpression in the EPRS knockdown arm'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: a549_low
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: STAT3
+      id: ENSG00000168610
+    delivery:
+      mode: in_culture
+  reported_n: 3 isolated experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: e2F
+  locator: 'Figure 2F: STAT3 suppression and matrix protein levels in the EPRS-positive arm'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: STAT3
+      id: ENSG00000168610
+    delivery:
+      mode: in_culture
+  reported_n: 3 isolated experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: e2G0
+  locator: 'Figure 2G: COL1A1 and LAMC2 promoter reporters, EPRS-positive cells, control siRNA'
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: TGFβ1 (TGFB1)
+      id: ENSG00000105329
+    delivery:
+      mode: in_culture
+  reported_n: 3 isolated experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: e2G0k
+  locator: 'Figure 2G: COL1A1 and LAMC2 promoter reporters, EPRS-depleted cells, control siRNA'
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: a549_low
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: TGFβ1 (TGFB1)
+      id: ENSG00000105329
+    delivery:
+      mode: in_culture
+  reported_n: 3 isolated experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: e2G3
+  locator: 'Figure 2G: COL1A1 and LAMC2 promoter reporters, EPRS-positive cells, STAT3 suppression'
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: STAT3
+      id: ENSG00000168610
+    delivery:
+      mode: in_culture
+  reported_n: 3 isolated experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: e2G3k
+  locator: 'Figure 2G: COL1A1 and LAMC2 promoter reporters, EPRS-depleted cells, STAT3 suppression'
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: a549_low
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: STAT3
+      id: ENSG00000168610
+    delivery:
+      mode: in_culture
+  reported_n: 3 isolated experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: e2G6
+  locator: 'Figure 2G: COL1A1 and LAMC2 promoter reporters, EPRS-positive cells, STAT6 suppression'
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: STAT6
+      id: ENSG00000166888
+    delivery:
+      mode: in_culture
+  reported_n: 3 isolated experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: e2G6k
+  locator: 'Figure 2G: COL1A1 and LAMC2 promoter reporters, EPRS-depleted cells, STAT6 suppression'
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: a549_low
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: STAT6
+      id: ENSG00000166888
+    delivery:
+      mode: in_culture
+  reported_n: 3 isolated experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: e3A
+  locator: 'Figure 3A: phosphorylated SMAD2 and SMAD3, EPRS knockdown versus control'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: a549_low
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: EPRS1
+      id: ENSG00000136628
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: e3B
+  locator: 'Figure 3B: phosphorylated SMAD2 and SMAD3, EPRS overexpression versus control'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: EPRS1
+      id: ENSG00000136628
+    delivery:
+      mode: in_culture
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: e3C
+  locator: 'Figure 3C: STAT6 phosphorylation with excess SMAD2 in EPRS-positive cells'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: SMAD2
+      id: ENSG00000175387
+    delivery:
+      mode: in_culture
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: e3D
+  locator: 'Figure 3D: STAT6 phosphorylation with excess SMAD3 in EPRS-positive cells'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: SMAD3
+      id: ENSG00000166949
+    delivery:
+      mode: in_culture
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: e3Dk
+  locator: 'Figure 3D: STAT6 phosphorylation with excess SMAD3 in EPRS-depleted cells'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: a549_low
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: SMAD3
+      id: ENSG00000166949
+    delivery:
+      mode: in_culture
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: e4A
+  locator: 'Figure 4A: proteins recovered with tagged EPRS'
+  assay: OBI:0000288
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: EPRS1
+      id: ENSG00000136628
+    detail: Tagged EPRS
+    delivery:
+      mode: in_culture
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: e4B3
+  locator: 'Figure 4B: EPRS co-precipitation after STAT3 suppression versus control'
+  assay: OBI:0000288
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: EPRS1
+        id: ENSG00000136628
+      detail: Tagged EPRS
+    - action: knockdown
+      entity:
+        kind: gene
+        label: STAT3
+        id: ENSG00000168610
+    delivery:
+      mode: in_culture
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: e4B6
+  locator: 'Figure 4B: EPRS co-precipitation after STAT6 suppression versus control'
+  assay: OBI:0000288
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: EPRS1
+        id: ENSG00000136628
+      detail: Tagged EPRS
+    - action: knockdown
+      entity:
+        kind: gene
+        label: STAT6
+        id: ENSG00000166888
+    delivery:
+      mode: in_culture
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: e5Ah
+  locator: 'Figure 5A: lung protein levels, Eprs heterozygotes'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: lung_het
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: bleomycin
+      id: CHEBI:22907
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+  reported_n: 5 vehicle, 7 bleomycin (Figure 5 group sizes; assay-specific n not stated)
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: e5Aw
+  locator: 'Figure 5A: lung protein levels, wild type'
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: lung_wt
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: bleomycin
+      id: CHEBI:22907
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+  reported_n: 4 vehicle, 9 bleomycin (Figure 5 group sizes; assay-specific n not stated)
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: e5Bh
+  locator: 'Figure 5B: lung hydroxyproline in the bleomycin groups, Eprs heterozygotes'
+  assay: UNRESOLVED:hydroxyproline assay
+  design: controlled_laboratory_experiment
+  context_id: lung_het
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: bleomycin
+      id: CHEBI:22907
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+  reported_n: 7 bleomycin (Figure 5 group sizes; assay-specific n not stated)
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: e5Bw
+  locator: 'Figure 5B: lung hydroxyproline in the bleomycin groups, wild type'
+  assay: UNRESOLVED:hydroxyproline assay
+  design: controlled_laboratory_experiment
+  context_id: lung_wt
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: bleomycin
+      id: CHEBI:22907
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+  reported_n: 9 bleomycin (Figure 5 group sizes; assay-specific n not stated)
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: e5Ch
+  locator: 'Figure 5C: lung transcript levels, Eprs heterozygotes'
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: lung_het
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: bleomycin
+      id: CHEBI:22907
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+  reported_n: 5 vehicle, 7 bleomycin (Figure 5 group sizes; assay-specific n not stated)
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: e5Cw
+  locator: 'Figure 5C: lung transcript levels, wild type'
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: lung_wt
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: bleomycin
+      id: CHEBI:22907
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+  reported_n: 4 vehicle, 9 bleomycin (Figure 5 group sizes; assay-specific n not stated)
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: e5Dh
+  locator: 'Figure 5D: lung histology and immunostaining, Eprs heterozygotes'
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: lung_het
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: bleomycin
+      id: CHEBI:22907
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+  reported_n: 5 vehicle, 7 bleomycin (Figure 5 group sizes; assay-specific n not stated)
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: e5Dw
+  locator: 'Figure 5D: lung histology and immunostaining, wild type'
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: lung_wt
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: bleomycin
+      id: CHEBI:22907
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+  reported_n: 4 vehicle, 9 bleomycin (Figure 5 group sizes; assay-specific n not stated)
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
