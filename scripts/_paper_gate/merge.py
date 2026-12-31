@@ -445,6 +445,7 @@ def _verify_for_merge(
     owner_login: str | None = None,
     refresh_main: bool = False,
     extra_repro_count: int = 0,
+    verified_blobs_out: dict[str, bytes] | None = None,
 ) -> tuple[FileClassification, str, str, str, dict[str, str | None]]:
     """Re-verify PR, main state, ownership and approval; return (classification, title, message, clone_url, head_ids)."""
     validate_sha(checked_sha)
@@ -547,6 +548,9 @@ def _verify_for_merge(
         owner_login=owner_login,
         extra_repro_count=extra_repro_count,
     )
+    if verified_blobs_out is not None:
+        verified_blobs_out.clear()
+        verified_blobs_out.update(raw_blobs)
     return cls, title, message, clone_url, head_ids
 
 

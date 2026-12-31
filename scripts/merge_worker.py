@@ -35,6 +35,7 @@ from _paper_gate.common import (  # noqa: E402
     API_TIMEOUT_S,
     APP_BOT_ID,
     APP_BOT_LOGIN,
+    BATCH_MERGE_BRANCH_PREFIX,
     BODY_HASH_RE,
     CHECKED_CLAIMS_RE,
     CHECKED_REVIEWS_RE,
@@ -52,6 +53,7 @@ from _paper_gate.common import (  # noqa: E402
     MERGE_STATUS_PARTIAL,
     MERGE_STATUS_STALE,
     PMCID_RE,
+    PR_SYNC_ATTEMPTS,
     SHA_RE,
     STALE_MAIN_MARKER_RE,
     STICKY_MARKER,
@@ -70,7 +72,13 @@ from _paper_gate.common import (  # noqa: E402
 )
 from _paper_gate.merge import (  # noqa: E402
     MainRefreshError,
+    _cleanup_stale_bot_pr,
+    _is_trusted_bot_pr,
+    _push_bot_branch,
     _verify_for_merge,
+    _verify_pr_for_merge,
+    _verify_union_post_merge,
+    build_index_only_commit,
     execute_verified_batch_merge,
     refresh_main_checkout,
 )
@@ -98,6 +106,18 @@ MAX_VERDICT_JSON_BYTES = 1 * 1024 * 1024
 
 ALLOWED_EVENTS = frozenset({"pull_request_target", "issue_comment", "workflow_dispatch"})
 TRUSTED_REVIEWER_ASSOCIATIONS = frozenset({"OWNER", "MEMBER", "COLLABORATOR"})
+BOT_403_ALLOWED_MODES = frozenset(
+    {
+        "new",
+        "edit",
+        "review_add",
+        "blind_pass_add",
+        "confirmation_add",
+        "reproduction_add",
+        "batch",
+    }
+)
+BOT_403_ALLOWED_KINDS = BOT_403_ALLOWED_MODES - {"batch"}
 CHECKER_PATH_PREFIXES = ("scripts/_paper_gate/", "src/a4b/", "schema/", "registry/", "requirements/", "web/")
 CHECKER_EXACT_PATHS = frozenset(
     {
@@ -1583,6 +1603,7 @@ def _record_pr_outcome(
     dropped_reasons: dict[str, list[str]] | None = None,
     bot_pr_number: int | None = None,
     merge_sha: str | None = None,
+    remove_checked_label: bool = False,
 ) -> None:
     """Record merge or terminal skip outcome on the PR (sticky comment, labels, and capped stale re-dispatch)."""
     if dry_run:
@@ -1626,7 +1647,9 @@ def _record_pr_outcome(
                     r.get("verdict") == "need_owner" and r.get("pmcid") not in merged_set
                     for r in results_payload
                 )
-                if outcome_kind == MERGE_STATUS_ALREADY and not non_am_pmcids:
+                if remove_checked_label:
+                    desired_labels = set()
+                elif outcome_kind == MERGE_STATUS_ALREADY and not non_am_pmcids:
                     desired_labels = {"checked"}
                 elif merged_set and non_am_pmcids.issubset(merged_set):
                     desired_labels = {"checked"}
@@ -1637,6 +1660,8 @@ def _record_pr_outcome(
                 else:
                     desired_labels = {"needs-owner"} if any_need_owner else set()
                 _sync_pr_gate_labels(api, v.pr_number, desired_labels)
+            elif remove_checked_label and hasattr(api, "remove_label"):
+                api.remove_label(v.pr_number, "checked")
 
             render_verdict = (
                 "partial_merge"
@@ -1796,6 +1821,328 @@ def _record_pr_outcome(
         )
 
 
+def _is_safe_paper_path(path: str) -> bool:
+    if not path or not path.startswith("papers/") or "\\" in path:
+        return False
+    parts = path.split("/")
+    return len(parts) >= 4 and all(seg not in ("", ".", "..") for seg in parts)
+
+
+def _bot_403_ineligible_reason(
+    merge_subset: Sequence[Any],
+    per_folder: Sequence[Any],
+    raw_blobs_by_folder: dict[str, dict[str, bytes]],
+    *,
+    mode: str,
+    is_submit_batch: bool = False,
+) -> str | None:
+    if is_submit_batch:
+        return "submit-batch PR is not eligible for single-author bot-PR 403 fallback"
+    if mode not in BOT_403_ALLOWED_MODES:
+        return f"mode {mode!r} is not eligible for bot-PR 403 fallback"
+    if not merge_subset:
+        return "empty verified merge subset"
+    if not per_folder:
+        return "missing PR folder classification"
+    for cls in per_folder:
+        if not cls.folder or not cls.folder.startswith("papers/"):
+            return f"non-papers folder {cls.folder!r}"
+        for rel, f_info in (cls.files_by_name or {}).items():
+            full_path = f"{cls.folder}/{rel}"
+            api_name = str((f_info or {}).get("filename") or "")
+            if not _is_safe_paper_path(full_path) or not _is_safe_paper_path(api_name) or api_name != full_path:
+                return f"non-papers or unsafe path {api_name or full_path!r}"
+            if (f_info or {}).get("previous_filename"):
+                return f"rename not eligible for bot-PR 403 fallback ({api_name})"
+            if (f_info or {}).get("status") not in ("added", "modified"):
+                return f"file status {(f_info or {}).get('status')!r} not eligible ({api_name})"
+    for cls in merge_subset:
+        if cls.kind not in BOT_403_ALLOWED_KINDS:
+            return f"classification {cls.kind!r} is not eligible for bot-PR 403 fallback"
+        blobs = raw_blobs_by_folder.get(cls.folder)
+        if not blobs:
+            return f"missing verified blobs for {cls.folder}"
+        for rel in cls.files_by_name:
+            if rel not in blobs:
+                return f"missing verified blob bytes for {cls.folder}/{rel}"
+    return None
+
+
+def _execute_bot_403_fallback(
+    api: Any,
+    repo_root: Path,
+    v: VerdictRecord,
+    *,
+    mode: str,
+    per_folder: Sequence[Any],
+    merge_subset: Sequence[Any],
+    raw_blobs_by_folder: dict[str, dict[str, bytes]],
+    head_ids_by_folder: dict[str, dict[str, str | None]],
+    pre_merge_main_sha: str | None,
+    author_id: int | None,
+    author_login: str,
+    is_submit_batch: bool,
+    pr_comments_total: int | None,
+    expected_base: str | None,
+    merged_sink: list[dict[str, Any]],
+    merged_prs: set[int],
+    errored_sink: list[dict[str, Any]],
+    batch_transitions: dict[str, dict[str, Any]],
+    dry_run: bool,
+    refresh_main: bool,
+    clone_url: str,
+    allow_local_remote: bool,
+    repro_merged_by_author: dict[int, int] | None,
+    source_403_detail: str,
+) -> tuple[str, dict[str, Any] | None, str | None]:
+    """Fall back to a verified papers-only bot/batch-merge-pr<N>-<sha8> PR on HTTP 403."""
+    def _keep_403(detail: str) -> tuple[str, dict[str, Any] | None, str | None]:
+        _record_pr_outcome(
+            api, v, outcome_kind=MERGE_STATUS_403, pmcid=v.pmcid, mode=mode,
+            dataset_id=v.dataset_id, detail=detail, pr_comments_total=pr_comments_total, dry_run=dry_run,
+        )
+        return "skipped", _skip_entry(v, MERGE_STATUS_403, detail), expected_base
+
+    ineligible = _bot_403_ineligible_reason(
+        merge_subset, per_folder, raw_blobs_by_folder, mode=mode, is_submit_batch=is_submit_batch
+    )
+    if ineligible is not None:
+        return _keep_403(f"{source_403_detail}; bot-PR fallback refused: {ineligible}")
+
+    if isinstance(author_id, bool) or not isinstance(author_id, int) or author_id <= 0:
+        return _keep_403(f"{source_403_detail}; bot-PR fallback refused: invalid contributor id")
+
+    for method in ("find_open_pr", "create_pr", "close_pr", "delete_branch"):
+        if not hasattr(api, method):
+            return _keep_403(f"{source_403_detail}; bot-PR fallback unavailable (missing API method {method})")
+
+    cur_main_sha = _git(repo_root, "rev-parse", "HEAD", check=False).stdout.decode("ascii", errors="replace").strip()
+    if not SHA_RE.fullmatch(cur_main_sha):
+        return _keep_403(f"{source_403_detail}; bot-PR fallback refused: invalid local main HEAD")
+    if pre_merge_main_sha and cur_main_sha != pre_merge_main_sha:
+        return _keep_403(
+            f"{source_403_detail}; bot-PR fallback refused: main moved "
+            f"({pre_merge_main_sha[:12]} -> {cur_main_sha[:12]})"
+        )
+
+    for cls in merge_subset:
+        if cls.kind == "new":
+            hids = head_ids_by_folder.get(cls.folder) or {}
+            dup_problems = find_duplicate_ids_on_main(repo_root, cls.pmcid, hids.get("pmid"), hids.get("doi"))
+            if dup_problems:
+                return _keep_403(
+                    f"{source_403_detail}; bot-PR fallback refused: duplicate on main ({'; '.join(dup_problems)})"
+                )
+        for rel, f_info in (cls.files_by_name or {}).items():
+            full_path = f"{cls.folder}/{rel}"
+            status = (f_info or {}).get("status")
+            if status == "added" and (repo_root / full_path).exists():
+                return _keep_403(f"{source_403_detail}; bot-PR fallback refused: conflict ({full_path} already exists on main)")
+            if status == "modified" and not (repo_root / full_path).is_file():
+                return _keep_403(f"{source_403_detail}; bot-PR fallback refused: conflict ({full_path} missing on main)")
+
+    if _git_commit_exists(repo_root, v.head_sha):
+        mt = _git(repo_root, "merge-tree", "--write-tree", cur_main_sha, v.head_sha, check=False)
+        if mt.returncode != 0:
+            return _keep_403(
+                f"{source_403_detail}; bot-PR fallback refused: conflict (git merge-tree failed against main)"
+            )
+
+    bot_branch = f"{BATCH_MERGE_BRANCH_PREFIX}pr{v.pr_number}-{v.head_sha[:8]}"
+    try:
+        existing_pr = api.find_open_pr(bot_branch)
+    except GateError as exc:
+        if isinstance(exc, GitHubHTTPError) and exc.rate_limited:
+            raise
+        return _keep_403(f"{source_403_detail}; bot-PR fallback failed checking {bot_branch}: {exc}")
+
+    if existing_pr is not None and not _is_trusted_bot_pr(existing_pr, api.repo, bot_branch):
+        return _keep_403(f"{source_403_detail}; bot-PR fallback refused: untrusted open PR on {bot_branch}")
+
+    active_bot_pr: dict[str, Any] | None = existing_pr
+    bot_pr_num: int | None = None
+    merge_sha = ""
+    merge_succeeded = False
+    try:
+        commit_sha, commit_msg, expected_paths = build_index_only_commit(
+            repo_root,
+            v.pr_number,
+            author_id,
+            merge_subset,
+            raw_blobs_by_folder,
+        )
+        _push_bot_branch(
+            repo_root,
+            clone_url,
+            commit_sha,
+            bot_branch,
+            getattr(api, "token", None),
+            allow_local_remote=allow_local_remote,
+        )
+        n_papers = len(merge_subset)
+        pmcids_sorted = sorted(c.pmcid for c in merge_subset if c.pmcid)
+        label_str = ", ".join(pmcids_sorted) if pmcids_sorted else f"PR #{v.pr_number}"
+        bot_title = (
+            f"Merge verified paper {pmcids_sorted[0]} (PR #{v.pr_number})"
+            if n_papers == 1 and pmcids_sorted
+            else f"Merge verified papers for PR #{v.pr_number} ({n_papers} paper(s))"
+        )
+        bot_body = (
+            f"Automated HTTP 403 fallback merge for verified `papers/`-only PR #{v.pr_number} "
+            f"(`{v.head_sha[:12]}`, contributor `{author_login}`).\n\n"
+            f"Papers: {label_str}"
+        )
+        from_existing_pr = existing_pr is not None
+        if existing_pr is None:
+            bot_pr = api.create_pr(bot_branch, bot_title, bot_body)
+        else:
+            bot_pr = existing_pr
+            existing_num = bot_pr.get("number")
+            if isinstance(existing_num, int) and not isinstance(existing_num, bool):
+                for sync_try in range(PR_SYNC_ATTEMPTS):
+                    bot_pr = api.get_pr(existing_num)
+                    if not _is_trusted_bot_pr(bot_pr, api.repo, bot_branch) or (bot_pr.get("head") or {}).get("sha") == commit_sha:
+                        break
+                    if sync_try + 1 < PR_SYNC_ATTEMPTS:
+                        time.sleep(1.0)
+        active_bot_pr = bot_pr
+
+        for sync_try in range(PR_SYNC_ATTEMPTS):
+            try:
+                bot_pr_num = _verify_pr_for_merge(api, bot_pr, bot_branch, commit_sha, expected_paths)
+                break
+            except GateError as exc:
+                msg = str(exc)
+                sync_lag = "changed_files=" in msg or (from_existing_pr and "head SHA" in msg)
+                cur_num = bot_pr.get("number")
+                if sync_lag and isinstance(cur_num, int) and not isinstance(cur_num, bool) and sync_try + 1 < PR_SYNC_ATTEMPTS:
+                    time.sleep(1.0)
+                    bot_pr = api.get_pr(cur_num)
+                    active_bot_pr = bot_pr
+                    continue
+                raise
+        assert bot_pr_num is not None
+
+        squash_title = (
+            f"Merge paper {pmcids_sorted[0]} (PR #{v.pr_number} via bot PR #{bot_pr_num})"
+            if n_papers == 1 and pmcids_sorted
+            else f"Merge batch ({n_papers} papers, PR #{v.pr_number} via bot PR #{bot_pr_num})"
+        )
+        merge_resp = api.merge_pr(bot_pr_num, commit_sha, squash_title, commit_msg)
+        merge_sha = str(merge_resp.get("sha") or "")
+        if not merge_resp.get("merged") or not SHA_RE.fullmatch(merge_sha):
+            raise MergeWorkerError(f"bot PR #{bot_pr_num}: merge response missing valid sha ({merge_resp!r})")
+        merge_succeeded = True
+    except GateError as exc:
+        if isinstance(exc, GitHubHTTPError) and exc.rate_limited:
+            raise
+        if not merge_succeeded:
+            _cleanup_stale_bot_pr(api, bot_branch, existing_pr=active_bot_pr)
+        return _keep_403(f"{source_403_detail}; bot-PR fallback failed: {exc}")
+
+    merged_pmcids_list = sorted(c.pmcid for c in merge_subset if c.pmcid)
+    eff_mode = "batch" if len(per_folder) > 1 else merge_subset[0].kind
+    merged_entry: dict[str, Any] = {
+        "pr_number": v.pr_number,
+        "head_sha": v.head_sha,
+        "passed_base_sha": v.checker_main_sha or v.base_sha,
+        "merged_onto_base_sha": cur_main_sha,
+        "merge_sha": merge_sha,
+        "pmcid": merged_pmcids_list[0] if len(merged_pmcids_list) == 1 else "",
+        "bot_pr_number": bot_pr_num,
+        "merge_status": "merged",
+        "mode": eff_mode,
+    }
+    if len(per_folder) > 1:
+        merged_entry["merged_pmcids"] = merged_pmcids_list
+    merged_sink.append(merged_entry)
+    merged_prs.add(v.pr_number)
+    if repro_merged_by_author is not None:
+        repro_cnt = sum(1 for c in merge_subset if c.kind == "reproduction_add")
+        if repro_cnt:
+            repro_merged_by_author[author_id] = repro_merged_by_author.get(author_id, 0) + repro_cnt
+    merged_files = {
+        str(f.get("filename") or "") for c in merge_subset for f in c.files_by_name.values() if f.get("filename")
+    }
+    merged_pmids = {
+        str(head_ids_by_folder[c.folder].get("pmid")).strip()
+        for c in merge_subset
+        if c.folder in head_ids_by_folder and head_ids_by_folder[c.folder].get("pmid")
+    }
+    merged_dois = {
+        str(head_ids_by_folder[c.folder].get("doi")).strip().lower()
+        for c in merge_subset
+        if c.folder in head_ids_by_folder and head_ids_by_folder[c.folder].get("doi")
+    }
+    batch_transitions[cur_main_sha] = {
+        "next_base": merge_sha,
+        "pmcid": merged_entry["pmcid"],
+        "pmcids": set(merged_pmcids_list),
+        "files": merged_files,
+        "pmids": merged_pmids,
+        "dois": merged_dois,
+    }
+
+    try:
+        api.delete_branch(bot_branch)
+    except GateError as exc:
+        print(f"::warning::failed deleting merged bot branch {bot_branch}: {_sanitize_merge_detail(str(exc))}", file=sys.stderr)
+
+    try:
+        _verify_union_post_merge(
+            api,
+            repo_root,
+            v.pr_number,
+            merge_sha,
+            merge_subset,
+            head_ids_by_folder,
+            cur_main_sha,
+            clone_url,
+            allow_local_remote=allow_local_remote,
+            refresh_main=refresh_main,
+            post_merge_dup_check=refresh_main,
+        )
+    except GateError as exc:
+        safe_err = _sanitize_merge_detail(str(exc))
+        print(f"::error::{safe_err}", file=sys.stderr)
+        outcome_kind = MERGE_STATUS_DUP if MERGE_STATUS_DUP in str(exc) else "post_merge_failed"
+        _record_pr_outcome(
+            api, v, outcome_kind=outcome_kind, pmcid=merged_entry["pmcid"], mode=eff_mode,
+            detail=safe_err, pr_comments_total=pr_comments_total, dry_run=dry_run,
+            merged_pmcids=merged_pmcids_list if len(per_folder) > 1 else None,
+            bot_pr_number=bot_pr_num, merge_sha=merge_sha, remove_checked_label=True,
+        )
+        errored_sink.append(
+            {
+                "pr_number": v.pr_number,
+                "head_sha": v.head_sha,
+                "merge_sha": merge_sha,
+                "bot_pr_number": bot_pr_num,
+                "reason": outcome_kind,
+                "error": safe_err,
+            }
+        )
+        if (isinstance(exc, GitHubHTTPError) and exc.rate_limited) or "rate limit" in str(exc).lower() or isinstance(exc, MainRefreshError):
+            raise
+        return "merged_with_error", merged_entry, merge_sha
+
+    _record_pr_outcome(
+        api, v, outcome_kind="merged", pmcid=merged_entry["pmcid"], mode=eff_mode,
+        pr_comments_total=pr_comments_total, dry_run=dry_run,
+        merged_pmcids=merged_pmcids_list if len(per_folder) > 1 else None,
+        bot_pr_number=bot_pr_num, merge_sha=merge_sha, remove_checked_label=True,
+    )
+    try:
+        api.close_pr(v.pr_number)
+    except GateError as exc:
+        print(
+            f"::warning::PR #{v.pr_number}: failed closing contributor PR after bot PR #{bot_pr_num} merged: "
+            f"{_sanitize_merge_detail(str(exc))}",
+            file=sys.stderr,
+        )
+    return "merged", merged_entry, merge_sha
+
+
 def _execute_verified_batch_step(
     api: Any,
     repo_root: Path,
@@ -1889,11 +2236,37 @@ def _execute_verified_batch_step(
         )
         return "skipped", _skip_entry(v, "already_merged", "all PR-touched paths already merged on main"), expected_base
     if m_status == MERGE_STATUS_403:
-        _record_pr_outcome(
-            api, v, outcome_kind=MERGE_STATUS_403, pmcid=v.pmcid, mode=v.mode,
-            detail="HTTP 403 on merge", pr_comments_total=pr_comments_total, dry_run=dry_run,
+        eff_mode = (
+            "batch"
+            if len(verif.per_folder) > 1
+            else (verif.merge_subset[0].kind if len(verif.merge_subset) == 1 else v.mode)
         )
-        return "skipped", _skip_entry(v, MERGE_STATUS_403, "HTTP 403 on merge"), expected_base
+        return _execute_bot_403_fallback(
+            api,
+            repo_root,
+            v,
+            mode=eff_mode,
+            per_folder=verif.per_folder,
+            merge_subset=verif.merge_subset,
+            raw_blobs_by_folder=verif.raw_blobs_by_folder,
+            head_ids_by_folder=verif.head_ids_by_folder,
+            pre_merge_main_sha=verif.current_main_sha,
+            author_id=verif.author_id,
+            author_login=verif.author_login,
+            is_submit_batch=verif.is_submit_batch,
+            pr_comments_total=pr_comments_total,
+            expected_base=expected_base,
+            merged_sink=merged_sink,
+            merged_prs=merged_prs,
+            errored_sink=errored_sink,
+            batch_transitions=batch_transitions,
+            dry_run=dry_run,
+            refresh_main=refresh_main,
+            clone_url=remote_url or verif.clone_url,
+            allow_local_remote=allow_local_remote,
+            repro_merged_by_author=repro_merged_by_author,
+            source_403_detail="HTTP 403 on merge",
+        )
     if out.get("merged") != "true":
         _record_pr_outcome(
             api, v, outcome_kind="verification_failed", pmcid=v.pmcid, mode=v.mode,
@@ -2208,6 +2581,9 @@ def _evaluate_and_merge_one(
                 valid_author_id=valid_author_id,
             )
 
+        verified_cls: Any = None
+        verified_blobs: dict[str, bytes] = {}
+        pre_403_main_sha: str | None = None
         if verify_repo and repo_root is not None:
             try:
                 set_checked_claims(v.checked_claims)
@@ -2224,6 +2600,7 @@ def _evaluate_and_merge_one(
                     owner_login=owner_login,
                     refresh_main=False,
                     extra_repro_count=extra_repro,
+                    verified_blobs_out=verified_blobs,
                 )
             except GateError as exc:
                 if isinstance(exc, GitHubHTTPError) and exc.rate_limited:
@@ -2241,6 +2618,8 @@ def _evaluate_and_merge_one(
             finally:
                 set_checked_claims("")
                 set_checked_reviews("")
+            verified_cls = cls
+            pre_403_main_sha = _git(repo_root, "rev-parse", "HEAD", check=False).stdout.decode("ascii", errors="replace").strip() or None
             if cls.already_merged_by_name:
                 if dry_run:
                     return (
@@ -2313,6 +2692,33 @@ def _evaluate_and_merge_one(
             if exc.rate_limited:
                 raise
             if exc.status_code == 403:
+                if verify_repo and repo_root is not None and verified_cls is not None:
+                    return _execute_bot_403_fallback(
+                        api,
+                        repo_root,
+                        v,
+                        mode=cls_mode,
+                        per_folder=[verified_cls],
+                        merge_subset=[verified_cls],
+                        raw_blobs_by_folder={verified_cls.folder: verified_blobs} if verified_cls.folder else {},
+                        head_ids_by_folder={verified_cls.folder: {"pmid": head_pmid, "doi": head_doi}} if verified_cls.folder else {},
+                        pre_merge_main_sha=pre_403_main_sha,
+                        author_id=pr_author_id if valid_author_id else None,
+                        author_login=str(pr_user.get("login") or ""),
+                        is_submit_batch=False,
+                        pr_comments_total=pr_comments_total,
+                        expected_base=expected_base,
+                        merged_sink=merged_sink,
+                        merged_prs=merged_prs,
+                        errored_sink=errored_sink,
+                        batch_transitions=batch_transitions,
+                        dry_run=dry_run,
+                        refresh_main=refresh_main,
+                        clone_url=clone_url,
+                        allow_local_remote=allow_local_remote,
+                        repro_merged_by_author=repro_merged_by_author,
+                        source_403_detail=str(exc),
+                    )
                 _record_pr_outcome(
                     api, v, outcome_kind=MERGE_STATUS_403, pmcid=cls_pmcid, mode=cls_mode,
                     dataset_id=cls_dataset_id, detail=str(exc), pr_comments_total=pr_comments_total, dry_run=dry_run,

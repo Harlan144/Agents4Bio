@@ -2301,3 +2301,628 @@ def test_render_batch_sticky_comment_handles_missing_or_none_results() -> None:
             assert isinstance(body, str)
             assert "<!-- a4b-paper-gate -->" in body
 
+
+# ---------------------------------------------------------------- KAN-372: behind_main_403 bot-PR fallback
+
+
+class _Bot403GitAPI(_StatefulMockGitHubAPI):
+    """Git-backed fake API simulating HTTP 403 on contributor PR merge with full bot-PR lifecycle."""
+
+    def __init__(
+        self,
+        *,
+        seed: Path,
+        origin: Path,
+        main_sha: str,
+        prs: dict[int, dict[str, Any]],
+        files_map: dict[int, list[dict[str, Any]]],
+        comments: dict[int, list[dict[str, Any]]] | None = None,
+    ) -> None:
+        super().__init__(main_sha=main_sha, prs=prs, comments=comments)
+        self.seed = seed
+        self.origin = origin
+        self.files_map = dict(files_map)
+        self.created_bot_prs: list[dict[str, Any]] = []
+        self.closed_prs: list[int] = []
+        self.deleted_branches: list[str] = []
+        self.merged_messages: dict[int, str] = {}
+        self.merged_titles: dict[int, str] = {}
+        self.fail_create_pr: Exception | None = None
+        self.fail_bot_merge: Exception | None = None
+        self._next_bot_pr = 9000
+        self.token = "test-token"
+
+    def list_pr_files(self, pr_number: int, max_files: int = 3000) -> list[dict[str, Any]]:
+        return list(self.files_map[pr_number])
+
+    def find_open_pr(self, branch: str, *, base: str = "main") -> dict[str, Any] | None:
+        for pr in self.prs.values():
+            if (
+                pr.get("state") == "open"
+                and (pr.get("head") or {}).get("ref") == branch
+                and (pr.get("base") or {}).get("ref", "main") == base
+            ):
+                return dict(pr)
+        return None
+
+    def create_pr(self, branch: str, title: str, body: str, *, base: str = "main") -> dict[str, Any]:
+        if self.fail_create_pr is not None:
+            raise self.fail_create_pr
+        self._next_bot_pr += 1
+        num = self._next_bot_pr
+        head_sha = _git(self.origin, "rev-parse", f"refs/heads/{branch}")
+        diff_out = subprocess.run(
+            ["git", "-C", str(self.origin), "diff", "--name-status", f"{self.main_sha}..{head_sha}"],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.splitlines()
+        bot_files: list[dict[str, Any]] = []
+        for line in diff_out:
+            parts = line.split("\t")
+            status_code, fname = parts[0], parts[1]
+            blob_sha = _git(self.origin, "rev-parse", f"{head_sha}:{fname}")
+            bot_files.append(
+                {
+                    "filename": fname,
+                    "status": "added" if status_code == "A" else "modified",
+                    "sha": blob_sha,
+                }
+            )
+        bot_pr = {
+            "number": num,
+            "state": "open",
+            "draft": False,
+            "merged": False,
+            "title": title,
+            "body": body,
+            "base": {"ref": base, "sha": self.main_sha},
+            "head": {"ref": branch, "sha": head_sha, "repo": {"full_name": self.repo}},
+            "user": {
+                "login": gate.APP_BOT_LOGIN,
+                "id": gate.APP_BOT_ID,
+                "type": "Bot",
+            },
+            "commits": 1,
+            "changed_files": len(bot_files),
+        }
+        self.prs[num] = bot_pr
+        self.files_map[num] = bot_files
+        self.created_bot_prs.append(dict(bot_pr))
+        return dict(bot_pr)
+
+    def close_pr(self, pr_number: int) -> dict[str, Any]:
+        self.prs[pr_number]["state"] = "closed"
+        self.closed_prs.append(pr_number)
+        return dict(self.prs[pr_number])
+
+    def delete_branch(self, branch: str) -> None:
+        self.deleted_branches.append(branch)
+        subprocess.run(
+            ["git", "-C", str(self.origin), "update-ref", "-d", f"refs/heads/{branch}"],
+            check=False,
+            capture_output=True,
+        )
+
+    def merge_pr(self, pr_number: int, sha: str, title: str, message: str) -> dict[str, Any]:
+        if pr_number in self.inject_403:
+            raise gate.GitHubHTTPError(403, "Resource not accessible by integration")
+        if pr_number >= 9000 and self.fail_bot_merge is not None:
+            raise self.fail_bot_merge
+        pr = self.prs[pr_number]
+        if (pr.get("head") or {}).get("sha") != sha:
+            raise gate.GitHubHTTPError(409, "Head branch was modified")
+        for f in self.files_map[pr_number]:
+            rel = f["filename"]
+            raw = subprocess.run(
+                ["git", "-C", str(self.origin), "show", f"{sha}:{rel}"],
+                check=True,
+                capture_output=True,
+            ).stdout
+            dest = self.seed / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(raw)
+        _git(self.seed, "add", "-A")
+        _git(self.seed, "commit", "-qm", f"{title}\n\n{message}")
+        new_main = _git(self.seed, "rev-parse", "HEAD")
+        _git(self.seed, "push", "-q", str(self.origin), "HEAD:refs/heads/main")
+        self.main_sha = new_main
+        pr["state"] = "closed"
+        pr["merged"] = True
+        pr["merged_at"] = "2026-12-11T12:00:00Z"
+        pr["merge_commit_sha"] = new_main
+        pr["merged_by"] = {
+            "login": gate.APP_BOT_LOGIN,
+            "id": gate.APP_BOT_ID,
+            "type": "Bot",
+        }
+        self.merged_messages[pr_number] = message
+        self.merged_titles[pr_number] = title
+        self.merge_calls.append({"pr_number": pr_number, "sha": sha, "merge_sha": new_main, "title": title})
+        return {"merged": True, "sha": new_main}
+
+    def list_commit_pulls(self, commit_sha: str) -> list[dict[str, Any]]:
+        return [dict(p) for p in self.prs.values() if p.get("merge_commit_sha") == commit_sha]
+
+    def get_commit(self, commit_sha: str) -> dict[str, Any]:
+        names = subprocess.run(
+            ["git", "-C", str(self.seed), "diff-tree", "--no-commit-id", "--name-only", "-r", commit_sha],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.splitlines()
+        return {"sha": commit_sha, "files": [{"filename": n} for n in names if n]}
+
+
+def _make_paper_pr_on_git(
+    tmp_path: Path,
+    origin: Path,
+    pr_num: int,
+    papers: list[tuple[str, str, str]],
+    *,
+    login: str = "alice-bio",
+    uid: int = 2001,
+    body: str | None = None,
+) -> tuple[str, dict[str, Any], list[dict[str, Any]]]:
+    work = tmp_path / f"work_403_{pr_num}"
+    subprocess.run(["git", "clone", "-q", str(origin), str(work)], check=True)
+    _git(work, "config", "user.name", "Contributor")
+    _git(work, "config", "user.email", "user@example.org")
+    _git(work, "checkout", "-qb", f"pr-{pr_num}")
+    files: list[dict[str, Any]] = []
+    for pmcid, pmid, doi in papers:
+        folder = f"papers/{pmcid[:7]}/{pmcid}"
+        blobs = _sample_yaml_blobs(pmcid=pmcid, contributor=login, pmid=pmid, doi=doi)
+        (work / folder).mkdir(parents=True, exist_ok=True)
+        for name, raw in blobs.items():
+            (work / folder / name).write_bytes(raw)
+        files.append((folder, list(blobs.keys())))  # type: ignore[arg-type]
+    _git(work, "add", "-A")
+    _git(work, "commit", "-qm", f"Add {', '.join(p[0] for p in papers)}")
+    head_sha = _git(work, "rev-parse", "HEAD")
+    _git(work, "push", "-q", str(origin), f"HEAD:refs/pull/{pr_num}/head")
+    api_files: list[dict[str, Any]] = []
+    for folder, names in files:  # type: ignore[misc]
+        for name in names:
+            rel = f"{folder}/{name}"
+            api_files.append({"filename": rel, "status": "added", "sha": _git(work, "rev-parse", f"HEAD:{rel}")})
+    if body is None:
+        if len(papers) == 1:
+            body = f"Paper: {papers[0][0]}\nBlocked: none\n"
+        else:
+            body = f"Papers: {', '.join(p[0] for p in papers)}\nBlocked: none\n"
+    pr = {
+        "number": pr_num,
+        "state": "open",
+        "draft": False,
+        "merged": False,
+        "base": {"ref": "main", "sha": _git(origin, "rev-parse", "refs/heads/main")},
+        "head": {"ref": f"contrib-{pr_num}", "sha": head_sha},
+        "user": {"login": login, "id": uid},
+        "commits": 1,
+        "changed_files": len(api_files),
+        "body": body,
+        "mergeable": True,
+        "mergeable_state": "clean",
+        "labels": [{"name": "checked"}],
+    }
+    return head_sha, pr, api_files
+
+
+def _advance_origin_workflow_file(seed: Path, origin: Path) -> str:
+    wf = seed / ".github" / "workflows" / "extra.yml"
+    wf.parent.mkdir(parents=True, exist_ok=True)
+    wf.write_text("name: extra\n", encoding="utf-8")
+    _git(seed, "add", "-A")
+    _git(seed, "commit", "-qm", "Update workflow on main")
+    _git(seed, "push", "-q", str(origin), "HEAD:refs/heads/main")
+    return _git(seed, "rev-parse", "HEAD")
+
+
+def test_bot_403_fallback_single_new_pr_merges_attributes_and_closes(tmp_path: Path) -> None:
+    seed, origin, checkout = _setup_real_git_pr_repo(tmp_path)
+    head_sha, pr, files = _make_paper_pr_on_git(
+        tmp_path, origin, 3150, [("PMC3150001", "31500001", "10.1234/p3150")], login="alice-bio", uid=2001
+    )
+    main_sha = _advance_origin_workflow_file(seed, origin)
+
+    api = _Bot403GitAPI(
+        seed=seed,
+        origin=origin,
+        main_sha=main_sha,
+        prs={3150: pr},
+        files_map={3150: files},
+        comments={3150: [_sticky_comment("PMC3150001", head_sha, cid=315)]},
+    )
+    api.inject_403.add(3150)
+    queue = [
+        {
+            "pr_number": 3150,
+            "head_sha": head_sha,
+            "checker_main_sha": main_sha,
+            "verdict": "merge",
+            "pmcid": "PMC3150001",
+            "mode": "new",
+            "body_hash": gate.compute_body_hash(pr["body"]),
+            "passed_at": "2026-12-11T10:00:00Z",
+        }
+    ]
+    res = mw.run_merge_worker(
+        api,
+        queue=queue,
+        repo_root=checkout,
+        refresh_main=True,
+        remote_url=str(origin),
+        allow_local_remote=True,
+    )
+    assert res["errored"] == []
+    assert res["merged_count"] == 1
+    merged = res["merged"][0]
+    bot_pr_num = merged["bot_pr_number"]
+    merge_sha = merged["merge_sha"]
+    assert bot_pr_num == 9001
+    assert merged["pr_number"] == 3150
+    assert merged["mode"] == "new"
+    assert gate.SHA_RE.fullmatch(merge_sha)
+
+    expected_branch = f"bot/batch-merge-pr3150-{head_sha[:8]}"
+    assert len(api.created_bot_prs) == 1
+    assert api.created_bot_prs[0]["head"]["ref"] == expected_branch
+    assert gate.is_batch_merge_bot_pr(api.created_bot_prs[0], api.repo)
+    assert expected_branch in api.deleted_branches
+    assert 3150 in api.closed_prs
+    assert api.prs[3150]["state"] == "closed"
+    assert not mw._pr_has_label(api.prs[3150], "checked")
+
+    sticky_body = api.comments[3150][0]["body"]
+    assert f"via bot PR #{bot_pr_num}" in sticky_body
+    assert f"`{merge_sha[:12]}`" in sticky_body
+    assert "status: behind_main_403" not in sticky_body
+
+    bot_msg = api.merged_messages[bot_pr_num]
+    assert "A4B-Source-PR: #3150" in bot_msg
+    assert "A4B-Contributor-Id: 2001" in bot_msg
+    assert gate.lookup_original_contributor_id(api, seed, "papers/PMC3150/PMC3150001") == 2001
+
+
+def test_bot_403_fallback_batch_pr_merges_and_records_sticky(tmp_path: Path) -> None:
+    seed, origin, checkout = _setup_real_git_pr_repo(tmp_path)
+    papers = [
+        ("PMC3200001", "32000001", "10.1234/p3201"),
+        ("PMC3200002", "32000002", "10.1234/p3202"),
+    ]
+    head_sha, pr, files = _make_paper_pr_on_git(tmp_path, origin, 3200, papers, login="bob-bio", uid=2002)
+    main_sha = _advance_origin_workflow_file(seed, origin)
+
+    api = _Bot403GitAPI(
+        seed=seed,
+        origin=origin,
+        main_sha=main_sha,
+        prs={3200: pr},
+        files_map={3200: files},
+        comments={3200: [_sticky_comment("PMC3200001", head_sha, cid=320)]},
+    )
+    api.inject_403.add(3200)
+    queue = [
+        {
+            "pr_number": 3200,
+            "head_sha": head_sha,
+            "checker_main_sha": main_sha,
+            "verdict": "merge",
+            "mode": "batch",
+            "body_hash": gate.compute_body_hash(pr["body"]),
+            "passed_at": "2026-12-11T10:00:00Z",
+            "results": [
+                {"pmcid": "PMC3200001", "folder": "papers/PMC3200/PMC3200001", "kind": "new", "verdict": "pass"},
+                {"pmcid": "PMC3200002", "folder": "papers/PMC3200/PMC3200002", "kind": "new", "verdict": "pass"},
+            ],
+        }
+    ]
+    res = mw.run_merge_worker(
+        api,
+        queue=queue,
+        repo_root=checkout,
+        refresh_main=True,
+        remote_url=str(origin),
+        allow_local_remote=True,
+    )
+    assert res["errored"] == []
+    assert res["merged_count"] == 1
+    merged = res["merged"][0]
+    bot_pr_num = merged["bot_pr_number"]
+    merge_sha = merged["merge_sha"]
+    assert merged["mode"] == "batch"
+    assert merged["merged_pmcids"] == ["PMC3200001", "PMC3200002"]
+    expected_branch = f"bot/batch-merge-pr3200-{head_sha[:8]}"
+    assert api.created_bot_prs[0]["head"]["ref"] == expected_branch
+    assert 3200 in api.closed_prs
+    assert not mw._pr_has_label(api.prs[3200], "checked")
+    sticky_body = api.comments[3200][0]["body"]
+    assert f"PR #{bot_pr_num}" in sticky_body
+    assert f"`{merge_sha[:12]}`" in sticky_body
+    assert gate.lookup_original_contributor_id(api, seed, "papers/PMC3200/PMC3200001") == 2002
+    assert gate.lookup_original_contributor_id(api, seed, "papers/PMC3200/PMC3200002") == 2002
+
+
+def test_bot_403_fallback_refuses_non_papers_path(tmp_path: Path) -> None:
+    seed, origin, checkout = _setup_real_git_pr_repo(tmp_path)
+    head_sha, pr, files = _make_paper_pr_on_git(
+        tmp_path, origin, 3300, [("PMC3300001", "33000001", "10.1234/p3300")], login="alice-bio", uid=2001
+    )
+    main_sha = _git(seed, "rev-parse", "HEAD")
+    api = _Bot403GitAPI(
+        seed=seed,
+        origin=origin,
+        main_sha=main_sha,
+        prs={3300: pr},
+        files_map={3300: files},
+        comments={3300: [_sticky_comment("PMC3300001", head_sha, cid=330)]},
+    )
+    api.inject_403.add(3300)
+
+    bad_cls = gate.FileClassification(
+        kind="edit",
+        folder="scripts",
+        pmcid="",
+        files_by_name={"merge_worker.py": {"filename": "scripts/merge_worker.py", "status": "modified", "sha": "a" * 40}},
+    )
+    merged: list[dict[str, Any]] = []
+    errored: list[dict[str, Any]] = []
+    v = mw.VerdictRecord(pr_number=3300, head_sha=head_sha, checker_main_sha=main_sha, verdict="merge", mode="edit")
+    outcome, entry, _ = mw._execute_bot_403_fallback(
+        api,
+        checkout,
+        v,
+        mode="edit",
+        per_folder=[bad_cls],
+        merge_subset=[bad_cls],
+        raw_blobs_by_folder={"scripts": {"merge_worker.py": b"# code\n"}},
+        head_ids_by_folder={},
+        pre_merge_main_sha=main_sha,
+        author_id=2001,
+        author_login="alice-bio",
+        is_submit_batch=False,
+        pr_comments_total=1,
+        expected_base=main_sha,
+        merged_sink=merged,
+        merged_prs=set(),
+        errored_sink=errored,
+        batch_transitions={},
+        dry_run=False,
+        refresh_main=False,
+        clone_url=str(origin),
+        allow_local_remote=True,
+        repro_merged_by_author=None,
+        source_403_detail="HTTP 403",
+    )
+    assert outcome == "skipped"
+    assert entry is not None and entry["reason"] == gate.MERGE_STATUS_403
+    assert "non-papers" in entry["detail"]
+    assert merged == []
+    assert api.created_bot_prs == []
+    assert api.closed_prs == []
+    assert api.prs[3300]["state"] == "open"
+    assert "status: behind_main_403" in api.comments[3300][0]["body"]
+
+
+def test_bot_403_fallback_refuses_duplicate_or_conflict_on_main(tmp_path: Path) -> None:
+    seed, origin, checkout = _setup_real_git_pr_repo(tmp_path)
+    head_sha, pr, files = _make_paper_pr_on_git(
+        tmp_path, origin, 3400, [("PMC3400001", "34000001", "10.1234/p3400")], login="alice-bio", uid=2001
+    )
+    # Seed a different paper with the same PMID on main to trigger duplicate refusal.
+    _, _, main_sha = _seed_paper_on_origin(
+        seed, origin, "PMC3400999", contributor="bob-bio", pmid="34000001", doi="10.1234/other"
+    )
+    _git(checkout, "fetch", "-q", str(origin), "refs/heads/main")
+    _git(checkout, "checkout", "--detach", "-q", "FETCH_HEAD")
+
+    api = _Bot403GitAPI(
+        seed=seed,
+        origin=origin,
+        main_sha=main_sha,
+        prs={3400: pr},
+        files_map={3400: files},
+        comments={3400: [_sticky_comment("PMC3400001", head_sha, cid=340)]},
+    )
+    api.inject_403.add(3400)
+    folder = "papers/PMC3400/PMC3400001"
+    blobs = _sample_yaml_blobs(pmcid="PMC3400001", contributor="alice-bio", pmid="34000001", doi="10.1234/p3400")
+    dup_cls = gate.FileClassification(
+        kind="new",
+        folder=folder,
+        pmcid="PMC3400001",
+        files_by_name={Path(f["filename"]).name: f for f in files},
+    )
+    merged: list[dict[str, Any]] = []
+    v = mw.VerdictRecord(
+        pr_number=3400, head_sha=head_sha, checker_main_sha=main_sha, verdict="merge", pmcid="PMC3400001", mode="new"
+    )
+    outcome, entry, _ = mw._execute_bot_403_fallback(
+        api,
+        checkout,
+        v,
+        mode="new",
+        per_folder=[dup_cls],
+        merge_subset=[dup_cls],
+        raw_blobs_by_folder={folder: blobs},
+        head_ids_by_folder={folder: {"pmid": "34000001", "doi": "10.1234/p3400"}},
+        pre_merge_main_sha=main_sha,
+        author_id=2001,
+        author_login="alice-bio",
+        is_submit_batch=False,
+        pr_comments_total=1,
+        expected_base=main_sha,
+        merged_sink=merged,
+        merged_prs=set(),
+        errored_sink=[],
+        batch_transitions={},
+        dry_run=False,
+        refresh_main=False,
+        clone_url=str(origin),
+        allow_local_remote=True,
+        repro_merged_by_author=None,
+        source_403_detail="HTTP 403",
+    )
+    assert outcome == "skipped"
+    assert entry is not None and entry["reason"] == gate.MERGE_STATUS_403
+    assert "duplicate on main" in entry["detail"]
+    assert merged == []
+    assert api.created_bot_prs == []
+    assert api.prs[3400]["state"] == "open"
+    assert "status: behind_main_403" in api.comments[3400][0]["body"]
+
+
+def test_bot_403_fallback_bot_pr_failure_leaves_original_open(tmp_path: Path) -> None:
+    seed, origin, checkout = _setup_real_git_pr_repo(tmp_path)
+    head_sha, pr, files = _make_paper_pr_on_git(
+        tmp_path, origin, 3500, [("PMC3500001", "35000001", "10.1234/p3500")], login="alice-bio", uid=2001
+    )
+    main_sha = _advance_origin_workflow_file(seed, origin)
+
+    # Case 1: create_pr fails.
+    api1 = _Bot403GitAPI(
+        seed=seed,
+        origin=origin,
+        main_sha=main_sha,
+        prs={3500: dict(pr, labels=[{"name": "checked"}])},
+        files_map={3500: files},
+        comments={3500: [_sticky_comment("PMC3500001", head_sha, cid=350)]},
+    )
+    api1.inject_403.add(3500)
+    api1.fail_create_pr = gate.GitHubHTTPError(422, "Validation failed")
+    queue = [
+        {
+            "pr_number": 3500,
+            "head_sha": head_sha,
+            "checker_main_sha": main_sha,
+            "verdict": "merge",
+            "pmcid": "PMC3500001",
+            "mode": "new",
+            "body_hash": gate.compute_body_hash(pr["body"]),
+            "passed_at": "2026-12-11T10:00:00Z",
+        }
+    ]
+    res1 = mw.run_merge_worker(
+        api1, queue=queue, repo_root=checkout, refresh_main=True, remote_url=str(origin), allow_local_remote=True
+    )
+    assert res1["merged_count"] == 0
+    assert res1["skipped"][0]["reason"] == gate.MERGE_STATUS_403
+    assert "bot-PR fallback failed" in res1["skipped"][0]["detail"]
+    assert api1.prs[3500]["state"] == "open"
+    assert 3500 not in api1.closed_prs
+    assert not mw._pr_has_label(api1.prs[3500], "checked")
+    assert "status: behind_main_403" in api1.comments[3500][0]["body"]
+
+    # Case 2: bot PR merge fails -> bot PR closed & branch deleted, original PR stays open.
+    api2 = _Bot403GitAPI(
+        seed=seed,
+        origin=origin,
+        main_sha=main_sha,
+        prs={3500: dict(pr, labels=[{"name": "checked"}])},
+        files_map={3500: files},
+        comments={3500: [_sticky_comment("PMC3500001", head_sha, cid=351)]},
+    )
+    api2.inject_403.add(3500)
+    api2.fail_bot_merge = gate.GitHubHTTPError(405, "Protected branch rule")
+    res2 = mw.run_merge_worker(
+        api2, queue=queue, repo_root=checkout, refresh_main=True, remote_url=str(origin), allow_local_remote=True
+    )
+    assert res2["merged_count"] == 0
+    assert res2["skipped"][0]["reason"] == gate.MERGE_STATUS_403
+    assert "bot-PR fallback failed" in res2["skipped"][0]["detail"]
+    assert api2.prs[3500]["state"] == "open"
+    assert 3500 not in api2.closed_prs
+    assert 9001 in api2.closed_prs
+    assert f"bot/batch-merge-pr3500-{head_sha[:8]}" in api2.deleted_branches
+    assert "status: behind_main_403" in api2.comments[3500][0]["body"]
+
+
+def test_bot_403_fallback_reuses_trusted_existing_bot_pr_and_refuses_untrusted(tmp_path: Path) -> None:
+    seed, origin, checkout = _setup_real_git_pr_repo(tmp_path)
+    head_sha, pr, files = _make_paper_pr_on_git(
+        tmp_path, origin, 3600, [("PMC3600001", "36000001", "10.1234/p3600")], login="alice-bio", uid=2001
+    )
+    main_sha = _advance_origin_workflow_file(seed, origin)
+    bot_branch = f"bot/batch-merge-pr3600-{head_sha[:8]}"
+
+    # Untrusted open PR on exact bot_branch must be refused without touching it.
+    untrusted_pr = {
+        "number": 8888,
+        "state": "open",
+        "base": {"ref": "main", "sha": main_sha},
+        "head": {"ref": bot_branch, "sha": head_sha, "repo": {"full_name": "Harlan144/Agents4Bio"}},
+        "user": {"login": "evil-user", "id": 9999, "type": "User"},
+        "changed_files": len(files),
+    }
+    api_bad = _Bot403GitAPI(
+        seed=seed,
+        origin=origin,
+        main_sha=main_sha,
+        prs={3600: dict(pr, labels=[{"name": "checked"}]), 8888: untrusted_pr},
+        files_map={3600: files, 8888: files},
+        comments={3600: [_sticky_comment("PMC3600001", head_sha, cid=360)]},
+    )
+    api_bad.inject_403.add(3600)
+    queue = [
+        {
+            "pr_number": 3600,
+            "head_sha": head_sha,
+            "checker_main_sha": main_sha,
+            "verdict": "merge",
+            "pmcid": "PMC3600001",
+            "mode": "new",
+            "body_hash": gate.compute_body_hash(pr["body"]),
+            "passed_at": "2026-12-11T10:00:00Z",
+        }
+    ]
+    res_bad = mw.run_merge_worker(
+        api_bad, queue=queue, repo_root=checkout, refresh_main=True, remote_url=str(origin), allow_local_remote=True
+    )
+    assert res_bad["merged_count"] == 0
+    assert "untrusted open PR" in res_bad["skipped"][0]["detail"]
+    assert 8888 not in api_bad.closed_prs
+    assert api_bad.created_bot_prs == []
+
+    # Trusted open bot PR from a prior interrupted attempt is reused without creating a duplicate.
+    trusted_existing = {
+        "number": 9055,
+        "state": "open",
+        "draft": False,
+        "merged": False,
+        "base": {"ref": "main", "sha": main_sha},
+        "head": {"ref": bot_branch, "sha": head_sha, "repo": {"full_name": "Harlan144/Agents4Bio"}},
+        "user": {"login": gate.APP_BOT_LOGIN, "id": gate.APP_BOT_ID, "type": "Bot"},
+        "changed_files": len(files),
+    }
+    api_reuse = _Bot403GitAPI(
+        seed=seed,
+        origin=origin,
+        main_sha=main_sha,
+        prs={3600: dict(pr, labels=[{"name": "checked"}]), 9055: trusted_existing},
+        files_map={3600: files, 9055: files},
+        comments={3600: [_sticky_comment("PMC3600001", head_sha, cid=361)]},
+    )
+    # Mirror real GitHub: push updates existing bot PR's head SHA.
+    orig_get_pr = api_reuse.get_pr
+
+    def _synced_get_pr(pr_num: int) -> dict[str, Any]:
+        if pr_num == 9055:
+            sha = _git(origin, "rev-parse", f"refs/heads/{bot_branch}")
+            api_reuse.prs[9055]["head"]["sha"] = sha
+            api_reuse.files_map[9055] = [
+                {**f, "sha": _git(origin, "rev-parse", f"{sha}:{f['filename']}")} for f in files
+            ]
+        return orig_get_pr(pr_num)
+
+    api_reuse.get_pr = _synced_get_pr  # type: ignore[method-assign]
+    api_reuse.inject_403.add(3600)
+    res_reuse = mw.run_merge_worker(
+        api_reuse, queue=queue, repo_root=checkout, refresh_main=True, remote_url=str(origin), allow_local_remote=True
+    )
+    assert res_reuse["errored"] == []
+    assert res_reuse["merged_count"] == 1
+    assert res_reuse["merged"][0]["bot_pr_number"] == 9055
+    assert api_reuse.created_bot_prs == []
+    assert 3600 in api_reuse.closed_prs
+

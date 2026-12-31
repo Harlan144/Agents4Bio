@@ -509,10 +509,23 @@ def render_sticky_comment(verdict: str, pmcid: str, checked_sha: str, summary: d
 
     target_id = pmcid or str(summary.get("dataset_id") or "")
     target_label = target_id or "entry"
+    raw_bot_pr = summary.get("bot_pr_number")
+    bot_pr_num: int | None = None
+    if isinstance(raw_bot_pr, int) and not isinstance(raw_bot_pr, bool) and 1 <= raw_bot_pr <= 999_999_999:
+        bot_pr_num = raw_bot_pr
+    elif isinstance(raw_bot_pr, str) and BOT_PR_NUMBER_RE.fullmatch(raw_bot_pr) and raw_bot_pr != "":
+        bot_pr_num = int(raw_bot_pr)
+    raw_merge_sha = summary.get("merge_sha")
+    merge_sha = raw_merge_sha if isinstance(raw_merge_sha, str) and SHA_RE.fullmatch(raw_merge_sha) else None
     if verdict == "merge" and summary.get("post_merge_failed"):
         headline = f"**Merged, but post-merge check failed** (`{target_label}`, `{checked_sha[:12]}`)."
     elif verdict == "merge" and merged:
-        headline = f"**Paper gate passed and merged** (`{target_label}`, `{checked_sha[:12]}`)."
+        if bot_pr_num is not None and merge_sha:
+            headline = f"**Paper gate passed and merged** (`{target_label}`, `{checked_sha[:12]}` via bot PR #{bot_pr_num}, `{merge_sha[:12]}`)."
+        elif merge_sha:
+            headline = f"**Paper gate passed and merged** (`{target_label}`, `{checked_sha[:12]}`, `{merge_sha[:12]}`)."
+        else:
+            headline = f"**Paper gate passed and merged** (`{target_label}`, `{checked_sha[:12]}`)."
     elif verdict == "merge":
         headline = f"**Paper gate passed** (`{target_label}`, `{checked_sha[:12]}`)."
     elif verdict == "suggest":
