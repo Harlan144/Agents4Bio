@@ -1,0 +1,281 @@
+schema_version: '0.4'
+paper_id: PMC10307715
+models:
+- model_id: pc12_q11
+  taxon: NCBITaxon:10116
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Stable α1ACT transcription factor, Q11, tagged human CACNA1A second product from the cited PC12 model
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: bac
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: BAC human α1ACT transcription factor, four CAG repeats and Flag tag, in Purkinje cells
+  delivery:
+    mode: conditional
+    driver:
+      label: Pcp2-tTA
+  models_disease: []
+contexts:
+- context_id: pc12
+  taxon: NCBITaxon:10116
+  anatomy: []
+  cell_type: []
+  model_system: animal_cell_line
+  sex: male
+  age_or_stage: 6 h, 24 h, day 3 and day 10 after plating
+  cell_line:
+    kind: cell_line
+    label: PC12
+    id: CVCL_0481
+  model_id: pc12_q11
+  strain_or_population: Stable α1ACT-Q11 and empty vector derivatives of the male rat PC12 line
+- context_id: bac_tissue
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Cerebellum
+    id: UBERON:0002037
+  cell_type:
+  - kind: cell_type
+    label: Purkinje cell
+    id: CL:0000121
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: Postnatal cerebellum, blot and section ages unspecified
+  strain_or_population: C57BL/6J and BAC-α1ACT on C57BL/6J background
+  model_id: bac
+- context_id: p22
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Cerebellum
+    id: UBERON:0002037
+  cell_type: []
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: P22
+  strain_or_population: C57BL/6J and BAC-α1ACT on C57BL/6J background
+  model_id: bac
+- context_id: cerebellar_enrichment
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Cerebellum
+    id: UBERON:0002037
+  - kind: anatomy
+    label: Brain
+    id: UBERON:0000955
+  cell_type: []
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: P20 per Results, neonatal in Figure 3e
+  strain_or_population: P20 transgenic mice in main text, C57BL/6J in Figure 3e legend
+experiments:
+- experiment_id: small
+  locator: Figure 1a–c
+  assay: OBI:0002112
+  design: controlled_laboratory_experiment
+  context_id: pc12
+  reported_n: 12 sequenced groups stated. Heat map shows three replicate columns per arm for each of four times.
+    Independent culture count unspecified.
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Stable α1ACT transcription factor, Q11, tagged human CACNA1A second product from the cited PC12 model
+  datasets:
+  - described_as: Rat miRBase version 22 for small RNA mapping
+    use: reused
+    source_kind: repository
+    locatable: false
+  - described_as: Chimira and sRNAbench, merged DEM results
+    use: reused
+    source_kind: web_tool
+    locatable: false
+- experiment_id: bulk
+  locator: Figure 1d,e and 2
+  assay: OBI:0001271
+  design: controlled_laboratory_experiment
+  context_id: pc12
+  reported_n: Previously profiled mRNA in the same four-time-point PC12 series
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: Stable α1ACT transcription factor, Q11, tagged human CACNA1A second product from the cited PC12 model
+  datasets:
+  - repository: GEO
+    dataset_id: GSE126087
+    described_as: Rat PC12 α1ACT versus empty-vector RNA-seq in reference 12 (Du et al., 2019, PMID 30922876), reused
+      for target matching.
+    use: reused
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE126088
+    described_as: Reference 12 ChIP-seq used to separate genes with α1ACT occupancy from other differentially expressed
+      genes.
+    use: reused
+    source_kind: repository
+    locatable: true
+- experiment_id: pairs_6h
+  locator: Figure 1d,e and 2, Supplementary file 2
+  assay: UNRESOLVED:miRWalk target prediction with matched RNA profiles
+  design: in_silico_reanalysis
+  context_id: pc12
+  reported_n: 743 prediction rows in supplementary file 2, including pairs without opposite directions
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: 12311_2022_1431_MOESM2_ESM.csv
+  datasets:
+  - described_as: miRWalk 2.0 prediction service
+    use: reused
+    source_kind: web_tool
+    locatable: false
+- experiment_id: pairs_24h
+  locator: Figure 1d,e and 2, Supplementary file 4
+  assay: UNRESOLVED:miRWalk target prediction with matched RNA profiles
+  design: in_silico_reanalysis
+  context_id: pc12
+  reported_n: 94 prediction rows in supplementary file 4, including pairs without opposite directions
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: 12311_2022_1431_MOESM4_ESM.csv
+  datasets:
+  - described_as: miRWalk 2.0 prediction service
+    use: reused
+    source_kind: web_tool
+    locatable: false
+- experiment_id: pairs_3d
+  locator: Figure 1d,e and 2, Supplementary file 1
+  assay: UNRESOLVED:miRWalk target prediction with matched RNA profiles
+  design: in_silico_reanalysis
+  context_id: pc12
+  reported_n: 337 prediction rows in supplementary file 1, including pairs without opposite directions
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: 12311_2022_1431_MOESM1_ESM.csv
+  datasets:
+  - described_as: miRWalk 2.0 prediction service
+    use: reused
+    source_kind: web_tool
+    locatable: false
+- experiment_id: pairs_10d
+  locator: Figure 1d,e and 2, Supplementary file 3
+  assay: UNRESOLVED:miRWalk target prediction with matched RNA profiles
+  design: in_silico_reanalysis
+  context_id: pc12
+  reported_n: 2344 prediction rows in supplementary file 3, including pairs without opposite directions
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: 12311_2022_1431_MOESM3_ESM.csv
+  datasets:
+  - described_as: miRWalk 2.0 prediction service
+    use: reused
+    source_kind: web_tool
+    locatable: false
+- experiment_id: fractions
+  locator: Figure 3a
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: bac_tissue
+  reported_n: Not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: labeling
+  locator: Figure 3b
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: bac_tissue
+  reported_n: Not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: mirna
+  locator: Figure 3c
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: p22
+  reported_n: 7 BAC animals and 8 C57BL/6J controls at P22, 3 experiments with triplicate assays
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: BAC human α1ACT transcription factor, four CAG repeats and Flag tag, in Purkinje cells
+- experiment_id: mrna
+  locator: Figure 3d
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: p22
+  reported_n: 7 BAC animals and 8 C57BL/6J controls at P22, 3 experiments with triplicate assays
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: CACNA1A
+      id: ENSG00000141837
+      taxon: NCBITaxon:9606
+    detail: BAC human α1ACT transcription factor, four CAG repeats and Flag tag, in Purkinje cells
+- experiment_id: regional
+  locator: Figure 3e
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: cerebellar_enrichment
+  reported_n: Left panel n=3 mice, right n=8 per legend, 3 experiments each
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: ontology
+  locator: Figure 4
+  assay: UNRESOLVED:ShinyGO ontology enrichment
+  design: in_silico_reanalysis
+  context_id: pc12
+  reported_n: Predicted DEG sets by differential miRNA
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - described_as: ShinyGO v0.66
+    use: reused
+    source_kind: web_tool
+    locatable: false
