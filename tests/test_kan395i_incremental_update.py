@@ -902,3 +902,6 @@ def test_temp_cwd_restores_and_systemd_sets_working_directory(
 
     unit = (REPO_ROOT / "server" / "systemd" / "a4b-incremental-update.service").read_text(encoding="utf-8")
     assert "WorkingDirectory=%h/a4b-repo" in unit
+    exec_lines = [ln for ln in unit.splitlines() if ln.startswith("ExecStart=")]
+    assert len(exec_lines) == 1
+    assert exec_lines[0].startswith("ExecStart=/bin/sh ")
