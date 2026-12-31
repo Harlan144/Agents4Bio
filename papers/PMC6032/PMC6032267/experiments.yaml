@@ -1,0 +1,601 @@
+schema_version: '0.4'
+paper_id: PMC6032267
+models:
+  - model_id: ab8_inducible_kd
+    taxon: NCBITaxon:9606
+    perturbations:
+      - action: knockdown
+        entity:
+          kind: gene
+          label: TMEM16F (ANO6)
+          id: ENSG00000177119
+    delivery:
+      mode: in_culture
+    models_disease: []
+  - model_id: ab8_inducible_at1r
+    taxon: NCBITaxon:9606
+    perturbations:
+      - action: overexpression
+        entity:
+          kind: gene
+          label: AT1R (AGTR1)
+          id: ENSG00000144891
+    delivery:
+      mode: in_culture
+    models_disease: []
+  - model_id: nephron_ko
+    taxon: NCBITaxon:10090
+    perturbations:
+      - action: knockout
+        entity:
+          kind: gene
+          label: TMEM16F (Ano6)
+          id: ENSMUSG00000064210
+    delivery:
+      mode: conditional
+      driver:
+        label: Six2-Cre
+    models_disease: []
+contexts:
+  - context_id: human_glomeruli
+    taxon: NCBITaxon:9606
+    anatomy:
+      - kind: anatomy
+        label: renal glomerulus
+        id: UBERON:0000074
+    cell_type:
+      - kind: cell_type
+        label: podocyte
+        id: CL:0000653
+    model_system: human_primary_ex_vivo
+    sex: not_reported
+    age_or_stage: adult
+  - context_id: mouse_glomeruli
+    taxon: NCBITaxon:10090
+    anatomy:
+      - kind: anatomy
+        label: renal glomerulus
+        id: UBERON:0000074
+    cell_type:
+      - kind: cell_type
+        label: podocyte
+        id: CL:0000653
+    model_system: animal_primary_ex_vivo
+    sex: not_reported
+    age_or_stage: adult
+  - context_id: ab8
+    taxon: NCBITaxon:9606
+    anatomy: []
+    cell_type:
+      - kind: cell_type
+        label: podocyte
+        id: CL:0000653
+    model_system: human_cell_line
+    sex: not_reported
+    age_or_stage: not reported
+    cell_line:
+      kind: cell_line
+      label: AB8/13
+      id: CVCL_W186
+  - context_id: ab8_kd
+    taxon: NCBITaxon:9606
+    anatomy: []
+    cell_type:
+      - kind: cell_type
+        label: podocyte
+        id: CL:0000653
+    model_system: human_cell_line
+    sex: not_reported
+    age_or_stage: not reported
+    model_id: ab8_inducible_kd
+    strain_or_population: AB8/13 with inducible TMEM16F knockdown and matched uninduced controls
+    cell_line:
+      kind: cell_line
+      label: AB8/13
+      id: CVCL_W186
+  - context_id: ab8_at1r
+    taxon: NCBITaxon:9606
+    anatomy: []
+    cell_type:
+      - kind: cell_type
+        label: podocyte
+        id: CL:0000653
+    model_system: human_cell_line
+    sex: not_reported
+    age_or_stage: not reported
+    model_id: ab8_inducible_at1r
+    strain_or_population: AB8 3F-hAT1R
+    cell_line:
+      kind: cell_line
+      label: AB8/13
+      id: CVCL_W186
+  - context_id: ko_glomeruli
+    taxon: NCBITaxon:10090
+    anatomy:
+      - kind: anatomy
+        label: renal glomerulus
+        id: UBERON:0000074
+    cell_type:
+      - kind: cell_type
+        label: podocyte
+        id: CL:0000653
+    model_system: animal_in_vivo
+    sex: mixed
+    age_or_stage: not reported for TUNEL sections
+    model_id: nephron_ko
+    strain_or_population: Nephron-specific knockout and Cre-negative littermate controls
+  - context_id: ko_tubules
+    taxon: NCBITaxon:10090
+    anatomy:
+      - kind: anatomy
+        label: renal tubule
+        id: UBERON:0009773
+    cell_type:
+      - kind: cell_type
+        label: nephron tubule epithelial cell
+        id: CL:1000494
+    model_system: animal_in_vivo
+    sex: mixed
+    age_or_stage: not reported for TUNEL sections
+    model_id: nephron_ko
+    strain_or_population: Nephron-specific knockout and Cre-negative littermate controls
+  - context_id: ko_kidney
+    taxon: NCBITaxon:10090
+    anatomy:
+      - kind: anatomy
+        label: kidney
+        id: UBERON:0002113
+      - kind: anatomy
+        label: nephron
+        id: UBERON:0001285
+    cell_type:
+      - kind: cell_type
+        label: podocyte
+        id: CL:0000653
+      - kind: cell_type
+        label: nephron tubule epithelial cell
+        id: CL:1000494
+    model_system: animal_in_vivo
+    sex: mixed
+    age_or_stage: 12 months
+    model_id: nephron_ko
+    strain_or_population: Nephron-specific knockout and Cre-negative littermate controls
+  - context_id: ko_growth
+    taxon: NCBITaxon:10090
+    anatomy: []
+    cell_type: []
+    model_system: animal_in_vivo
+    sex: mixed
+    age_or_stage: postnatal follow-up to 12 months
+    model_id: nephron_ko
+    strain_or_population: Nephron-specific knockout and Cre-negative littermate controls
+  - context_id: ko_urine
+    taxon: NCBITaxon:10090
+    anatomy:
+      - kind: anatomy
+        label: urine
+        id: UBERON:0001088
+    cell_type: []
+    model_system: animal_in_vivo
+    sex: mixed
+    age_or_stage: postnatal follow-up to 12 months
+    model_id: nephron_ko
+    strain_or_population: Nephron-specific knockout and Cre-negative littermate controls
+  - context_id: ko_serum
+    taxon: NCBITaxon:10090
+    anatomy:
+      - kind: anatomy
+        label: blood serum
+        id: UBERON:0001977
+    cell_type: []
+    model_system: animal_in_vivo
+    sex: mixed
+    age_or_stage: 12 months
+    model_id: nephron_ko
+    strain_or_population: Nephron-specific knockout and Cre-negative littermate controls
+experiments:
+  - experiment_id: e01
+    locator: Figure 1A; Results 2.1
+    assay: EFO:0022944
+    design: cross_sectional
+    context_id: human_glomeruli
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e02
+    locator: Figure 1B; Results 2.1
+    assay: EFO:0022944
+    design: cross_sectional
+    context_id: mouse_glomeruli
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e03
+    locator: Figure 2A–C; Results 2.2, clones 3 and 5
+    assay: OBI:0001170
+    design: controlled_laboratory_experiment
+    context_id: ab8_kd
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: TMEM16F (ANO6)
+        id: ENSG00000177119
+    reported_n: 4 experiments (Figure 2B,C)
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e04
+    locator: Figure 2D; TMEM16F immunofluorescence
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: ab8_kd
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: TMEM16F (ANO6)
+        id: ENSG00000177119
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e05
+    locator: Results 2.2; TMEM16A detection, data not shown
+    assay: UNRESOLVED:expression assay not specified
+    design: cross_sectional
+    context_id: ab8
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e06
+    locator: Figure 3A,B; Results 2.3, clone 3 under standard and serum-deprived conditions
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: ab8_kd
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: TMEM16F (ANO6)
+        id: ENSG00000177119
+    reported_n: 3 independent lysates; n = 3 per group in panel B
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e07
+    locator: Figure 3A,B; comparison of serum states in clone 3
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: ab8_kd
+    variable:
+      action: treatment
+      entity:
+        kind: exposure
+        label: serum deprivation
+      delivery:
+        mode: in_culture
+    reported_n: 3 independent lysates; n = 3 per group in panel B
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e08
+    locator: Results 2.3; MTT assay (data not shown)
+    assay: OBI:0003583
+    design: controlled_laboratory_experiment
+    context_id: ab8_kd
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: TMEM16F (ANO6)
+        id: ENSG00000177119
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e09
+    locator: Figure 4B,C; glomerular TUNEL
+    assay: NCIT:C19815
+    design: controlled_laboratory_experiment
+    context_id: ko_glomeruli
+    variable:
+      action: knockout
+      entity:
+        kind: gene
+        label: TMEM16F (Ano6)
+        id: ENSMUSG00000064210
+    reported_n: 5 (Figure 4C)
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e10
+    locator: Figure 4B,C; tubular TUNEL
+    assay: NCIT:C19815
+    design: controlled_laboratory_experiment
+    context_id: ko_tubules
+    variable:
+      action: knockout
+      entity:
+        kind: gene
+        label: TMEM16F (Ano6)
+        id: ENSMUSG00000064210
+    reported_n: 5 (Figure 4C)
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e11
+    locator: Figure 4D; annexin V positivity
+    assay: OBI:0000916
+    design: controlled_laboratory_experiment
+    context_id: ab8_kd
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: TMEM16F (ANO6)
+        id: ENSG00000177119
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e12
+    locator: Figure 4E; TNF-alpha-induced LDH release
+    assay: OBI:0003433
+    design: controlled_laboratory_experiment
+    context_id: ab8_kd
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: TMEM16F (ANO6)
+        id: ENSG00000177119
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e13
+    locator: Figure 5A,B; whole-cell response to ionomycin
+    assay: OBI:0002178
+    design: controlled_laboratory_experiment
+    context_id: ab8_kd
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: ionomycin
+        id: CHEBI:63954
+      delivery:
+        mode: in_culture
+    reported_n: 5–6 experiments (Figure 5B)
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e14
+    locator: Figure 5C,D; whole-cell currents with and without oxidant
+    assay: OBI:0002178
+    design: controlled_laboratory_experiment
+    context_id: ab8_kd
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: tert-butyl hydroperoxide
+        id: CHEBI:64090
+      delivery:
+        mode: in_culture
+    reported_n: 7 experiments (Figure 5D)
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e15
+    locator: Figure 5E,F; ionomycin response with and without angiotensin II
+    assay: OBI:0002178
+    design: controlled_laboratory_experiment
+    context_id: ab8_kd
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: angiotensin II
+        id: CHEBI:48432
+      delivery:
+        mode: in_culture
+    reported_n: 7 experiments (Figure 5F)
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e16
+    locator: Results 2.5; niclosamide and ionomycin-activated whole-cell current
+    assay: OBI:0002178
+    design: controlled_laboratory_experiment
+    context_id: ab8
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: niclosamide
+        id: CHEBI:7553
+      delivery:
+        mode: in_culture
+    reported_n: 4 with ionomycin and 4 with ionomycin plus niclosamide
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e17
+    locator: Figure 6A,C; intracellular calcium response to ATP in AB8 podocytes
+    assay: OBI:0003150
+    design: controlled_laboratory_experiment
+    context_id: ab8_kd
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: ATP
+        id: CHEBI:15422
+      delivery:
+        mode: in_culture
+    reported_n: 'Panel A: 43 and 49; panel C: n = 3; 123 for each clone as printed'
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e18
+    locator: Figure 6A,C; intracellular calcium response to angiotensin II in AB8 podocytes
+    assay: OBI:0003150
+    design: controlled_laboratory_experiment
+    context_id: ab8_kd
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: angiotensin II
+        id: CHEBI:48432
+      delivery:
+        mode: in_culture
+    reported_n: 'Panel A: 43 and 49; panel C: n = 3; 123 for each clone as printed'
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e19
+    locator: Figure 6A,C; intracellular calcium response to hypotonicity in AB8 podocytes
+    assay: OBI:0003150
+    design: controlled_laboratory_experiment
+    context_id: ab8_kd
+    variable:
+      action: treatment
+      entity:
+        kind: exposure
+        label: hypotonicity
+      delivery:
+        mode: in_culture
+    reported_n: 'Panel A: 43 and 49; panel C: n = 3; 123 for each clone as printed'
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e20
+    locator: Figure 7A; Results 2.6, AT1R and TMEM16F immunoblots
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: ab8_at1r
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: angiotensin II
+        id: CHEBI:48432
+      delivery:
+        mode: in_culture
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e21
+    locator: Figure 7B; Results 2.6, PIKfyve inhibition
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: ab8
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: YM201636
+      delivery:
+        mode: in_culture
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e22
+    locator: Figure 7C; Results 2.6, ROCK inhibition
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: ab8
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: hydroxyfasudil
+      delivery:
+        mode: in_culture
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e23
+    locator: Figure 9A; Results 2.7, renal TMEM16F staining
+    assay: OBI:0001986
+    design: controlled_laboratory_experiment
+    context_id: ko_kidney
+    variable:
+      action: knockout
+      entity:
+        kind: gene
+        label: TMEM16F (Ano6)
+        id: ENSMUSG00000064210
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e24
+    locator: Figure 9B; Results 2.7, renal histology
+    assay: OBI:0600020
+    design: controlled_laboratory_experiment
+    context_id: ko_kidney
+    variable:
+      action: knockout
+      entity:
+        kind: gene
+        label: TMEM16F (Ano6)
+        id: ENSMUSG00000064210
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e25
+    locator: Results 2.7; growth during follow-up
+    assay: OBI:0600026
+    design: controlled_laboratory_experiment
+    context_id: ko_growth
+    variable:
+      action: knockout
+      entity:
+        kind: gene
+        label: TMEM16F (Ano6)
+        id: ENSMUSG00000064210
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e26
+    locator: Results 2.7; urinary proteins
+    assay: EFO:0010936
+    design: controlled_laboratory_experiment
+    context_id: ko_urine
+    variable:
+      action: knockout
+      entity:
+        kind: gene
+        label: TMEM16F (Ano6)
+        id: ENSMUSG00000064210
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: e27
+    locator: Figure 9C; Results 2.7, serum chemistry
+    assay: OBI:0000520
+    design: controlled_laboratory_experiment
+    context_id: ko_serum
+    variable:
+      action: knockout
+      entity:
+        kind: gene
+        label: TMEM16F (Ano6)
+        id: ENSMUSG00000064210
+    reported_n: 5–6 experiments (Figure 9C)
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
