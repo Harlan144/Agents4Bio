@@ -16,7 +16,7 @@ models:
   - disease:
       kind: disease
       label: endometrial cancer
-      id: MONDO:0001610
+      id: MONDO:0011962
     quote: EC cell lines
 - model_id: m2
   taxon: NCBITaxon:9606
@@ -33,7 +33,7 @@ models:
   - disease:
       kind: disease
       label: endometrial cancer
-      id: MONDO:0001610
+      id: MONDO:0011962
     quote: EC cell lines
 - model_id: m3
   taxon: NCBITaxon:9606
@@ -44,7 +44,7 @@ models:
   - disease:
       kind: disease
       label: endometrial cancer
-      id: MONDO:0001610
+      id: MONDO:0011962
     quote: subcutaneous xenograft models in BALB/c nude mice
 contexts:
 - context_id: ctx_ec_tissue
@@ -61,7 +61,7 @@ contexts:
   disease_state:
     kind: disease
     label: endometrial cancer
-    id: MONDO:0001610
+    id: MONDO:0011962
 - context_id: ctx_an3ca
   taxon: NCBITaxon:9606
   anatomy:
@@ -78,12 +78,12 @@ contexts:
   cell_line:
     kind: cell_line
     label: AN3CA
-    id: CVCL_0025
+    id: CVCL_0028
   strain_or_population: AN3CA endometrial carcinoma cell line
   disease_state:
     kind: disease
     label: endometrial cancer
-    id: MONDO:0001610
+    id: MONDO:0011962
   model_id: m1
 - context_id: ctx_hec1b
   taxon: NCBITaxon:9606
@@ -106,7 +106,7 @@ contexts:
   disease_state:
     kind: disease
     label: endometrial cancer
-    id: MONDO:0001610
+    id: MONDO:0011962
   model_id: m2
 - context_id: ctx_xenograft
   taxon: NCBITaxon:9606
@@ -122,9 +122,69 @@ contexts:
   disease_state:
     kind: disease
     label: endometrial cancer
-    id: MONDO:0001610
+    id: MONDO:0011962
   model_id: m3
   host_taxon: NCBITaxon:10090
+- context_id: ctx_ec_db
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: endometrium
+    id: UBERON:0001295
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not reported
+  strain_or_population: Aggregate database comparison, separate from the local surgical series
+  disease_state:
+    kind: disease
+    label: endometrial cancer
+    id: MONDO:0011962
+- context_id: ctx_an3ca_high
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: endometrium
+    id: UBERON:0001295
+  cell_type:
+  - kind: cell_type
+    label: epithelial cell
+    id: CL:0000066
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  cell_line:
+    kind: cell_line
+    label: AN3CA
+    id: CVCL_0028
+  strain_or_population: AN3CA endometrial carcinoma cell line
+  disease_state:
+    kind: disease
+    label: endometrial cancer
+    id: MONDO:0011962
+  model_id: m2
+- context_id: ctx_an3ca_base
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: endometrium
+    id: UBERON:0001295
+  cell_type:
+  - kind: cell_type
+    label: epithelial cell
+    id: CL:0000066
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  cell_line:
+    kind: cell_line
+    label: AN3CA
+    id: CVCL_0028
+  strain_or_population: AN3CA endometrial carcinoma cell line
+  disease_state:
+    kind: disease
+    label: endometrial cancer
+    id: MONDO:0011962
 experiments:
 - experiment_id: e01
   locator: Figure 1A,B
@@ -170,7 +230,7 @@ experiments:
   locator: Figure 2A,B
   assay: UNRESOLVED:TCGA database survival and expression analysis
   design: in_silico_reanalysis
-  context_id: ctx_ec_tissue
+  context_id: ctx_ec_db
   reported_n: not_reported
   reported_unit: patient
   data_availability:
@@ -254,7 +314,7 @@ experiments:
       entity:
         kind: chemical
         label: sodium lactate
-        id: CHEBI:16503
+        id: CHEBI:75228
       detail: 0-30 mmol/L sodium L-lactate supplementation
     delivery:
       mode: in_culture
@@ -298,7 +358,6 @@ experiments:
       entity:
         kind: chemical
         label: sodium oxamate
-        id: CHEBI:78992
       detail: 0, 10, 20, 30 mmol sodium oxamate
     delivery:
       mode: in_culture
@@ -306,7 +365,7 @@ experiments:
   locator: Figure 4C,D
   assay: UNRESOLVED:lactate content measurement
   design: non_randomised_intervention
-  context_id: ctx_an3ca
+  context_id: ctx_an3ca_high
   reported_n: 3
   reported_unit: independent_culture
   data_availability:
@@ -320,19 +379,11 @@ experiments:
         label: HPDL
         id: ENSG00000186603
       detail: lentiviral LV-HPDL overexpression
-    - action: knockdown
-      entity:
-        kind: gene
-        label: HPDL
-        id: ENSG00000186603
-      detail: SiHPDL11781181 siRNA knockdown
-    delivery:
-      mode: in_culture
 - experiment_id: e14
   locator: Figure 4E-G
   assay: UNRESOLVED:immunofluorescence staining
   design: non_randomised_intervention
-  context_id: ctx_an3ca
+  context_id: ctx_an3ca_high
   reported_n: 3
   reported_unit: independent_culture
   data_availability:
@@ -350,7 +401,6 @@ experiments:
       entity:
         kind: chemical
         label: sodium oxamate
-        id: CHEBI:78992
       detail: sodium oxamate treatment
     delivery:
       mode: in_culture
@@ -358,7 +408,7 @@ experiments:
   locator: Figure 5A,B
   assay: UNRESOLVED:CCK-8 cell viability assay
   design: non_randomised_intervention
-  context_id: ctx_an3ca
+  context_id: ctx_an3ca_high
   reported_n: 5
   reported_unit: independent_culture
   data_availability:
@@ -372,19 +422,11 @@ experiments:
         label: HPDL
         id: ENSG00000186603
       detail: LVHPDL overexpression
-    - action: knockdown
-      entity:
-        kind: gene
-        label: HPDL
-        id: ENSG00000186603
-      detail: SiHPDL knockdown
-    delivery:
-      mode: in_culture
 - experiment_id: e16
   locator: Figure 5C-E
   assay: UNRESOLVED:plate colony formation assay
   design: non_randomised_intervention
-  context_id: ctx_an3ca
+  context_id: ctx_an3ca_high
   reported_n: 3
   reported_unit: independent_culture
   data_availability:
@@ -398,19 +440,11 @@ experiments:
         label: HPDL
         id: ENSG00000186603
       detail: LVHPDL overexpression
-    - action: knockdown
-      entity:
-        kind: gene
-        label: HPDL
-        id: ENSG00000186603
-      detail: SiHPDL knockdown
-    delivery:
-      mode: in_culture
 - experiment_id: e17
   locator: Figure 5F
   assay: UNRESOLVED:flow cytometric cell cycle analysis
   design: non_randomised_intervention
-  context_id: ctx_an3ca
+  context_id: ctx_an3ca_high
   reported_n: 3
   reported_unit: independent_culture
   data_availability:
@@ -424,19 +458,11 @@ experiments:
         label: HPDL
         id: ENSG00000186603
       detail: LVHPDL overexpression
-    - action: knockdown
-      entity:
-        kind: gene
-        label: HPDL
-        id: ENSG00000186603
-      detail: SiHPDL knockdown
-    delivery:
-      mode: in_culture
 - experiment_id: e18
   locator: Figure 6A-C
   assay: UNRESOLVED:scratch wound healing assay
   design: non_randomised_intervention
-  context_id: ctx_an3ca
+  context_id: ctx_an3ca_high
   reported_n: 3
   reported_unit: independent_culture
   data_availability:
@@ -450,19 +476,11 @@ experiments:
         label: HPDL
         id: ENSG00000186603
       detail: LV-HPDL overexpression
-    - action: knockdown
-      entity:
-        kind: gene
-        label: HPDL
-        id: ENSG00000186603
-      detail: SiHPDL knockdown
-    delivery:
-      mode: in_culture
 - experiment_id: e19
   locator: Figure 6D-G
   assay: UNRESOLVED:Transwell migration and invasion assays
   design: non_randomised_intervention
-  context_id: ctx_an3ca
+  context_id: ctx_an3ca_high
   reported_n: 3
   reported_unit: independent_culture
   data_availability:
@@ -476,19 +494,11 @@ experiments:
         label: HPDL
         id: ENSG00000186603
       detail: LV-HPDL overexpression
-    - action: knockdown
-      entity:
-        kind: gene
-        label: HPDL
-        id: ENSG00000186603
-      detail: SiHPDL knockdown
-    delivery:
-      mode: in_culture
 - experiment_id: e20
   locator: Figure 6H
   assay: UNRESOLVED:Transwell invasion assay
   design: non_randomised_intervention
-  context_id: ctx_an3ca
+  context_id: ctx_an3ca_high
   reported_n: 3
   reported_unit: independent_culture
   data_availability:
@@ -506,7 +516,6 @@ experiments:
       entity:
         kind: chemical
         label: sodium oxamate
-        id: CHEBI:78992
       detail: histone lactylation inhibitor
     delivery:
       mode: in_culture
@@ -532,7 +541,7 @@ experiments:
       entity:
         kind: chemical
         label: sodium lactate
-        id: CHEBI:16503
+        id: CHEBI:75228
       detail: histone lactylation enhancer
     delivery:
       mode: in_culture
@@ -540,7 +549,7 @@ experiments:
   locator: Figure 7C
   assay: UNRESOLVED:qPCR
   design: non_randomised_intervention
-  context_id: ctx_an3ca
+  context_id: ctx_an3ca_base
   reported_n: 3
   reported_unit: independent_culture
   data_availability:
@@ -554,19 +563,13 @@ experiments:
         label: LDHA
         id: ENSG00000134333
       detail: SiLDHA
-    - action: knockdown
-      entity:
-        kind: gene
-        label: LDHB
-        id: ENSG00000111716
-      detail: SiLDHB
     delivery:
       mode: in_culture
 - experiment_id: e23
   locator: Figure 7D,E
   assay: OBI:0000854
   design: non_randomised_intervention
-  context_id: ctx_an3ca
+  context_id: ctx_an3ca_high
   reported_n: 3
   reported_unit: independent_culture
   data_availability:
@@ -580,19 +583,11 @@ experiments:
         label: HPDL
         id: ENSG00000186603
       detail: LV-HPDL overexpression
-    - action: knockdown
-      entity:
-        kind: gene
-        label: HPDL
-        id: ENSG00000186603
-      detail: SiHPDL knockdown
-    delivery:
-      mode: in_culture
 - experiment_id: e24
   locator: Figure 7B
   assay: OBI:0000854
   design: non_randomised_intervention
-  context_id: ctx_an3ca
+  context_id: ctx_an3ca_base
   reported_n: 3
   reported_unit: independent_culture
   data_availability:
@@ -606,19 +601,13 @@ experiments:
         label: LDHA
         id: ENSG00000134333
       detail: SiLDHA
-    - action: knockdown
-      entity:
-        kind: gene
-        label: LDHB
-        id: ENSG00000111716
-      detail: SiLDHB
     delivery:
       mode: in_culture
 - experiment_id: e25
   locator: Figure 7F,G
   assay: UNRESOLVED:ChIP-qPCR
   design: non_randomised_intervention
-  context_id: ctx_an3ca
+  context_id: ctx_an3ca_high
   reported_n: 3
   reported_unit: independent_culture
   data_availability:
@@ -636,7 +625,6 @@ experiments:
       entity:
         kind: chemical
         label: sodium oxamate
-        id: CHEBI:78992
       detail: oxamate treatment
     delivery:
       mode: in_culture
@@ -662,7 +650,7 @@ experiments:
       entity:
         kind: chemical
         label: sodium lactate
-        id: CHEBI:16503
+        id: CHEBI:75228
       detail: L-NaLa supplementation
     delivery:
       mode: in_culture
@@ -714,3 +702,39 @@ experiments:
     detail: SiHPDL knockdown in human AN3CA cells prior to subcutaneous xenograft
     delivery:
       mode: in_culture
+- experiment_id: e15low
+  locator: Figure 5A,B. Knockdown comparison
+  assay: UNRESOLVED:CCK-8 cell viability assay
+  design: non_randomised_intervention
+  context_id: ctx_an3ca
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: HPDL
+        id: ENSG00000186603
+      detail: SiHPDL knockdown
+- experiment_id: e16low
+  locator: Figure 5C-E. Knockdown comparison
+  assay: UNRESOLVED:plate colony formation assay
+  design: non_randomised_intervention
+  context_id: ctx_an3ca
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: HPDL
+        id: ENSG00000186603
+      detail: SiHPDL knockdown
