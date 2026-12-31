@@ -2764,6 +2764,7 @@ def claims_map(
     *,
     authors_by_paper: dict[str, Any] | None = None,
     recomputed_by_claim: dict[tuple[str, str], list[dict[str, Any]]] | None = None,
+    dataset_alias_map: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     """The claims map, from rows of `claims_normalised` (a4b.compiler.normal_claim_rows) and the year of each paper.
 
@@ -2804,13 +2805,13 @@ def claims_map(
             r for r in finding_claims
             if not r.get("paper_retracted") and r.get("verification_status") != "disputed"
         ]
-        ind_eval = evaluate_group_independence(promotable_findings)
+        ind_eval = evaluate_group_independence(promotable_findings, alias_map=dataset_alias_map)
         best_rule = ind_eval["best_agreeing_rule"]
         if is_conceptual:
             promotable_results = [
                 r for r in promotable_findings if r.get("claim_type") in ("quantitative_result", "qualitative_result")
             ]
-            tp_ind_eval = evaluate_group_independence(promotable_results)
+            tp_ind_eval = evaluate_group_independence(promotable_results, alias_map=dataset_alias_map)
             tp_findings = promotable_results
             edge_rule = tp_ind_eval["best_agreeing_rule"]
         else:

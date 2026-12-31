@@ -999,7 +999,9 @@
     var cmapEmptyEl = cmapRoot.querySelector('[data-cmap-empty]');
     var cmapRows = Array.prototype.slice.call(cmapRoot.querySelectorAll('[data-cmap-link]'));
     var cmapTabs = Array.prototype.slice.call(cmapRoot.querySelectorAll('[data-cmap-tab]'));
+    var cmapViewBtns = Array.prototype.slice.call(cmapRoot.querySelectorAll('[data-cmap-view]'));
     var cmapDynamic = cmapRoot.querySelector('[data-cmap-dynamic]');
+    var hasViewSwitcher = cmapViewBtns.length > 0;
     var linksSrc = cmapRoot.getAttribute('data-links-src') || '';
     var htmlLinksTruncated = cmapRoot.getAttribute('data-links-truncated') === '1';
     var htmlIndexedLinksAttr = Number(cmapRoot.getAttribute('data-indexed-links'));
@@ -1011,6 +1013,10 @@
     var fullLinksFailed = false;
     var dynamicRenderLimit = 200;
     var activeKind = 'all';
+    var activeView = 'strict';
+    var userSelectedView = false;
+    var bundleApiSupported = null;
+    var apiViewNote = '';
     var activeNodeId = '';
     var apiMode = 'unknown';
     var apiMeta = null;
@@ -1021,6 +1027,22 @@
     var apiTotalCapped = false;
     var apiHasMore = false;
     var apiLastKey = '';
+
+    function syncViewButtons() {
+      cmapViewBtns.forEach(function (btn) {
+        var v = btn.getAttribute('data-cmap-view') || 'strict';
+        btn.setAttribute('aria-pressed', v === activeView ? 'true' : 'false');
+      });
+    }
+
+    function setActiveView(nextView, fromUser) {
+      if (nextView !== 'bundle' && nextView !== 'gene' && nextView !== 'strict') {
+        nextView = 'strict';
+      }
+      activeView = nextView;
+      if (fromUser) userSelectedView = true;
+      syncViewButtons();
+    }
 
     function fetchJsonTimeout(url, timeoutMs) {
       if (typeof fetch !== 'function') return Promise.reject(new Error('no fetch'));
@@ -1089,9 +1111,13 @@
           ) {
             apiMode = 'ready';
             apiMeta = data;
+            if (hasViewSwitcher && !userSelectedView && bundleApiSupported !== false) {
+              setActiveView('bundle', false);
+            }
             syncClaimsMap();
           } else {
             apiMode = 'failed';
+            if (hasViewSwitcher) setActiveView('strict', false);
             if ((cmapFilterInput && (cmapFilterInput.value || '').trim()) || activeKind !== 'all' || activeNodeId) {
               syncClaimsMap();
             }
@@ -1099,6 +1125,7 @@
         })
         .catch(function () {
           apiMode = 'failed';
+          if (hasViewSwitcher) setActiveView('strict', false);
           if ((cmapFilterInput && (cmapFilterInput.value || '').trim()) || activeKind !== 'all' || activeNodeId) {
             syncClaimsMap();
           }
@@ -1222,111 +1249,463 @@
       return lbl;
     }
 
+    function recSrcLabel(rec) {
+      return String(rec.s !== undefined ? rec.s : (rec.src !== undefined ? rec.src : ''));
+    }
+
+    function recTgtLabel(rec) {
+      return String(rec.t !== undefined ? rec.t : (rec.tgt !== undefined ? rec.tgt : ''));
+    }
+
+    function recSrcMod(rec) {
+      return rec.sm || rec.src_mod || '';
+    }
+
+    function recTgtMod(rec) {
+      return rec.tm || rec.tgt_mod || '';
+    }
+
+    function recPredicate(rec) {
+      return String(rec.p !== undefined ? rec.p : (rec.pfl || rec.pf || ''));
+    }
+
+    function recPaperCount(rec) {
+      var v = rec.np !== undefined ? rec.np : rec.n_papers;
+      return (typeof v === 'number' && isFinite(v)) ? v : 0;
+    }
+
+    function recClaimCount(rec) {
+      var v = rec.nc !== undefined ? rec.nc : rec.n_claims;
+      return (typeof v === 'number' && isFinite(v)) ? v : 0;
+    }
+
+    function recIsDirected(rec) {
+      if (rec.dir !== undefined) return !!rec.dir;
+      return rec.u !== 1;
+    }
+
+    function recDirectionsAgree(rec) {
+      if (rec.da !== undefined) return !!rec.da;
+      if (Array.isArray(rec.dirs)) return rec.dirs.length <= 1;
+      return true;
+    }
+
+    function recDirectionCode(rec) {
+      if (rec.d !== undefined && rec.d !== null && rec.d !== '') return String(rec.d);
+      if (Array.isArray(rec.dirs) && rec.dirs.length === 1) return String(rec.dirs[0] || '');
+      return '';
+    }
+
+    function formatChipValue(val) {
+      if (val === null || val === undefined || val === '') return '';
+      if (typeof val === 'string' || typeof val === 'number' || typeof val === 'boolean') {
+        return String(val);
+      }
+      if (Array.isArray(val)) {
+        var clean = [];
+        for (var i = 0; i < val.length; i++) {
+          var item = formatChipValue(val[i]);
+          if (item) clean.push(item);
+        }
+        if (!clean.length) return '';
+        if (clean.length <= 4) return clean.join(', ');
+        return clean.slice(0, 4).join(', ') + ' +' + (clean.length - 4);
+      }
+      if (typeof val === 'object') {
+        var keys = Object.keys(val);
+        var parts = [];
+        for (var j = 0; j < keys.length && parts.length < 4; j++) {
+          var k = keys[j];
+          var fv = formatChipValue(val[k]);
+          if (fv) parts.push(k + ': ' + fv);
+        }
+        if (!parts.length) return '';
+        if (keys.length > 4) parts.push('+' + (keys.length - 4));
+        return parts.join(', ');
+      }
+      return '';
+    }
+
+    function appendContextDiffChips(container, bundle) {
+      if (!bundle || typeof bundle !== 'object') return false;
+      var chipWrap = mkEl('div', 'bundle-context-chips');
+      var seen = {};
+      function addChip(label, val) {
+        var txt = formatChipValue(val);
+        if (!txt) return;
+        var full = label ? (label + ': ' + txt) : txt;
+        if (Object.prototype.hasOwnProperty.call(seen, full)) return;
+        seen[full] = true;
+        chipWrap.appendChild(mkEl('span', 'bundle-chip', full));
+      }
+
+      var cdiff = (bundle.context_diff && typeof bundle.context_diff === 'object') ? bundle.context_diff : {};
+      var flatKeys = [
+        ['species', 'Species'],
+        ['tissues', 'Tissue'],
+        ['diseases', 'Disease'],
+        ['modalities', 'Modality'],
+        ['forms', 'Form']
+      ];
+      for (var i = 0; i < flatKeys.length; i++) {
+        var fk = flatKeys[i][0];
+        var fl = flatKeys[i][1];
+        if (cdiff[fk] !== undefined) addChip(fl, cdiff[fk]);
+      }
+      if (bundle.species !== undefined) addChip('Species', bundle.species);
+      if (bundle.gene_modalities !== undefined) addChip('Modalities', bundle.gene_modalities);
+      if (bundle.modality_breakdown !== undefined) addChip('Breakdown', bundle.modality_breakdown);
+      if (Array.isArray(cdiff.differing_fields) && cdiff.differing_fields.length) {
+        addChip('Differs on', cdiff.differing_fields);
+      }
+      if (cdiff.shared && typeof cdiff.shared === 'object') {
+        var sharedKeys = Object.keys(cdiff.shared);
+        for (var j = 0; j < sharedKeys.length && j < 4; j++) {
+          var sk = sharedKeys[j];
+          addChip('Shared ' + sk.replace(/_/g, ' '), cdiff.shared[sk]);
+        }
+      }
+      if (chipWrap.childNodes.length === 0) return false;
+      container.appendChild(chipWrap);
+      return true;
+    }
+
+    function appendPaperBlocks(container, papers, isUndir) {
+      (papers || []).forEach(function (p) {
+        var pb = mkEl('div', 'claim-paper-block');
+        var pid = p.id || p.paper_id || '';
+        var py = p.y !== undefined ? p.y : p.year;
+        var pds = Array.isArray(p.ds) ? p.ds : (Array.isArray(p.datasets) ? p.datasets : []);
+        var pclaims = Array.isArray(p.c) ? p.c : (Array.isArray(p.claims) ? p.claims : []);
+        var hdr = document.createElement('div');
+        hdr.appendChild(mkEl('strong', 'code-id', pid));
+        if (py !== null && py !== undefined) hdr.appendChild(document.createTextNode(' (' + py + ')'));
+        hdr.appendChild(document.createTextNode(' \u00b7 '));
+        var dsTxt = 'no dataset ID in this entry';
+        if (pds.length) {
+          dsTxt = 'datasets: ' + pds.join(', ');
+          if (p.more_ds > 0) dsTxt += ' (+' + p.more_ds.toLocaleString() + ' more, see SQLite map)';
+        }
+        hdr.appendChild(mkEl('span', 'code-id muted', dsTxt));
+        pb.appendChild(hdr);
+
+        if (pclaims.length) {
+          var ul = mkEl('ul', 'claim-sublist');
+          pclaims.forEach(function (cl) {
+            var li = document.createElement('li');
+            if (Array.isArray(cl)) {
+              li.appendChild(mkEl('span', 'code-id', cl[0]));
+              li.appendChild(document.createTextNode(': ' + cl[1] + ' \u00b7 '));
+              li.appendChild(mkEl('strong', '', formatClaimDirLabel(cl[2], isUndir)));
+              li.appendChild(document.createTextNode(' \u00b7 '));
+              li.appendChild(mkEl('span', 'muted', cl[3]));
+            } else if (cl && typeof cl === 'object') {
+              li.appendChild(mkEl('span', 'code-id', cl.claim_id || cl.id || ''));
+              li.appendChild(document.createTextNode(': ' + (cl.predicate_label || cl.predicate || '') + ' \u00b7 '));
+              li.appendChild(mkEl('strong', '', formatClaimDirLabel(cl.direction_label || cl.direction || '', isUndir)));
+              if (cl.significance_label || cl.significance) {
+                li.appendChild(document.createTextNode(' \u00b7 '));
+                li.appendChild(mkEl('span', 'muted', cl.significance_label || cl.significance));
+              }
+            }
+            ul.appendChild(li);
+          });
+          if (p.more_c > 0) {
+            ul.appendChild(mkEl('li', 'muted', '+ ' + p.more_c.toLocaleString() + ' more ' + pluralWord(p.more_c, 'claim') + ' in SQLite map / Papers'));
+          }
+          pb.appendChild(ul);
+        }
+        container.appendChild(pb);
+      });
+    }
+
+    function buildStrictMemberItem(m) {
+      var item = mkEl('div', 'bundle-member-item');
+      var mSrc = recSrcLabel(m);
+      var mTgt = recTgtLabel(m);
+      var mSrcMod = recSrcMod(m);
+      var mTgtMod = recTgtMod(m);
+      var mPred = recPredicate(m);
+      var mDir = recIsDirected(m);
+      var mUndir = !mDir || m.u === 1;
+      var mNp = recPaperCount(m);
+      var mNc = recClaimCount(m);
+
+      var head = mkEl('div', 'bundle-member-head');
+      var title = document.createElement('span');
+      title.appendChild(mkEl('strong', '', mSrc));
+      if (mSrcMod) title.appendChild(mkEl('span', 'map-mod-tag muted', ' (' + mSrcMod + ')'));
+      if (m.src_form) title.appendChild(mkEl('span', 'map-mod-tag muted', ' [' + m.src_form + ']'));
+      if (m.sk) title.appendChild(mkEl('span', 'code-id muted', ' (' + m.sk + ')'));
+      title.appendChild(mkEl('span', 'claim-link-verb', (mDir ? '\u2192 ' : '\u2194 ') + mPred));
+      title.appendChild(mkEl('strong', '', mTgt));
+      if (mTgtMod) title.appendChild(mkEl('span', 'map-mod-tag muted', ' (' + mTgtMod + ')'));
+      if (m.tgt_form) title.appendChild(mkEl('span', 'map-mod-tag muted', ' [' + m.tgt_form + ']'));
+      if (m.tk) title.appendChild(mkEl('span', 'code-id muted', ' (' + m.tk + ')'));
+      head.appendChild(title);
+
+      var stats = mkEl('span', 'claim-link-meta');
+      if (m.st === 'edge') {
+        stats.appendChild(mkEl('span', 'status-pill status-passed', 'Edge'));
+      } else {
+        stats.appendChild(mkEl('span', 'claim-kind-single', 'Single-paper'));
+      }
+      var mAgree = recDirectionsAgree(m);
+      var mDirCode = recDirectionCode(m);
+      if (!mAgree) {
+        stats.appendChild(mkEl('span', 'status-pill status-refused', 'Directions differ'));
+      } else if (mDirCode) {
+        stats.appendChild(mkEl('span', 'muted', mDirCode.replace(/_/g, ' ')));
+      }
+      stats.appendChild(mkEl('span', '', mNp + ' ' + pluralWord(mNp, 'paper') + ', ' + mNc + ' ' + pluralWord(mNc, 'claim')));
+      head.appendChild(stats);
+      item.appendChild(head);
+
+      var metaBits = [];
+      if (m.modality) metaBits.push('Modality: ' + formatChipValue(m.modality));
+      if (m.form) metaBits.push('Form: ' + formatChipValue(m.form));
+      var ctxTxt = m.ctx || m.context_summary || '';
+      if (ctxTxt) metaBits.push(String(ctxTxt));
+      var cmpTxt = m.comparator || m.comparison || m.var || '';
+      if (cmpTxt) metaBits.push('Comparator: ' + formatChipValue(cmpTxt));
+      var ruleTxt = m.rule || m.independence_rule || '';
+      if (ruleTxt) metaBits.push('Independence rule: ' + String(ruleTxt));
+      if (metaBits.length) {
+        item.appendChild(mkEl('div', 'bundle-member-meta', metaBits.join(' \u00b7 ')));
+      }
+
+      if (Array.isArray(m.datasets) && m.datasets.length) {
+        item.appendChild(mkEl('div', 'bundle-member-meta code-id', 'Datasets: ' + m.datasets.join(', ')));
+      }
+      if (Array.isArray(m.papers) && m.papers.length) {
+        appendPaperBlocks(item, m.papers, mUndir);
+      } else if (Array.isArray(m.claims) && m.claims.length) {
+        appendPaperBlocks(item, [{ id: 'Claims', claims: m.claims }], mUndir);
+      }
+      return item;
+    }
+
+    function openStrictForPair(srcLabel, tgtLabel) {
+      var pairQuery = [srcLabel, tgtLabel].filter(Boolean).join(' ').trim();
+      setActiveView('strict', true);
+      resetCmapKindToAll();
+      activeNodeId = '';
+      if (cmapFilterInput) cmapFilterInput.value = pairQuery;
+      syncClaimsMap();
+      if (cmapFilterInput && typeof cmapFilterInput.focus === 'function') cmapFilterInput.focus();
+    }
+
+    function attachBundleDrawer(details, detailBox, rec) {
+      var bundle = rec.bundle;
+      var bundleId = bundle.bundle_id || '';
+      var srcLbl = recSrcLabel(rec);
+      var tgtLbl = recTgtLabel(rec);
+      var strictTotal = (typeof bundle.strict_link_count === 'number' && isFinite(bundle.strict_link_count))
+        ? bundle.strict_link_count
+        : (typeof bundle.member_links_total === 'number' ? bundle.member_links_total : 0);
+      var fallbackMembers = Array.isArray(bundle.sample_members)
+        ? bundle.sample_members
+        : (Array.isArray(bundle.member_links) ? bundle.member_links : []);
+
+      var drawer = mkEl('div', 'bundle-members-drawer');
+      var hdr = mkEl('div', 'bundle-drawer-head');
+      hdr.appendChild(mkEl('strong', '', 'Underlying strict L0 links' + (strictTotal ? (' (' + strictTotal.toLocaleString() + ')') : '')));
+      var strictBtn = mkEl('button', 'btn-secondary-sm', 'View in strict mode');
+      strictBtn.setAttribute('type', 'button');
+      strictBtn.addEventListener('click', function () {
+        openStrictForPair(srcLbl, tgtLbl);
+      });
+      hdr.appendChild(strictBtn);
+      drawer.appendChild(hdr);
+
+      var noteEl = mkEl('div', 'bundle-drawer-note', 'Expand this row to load all underlying strict L0 member links.');
+      drawer.appendChild(noteEl);
+      var listEl = mkEl('div', 'bundle-members-list');
+      drawer.appendChild(listEl);
+      var moreWrap = mkEl('div', '');
+      drawer.appendChild(moreWrap);
+      detailBox.appendChild(drawer);
+
+      var loaded = false;
+      var loading = false;
+      var nextPage = 1;
+
+      function renderFallback(reasonText) {
+        while (listEl.firstChild) listEl.removeChild(listEl.firstChild);
+        while (moreWrap.firstChild) moreWrap.removeChild(moreWrap.firstChild);
+        if (fallbackMembers.length) {
+          noteEl.textContent = reasonText + ' Showing ' + fallbackMembers.length.toLocaleString() + ' embedded sample ' + pluralWord(fallbackMembers.length, 'link') + '.';
+          for (var i = 0; i < fallbackMembers.length; i++) {
+            listEl.appendChild(buildStrictMemberItem(fallbackMembers[i]));
+          }
+        } else {
+          noteEl.textContent = reasonText + ' No embedded sample links available.';
+        }
+      }
+
+      function fetchBundlePage(pageNum, append) {
+        if (!bundleId) {
+          loaded = true;
+          renderFallback('Bundle ID unavailable.');
+          return;
+        }
+        loading = true;
+        if (!append) noteEl.textContent = 'Loading strict L0 member links...';
+        var url = '/api/bundle/' + encodeURIComponent(bundleId) + '?page=' + encodeURIComponent(String(pageNum));
+        fetchJsonTimeout(url, 5000)
+          .then(function (data) {
+            loading = false;
+            loaded = true;
+            if (!data || typeof data !== 'object' || !Array.isArray(data.members)) {
+              renderFallback('Full bundle endpoint unavailable.');
+              return;
+            }
+            if (!append) {
+              while (listEl.firstChild) listEl.removeChild(listEl.firstChild);
+            }
+            for (var i = 0; i < data.members.length; i++) {
+              listEl.appendChild(buildStrictMemberItem(data.members[i]));
+            }
+            var shownCount = listEl.childNodes.length;
+            var totalCount = (typeof data.total === 'number' && isFinite(data.total)) ? data.total : shownCount;
+            noteEl.textContent = 'Showing ' + shownCount.toLocaleString() + ' of ' + totalCount.toLocaleString() + ' strict L0 ' + pluralWord(totalCount, 'link') + '.';
+            while (moreWrap.firstChild) moreWrap.removeChild(moreWrap.firstChild);
+            if (data.has_more === true) {
+              nextPage = pageNum + 1;
+              var moreBtn = mkEl('button', 'btn-secondary-sm', 'Load more strict links');
+              moreBtn.setAttribute('type', 'button');
+              moreBtn.style.marginTop = 'var(--s-1)';
+              moreBtn.addEventListener('click', function () {
+                if (!loading) fetchBundlePage(nextPage, true);
+              });
+              moreWrap.appendChild(moreBtn);
+            }
+          })
+          .catch(function () {
+            loading = false;
+            loaded = true;
+            renderFallback('Full bundle endpoint unavailable.');
+          });
+      }
+
+      details.addEventListener('toggle', function () {
+        if (details.open && !loaded && !loading) {
+          fetchBundlePage(1, false);
+        }
+      });
+    }
+
     function buildDynamicRow(rec) {
-      var isEdge = rec.st === 'edge';
-      var isUndir = rec.u === 1;
-      var details = mkEl('details', 'claim-link-row ' + (isEdge ? 'is-edge' : 'is-claim'));
-      details.setAttribute('data-cmap-status', rec.st || 'claim');
+      var bundle = (rec.bundle && typeof rec.bundle === 'object') ? rec.bundle : null;
+      var isBundle = !!bundle;
+      var srcLbl = recSrcLabel(rec);
+      var tgtLbl = recTgtLabel(rec);
+      var srcMod = recSrcMod(rec);
+      var tgtMod = recTgtMod(rec);
+      var predLbl = recPredicate(rec);
+      var np = recPaperCount(rec);
+      var nc = recClaimCount(rec);
+      var isDirected = recIsDirected(rec);
+      var isUndir = rec.u === 1 || !isDirected;
+      var agree = recDirectionsAgree(rec);
+      var dirCode = recDirectionCode(rec);
+      var hasStrictEdge = isBundle ? !!bundle.has_strict_edge : (rec.st === 'edge');
+      var isEdge = isBundle ? (hasStrictEdge || np >= 2) : (rec.st === 'edge');
+      var strictCount = isBundle && typeof bundle.strict_link_count === 'number' ? bundle.strict_link_count : 0;
+
+      var details = mkEl('details', 'claim-link-row ' + (isEdge ? 'is-edge' : 'is-claim') + (isBundle ? ' is-bundle' : ''));
+      details.setAttribute('data-cmap-status', rec.st || (isEdge ? 'edge' : 'claim'));
       details.setAttribute('data-cmap-undirected', isUndir ? '1' : '0');
+      if (isBundle && bundle.bundle_id) details.setAttribute('data-bundle-id', String(bundle.bundle_id));
 
       var summary = document.createElement('summary');
       var main = mkEl('span', 'claim-link-main');
-      main.appendChild(mkEl('strong', '', rec.s));
-      if (rec.sm) main.appendChild(mkEl('span', 'map-mod-tag muted', ' (' + rec.sm + ')'));
+      main.appendChild(mkEl('strong', '', srcLbl));
+      if (srcMod) main.appendChild(mkEl('span', 'map-mod-tag muted', ' (' + srcMod + ')'));
       if (rec.sk) main.appendChild(mkEl('span', 'code-id muted', ' (' + rec.sk + ')'));
-      main.appendChild(mkEl('span', 'claim-link-verb', (rec.dir ? '\u2192 ' : '\u2194 ') + rec.p));
-      main.appendChild(mkEl('strong', '', rec.t));
-      if (rec.tm) main.appendChild(mkEl('span', 'map-mod-tag muted', ' (' + rec.tm + ')'));
+      main.appendChild(mkEl('span', 'claim-link-verb', (isDirected ? '\u2192 ' : '\u2194 ') + predLbl));
+      main.appendChild(mkEl('strong', '', tgtLbl));
+      if (tgtMod) main.appendChild(mkEl('span', 'map-mod-tag muted', ' (' + tgtMod + ')'));
       if (rec.tk) main.appendChild(mkEl('span', 'code-id muted', ' (' + rec.tk + ')'));
       if (rec.var) main.appendChild(mkEl('span', 'claim-link-variant muted', rec.var));
       summary.appendChild(main);
 
       var meta = mkEl('span', 'claim-link-meta');
-      if (isEdge) {
-        meta.appendChild(mkEl('span', 'status-pill status-passed', '+ Edge (' + rec.np + ' ' + pluralWord(rec.np, 'paper') + ', 2+ independent)'));
+      if (isBundle) {
+        if (bundle.has_strict_edge) {
+          meta.appendChild(mkEl('span', 'status-pill status-passed bundle-status-pill', 'Exact same-context edge'));
+        } else if (np >= 2) {
+          var convTxt = 'Cross-context convergence (' + np + ' ' + pluralWord(np, 'paper') + ' \u00b7 ' + strictCount + ' strict ' + pluralWord(strictCount, 'link') + ')';
+          meta.appendChild(mkEl('span', 'status-pill status-passed bundle-status-pill bundle-status-converge', convTxt));
+        } else {
+          meta.appendChild(mkEl('span', 'claim-kind-single', 'Single-paper claim'));
+        }
+        if (!agree) {
+          meta.appendChild(mkEl('span', 'status-pill status-refused bundle-status-pill', 'Directions differ across contexts'));
+        }
       } else {
-        meta.appendChild(mkEl('span', 'claim-kind-single', 'Single-paper claim'));
-      }
-      meta.appendChild(mkEl('span', '', '\u00b7'));
-      if (isUndir) {
-        meta.appendChild(mkEl('span', 'obs-tag', 'association (no direction)'));
+        if (isEdge) {
+          meta.appendChild(mkEl('span', 'status-pill status-passed', '+ Edge (' + np + ' ' + pluralWord(np, 'paper') + ', 2+ independent)'));
+        } else {
+          meta.appendChild(mkEl('span', 'claim-kind-single', 'Single-paper claim'));
+        }
         meta.appendChild(mkEl('span', '', '\u00b7'));
-      }
-      if (!rec.da) {
-        meta.appendChild(mkEl('span', 'status-pill status-refused', 'x Directions disagree'));
-      } else if (rec.d === 'increase') {
-        var inc = mkEl('span', '', isUndir ? '+ positive correlation' : '+ increase');
-        inc.style.color = 'var(--pos-fg)';
-        meta.appendChild(inc);
-      } else if (rec.d === 'decrease') {
-        var dec = mkEl('span', '', isUndir ? '- negative correlation' : '- decrease');
-        dec.style.color = 'var(--neg-fg)';
-        meta.appendChild(dec);
-      } else if (rec.d === 'null') {
-        meta.appendChild(mkEl('span', 'muted', isUndir ? '0 no association' : '0 no change'));
-      } else if (rec.d === 'absent') {
-        meta.appendChild(mkEl('span', 'muted', '\u2205 absent'));
-      } else {
-        meta.appendChild(mkEl('span', 'muted', String(rec.d || '').replace(/_/g, ' ')));
+        if (isUndir) {
+          meta.appendChild(mkEl('span', 'obs-tag', 'association (no direction)'));
+          meta.appendChild(mkEl('span', '', '\u00b7'));
+        }
+        if (!agree) {
+          meta.appendChild(mkEl('span', 'status-pill status-refused', 'x Directions disagree'));
+        } else if (dirCode === 'increase') {
+          var inc = mkEl('span', '', isUndir ? '+ positive correlation' : '+ increase');
+          inc.style.color = 'var(--pos-fg)';
+          meta.appendChild(inc);
+        } else if (dirCode === 'decrease') {
+          var dec = mkEl('span', '', isUndir ? '- negative correlation' : '- decrease');
+          dec.style.color = 'var(--neg-fg)';
+          meta.appendChild(dec);
+        } else if (dirCode === 'null') {
+          meta.appendChild(mkEl('span', 'muted', isUndir ? '0 no association' : '0 no change'));
+        } else if (dirCode === 'absent') {
+          meta.appendChild(mkEl('span', 'muted', '\u2205 absent'));
+        } else {
+          meta.appendChild(mkEl('span', 'muted', String(dirCode || '').replace(/_/g, ' ')));
+        }
       }
       meta.appendChild(mkEl('span', '', '\u00b7'));
       if (typeof rec.oq === 'number' && rec.oq > 0) {
         meta.appendChild(mkEl('span', 'obs-tag', 'Open question'));
         meta.appendChild(mkEl('span', '', '\u00b7'));
       }
-      meta.appendChild(mkEl('span', '', rec.np + ' ' + pluralWord(rec.np, 'paper') + ', ' + rec.nc + ' ' + pluralWord(rec.nc, 'claim')));
+      meta.appendChild(mkEl('span', '', np + ' ' + pluralWord(np, 'paper') + ', ' + nc + ' ' + pluralWord(nc, 'claim')));
       summary.appendChild(meta);
       details.appendChild(summary);
 
       var detailBox = mkEl('div', 'claim-link-detail');
-      detailBox.appendChild(mkEl('div', 'muted', (rec.ctx || '') + ' \u00b7 Independence rule: ' + (rec.rule || '')));
-      if (typeof rec.oq === 'number' && rec.oq > 0) {
-        detailBox.appendChild(mkEl('div', 'muted', 'Later papers with claims on this edge: ' + (typeof rec.lpc === 'number' ? rec.lpc : 0)));
-      }
-      (rec.papers || []).forEach(function (p) {
-        var pb = mkEl('div', 'claim-paper-block');
-        var hdr = document.createElement('div');
-        hdr.appendChild(mkEl('strong', 'code-id', p.id));
-        if (p.y !== null && p.y !== undefined) hdr.appendChild(document.createTextNode(' (' + p.y + ')'));
-        hdr.appendChild(document.createTextNode(' \u00b7 '));
-        var dsTxt = 'no dataset ID in this entry';
-        if (Array.isArray(p.ds) && p.ds.length) {
-          dsTxt = 'datasets: ' + p.ds.join(', ');
-          if (p.more_ds > 0) dsTxt += ' (+' + p.more_ds.toLocaleString() + ' more, see SQLite map)';
+      if (isBundle) {
+        appendContextDiffChips(detailBox, bundle);
+        attachBundleDrawer(details, detailBox, rec);
+      } else {
+        detailBox.appendChild(mkEl('div', 'muted', (rec.ctx || '') + ' \u00b7 Independence rule: ' + (rec.rule || '')));
+        if (typeof rec.oq === 'number' && rec.oq > 0) {
+          detailBox.appendChild(mkEl('div', 'muted', 'Later papers with claims on this edge: ' + (typeof rec.lpc === 'number' ? rec.lpc : 0)));
         }
-        hdr.appendChild(mkEl('span', 'code-id muted', dsTxt));
-        pb.appendChild(hdr);
-
-        var ul = mkEl('ul', 'claim-sublist');
-        (p.c || []).forEach(function (cl) {
-          var li = document.createElement('li');
-          li.appendChild(mkEl('span', 'code-id', cl[0]));
-          li.appendChild(document.createTextNode(': ' + cl[1] + ' \u00b7 '));
-          li.appendChild(mkEl('strong', '', formatClaimDirLabel(cl[2], isUndir)));
-          li.appendChild(document.createTextNode(' \u00b7 '));
-          li.appendChild(mkEl('span', 'muted', cl[3]));
-          ul.appendChild(li);
-        });
-        if (p.more_c > 0) {
-          ul.appendChild(mkEl('li', 'muted', '+ ' + p.more_c.toLocaleString() + ' more ' + pluralWord(p.more_c, 'claim') + ' in SQLite map / Papers'));
+        appendPaperBlocks(detailBox, rec.papers || [], isUndir);
+        if (rec.more_p > 0) {
+          var moreDiv = mkEl('div', 'claim-paper-more muted');
+          moreDiv.appendChild(document.createTextNode('+ ' + rec.more_p.toLocaleString() + ' more papers ('));
+          var dlA = document.createElement('a');
+          dlA.href = downloadHrefAttr;
+          dlA.textContent = 'SQLite map';
+          moreDiv.appendChild(dlA);
+          moreDiv.appendChild(document.createTextNode(' \u00b7 '));
+          var pA = document.createElement('a');
+          pA.href = papersHrefAttr;
+          pA.textContent = 'Papers';
+          moreDiv.appendChild(pA);
+          moreDiv.appendChild(document.createTextNode(')'));
+          detailBox.appendChild(moreDiv);
         }
-        pb.appendChild(ul);
-        detailBox.appendChild(pb);
-      });
-      if (rec.more_p > 0) {
-        var moreDiv = mkEl('div', 'claim-paper-more muted');
-        moreDiv.appendChild(document.createTextNode('+ ' + rec.more_p.toLocaleString() + ' more papers ('));
-        var dlA = document.createElement('a');
-        dlA.href = downloadHrefAttr;
-        dlA.textContent = 'SQLite map';
-        moreDiv.appendChild(dlA);
-        moreDiv.appendChild(document.createTextNode(' \u00b7 '));
-        var pA = document.createElement('a');
-        pA.href = papersHrefAttr;
-        pA.textContent = 'Papers';
-        moreDiv.appendChild(pA);
-        moreDiv.appendChild(document.createTextNode(')'));
-        detailBox.appendChild(moreDiv);
       }
       details.appendChild(detailBox);
       return details;
@@ -1426,11 +1805,16 @@
       cmapDynamic.hidden = false;
       if (cmapCountEl) {
         var totalStr = apiTotalCapped ? ('first ' + apiTotal.toLocaleString() + '+') : apiTotal.toLocaleString();
+        var countMsg;
         if (activeNodeId) {
-          cmapCountEl.textContent = apiActiveRows.length.toLocaleString() + ' of ' + totalStr + ' node links shown';
+          countMsg = apiActiveRows.length.toLocaleString() + ' of ' + totalStr + ' node links shown';
+        } else if (activeView === 'bundle') {
+          countMsg = apiActiveRows.length.toLocaleString() + ' of ' + totalStr + ' cross-paper collapsed (L2) bundles shown';
         } else {
-          cmapCountEl.textContent = apiActiveRows.length.toLocaleString() + ' of ' + totalStr + ' matching links across full map';
+          countMsg = apiActiveRows.length.toLocaleString() + ' of ' + totalStr + ' matching links across full map';
         }
+        if (apiViewNote) countMsg += ' \u00b7 ' + apiViewNote;
+        cmapCountEl.textContent = countMsg;
       }
       if (cmapEmptyEl) {
         while (cmapEmptyEl.firstChild) cmapEmptyEl.removeChild(cmapEmptyEl.firstChild);
@@ -1445,7 +1829,9 @@
 
     function runApiSearchOrLinks(append, qRaw) {
       if (!cmapDynamic) return;
-      var reqKey = activeNodeId ? ('node:' + activeNodeId) : ('q:' + activeKind + ':' + qRaw);
+      var effectiveView = hasViewSwitcher ? activeView : 'strict';
+      apiViewNote = '';
+      var reqKey = activeNodeId ? ('node:' + effectiveView + ':' + activeNodeId) : ('q:' + effectiveView + ':' + activeKind + ':' + qRaw);
       if (!append && reqKey !== apiLastKey) {
         apiPage = 1;
         apiActiveRows = [];
@@ -1470,11 +1856,23 @@
         cmapCountEl.textContent = 'Searching full map...';
       }
       var url;
+      var requestedBundleSearch = false;
       if (isNodeLookup) {
-        url = '/api/links?node=' + encodeURIComponent(activeNodeId) + '&page=' + encodeURIComponent(String(apiPage));
+        url = '/api/links?node=' + encodeURIComponent(activeNodeId)
+          + (hasViewSwitcher ? ('&view=' + encodeURIComponent(effectiveView)) : '')
+          + '&page=' + encodeURIComponent(String(apiPage));
       } else {
         var apiKind = activeKind === 'all' ? 'link' : activeKind;
-        url = '/api/search?q=' + encodeURIComponent(qRaw) + '&kind=' + encodeURIComponent(apiKind) + '&page=' + encodeURIComponent(String(apiPage));
+        var searchView = effectiveView;
+        if (hasViewSwitcher && effectiveView === 'gene') {
+          searchView = 'strict';
+          apiViewNote = 'Gene-unified (L1) applies to node lookups; showing strict exact links for text search.';
+        }
+        requestedBundleSearch = hasViewSwitcher && searchView === 'bundle';
+        url = '/api/search?q=' + encodeURIComponent(qRaw)
+          + '&kind=' + encodeURIComponent(apiKind)
+          + (hasViewSwitcher ? ('&view=' + encodeURIComponent(searchView)) : '')
+          + '&page=' + encodeURIComponent(String(apiPage));
       }
 
       fetchJsonTimeout(url, 4000)
@@ -1482,6 +1880,17 @@
           if (mySeq !== apiReqSeq) return;
           if (!data || typeof data !== 'object' || data.api_version !== '1' || !Array.isArray(data.links)) {
             throw new Error('invalid API payload');
+          }
+          if (requestedBundleSearch) {
+            if (data.view && data.view !== 'bundle') {
+              bundleApiSupported = false;
+              setActiveView('strict', false);
+              apiLastKey = '';
+              apiViewNote = 'Cross-paper bundle search unavailable; showing strict exact links.';
+              runApiSearchOrLinks(false, qRaw);
+              return;
+            }
+            bundleApiSupported = true;
           }
           var rows = data.links;
           if (!append) apiActiveRows = rows.slice();
@@ -1493,6 +1902,13 @@
         })
         .catch(function (err) {
           if (mySeq !== apiReqSeq) return;
+          if (requestedBundleSearch && bundleApiSupported !== true) {
+            bundleApiSupported = false;
+            setActiveView('strict', false);
+            apiLastKey = '';
+            runApiSearchOrLinks(false, qRaw);
+            return;
+          }
           if (err && err.status === 400 && isNodeLookup) {
             activeNodeId = '';
             apiLastKey = '';
@@ -1502,6 +1918,7 @@
             return;
           }
           apiMode = 'failed';
+          if (hasViewSwitcher) setActiveView('strict', false);
           activeNodeId = '';
           syncClaimsMap();
         });
@@ -1510,8 +1927,9 @@
     function syncClaimsMap() {
       var qRaw = cmapFilterInput ? (cmapFilterInput.value || '').trim() : '';
       var q = qRaw.toLowerCase();
+      var autoBrowseLive = hasViewSwitcher && cmapRows.length === 0;
 
-      if (apiMode === 'ready' && cmapDynamic && (q !== '' || activeKind !== 'all' || activeNodeId !== '')) {
+      if (apiMode === 'ready' && cmapDynamic && (q !== '' || activeKind !== 'all' || activeNodeId !== '' || autoBrowseLive)) {
         runApiSearchOrLinks(false, qRaw);
         return;
       }
@@ -1519,7 +1937,7 @@
       if (apiMode === 'unknown') {
         probeApiHealth();
       }
-      if (apiMode === 'probing' && (q !== '' || activeKind !== 'all' || activeNodeId !== '')) {
+      if (apiMode === 'probing' && (q !== '' || activeKind !== 'all' || activeNodeId !== '' || autoBrowseLive)) {
         if (cmapCountEl) cmapCountEl.textContent = 'Checking map search API...';
         return;
       }
@@ -1632,6 +2050,19 @@
         b.setAttribute('aria-selected', (b.getAttribute('data-cmap-tab') || '') === 'all' ? 'true' : 'false');
       });
     }
+
+    cmapViewBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var nextView = btn.getAttribute('data-cmap-view') || 'strict';
+        dynamicRenderLimit = 200;
+        setActiveView(nextView, true);
+        if (apiMode !== 'ready') {
+          setActiveView('strict', true);
+          if (cmapCountEl) cmapCountEl.textContent = 'Live API unavailable; showing strict exact links preview.';
+        }
+        syncClaimsMap();
+      });
+    });
 
     cmapTabs.forEach(function (btn) {
       btn.addEventListener('click', function () {

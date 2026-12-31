@@ -308,8 +308,8 @@ def _assert_aux_and_core_parity(inc_map: Path, inc_fts: Path, ref_map: Path) -> 
     n_docs = _rows(inc_fts, "SELECT COUNT(*) AS n FROM search_docs")[0]["n"]
     n_keys = _rows(inc_fts, "SELECT COUNT(*) AS n FROM _fts_doc_keys")[0]["n"]
     assert im_row["keyed_version"] == 1
-    assert im_row["doc_count"] == fts_meta["node_count"] + fts_meta["link_count"]
     assert im_row["doc_count"] == n_docs == n_keys
+    assert n_docs >= fts_meta["node_count"] + fts_meta["link_count"]
 
 
 def test_partial_indexes_and_evidence_summary_query_plan() -> None:
@@ -634,8 +634,10 @@ def test_lazy_aux_v2_backfill_handles_self_loop_and_blank_contributors(
     )
     assert res["fts_mode"] == "incremental"
     im = _rows(inc_fts, "SELECT keyed_version, doc_count FROM _fts_incremental_meta")[0]
-    fts_meta = _rows(inc_fts, "SELECT node_count, link_count FROM fts_meta")[0]
-    assert im == {"keyed_version": 1, "doc_count": fts_meta["node_count"] + fts_meta["link_count"]}
+    n_docs = _rows(inc_fts, "SELECT COUNT(*) AS n FROM search_docs")[0]["n"]
+    n_keys = _rows(inc_fts, "SELECT COUNT(*) AS n FROM _fts_doc_keys")[0]["n"]
+    assert im == {"keyed_version": 1, "doc_count": n_docs}
+    assert n_keys == n_docs
 
 
 def test_snapshot_link_in_place_without_sha256(tmp_path: Path, views: Path, reg: Registry) -> None:
@@ -746,5 +748,7 @@ def test_build_fts_with_keys_forwards_include_doc_keys(
     isdb._build_fts_with_keys(ref_map, out_fts, concepts_dir=REPO_ROOT / "concepts")
     assert seen_kwargs == [{"include_doc_keys": True}]
     im = _rows(out_fts, "SELECT keyed_version, doc_count FROM _fts_incremental_meta")[0]
-    fts_meta = _rows(out_fts, "SELECT node_count, link_count FROM fts_meta")[0]
-    assert im == {"keyed_version": 1, "doc_count": fts_meta["node_count"] + fts_meta["link_count"]}
+    n_docs = _rows(out_fts, "SELECT COUNT(*) AS n FROM search_docs")[0]["n"]
+    n_keys = _rows(out_fts, "SELECT COUNT(*) AS n FROM _fts_doc_keys")[0]["n"]
+    assert im == {"keyed_version": 1, "doc_count": n_docs}
+    assert n_keys == n_docs

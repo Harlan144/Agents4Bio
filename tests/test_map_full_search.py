@@ -758,7 +758,7 @@ def test_app_js_search_truncation_row_text_failure_modes_and_xss_in_node(tmp_pat
     assert r_hostile["violations"] == []
     assert r_hostile["polluted"] == []
     assert all(href in ("#map-download", "../papers/index.html") for _, href in r_hostile["urlWrites"])
-    assert all(k in ("data-cmap-status", "data-cmap-undirected", "type", "aria-selected") for k, _ in r_hostile["attrWrites"])
+    assert all(k in ("data-cmap-status", "data-cmap-undirected", "type", "aria-selected", "aria-pressed") for k, _ in r_hostile["attrWrites"])
 
 
 def test_map_network_js_paper_dropdown_filters_ledger_and_respects_visibility(tmp_path: Path) -> None:

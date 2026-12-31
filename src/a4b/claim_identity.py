@@ -17,6 +17,7 @@ import weakref
 
 from a4b.concepts import is_concept_blocklisted_or_short, normalize_concept_label
 from a4b.data_tables import record_is_signed_summary
+from a4b.dataset_aliases import canonical_dataset_key, load_dataset_aliases
 from a4b.map_postprocess import (
     _canonicalize_node_key,
     build_id_aliases,
@@ -624,6 +625,8 @@ def claim_pair_independence(
     dataset_ids_b: list[str] | None,
     named_dataset_ids_b: list[str],
     entry_dataset_ids_b: list[str],
+    *,
+    alias_map: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
     """Evaluate cross-paper dataset independence under the claims-map rules (`different_datasets`, `different_paper_ids`)."""
     if _is_missing_scalar(paper_id_a) or _is_missing_scalar(paper_id_b):
@@ -643,10 +646,11 @@ def claim_pair_independence(
             "shared_datasets": [],
         }
 
-    data_cf_a = {d.casefold() for d in named_dataset_ids_a}
-    data_cf_b = {d.casefold() for d in named_dataset_ids_b}
-    seen_a = {d.casefold() for d in entry_dataset_ids_a}
-    seen_b = {d.casefold() for d in entry_dataset_ids_b}
+    resolved_aliases = load_dataset_aliases() if alias_map is None else alias_map
+    data_cf_a = {k for d in named_dataset_ids_a if (k := canonical_dataset_key(d, resolved_aliases))}
+    data_cf_b = {k for d in named_dataset_ids_b if (k := canonical_dataset_key(d, resolved_aliases))}
+    seen_a = {k for d in entry_dataset_ids_a if (k := canonical_dataset_key(d, resolved_aliases))}
+    seen_b = {k for d in entry_dataset_ids_b if (k := canonical_dataset_key(d, resolved_aliases))}
 
     shared_direct = sorted(data_cf_a & data_cf_b)
     if shared_direct:
@@ -2024,7 +2028,11 @@ def _max_independent_paper_clique(adj: dict[str, set[str]]) -> int:
     return len(universal) + best_size
 
 
-def evaluate_group_independence(finding_claims: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+def evaluate_group_independence(
+    finding_claims: Sequence[Mapping[str, Any]],
+    *,
+    alias_map: Mapping[str, str] | None = None,
+) -> dict[str, Any]:
     """Evaluate dataset-based paper independence across finding claims on one canonical link.
 
     Returns `n_independent_papers`, `has_independent_pair`, `best_rule` (any pair of independent papers),
@@ -2066,6 +2074,8 @@ def evaluate_group_independence(finding_claims: Sequence[Mapping[str, Any]]) -> 
             "any_named_dataset": bool(all_named),
         }
 
+    resolved_aliases = load_dataset_aliases() if alias_map is None else alias_map
+
     # Deduplicate identical (paper_id, has_all_ds, named_cf, entry_cf, direction) signatures for speed.
     reps_by_paper: dict[str, list[dict[str, Any]]] = {}
     paper_all_ds: dict[str, set[str]] = {}
@@ -2075,8 +2085,8 @@ def evaluate_group_independence(finding_claims: Sequence[Mapping[str, Any]]) -> 
         reps: list[dict[str, Any]] = []
         p_ds: set[str] = set()
         for item in sorted(items, key=lambda x: x["claim_id"]):
-            named_cf = frozenset(d.casefold() for d in item["named_dataset_ids"])
-            entry_cf = frozenset(d.casefold() for d in item["entry_dataset_ids"])
+            named_cf = frozenset(k for d in item["named_dataset_ids"] if (k := canonical_dataset_key(d, resolved_aliases)))
+            entry_cf = frozenset(k for d in item["entry_dataset_ids"] if (k := canonical_dataset_key(d, resolved_aliases)))
             p_ds.update(named_cf)
             p_ds.update(entry_cf)
             sig = (item["dataset_ids"] is not None, named_cf, entry_cf, item["direction"])
@@ -2135,6 +2145,7 @@ def evaluate_group_independence(finding_claims: Sequence[Mapping[str, Any]]) -> 
                     cb["dataset_ids"],
                     cb["named_dataset_ids"],
                     cb["entry_dataset_ids"],
+                    alias_map=resolved_aliases,
                 )
                 if not ind["independent"]:
                     continue
@@ -2158,8 +2169,8 @@ def evaluate_group_independence(finding_claims: Sequence[Mapping[str, Any]]) -> 
             pid: tuple(
                 (
                     c["dataset_ids"] is not None,
-                    frozenset(d.casefold() for d in c["named_dataset_ids"]),
-                    frozenset(d.casefold() for d in c["entry_dataset_ids"]),
+                    frozenset(k for d in c["named_dataset_ids"] if (k := canonical_dataset_key(d, resolved_aliases))),
+                    frozenset(k for d in c["entry_dataset_ids"] if (k := canonical_dataset_key(d, resolved_aliases))),
                     c["direction"],
                 )
                 for c in reps_by_paper[pid]

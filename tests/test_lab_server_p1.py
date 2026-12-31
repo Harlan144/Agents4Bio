@@ -1526,9 +1526,9 @@ setImmediate(async () => {
     assert "API_ROW_50_PAGE2" in res_api["afterPage2Text"]
     assert res_api["afterClearResearchRows"] == 50
     assert res_api["searchHubUrls"] == [
-        "/api/search?q=hubgene&kind=link&page=1",
-        "/api/search?q=hubgene&kind=link&page=2",
-        "/api/search?q=hubgene&kind=link&page=1",
+        "/api/search?q=hubgene&kind=link&view=bundle&page=1",
+        "/api/search?q=hubgene&kind=link&view=bundle&page=2",
+        "/api/search?q=hubgene&kind=link&view=bundle&page=1",
     ]
     assert "API_NODE_LINK_0" in res_api["afterNodeText"]
     assert res_api["tabAllSelectedAfterSvg"] == "true"

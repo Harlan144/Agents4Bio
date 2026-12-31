@@ -25,6 +25,19 @@ from a4b.claim_identity import (
     evaluate_group_independence,
 )
 from a4b.concepts import load_concept_cards
+from a4b.map_postprocess import (
+    _GENE_KINDS,
+    _STRICT_ID_KIND_SET,
+    _build_curated_synonym_lookup,
+    _build_layer_projection,
+    _canonical_node_for_layer,
+    _node_label_priority,
+    _parse_perturbation_key,
+    _resolve_curated_synonym_term,
+    _split_node_id,
+    build_id_aliases,
+    load_map_aliases,
+)
 from a4b.map_sqlite import (
     DATA_LICENSE_NOTE,
     MAP_SQLITE_FILENAME,
@@ -60,7 +73,10 @@ from a4b.server import read_health_payload
 from a4b.server.fts import (
     API_VERSION,
     FTS_DB_FILENAME,
+    _NodeLabelLookup,
+    _PaperYearLookup,
     _build_link_payload,
+    _bundle_ids_fetch_chunks,
     assert_no_quote_fields,
     build_fts_index,
     validate_fts_db,
@@ -299,6 +315,11 @@ def _ensure_incremental_aux_structures(conn: sqlite3.Connection) -> None:
         "CREATE INDEX IF NOT EXISTS idx_claims_link_key_cid "
         "ON claims(link_key, claim_id)"
     )
+    if _table_exists(conn, "link_bundles"):
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_link_bundles_layer_src_tgt_fam "
+            "ON link_bundles(layer, source_cluster_id, target_cluster_id, predicate_family)"
+        )
     conn.execute(
         """
         CREATE TABLE IF NOT EXISTS _node_paper_counts (
@@ -472,6 +493,16 @@ def _build_fts_with_keys(
             if fts_meta_row is None or inc_meta_row is None:
                 raise ValueError("fts_meta or _fts_incremental_meta missing after build_fts_index")
             expected_docs = int(fts_meta_row[0]) + int(fts_meta_row[1])
+            map_conn = sqlite3.connect(f"{map_db_path.resolve(strict=True).as_uri()}?mode=ro", uri=True)
+            try:
+                if _table_exists(map_conn, "link_bundles") and _table_exists(map_conn, "node_clusters"):
+                    expected_docs += int(
+                        map_conn.execute(
+                            "SELECT COUNT(*) FROM link_bundles WHERE layer = 'L2'"
+                        ).fetchone()[0]
+                    )
+            finally:
+                map_conn.close()
             if int(inc_meta_row[0]) != expected_docs:
                 raise ValueError(
                     f"FTS incremental meta mismatch: doc_count={inc_meta_row[0]} vs expected={expected_docs}"
@@ -760,6 +791,111 @@ def _parse_context_fields(ctx: Mapping[str, Any]) -> tuple[str | None, str | Non
     cells_ctx = ", ".join(_ctx_list(dict(ctx), "cell_type")) or None
     ctx_mondos = [d_ctx for d_ctx in disease_vals if _MONDO_ID_RE.fullmatch(d_ctx)]
     return taxon, diseases_ctx, tissues_ctx, cells_ctx, ctx_mondos
+
+
+def _node_row_to_cm_node(row: Mapping[str, Any]) -> dict[str, Any]:
+    nid = str(row["node_id"])
+    _, _, raw_key = _split_node_id(nid)
+    return {
+        "id": nid,
+        "kind": str(row["kind"]),
+        "kind_label": str(row["kind_label"]),
+        "key": raw_key,
+        "label": str(row["label"]),
+        "has_registry_id": bool(row["has_registry_id"]),
+        "n_claims": int(row["claim_count"]),
+        "n_papers": int(row["paper_count"]),
+    }
+
+
+def _needs_curated_taxa(node_dict: Mapping[str, Any]) -> bool:
+    if node_dict.get("has_registry_id"):
+        return False
+    _, raw_kind, raw_key = _split_node_id(str(node_dict["id"]))
+    if raw_kind in _STRICT_ID_KIND_SET:
+        return True
+    if raw_kind == "perturbation":
+        parsed = _parse_perturbation_key(raw_key)
+        return bool(parsed and parsed[1] in _STRICT_ID_KIND_SET)
+    return False
+
+
+def _collect_node_taxa_sql(
+    conn: sqlite3.Connection,
+    nodes_by_id: Mapping[str, Mapping[str, Any]],
+) -> dict[str, set[str]]:
+    need_ids = sorted(nid for nid, nd in nodes_by_id.items() if _needs_curated_taxa(nd))
+    if not need_ids:
+        return {}
+    taxa: dict[str, set[str]] = collections.defaultdict(set)
+    for chunk in _chunks(need_ids):
+        ph = ",".join("?" for _ in chunk)
+        for src_id, tgt_id, raw_ctx in conn.execute(
+            f"SELECT source_id, target_id, context_json FROM links "
+            f"WHERE source_id IN ({ph}) OR target_id IN ({ph})",
+            [*chunk, *chunk],
+        ).fetchall():
+            if not raw_ctx:
+                continue
+            ctx = json.loads(raw_ctx)
+            if isinstance(ctx, dict) and ctx.get("taxon") and not ctx.get("host_taxon"):
+                tx = str(ctx["taxon"])
+                src_s = str(src_id)
+                tgt_s = str(tgt_id)
+                if src_s in nodes_by_id:
+                    taxa[src_s].add(tx)
+                if tgt_s in nodes_by_id:
+                    taxa[tgt_s].add(tx)
+    return taxa
+
+
+def _collect_raw_gene_ids(
+    nodes_by_id: Mapping[str, Mapping[str, Any]],
+    curated_lookup: dict[tuple[str, str], list[dict[str, Any]]],
+    node_taxa: Mapping[str, set[str]],
+) -> set[str]:
+    raw_gene_ids: set[str] = set()
+    for nid, node in nodes_by_id.items():
+        _, raw_kind, raw_key = _split_node_id(nid)
+        if node.get("has_registry_id"):
+            if raw_kind in _GENE_KINDS:
+                raw_gene_ids.add(raw_key)
+            elif raw_kind == "perturbation":
+                parsed = _parse_perturbation_key(raw_key)
+                if parsed and parsed[1] in _GENE_KINDS:
+                    raw_gene_ids.add(parsed[2])
+        elif curated_lookup:
+            lbl = str(node.get("label") or raw_key)
+            if raw_kind in _GENE_KINDS:
+                term = _resolve_curated_synonym_term(raw_kind, lbl, node_taxa.get(nid, set()), curated_lookup)
+                if term is not None:
+                    raw_gene_ids.add(str(term["id"]))
+            elif raw_kind == "perturbation":
+                parsed = _parse_perturbation_key(raw_key)
+                if parsed and parsed[1] in _GENE_KINDS:
+                    term = _resolve_curated_synonym_term(
+                        parsed[1], parsed[2], node_taxa.get(nid, set()), curated_lookup
+                    )
+                    if term is not None:
+                        raw_gene_ids.add(str(term["id"]))
+    return raw_gene_ids
+
+
+def _extract_context_ref_ids(ctx_obj: Mapping[str, Any]) -> set[str]:
+    out: set[str] = set()
+    for key in ("disease", "anatomy", "cell_type"):
+        for val in _ctx_list(dict(ctx_obj), key):
+            out.add(val)
+    for key in ("cell_line", "taxon", "host_taxon"):
+        val = ctx_obj.get(key)
+        if isinstance(val, str) and val:
+            out.add(val)
+    delivery = ctx_obj.get("delivery")
+    if isinstance(delivery, list) and len(delivery) >= 2 and isinstance(delivery[1], list):
+        for site in delivery[1]:
+            if isinstance(site, str) and site:
+                out.add(site)
+    return out
 
 
 class IncrementalServeDB:
@@ -1923,6 +2059,18 @@ class IncrementalServeDB:
                 sorted(tpe_rows_to_insert, key=lambda r: r[0]),
             )
 
+            # 7b. Incrementally maintain L1 and L2 node_clusters and link_bundles.
+            touched_l2_bundle_ids, deleted_l2_bundle_ids = self._update_bundles_incremental(
+                conn,
+                registry=registry,
+                association_preds=association,
+                touched_node_ids=touched_node_ids,
+                deleted_node_ids=deleted_node_ids,
+                changed_node_label_ids=changed_node_label_ids,
+                recompute_link_keys=set(recompute_link_keys),
+                deleted_link_keys=deleted_link_keys,
+            )
+
             # 8. Update meta row counts via O(batch) deltas (full COUNT(*) only if meta is empty).
             if prev_meta is not None:
                 paper_count = int(prev_meta["paper_count"]) + len(new_paper_rows) - old_papers_deleted
@@ -1979,6 +2127,8 @@ class IncrementalServeDB:
                 changed_node_label_ids=changed_node_label_ids,
                 touched_link_keys=set(recompute_link_keys),
                 deleted_link_keys=deleted_link_keys,
+                touched_l2_bundle_ids=touched_l2_bundle_ids,
+                deleted_l2_bundle_ids=deleted_l2_bundle_ids,
                 build_commit=commit,
                 built_at=stamp,
                 node_count=node_count,
@@ -2005,6 +2155,432 @@ class IncrementalServeDB:
             "fts_mode": fts_mode,
         }
 
+    def _update_bundles_incremental(
+        self,
+        conn: sqlite3.Connection,
+        *,
+        registry: Registry,
+        association_preds: set[str],
+        touched_node_ids: set[str],
+        deleted_node_ids: set[str],
+        changed_node_label_ids: set[str],
+        recompute_link_keys: set[str],
+        deleted_link_keys: set[str],
+    ) -> tuple[set[str], set[str]]:
+        """Incrementally maintain L1 and L2 `node_clusters` and `link_bundles` in O(touched_clusters)."""
+        if not (
+            _table_exists(conn, "node_clusters")
+            and _table_exists(conn, "node_cluster_members")
+            and _table_exists(conn, "link_bundles")
+            and _table_exists(conn, "link_bundle_members")
+        ):
+            return set(), set()
+
+        aliases = load_map_aliases(self.repo_root)
+        curated_lookup = _build_curated_synonym_lookup(registry)
+        surviving_touched_nodes = sorted(touched_node_ids - deleted_node_ids)
+
+        touched_cm_nodes: dict[str, dict[str, Any]] = {}
+        for chunk in _chunks(surviving_touched_nodes):
+            ph = ",".join("?" for _ in chunk)
+            for r in conn.execute(f"SELECT * FROM nodes WHERE node_id IN ({ph})", list(chunk)).fetchall():
+                touched_cm_nodes[str(r["node_id"])] = _node_row_to_cm_node(r)
+
+        touched_node_taxa = _collect_node_taxa_sql(conn, touched_cm_nodes)
+        touched_raw_gene_ids = _collect_raw_gene_ids(touched_cm_nodes, curated_lookup, touched_node_taxa)
+        touched_id_aliases = build_id_aliases(registry, touched_raw_gene_ids)
+
+        touched_l2_bundle_ids: set[str] = set()
+        deleted_l2_bundle_ids: set[str] = set()
+
+        for layer in ("L1", "L2"):
+            prefix = f"{layer}:"
+            old_node_cids: dict[str, set[str]] = collections.defaultdict(set)
+            all_old_cids: set[str] = set()
+            for chunk in _chunks(sorted(touched_node_ids)):
+                ph = ",".join("?" for _ in chunk)
+                for cid, nid in conn.execute(
+                    f"SELECT cluster_id, node_id FROM node_cluster_members "
+                    f"WHERE cluster_id LIKE ? AND node_id IN ({ph})",
+                    [f"{prefix}%", *chunk],
+                ).fetchall():
+                    cs = str(cid)
+                    old_node_cids[str(nid)].add(cs)
+                    all_old_cids.add(cs)
+                conn.execute(
+                    f"DELETE FROM node_cluster_members WHERE cluster_id LIKE ? AND node_id IN ({ph})",
+                    [f"{prefix}%", *chunk],
+                )
+
+            new_cids: set[str] = set()
+            new_cid_by_node: dict[str, str] = {}
+            migrated_node_ids: set[str] = set()
+            member_inserts: list[tuple[str, str, str]] = []
+            for nid in surviving_touched_nodes:
+                nd = touched_cm_nodes.get(nid)
+                if nd is None:
+                    continue
+                desc = _canonical_node_for_layer(
+                    nd,
+                    layer=layer,
+                    reg=registry,
+                    id_aliases=touched_id_aliases,
+                    aliases=aliases,
+                    orthologs={},
+                    curated_lookup=curated_lookup,
+                    node_taxa=touched_node_taxa.get(nid),
+                )
+                new_cid = f"{prefix}{desc['canon_id']}"
+                new_cid_by_node[nid] = new_cid
+                new_cids.add(new_cid)
+                old_set = old_node_cids.get(nid, set())
+                if old_set and old_set != {new_cid}:
+                    migrated_node_ids.add(nid)
+                role = str(desc["modality"])
+                self._leak_checker.check_text(role, f"node_cluster_members[{new_cid}][2]")
+                member_inserts.append((new_cid, nid, role))
+
+            _insert_batches(conn, "INSERT INTO node_cluster_members VALUES (?,?,?)", member_inserts)
+
+            affected_cids = sorted(all_old_cids | new_cids)
+            label_changed_l2_cids: set[str] = set()
+            for cid in affected_cids:
+                old_cl = conn.execute(
+                    "SELECT canonical_label, registry_id FROM node_clusters WHERE cluster_id = ?",
+                    (cid,),
+                ).fetchone()
+                m_rows = conn.execute(
+                    "SELECT node_id, member_role FROM node_cluster_members "
+                    "WHERE cluster_id = ? ORDER BY node_id ASC",
+                    (cid,),
+                ).fetchall()
+                if not m_rows:
+                    conn.execute("DELETE FROM node_clusters WHERE cluster_id = ?", (cid,))
+                    continue
+
+                m_nids = [str(r[0]) for r in m_rows]
+                missing_m_nids = [nid for nid in m_nids if nid not in touched_cm_nodes]
+                cluster_cm_nodes: dict[str, dict[str, Any]] = {
+                    nid: touched_cm_nodes[nid] for nid in m_nids if nid in touched_cm_nodes
+                }
+                for chunk in _chunks(missing_m_nids):
+                    ph = ",".join("?" for _ in chunk)
+                    for r in conn.execute(f"SELECT * FROM nodes WHERE node_id IN ({ph})", list(chunk)).fetchall():
+                        cluster_cm_nodes[str(r["node_id"])] = _node_row_to_cm_node(r)
+
+                c_taxa = _collect_node_taxa_sql(conn, cluster_cm_nodes)
+                c_raw_genes = _collect_raw_gene_ids(cluster_cm_nodes, curated_lookup, c_taxa)
+                c_id_aliases = build_id_aliases(registry, c_raw_genes)
+
+                descs: list[tuple[str, str, dict[str, Any]]] = []
+                for nid in m_nids:
+                    nd = cluster_cm_nodes[nid]
+                    d = _canonical_node_for_layer(
+                        nd,
+                        layer=layer,
+                        reg=registry,
+                        id_aliases=c_id_aliases,
+                        aliases=aliases,
+                        orthologs={},
+                        curated_lookup=curated_lookup,
+                        node_taxa=c_taxa.get(nid),
+                    )
+                    descs.append((nid, str(nd["label"]), d))
+
+                d0 = descs[0][2]
+                canon_label = str(d0["label"])
+                reg_id = str(d0["registry_id"]) if d0["registry_id"] is not None else None
+                if not d0["has_registry_id"] and len(descs) > 1:
+                    if d0.get("key") and d0.get("kind") != "drug_or_perturbation":
+                        canon_label = str(d0["key"])
+                elif registry is None and len(descs) > 1:
+                    _, best_lbl, _ = min(descs, key=lambda x: _node_label_priority(x[0]))
+                    if best_lbl:
+                        canon_label = best_lbl
+
+                if len(m_nids) == 1:
+                    paper_count = int(cluster_cm_nodes[m_nids[0]]["n_papers"])
+                else:
+                    ph = ",".join("?" for _ in m_nids)
+                    paper_count = int(
+                        conn.execute(
+                            f"SELECT COUNT(DISTINCT paper_id) FROM _node_paper_counts "
+                            f"WHERE non_oq_claims > 0 AND node_id IN ({ph})",
+                            m_nids,
+                        ).fetchone()[0]
+                    )
+
+                nc_row = (cid, layer, canon_label, reg_id, len(m_nids), paper_count)
+                self._leak_checker.check_row(nc_row, f"node_clusters[{cid}]")
+                conn.execute(
+                    "INSERT INTO node_clusters VALUES (?,?,?,?,?,?) "
+                    "ON CONFLICT(cluster_id) DO UPDATE SET "
+                    "layer=excluded.layer, canonical_label=excluded.canonical_label, "
+                    "registry_id=excluded.registry_id, member_count=excluded.member_count, "
+                    "paper_count=excluded.paper_count",
+                    nc_row,
+                )
+                if layer == "L2" and old_cl is not None:
+                    old_lbl = str(old_cl[0])
+                    old_reg = str(old_cl[1]) if old_cl[1] is not None else None
+                    if (old_lbl, old_reg) != (canon_label, reg_id):
+                        label_changed_l2_cids.add(cid)
+
+            # Collect seed link keys for bundle recomputation.
+            seed_link_keys = set(recompute_link_keys)
+            extra_expand_nodes = sorted(changed_node_label_ids | migrated_node_ids)
+            for chunk in _chunks(extra_expand_nodes):
+                ph = ",".join("?" for _ in chunk)
+                for r in conn.execute(
+                    f"SELECT link_key FROM links WHERE source_id IN ({ph}) OR target_id IN ({ph})",
+                    [*chunk, *chunk],
+                ).fetchall():
+                    seed_link_keys.add(str(r[0]))
+
+            # Find existing bundles referencing seed link keys.
+            old_bundle_ids: set[str] = set()
+            for chunk in _chunks(sorted(seed_link_keys)):
+                ph = ",".join("?" for _ in chunk)
+                for r in conn.execute(
+                    f"SELECT DISTINCT bm.bundle_id FROM link_bundle_members bm "
+                    f"JOIN link_bundles b ON b.bundle_id = bm.bundle_id "
+                    f"WHERE b.layer = ? AND bm.link_key IN ({ph})",
+                    [layer, *chunk],
+                ).fetchall():
+                    old_bundle_ids.add(str(r[0]))
+
+            # Find existing bundles matching surviving seed links' (layer, src_cid, tgt_cid, family) pairs
+            # so new links joining existing bundles and L1 form_discordant siblings are included.
+            surviving_seed_lks = sorted(seed_link_keys - deleted_link_keys)
+            pair_queries: set[tuple[str, str, str]] = set()
+            seed_link_endpoints: dict[str, tuple[str, str, str]] = {}
+            missing_endpoint_nids: set[str] = set()
+            for chunk in _chunks(surviving_seed_lks):
+                ph = ",".join("?" for _ in chunk)
+                for lk_key, src_id, tgt_id, fam in conn.execute(
+                    f"SELECT link_key, source_id, target_id, predicate_family "
+                    f"FROM links WHERE link_key IN ({ph})",
+                    list(chunk),
+                ).fetchall():
+                    s_s, t_s, f_s = str(src_id), str(tgt_id), str(fam)
+                    seed_link_endpoints[str(lk_key)] = (s_s, t_s, f_s)
+                    if s_s not in new_cid_by_node:
+                        missing_endpoint_nids.add(s_s)
+                    if t_s not in new_cid_by_node:
+                        missing_endpoint_nids.add(t_s)
+
+            for chunk in _chunks(sorted(missing_endpoint_nids)):
+                ph = ",".join("?" for _ in chunk)
+                for cid, nid in conn.execute(
+                    f"SELECT cluster_id, node_id FROM node_cluster_members "
+                    f"WHERE cluster_id LIKE ? AND node_id IN ({ph})",
+                    [f"{prefix}%", *chunk],
+                ).fetchall():
+                    new_cid_by_node[str(nid)] = str(cid)
+
+            for s_s, t_s, f_s in seed_link_endpoints.values():
+                sc = new_cid_by_node.get(s_s)
+                tc = new_cid_by_node.get(t_s)
+                if sc and tc:
+                    pair_queries.add((sc, tc, f_s))
+                    if f_s in association_preds and sc != tc:
+                        pair_queries.add((tc, sc, f_s))
+
+            for sc, tc, f_s in sorted(pair_queries):
+                for r in conn.execute(
+                    "SELECT bundle_id FROM link_bundles "
+                    "WHERE layer = ? AND source_cluster_id = ? AND target_cluster_id = ? AND predicate_family = ?",
+                    (layer, sc, tc, f_s),
+                ).fetchall():
+                    old_bundle_ids.add(str(r[0]))
+
+            # Expand member link keys of all affected existing bundles.
+            all_member_link_keys = set(seed_link_keys)
+            for chunk in _chunks(sorted(old_bundle_ids)):
+                ph = ",".join("?" for _ in chunk)
+                for r in conn.execute(
+                    f"SELECT link_key FROM link_bundle_members WHERE bundle_id IN ({ph})",
+                    list(chunk),
+                ).fetchall():
+                    all_member_link_keys.add(str(r[0]))
+
+            # Delete old bundles & memberships before recomputing.
+            for chunk in _chunks(sorted(old_bundle_ids)):
+                ph = ",".join("?" for _ in chunk)
+                conn.execute(f"DELETE FROM link_bundle_members WHERE bundle_id IN ({ph})", list(chunk))
+                conn.execute(f"DELETE FROM link_bundles WHERE bundle_id IN ({ph})", list(chunk))
+
+            live_link_keys = sorted(all_member_link_keys - deleted_link_keys)
+            new_bundle_ids: set[str] = set()
+            if live_link_keys:
+                link_rows_map: dict[str, dict[str, Any]] = {}
+                mini_node_ids: set[str] = set()
+                ctx_ref_ids: set[str] = set()
+                for chunk in _chunks(live_link_keys):
+                    ph = ",".join("?" for _ in chunk)
+                    for lr in conn.execute(f"SELECT * FROM links WHERE link_key IN ({ph})", list(chunk)).fetchall():
+                        ld = dict(lr)
+                        link_rows_map[str(ld["link_key"])] = ld
+                        mini_node_ids.add(str(ld["source_id"]))
+                        mini_node_ids.add(str(ld["target_id"]))
+                        if ld.get("context_json"):
+                            ctx_obj = json.loads(ld["context_json"])
+                            if isinstance(ctx_obj, dict):
+                                ctx_ref_ids.update(_extract_context_ref_ids(ctx_obj))
+
+                if link_rows_map:
+                    mini_nodes_by_id: dict[str, dict[str, Any]] = {}
+                    for chunk in _chunks(sorted(mini_node_ids)):
+                        ph = ",".join("?" for _ in chunk)
+                        for nr in conn.execute(f"SELECT * FROM nodes WHERE node_id IN ({ph})", list(chunk)).fetchall():
+                            mini_nodes_by_id[str(nr["node_id"])] = _node_row_to_cm_node(nr)
+
+                    claims_by_link_paper: dict[tuple[str, str], list[dict[str, Any]]] = collections.defaultdict(list)
+                    ds_by_link_paper: dict[tuple[str, str], set[str] | None] = {}
+                    pids_needed: set[str] = set()
+                    for chunk in _chunks(sorted(link_rows_map)):
+                        ph = ",".join("?" for _ in chunk)
+                        for cr in conn.execute(
+                            "SELECT claim_id, paper_id, link_key, claim_type, direction, "
+                            "significance, significance_label, dataset_ids_json "
+                            f"FROM claims WHERE link_key IN ({ph}) "
+                            "ORDER BY link_key ASC, paper_id ASC, claim_id ASC",
+                            list(chunk),
+                        ).fetchall():
+                            lk_s = str(cr["link_key"])
+                            pid_s = str(cr["paper_id"])
+                            pids_needed.add(pid_s)
+                            kp = (lk_s, pid_s)
+                            claims_by_link_paper[kp].append(
+                                {
+                                    "claim_id": str(cr["claim_id"]),
+                                    "claim_type": str(cr["claim_type"]),
+                                    "direction": str(cr["direction"]),
+                                    "significance": cr["significance"],
+                                    "significance_label": str(cr["significance_label"] or ""),
+                                }
+                            )
+                            raw_ds = cr["dataset_ids_json"]
+                            if raw_ds is None:
+                                ds_by_link_paper[kp] = None
+                            elif kp not in ds_by_link_paper:
+                                ds_by_link_paper[kp] = {str(d) for d in json.loads(raw_ds)}
+                            elif ds_by_link_paper[kp] is not None:
+                                ds_by_link_paper[kp].update(str(d) for d in json.loads(raw_ds))
+
+                    paper_years: dict[str, int | None] = {}
+                    for chunk in _chunks(sorted(pids_needed)):
+                        ph = ",".join("?" for _ in chunk)
+                        for pr in conn.execute(
+                            f"SELECT paper_id, year FROM papers WHERE paper_id IN ({ph})",
+                            list(chunk),
+                        ).fetchall():
+                            paper_years[str(pr["paper_id"])] = pr["year"]
+
+                    papers_by_link: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
+                    for (lk_s, pid_s), cl_list in sorted(claims_by_link_paper.items()):
+                        ds_val = ds_by_link_paper.get((lk_s, pid_s))
+                        papers_by_link[lk_s].append(
+                            {
+                                "paper_id": pid_s,
+                                "year": paper_years.get(pid_s),
+                                "dataset_ids": sorted(ds_val) if ds_val is not None else None,
+                                "claims": cl_list,
+                            }
+                        )
+
+                    mini_links: list[dict[str, Any]] = []
+                    for lk_s in sorted(link_rows_map):
+                        ld = link_rows_map[lk_s]
+                        ctx_obj = json.loads(ld["context_json"]) if ld.get("context_json") else {}
+                        mini_links.append(
+                            {
+                                "key": lk_s,
+                                "source": str(ld["source_id"]),
+                                "target": str(ld["target_id"]),
+                                "directed": bool(ld["directed"]),
+                                "predicate_family": str(ld["predicate_family"]),
+                                "predicate_family_label": str(ld["predicate_family_label"]),
+                                "status": str(ld["status"]),
+                                "independence_rule": str(ld["independence_rule"]),
+                                "directions": json.loads(ld["directions_json"]),
+                                "context": ctx_obj if isinstance(ctx_obj, dict) else {},
+                                "papers": papers_by_link.get(lk_s, []),
+                            }
+                        )
+
+                    mini_taxa = _collect_node_taxa_sql(conn, mini_nodes_by_id)
+                    mini_raw_genes = _collect_raw_gene_ids(mini_nodes_by_id, curated_lookup, mini_taxa)
+                    mini_id_aliases = build_id_aliases(registry, mini_raw_genes)
+
+                    labels_by_id: dict[str, str] = {}
+                    for nid, nd in mini_nodes_by_id.items():
+                        lbl = str(nd["label"] or "")
+                        labels_by_id[nid] = lbl
+                        if nd["has_registry_id"]:
+                            _, rk, rkey = _split_node_id(nid)
+                            if rk == "perturbation":
+                                parsed = _parse_perturbation_key(rkey)
+                                if parsed:
+                                    labels_by_id[parsed[2]] = lbl
+                            else:
+                                labels_by_id[rkey] = lbl
+                    missing_ctx = sorted(cid for cid in ctx_ref_ids if cid not in labels_by_id)
+                    for chunk in _chunks(missing_ctx):
+                        ph = ",".join("?" for _ in chunk)
+                        for r in conn.execute(
+                            f"SELECT node_id, registry_id, label FROM nodes "
+                            f"WHERE node_id IN ({ph}) OR registry_id IN ({ph})",
+                            [*chunk, *chunk],
+                        ).fetchall():
+                            lbl = str(r["label"] or "")
+                            labels_by_id[str(r["node_id"])] = lbl
+                            if r["registry_id"]:
+                                labels_by_id[str(r["registry_id"])] = lbl
+
+                    proj = _build_layer_projection(
+                        {"nodes": list(mini_nodes_by_id.values()), "links": mini_links},
+                        layer=layer,
+                        reg=registry,
+                        id_aliases=mini_id_aliases,
+                        aliases=aliases,
+                        orthologs={},
+                        association_preds=association_preds,
+                        labels_by_id=labels_by_id,
+                        curated_lookup=curated_lookup,
+                        node_taxa=mini_taxa,
+                        sql_only=True,
+                    )
+                    lb_rows = proj["link_bundles"]
+                    for row in lb_rows:
+                        self._leak_checker.check_row((row[4], row[9], row[11]), f"link_bundles[{row[0]}]")
+                        new_bundle_ids.add(str(row[0]))
+                    _insert_batches(
+                        conn,
+                        "INSERT INTO link_bundles VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                        lb_rows,
+                    )
+                    _insert_batches(
+                        conn,
+                        "INSERT INTO link_bundle_members VALUES (?,?)",
+                        proj["link_bundle_members"],
+                    )
+
+            if layer == "L2":
+                label_refresh_l2: set[str] = set()
+                for chunk in _chunks(sorted(label_changed_l2_cids)):
+                    ph = ",".join("?" for _ in chunk)
+                    for r in conn.execute(
+                        f"SELECT bundle_id FROM link_bundles "
+                        f"WHERE layer = 'L2' AND (source_cluster_id IN ({ph}) OR target_cluster_id IN ({ph}))",
+                        [*chunk, *chunk],
+                    ).fetchall():
+                        label_refresh_l2.add(str(r[0]))
+                touched_l2_bundle_ids |= old_bundle_ids | new_bundle_ids | label_refresh_l2
+                deleted_l2_bundle_ids |= old_bundle_ids - new_bundle_ids
+
+        return touched_l2_bundle_ids, deleted_l2_bundle_ids
+
     def _update_fts_incremental(
         self,
         *,
@@ -2013,6 +2589,8 @@ class IncrementalServeDB:
         changed_node_label_ids: set[str],
         touched_link_keys: set[str],
         deleted_link_keys: set[str],
+        touched_l2_bundle_ids: set[str],
+        deleted_l2_bundle_ids: set[str],
         build_commit: str,
         built_at: str,
         node_count: int,
@@ -2030,6 +2608,7 @@ class IncrementalServeDB:
 
         fts_conn: sqlite3.Connection | None = None
         needs_rebuild = False
+        prev_doc_count: int | None = None
         try:
             fts_conn = sqlite3.connect(self.fts_db_path)
             fts_conn.execute("PRAGMA cache_size = -131072")
@@ -2046,7 +2625,7 @@ class IncrementalServeDB:
                 if not _table_exists(fts_conn, "_fts_doc_keys"):
                     needs_rebuild = True
                 else:
-                    expected_docs = int(meta_rows[0][3]) + int(meta_rows[0][4])
+                    base_docs = int(meta_rows[0][3]) + int(meta_rows[0][4])
                     if _table_exists(fts_conn, "_fts_incremental_meta"):
                         im_row = fts_conn.execute(
                             "SELECT keyed_version, doc_count FROM _fts_incremental_meta LIMIT 1"
@@ -2054,14 +2633,18 @@ class IncrementalServeDB:
                         if (
                             im_row is None
                             or int(im_row[0]) != _FTS_KEYED_VERSION
-                            or int(im_row[1]) != expected_docs
+                            or int(im_row[1]) < base_docs
                         ):
                             needs_rebuild = True
+                        else:
+                            prev_doc_count = int(im_row[1])
                     else:
                         n_keys = int(fts_conn.execute("SELECT COUNT(*) FROM _fts_doc_keys").fetchone()[0])
                         n_docs = int(fts_conn.execute("SELECT COUNT(*) FROM search_docs").fetchone()[0])
-                        if n_keys != n_docs or n_docs != expected_docs:
+                        if n_keys != n_docs or n_docs < base_docs:
                             needs_rebuild = True
+                        else:
+                            prev_doc_count = n_docs
         except (sqlite3.Error, ValueError):
             needs_rebuild = True
 
@@ -2193,6 +2776,36 @@ class IncrementalServeDB:
                         params,
                     ).fetchall():
                         pair_counts[(str(src_id), str(fam), str(tgt_id))] = int(cnt)
+
+                # Load touched L2 bundle docs for incremental FTS maintenance.
+                has_bundle_tables = (
+                    _table_exists(map_conn, "node_clusters")
+                    and _table_exists(map_conn, "node_cluster_members")
+                    and _table_exists(map_conn, "link_bundles")
+                    and _table_exists(map_conn, "link_bundle_members")
+                )
+                live_bundle_rows: list[sqlite3.Row] = []
+                if has_bundle_tables:
+                    refresh_bundle_ids = sorted(touched_l2_bundle_ids - deleted_l2_bundle_ids)
+                    for chunk in _chunks(refresh_bundle_ids):
+                        ph = ",".join("?" for _ in chunk)
+                        live_bundle_rows.extend(
+                            map_conn.execute(
+                                f"SELECT * FROM link_bundles WHERE layer = 'L2' AND bundle_id IN ({ph}) "
+                                "ORDER BY bundle_id ASC",
+                                list(chunk),
+                            ).fetchall()
+                        )
+                built_bundle_docs = (
+                    _bundle_ids_fetch_chunks(
+                        map_conn,
+                        live_bundle_rows,
+                        _PaperYearLookup(map_conn),
+                        _NodeLabelLookup(map_conn),
+                    )
+                    if live_bundle_rows
+                    else []
+                )
             finally:
                 map_conn.close()
 
@@ -2218,9 +2831,20 @@ class IncrementalServeDB:
                 ).fetchall():
                     existing_link_doc_ids[str(item_key)] = int(doc_id)
 
+            existing_bundle_doc_ids: dict[str, int] = {}
+            for chunk in _chunks(sorted(touched_l2_bundle_ids | deleted_l2_bundle_ids)):
+                ph = ",".join("?" for _ in chunk)
+                for item_key, doc_id in fts_conn.execute(
+                    f"SELECT item_key, doc_id FROM _fts_doc_keys WHERE item_type = 'bundle' AND item_key IN ({ph})",
+                    list(chunk),
+                ).fetchall():
+                    existing_bundle_doc_ids[str(item_key)] = int(doc_id)
+
+            live_bundle_ids_set = {doc[0] for doc in built_bundle_docs}
             candidate_existing_ids = sorted(
                 {existing_node_doc_ids[nid] for nid in live_nodes if nid in existing_node_doc_ids}
                 | {existing_link_doc_ids[lk] for lk in live_links if lk in existing_link_doc_ids}
+                | {existing_bundle_doc_ids[bid] for bid in live_bundle_ids_set if bid in existing_bundle_doc_ids}
             )
             existing_hashes: dict[int, str] = {}
             for chunk in _chunks(candidate_existing_ids):
@@ -2248,9 +2872,11 @@ class IncrementalServeDB:
 
             # Compute next_doc_id before deletes so newly inserted docs never collide with reused doc_ids.
             next_doc_id = int(fts_conn.execute("SELECT COALESCE(MAX(doc_id), 0) FROM search_docs").fetchone()[0]) + 1
-            doc_ids_to_delete: list[int] = [
-                doc_id for nid, doc_id in existing_node_doc_ids.items() if nid not in live_nodes
-            ] + [doc_id for lk, doc_id in existing_link_doc_ids.items() if lk not in live_links]
+            doc_ids_to_delete: list[int] = (
+                [doc_id for nid, doc_id in existing_node_doc_ids.items() if nid not in live_nodes]
+                + [doc_id for lk, doc_id in existing_link_doc_ids.items() if lk not in live_links]
+                + [doc_id for bid, doc_id in existing_bundle_doc_ids.items() if bid not in live_bundle_ids_set]
+            )
 
             new_doc_rows: list[tuple[int, str, str, int | None, str, str, int, str]] = []
             new_fts_rows: list[tuple[int, str, str]] = []
@@ -2331,6 +2957,36 @@ class IncrementalServeDB:
                 new_key_rows.append(("link", lk, doc_id))
                 new_hash_rows.append((doc_id, doc_hash))
 
+            for bid, rank_score, subtype, directed_int, payload_json, title_text, meta_text in built_bundle_docs:
+                doc_hash = _compute_fts_doc_hash(rank_score, payload_json, title_text, meta_text)
+                existing_doc_id = existing_bundle_doc_ids.get(bid)
+                if existing_doc_id is not None:
+                    if existing_hashes.get(existing_doc_id) == doc_hash:
+                        continue
+                    if legacy_doc_hashes.get(existing_doc_id) == doc_hash:
+                        hash_only_rows.append((existing_doc_id, doc_hash))
+                        continue
+                    doc_ids_to_delete.append(existing_doc_id)
+                    doc_id = existing_doc_id
+                else:
+                    doc_id = next_doc_id
+                    next_doc_id += 1
+                new_doc_rows.append(
+                    (
+                        doc_id,
+                        "bundle",
+                        subtype,
+                        directed_int,
+                        "",
+                        subtype,
+                        rank_score,
+                        payload_json,
+                    )
+                )
+                new_fts_rows.append((doc_id, title_text, meta_text))
+                new_key_rows.append(("bundle", bid, doc_id))
+                new_hash_rows.append((doc_id, doc_hash))
+
             if doc_ids_to_delete or new_fts_rows:
                 am_row = fts_conn.execute(
                     "SELECT v FROM search_fts_config WHERE k = 'automerge' LIMIT 1"
@@ -2361,7 +3017,9 @@ class IncrementalServeDB:
                 "INSERT INTO fts_meta VALUES (?,?,?,?,?)",
                 (API_VERSION, build_commit, built_at, node_count, link_count),
             )
-            _set_fts_incremental_meta(fts_conn, node_count + link_count)
+            assert prev_doc_count is not None
+            new_doc_count = prev_doc_count + len(new_doc_rows) - len(doc_ids_to_delete)
+            _set_fts_incremental_meta(fts_conn, new_doc_count)
             fts_conn.commit()
         finally:
             fts_conn.close()

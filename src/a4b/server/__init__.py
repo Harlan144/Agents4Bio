@@ -73,6 +73,7 @@ from a4b.server.fts import (
     build_fts_index,
     has_full_map_tables,
     open_ro_immutable,
+    query_bundle_members,
     query_fts_search,
     query_node_links,
     query_unresolved_candidates,
@@ -854,6 +855,7 @@ def create_app(
                     q=qp.get("q", ""),
                     kind=qp.get("kind", "all"),
                     page=qp.get("page", "1"),  # type: ignore[arg-type]
+                    view=qp.get("view", "strict"),
                     timeout_seconds=query_timeout_seconds,
                     progress_steps=progress_steps,
                 )
@@ -882,6 +884,28 @@ def create_app(
                 assert_no_quote_fields(result)
             except InvalidQueryError as exc:
                 return _api_json(400, {"error": str(exc)})
+            except QueryTimeoutError:
+                return _api_json(503, {"error": "query timed out"})
+            except Exception:
+                return _api_json(500, {"error": "internal server error"})
+            return _api_json(200, result)
+
+        @fastapi_app.api_route("/api/bundle/{bundle_id}", methods=["GET", "HEAD"])
+        def api_bundle(request: Request, bundle_id: str) -> JSONResponse:
+            qp = request.query_params
+            try:
+                result = query_bundle_members(
+                    db_path,
+                    bundle_id=bundle_id,
+                    page=qp.get("page", "1"),
+                    timeout_seconds=query_timeout_seconds,
+                    progress_steps=progress_steps,
+                )
+                assert_no_quote_fields(result)
+            except InvalidQueryError as exc:
+                return _api_json(400, {"error": str(exc)})
+            except KeyError:
+                return _api_json(404, {"error": "bundle not found"})
             except QueryTimeoutError:
                 return _api_json(503, {"error": "query timed out"})
             except Exception:

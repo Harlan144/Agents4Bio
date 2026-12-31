@@ -233,6 +233,7 @@ def _render_shell_html(
     extra_scripts_html = "".join(
         f'\n  <script src="{_e(assets_base)}{_e(script)}"></script>'
         for script in extra_scripts
+        if script != "app.js"
     )
     live_cls = "nav-live-link is-active" if active_nav == "live" else "nav-live-link"
     join_cta_cls = "nav-cta nav-cta-join is-active" if active_nav == "join" else "nav-cta nav-cta-join"
@@ -406,7 +407,13 @@ def _load_map_summary(map_db_path: Path) -> dict[str, Any]:
             "open_targets_rows": (
                 int(meta["open_targets_row_count"]) if "open_targets_row_count" in meta_keys else 0
             ),
+            "l2_multi_paper_bundles": 0,
         }
+        if "link_bundles" in tables:
+            l2_row = conn.execute(
+                "SELECT COUNT(*) FROM link_bundles WHERE layer = 'L2' AND paper_count >= 2"
+            ).fetchone()
+            counts["l2_multi_paper_bundles"] = int(l2_row[0]) if l2_row is not None else 0
 
         recent_rows = conn.execute(
             "SELECT paper_id, title, journal, year, contributor_handle, claim_count, added_at, retracted "
@@ -926,10 +933,39 @@ def build_thin_shell_site(
             hero_html=(
                 '<section class="hero-opening" style="padding-bottom:var(--s-3);">\n'
                 '  <h1>Claims map</h1>\n'
-                f'  <p class="hero-sub">{counts["nodes"]:,} nodes &middot; {counts["links"]:,} links &middot; {counts["edges"]:,} multi-paper edges.</p>\n'
+                f'  <p class="hero-sub">{counts["nodes"]:,} nodes &middot; {counts["links"]:,} links &middot; '
+                f'{counts["edges"]:,} strict multi-paper edges &middot; '
+                f'{counts["l2_multi_paper_bundles"]:,} cross-paper collapsed (L2) multi-paper bundles.</p>\n'
                 '</section>'
             ),
             body_html=(
+                f'<section class="page-section" style="border-top:none;padding-top:var(--s-2);" data-claims-map data-total-links="{counts["links"]}">\n'
+                '  <div class="section-head">\n'
+                '    <h2>Inspect links, papers, and claims</h2>\n'
+                f'    <span id="claims-map-count" class="muted" style="font-size:var(--text-sm);">Loading live map ({counts["links"]:,} strict links)...</span>\n'
+                '  </div>\n'
+                '  <div class="search-toolbar">\n'
+                '    <div class="cmap-view-bar" role="group" aria-label="Claims map view">\n'
+                '      <span class="cmap-view-label">View</span>\n'
+                '      <div class="segmented-bar">\n'
+                '        <button type="button" class="seg-tab" aria-pressed="true" data-cmap-view="bundle">Cross-paper collapsed (L2)</button>\n'
+                '        <button type="button" class="seg-tab" aria-pressed="false" data-cmap-view="gene">Gene-unified (L1)</button>\n'
+                '        <button type="button" class="seg-tab" aria-pressed="false" data-cmap-view="strict">Strict exact links (L0)</button>\n'
+                '      </div>\n'
+                '    </div>\n'
+                '    <div class="segmented-bar" role="tablist" aria-label="Filter claims map links">\n'
+                '      <button type="button" class="seg-tab" role="tab" aria-selected="true" data-cmap-tab="all">All</button>\n'
+                '      <button type="button" class="seg-tab" role="tab" aria-selected="false" data-cmap-tab="edge">Edges: 2+ papers</button>\n'
+                '      <button type="button" class="seg-tab" role="tab" aria-selected="false" data-cmap-tab="claim">Single-paper</button>\n'
+                '      <button type="button" class="seg-tab" role="tab" aria-selected="false" data-cmap-tab="undirected">Associations, no direction</button>\n'
+                '    </div>\n'
+                '    <input id="claims-map-filter" class="search-field" type="search" placeholder="Filter by gene, disease, CURIE, or PMCID..." />\n'
+                '  </div>\n'
+                '  <div class="claims-ledger">\n'
+                '    <div class="claims-ledger-dynamic" data-cmap-dynamic hidden></div>\n'
+                '  </div>\n'
+                f'  <div id="claims-map-empty" class="progress-surface map-empty-notice" data-cmap-empty data-total-links="{counts["links"]}" data-preview-cap="0" data-papers-href="../papers/index.html" data-download-href="#map-download" hidden></div>\n'
+                '</section>\n'
                 f'<section class="page-section">{stats_html}</section>\n'
                 '<section class="page-section">\n'
                 '  <h2>Query endpoints</h2>\n'
@@ -945,6 +981,7 @@ def build_thin_shell_site(
             site_url=site_url,
             github_repo=repo_slug,
             page_rel_path="map/",
+            extra_scripts=("app.js",),
         ),
         "join/index.html": _render_shell_html(
             title="Join",
