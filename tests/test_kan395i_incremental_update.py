@@ -883,3 +883,22 @@ def test_cli_flags_and_smoke_check_ephemeral_port(tmp_path: Path, monkeypatch: p
     )
     assert rc == 0
     assert res["status"] == "deployed"
+
+
+def test_temp_cwd_restores_and_systemd_sets_working_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    outside = tmp_path / "outside"
+    target = tmp_path / "target"
+    outside.mkdir()
+    target.mkdir()
+    monkeypatch.chdir(outside)
+
+    with pytest.raises(RuntimeError, match="boom"):
+        with IU._temp_cwd(target):
+            assert Path.cwd().resolve() == target.resolve()
+            raise RuntimeError("boom")
+    assert Path.cwd().resolve() == outside.resolve()
+
+    unit = (REPO_ROOT / "server" / "systemd" / "a4b-incremental-update.service").read_text(encoding="utf-8")
+    assert "WorkingDirectory=%h/a4b-repo" in unit

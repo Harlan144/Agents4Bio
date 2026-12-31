@@ -395,6 +395,16 @@ def _subprocess_env(
 
 
 @contextmanager
+def _temp_cwd(path: Path) -> Iterator[None]:
+    prev = Path.cwd()
+    os.chdir(path)
+    try:
+        yield
+    finally:
+        os.chdir(prev)
+
+
+@contextmanager
 def _temp_env_var(name: str, value: str | None) -> Iterator[None]:
     if value is None:
         yield
@@ -897,7 +907,9 @@ def _run_serve_db_update(
     from a4b.incremental_serve_db import IncrementalServeDB
     from a4b.registry import Registry
 
-    with _temp_env_var("A4B_REGISTRY_INDEX", str(registry_index) if registry_index is not None else None):
+    with _temp_cwd(data_repo_root), _temp_env_var(
+        "A4B_REGISTRY_INDEX", str(registry_index) if registry_index is not None else None
+    ):
         db = IncrementalServeDB(work_serve_map_db, work_serve_fts_db, repo_root=data_repo_root)
         need_reg = op in ("bootstrap_streaming", "incremental") or (
             op == "seed" and (apply_delta or upsert_dirs or delete_ids)
@@ -1005,14 +1017,15 @@ def _run_build_thin_shell(
 
     from a4b.server.shell_pages import build_thin_shell_site
 
-    return build_thin_shell_site(
-        repo_root,
-        map_db_path,
-        out_site_dir,
-        reviews_db_path=reviews_db_path,
-        site_url=site_url,
-        github_repo=github_repo,
-    )
+    with _temp_cwd(repo_root):
+        return build_thin_shell_site(
+            repo_root,
+            map_db_path,
+            out_site_dir,
+            reviews_db_path=reviews_db_path,
+            site_url=site_url,
+            github_repo=github_repo,
+        )
 
 
 def _git_is_ancestor(repo_root: Path, ancestor: str, desc: str, *, timeout: int) -> bool:
@@ -2723,22 +2736,23 @@ def _incremental_update_locked(
         work_serve_map_db = inactive_slot_dir / SERVE_MAP_DB_FILENAME
         work_serve_fts_db = inactive_slot_dir / SERVE_FTS_DB_FILENAME
 
-        store_summary = _apply_delta_to_stores(
-            mods,
-            repo_root,
-            work_map_db,
-            work_reviews_db,
-            work_layout_db,
-            work_tiles_dir,
-            is_bootstrap=is_bootstrap,
-            changed_paper_dirs=paper_dirs,
-            deleted_paper_ids=deleted_papers,
-            changed_review_paths=review_paths,
-            deleted_review_paths=deleted_reviews,
-            changed_verif_paper_ids=verif_ids,
-            deleted_verif_paper_ids=deleted_verifs,
-            layout_max_zoom=layout_max_zoom,
-        )
+        with _temp_cwd(data_repo_root):
+            store_summary = _apply_delta_to_stores(
+                mods,
+                repo_root,
+                work_map_db,
+                work_reviews_db,
+                work_layout_db,
+                work_tiles_dir,
+                is_bootstrap=is_bootstrap,
+                changed_paper_dirs=paper_dirs,
+                deleted_paper_ids=deleted_papers,
+                changed_review_paths=review_paths,
+                deleted_review_paths=deleted_reviews,
+                changed_verif_paper_ids=verif_ids,
+                deleted_verif_paper_ids=deleted_verifs,
+                layout_max_zoom=layout_max_zoom,
+            )
 
         stage_dir = Path(tempfile.mkdtemp(prefix=f".staging-{short_sha}-{new_gen}-", dir=releases_dir))
         os.chmod(stage_dir, 0o755)
