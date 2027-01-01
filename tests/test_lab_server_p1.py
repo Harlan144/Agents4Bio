@@ -964,11 +964,11 @@ def test_progress_handler_timeout_returns_503(tmp_path: Path) -> None:
     assert r_l.headers.get("cache-control") == "no-store"
     assert r_l.headers.get("x-content-type-options") == "nosniff"
 
-    # Verify default timeout constant is 250 ms and real slow query is interrupted
-    assert a4b_server.fts.QUERY_TIMEOUT_SECONDS == 0.250
+    # Verify default timeout constant is 1500 ms and real slow query is interrupted
+    assert a4b_server.fts.QUERY_TIMEOUT_SECONDS == 1.500
     conn = sqlite3.connect(":memory:")
     try:
-        with pytest.raises(QueryTimeoutError, match="250 ms"):
+        with pytest.raises(QueryTimeoutError, match="20 ms"):
             a4b_server.fts.run_with_progress_timeout(
                 conn,
                 lambda: conn.execute(

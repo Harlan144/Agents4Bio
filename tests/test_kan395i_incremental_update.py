@@ -701,10 +701,10 @@ def test_systemd_units_and_hygiene() -> None:
         "NoNewPrivileges=yes",
         "PrivateTmp=yes",
         "ProtectHome=read-only",
-        "MemoryMax=8G",
-        "TimeoutStartSec=3600",
+        "MemoryMax=24G",
+        "TimeoutStartSec=7200",
         "--allow-non-data-advance",
-        "--step-timeout 3600",
+        "--step-timeout 7200",
         "Environment=A4B_REGISTRY_INDEX=/var/lib/a4b-submit/registry_v1.sqlite",
         '--registry-index "${A4B_REGISTRY_INDEX}"',
         "Conflicts=a4b-deploy.service a4b-deploy.timer a4b-local-build.service a4b-local-build.timer",
@@ -941,10 +941,10 @@ def test_temp_cwd_restores_and_systemd_sets_working_directory(
 
     unit = (REPO_ROOT / "server" / "systemd" / "a4b-incremental-update.service").read_text(encoding="utf-8")
     assert "WorkingDirectory=%h/a4b-repo" in unit
-    assert "MemoryMax=8G" in unit
-    assert "TimeoutStartSec=3600" in unit
+    assert "MemoryMax=24G" in unit
+    assert "TimeoutStartSec=7200" in unit
     assert "--allow-non-data-advance" in unit
-    assert "--step-timeout 3600" in unit
+    assert "--step-timeout 7200" in unit
     exec_lines = [ln for ln in unit.splitlines() if ln.startswith("ExecStart=")]
     assert len(exec_lines) == 1
     assert exec_lines[0].startswith("ExecStart=/bin/sh ")
@@ -980,3 +980,49 @@ def test_concepts_schema_path_wheel_fallback(tmp_path: Path, monkeypatch: pytest
         monkeypatch.chdir(outside)
         cards = concepts.load_concept_cards(concepts_dir)
         assert len(cards) == 1
+
+
+def test_failure_detail_includes_phase_and_elapsed(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    assert IU._format_failure_detail(SystemExit(143)) == "interrupted (SystemExit: 143)"
+    assert IU._format_failure_detail(RuntimeError("boom")) == "boom"
+    assert (
+        IU._format_failure_detail(SystemExit(143), phase="serve_db:seed_plus_delta")
+        == "interrupted in serve_db:seed_plus_delta (SystemExit: 143)"
+    )
+    assert (
+        IU._format_failure_detail(
+            SystemExit(143),
+            phase="serve_db:seed_plus_delta",
+            phase_elapsed_s=12.4,
+            total_elapsed_s=45.6,
+        )
+        == "interrupted in serve_db:seed_plus_delta (12s phase, 46s total; SystemExit: 143)"
+    )
+    assert (
+        IU._format_failure_detail(
+            RuntimeError("boom"),
+            phase="thin_shell",
+            phase_elapsed_s=3.2,
+            total_elapsed_s=10.1,
+        )
+        == "thin_shell (3s phase, 10s total): boom"
+    )
+
+    repo, _ = _init_corpus_repo(tmp_path)
+    deploy_root = tmp_path / "deploy"
+
+    def _boom(*_args: object, **_kwargs: object) -> None:
+        raise SystemExit(143)
+
+    monkeypatch.setattr(IU, "_apply_delta_to_stores", _boom)
+    with pytest.raises(SystemExit) as exc_info:
+        IU.run_incremental_update(repo, deploy_root, bootstrap=True, no_restart=True)
+    assert exc_info.value.code == 143
+
+    status = json.loads((deploy_root / "status.json").read_text(encoding="utf-8"))
+    assert status["last_deploy_result"] == "failed"
+    assert "stores_bootstrap" in status["detail"]
+    assert "SystemExit: 143" in status["detail"]
