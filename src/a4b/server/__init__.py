@@ -7,6 +7,7 @@ import json
 import logging
 import os
 from pathlib import Path
+import re
 import sys
 import tempfile
 from typing import Any
@@ -158,6 +159,27 @@ def read_health_payload(
         conn.close()
 
 
+_DEPLOY_ERROR_OK_RESULTS: frozenset[str] = frozenset({"ok", "deployed", "noop"})
+_ABS_POSIX_PATH_RE = re.compile(r"/(?:home|var|tmp|etc|opt|usr|root|n|srv|Users)/[^\s'\",;)\]]+")
+_WIN_PATH_RE = re.compile(r"[A-Za-z]:\\[^\s'\",;)\]]+")
+_TILDE_PATH_RE = re.compile(r"~[A-Za-z0-9._-]*/[^\s'\",;)\]]+")
+_IPV4_RE = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
+_USER_HOST_RE = re.compile(r"\b[A-Za-z0-9._-]+@[A-Za-z0-9.-]+\b")
+
+
+def _sanitize_deploy_error(detail: str, *, max_len: int = 240) -> str:
+    """Collapse whitespace, strip local paths/IPs/user@host tokens, and cap length."""
+    text = " ".join(detail.split())
+    text = _WIN_PATH_RE.sub("<path>", text)
+    text = _ABS_POSIX_PATH_RE.sub("<path>", text)
+    text = _TILDE_PATH_RE.sub("<path>", text)
+    text = _USER_HOST_RE.sub("<user>", text)
+    text = _IPV4_RE.sub("<ip>", text)
+    if len(text) > max_len:
+        return text[: max_len - 3].rstrip() + "..."
+    return text
+
+
 def read_deploy_status(status_file: Path | None) -> dict[str, str | None]:
     """Read deploy status fields from `status.json`.
 
@@ -184,6 +206,13 @@ def read_deploy_status(status_file: Path | None) -> dict[str, str | None]:
         if val is not None and not isinstance(val, str):
             raise ValueError(f"status.json field {field!r} must be a string or null")
         result[field] = val
+    last_result = result.get("last_deploy_result")
+    if last_result is not None and last_result not in _DEPLOY_ERROR_OK_RESULTS:
+        detail = doc.get("detail")
+        if detail is not None and not isinstance(detail, str):
+            raise ValueError("status.json field 'detail' must be a string or null")
+        if isinstance(detail, str) and detail.strip():
+            result["last_deploy_error"] = _sanitize_deploy_error(detail)
     return result
 
 
