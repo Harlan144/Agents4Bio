@@ -560,6 +560,43 @@ def test_fail_closed_on_non_data_change_and_optional_fallback(tmp_path: Path) ->
     assert state_doc["needs_bootstrap"] is True
 
 
+def test_allow_non_data_advance_updates_state_and_shell(tmp_path: Path) -> None:
+    repo, _ = _init_corpus_repo(tmp_path)
+    deploy_root = tmp_path / "deploy"
+    rc, res1 = IU.run_incremental_update(repo, deploy_root, bootstrap=True, no_restart=True)
+    assert rc == 0
+    rel1 = Path(res1["release_dir"])
+
+    code_file = repo / "src" / "a4b" / "example.py"
+    code_file.parent.mkdir(parents=True, exist_ok=True)
+    code_file.write_text("VALUE = 2\n", encoding="utf-8")
+    code_sha = _commit_all(repo, "code-only change")
+
+    # Default remains fail-closed (rc=2).
+    rc_def, res_def = IU.run_incremental_update(repo, deploy_root, no_restart=True)
+    assert rc_def == 2
+    assert res_def["status"] == "fallback_full_build_required"
+
+    # Opt-in advances state, records non-data summary, and deploys new thin shell.
+    parsed = IU._build_parser().parse_args(
+        ["--repo-root", str(repo), "--deploy-root", str(deploy_root), "--allow-non-data-advance"]
+    )
+    assert parsed.allow_non_data_advance is True
+
+    rc_adv, res_adv = IU.run_incremental_update(repo, deploy_root, allow_non_data_advance=True, no_restart=True)
+    assert rc_adv == 0
+    assert res_adv["status"] == "deployed"
+    assert res_adv["build_commit"] == code_sha
+    assert res_adv["delta"]["non_data_paths_count"] == 1
+    assert res_adv["delta"]["non_data_paths_sample"] == ["src/a4b/example.py"]
+    rel2 = Path(res_adv["release_dir"])
+    assert rel2.resolve() != rel1.resolve()
+    assert (deploy_root / "current").resolve() == rel2.resolve()
+    assert (rel2 / "site" / "index.html").is_file()
+    state_doc = json.loads((deploy_root / IU.DEFAULT_STATE_DIRNAME / IU.STATE_FILENAME).read_text(encoding="utf-8"))
+    assert state_doc["last_applied_commit"] == code_sha
+
+
 def test_crash_safety_and_rollback_keep_previous_current(tmp_path: Path) -> None:
     repo, base_sha = _init_corpus_repo(tmp_path)
     deploy_root = tmp_path / "deploy"
@@ -664,8 +701,9 @@ def test_systemd_units_and_hygiene() -> None:
         "NoNewPrivileges=yes",
         "PrivateTmp=yes",
         "ProtectHome=read-only",
-        "MemoryMax=4G",
-        "TimeoutStartSec=600",
+        "MemoryMax=8G",
+        "TimeoutStartSec=1200",
+        "--allow-non-data-advance",
         "Environment=A4B_REGISTRY_INDEX=/var/lib/a4b-submit/registry_v1.sqlite",
         '--registry-index "${A4B_REGISTRY_INDEX}"',
         "Conflicts=a4b-deploy.service a4b-deploy.timer a4b-local-build.service a4b-local-build.timer",
@@ -902,6 +940,9 @@ def test_temp_cwd_restores_and_systemd_sets_working_directory(
 
     unit = (REPO_ROOT / "server" / "systemd" / "a4b-incremental-update.service").read_text(encoding="utf-8")
     assert "WorkingDirectory=%h/a4b-repo" in unit
+    assert "MemoryMax=8G" in unit
+    assert "TimeoutStartSec=1200" in unit
+    assert "--allow-non-data-advance" in unit
     exec_lines = [ln for ln in unit.splitlines() if ln.startswith("ExecStart=")]
     assert len(exec_lines) == 1
     assert exec_lines[0].startswith("ExecStart=/bin/sh ")

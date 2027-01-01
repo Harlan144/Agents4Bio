@@ -2484,6 +2484,7 @@ def _incremental_update_locked(
     bootstrap: bool,
     force_full: bool,
     allow_full_fallback: bool,
+    allow_non_data_advance: bool = False,
     python_bin: str | Path | None,
     registry_index: Path | None,
     skip_venv_link: bool,
@@ -2653,6 +2654,7 @@ def _incremental_update_locked(
 
         raw_delta = _git_diff_name_status(repo_root, last_commit, head_sha, timeout=min(step_timeout, 60))
         classified = classify_git_delta(repo_root, raw_delta)
+        non_data_meta: dict[str, Any] = {}
         if not classified.data_only:
             sample = ", ".join(classified.non_data_paths[:5])
             msg = f"non-data paths changed ({len(classified.non_data_paths)}): {sample}"
@@ -2673,14 +2675,20 @@ def _incremental_update_locked(
                     force_full=False,
                     registry_index=registry_index,
                 )
-            _record_failure("fallback_full_build_required", msg)
-            return 2, {
-                "status": "fallback_full_build_required",
-                "build_commit": head_sha,
-                "last_applied_commit": last_commit,
-                "non_data_paths": list(classified.non_data_paths),
-                "reason": msg,
-            }
+            if allow_non_data_advance:
+                non_data_meta = {
+                    "non_data_paths_count": len(classified.non_data_paths),
+                    "non_data_paths_sample": list(classified.non_data_paths[:5]),
+                }
+            else:
+                _record_failure("fallback_full_build_required", msg)
+                return 2, {
+                    "status": "fallback_full_build_required",
+                    "build_commit": head_sha,
+                    "last_applied_commit": last_commit,
+                    "non_data_paths": list(classified.non_data_paths),
+                    "reason": msg,
+                }
 
         paper_dirs = list(classified.changed_paper_dirs)
         deleted_papers = list(classified.deleted_paper_ids)
@@ -2697,6 +2705,7 @@ def _incremental_update_locked(
             "reviews_deleted": len(deleted_reviews),
             "verifications_changed": len(verif_ids),
             "verifications_deleted": len(deleted_verifs),
+            **non_data_meta,
         }
 
     mods = _import_a4b_modules()
@@ -3031,6 +3040,7 @@ def run_incremental_update(
     bootstrap: bool = False,
     force_full: bool = False,
     allow_full_fallback: bool = False,
+    allow_non_data_advance: bool = False,
     python_bin: str | Path | None = None,
     registry_index: str | Path | None = None,
     skip_venv_link: bool = False,
@@ -3092,6 +3102,7 @@ def run_incremental_update(
             bootstrap=bootstrap,
             force_full=force_full,
             allow_full_fallback=allow_full_fallback,
+            allow_non_data_advance=allow_non_data_advance,
             python_bin=python_bin,
             registry_index=reg_idx,
             skip_venv_link=skip_venv_link,
@@ -3140,6 +3151,11 @@ def _build_parser() -> argparse.ArgumentParser:
         "--allow-full-fallback",
         action="store_true",
         help="Invoke build_local_site.py when code/schema/registry files changed or --force-full is set",
+    )
+    parser.add_argument(
+        "--allow-non-data-advance",
+        action="store_true",
+        help="Proceed incrementally and advance state when non-data paths changed",
     )
     parser.add_argument(
         "--python",
@@ -3208,6 +3224,7 @@ def main(argv: list[str] | None = None) -> int:
             bootstrap=args.bootstrap,
             force_full=args.force_full,
             allow_full_fallback=args.allow_full_fallback,
+            allow_non_data_advance=args.allow_non_data_advance,
             python_bin=args.python or None,
             registry_index=args.registry_index or None,
             skip_venv_link=args.skip_venv_link,

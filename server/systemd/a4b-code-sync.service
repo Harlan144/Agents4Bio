@@ -1,0 +1,25 @@
+[Unit]
+Description=Agents for Biology code checkout sync and service updater
+After=network.target
+
+[Service]
+Type=oneshot
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=read-only
+ReadWritePaths=%h/a4b-code %h/a4b-server %h/a4b-build-venv %h/a4b-site %h/.config/systemd/user
+InaccessiblePaths=-%h/.config/a4b/submit-flush.env -%h/.config/a4b/snapshot-publish.env -%h/a4b-submit/repo -%h/.git-credentials -%h/.netrc -%h/.ssh
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+MemoryMax=2G
+TimeoutStartSec=300
+Environment=A4B_CODE_SYNC_SCRIPT=%h/a4b-server/server/sync_code.py
+Environment=A4B_CODE_REPO=%h/a4b-code
+Environment=A4B_CODE_REMOTE_URL=https://github.com/Harlan144/Agents4Bio.git
+Environment=A4B_CODE_BRANCH=clock-deploy
+Environment=A4B_SERVER_DIR=%h/a4b-server
+Environment=A4B_BUILD_VENV=%h/a4b-build-venv
+Environment=A4B_DEPLOY_ROOT=%h/a4b-site
+Environment=A4B_SYSTEMD_USER_DIR=%h/.config/systemd/user
+EnvironmentFile=-%h/.config/a4b/code-sync.env
+ExecStart=/bin/sh -eu -c 'exec /usr/bin/python3 -I "${A4B_CODE_SYNC_SCRIPT}" --code-repo "${A4B_CODE_REPO}" --remote-url "${A4B_CODE_REMOTE_URL}" --branch "${A4B_CODE_BRANCH}" --server-dir "${A4B_SERVER_DIR}" --build-venv "${A4B_BUILD_VENV}" --deploy-root "${A4B_DEPLOY_ROOT}" --systemd-user-dir "${A4B_SYSTEMD_USER_DIR}"'
