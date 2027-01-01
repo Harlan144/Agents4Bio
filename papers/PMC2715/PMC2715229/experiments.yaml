@@ -1,0 +1,552 @@
+schema_version: '0.4'
+paper_id: PMC2715229
+models:
+- model_id: repression_model
+  taxon: NCBITaxon:4932
+  perturbations:
+  - action: other
+    entity:
+      kind: gene
+      label: CWC2
+      id: YDL209C
+    detail: Conditional chromosomal expression
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: sole_model
+  taxon: NCBITaxon:4932
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: CWC2
+      id: YDL209C
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: dual_model
+  taxon: NCBITaxon:4932
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: CWC2
+      id: YDL209C
+  - action: other
+    entity:
+      kind: gene
+      label: CWC2
+      id: YDL209C
+    detail: Wild-type copy maintained separately
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: orthology
+  taxon: NCBITaxon:4932
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: Orthologue alignment
+  co_taxa:
+  - NCBITaxon:9606
+- context_id: repression
+  taxon: NCBITaxon:4932
+  anatomy: []
+  cell_type: []
+  model_system: microbial_culture
+  sex: not_reported
+  age_or_stage: Haploid, conditional Cwc2 expression
+  model_id: repression_model
+  strain_or_population: YGALCWC2
+- context_id: purified
+  taxon: NCBITaxon:4932
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: Recombinant yeast protein with RNA in vitro
+- context_id: extract
+  taxon: NCBITaxon:4932
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: Cell-free splicing extract
+  strain_or_population: BJ2168 derivatives
+- context_id: sole
+  taxon: NCBITaxon:4932
+  anatomy: []
+  cell_type: []
+  model_system: microbial_culture
+  sex: not_reported
+  age_or_stage: Haploid viability with the tested allele as sole source
+  model_id: sole_model
+  strain_or_population: YCWC2KO
+- context_id: dual
+  taxon: NCBITaxon:4932
+  anatomy: []
+  cell_type: []
+  model_system: microbial_culture
+  sex: not_reported
+  age_or_stage: Haploid expression with additional wild-type complementation
+  model_id: dual_model
+  strain_or_population: YCWC2KO
+experiments:
+- experiment_id: alignment
+  locator: Figure 1A–C, motif and orthologue comparison
+  assay: OBI:0002567
+  design: comparative_phylogenetic
+  context_id: orthology
+  reported_n: Five sequences
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - described_as: Orthologues identified using KEGG. Protein records listed with GI numbers in Figure 1C.
+    use: reused
+    source_kind: web_tool
+    locatable: false
+  - repository: NCBI GI
+    dataset_id: '6319992'
+    described_as: Budding yeast Cwc2
+    use: reused
+    source_kind: repository
+    locatable: true
+  - repository: NCBI GI
+    dataset_id: '50305857'
+    described_as: K. lactis protein
+    use: reused
+    source_kind: repository
+    locatable: true
+  - repository: NCBI GI
+    dataset_id: '70998470'
+    described_as: A. fumigatus protein
+    use: reused
+    source_kind: repository
+    locatable: true
+  - repository: NCBI GI
+    dataset_id: '19114249'
+    described_as: Fission yeast protein
+    use: reused
+    source_kind: repository
+    locatable: true
+  - repository: NCBI GI
+    dataset_id: '8922328'
+    described_as: Human RBM22
+    use: reused
+    source_kind: repository
+    locatable: true
+- experiment_id: growth
+  locator: Figure 2A, liquid growth
+  assay: EFO:0002907
+  design: controlled_laboratory_experiment
+  context_id: repression
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CWC2
+      id: YDL209C
+    detail: Conditional repression rather than gene deletion
+    delivery:
+      mode: in_culture
+- experiment_id: precursor
+  locator: Figure 2B, U3 precursor accumulation
+  assay: UNRESOLVED:RNA abundance by primer extension
+  design: controlled_laboratory_experiment
+  context_id: repression
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CWC2
+      id: YDL209C
+    detail: Conditional repression rather than gene deletion
+    delivery:
+      mode: in_culture
+- experiment_id: abundance
+  locator: Figure 2C, same RNA samples as B
+  assay: UNRESOLVED:RNA abundance by primer extension
+  design: controlled_laboratory_experiment
+  context_id: repression
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CWC2
+      id: YDL209C
+    detail: Conditional repression rather than gene deletion
+    delivery:
+      mode: in_culture
+- experiment_id: native
+  locator: Figure 2D, paired and free small RNAs
+  assay: UNRESOLVED:solution hybridization and native gel
+  design: controlled_laboratory_experiment
+  context_id: repression
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CWC2
+      id: YDL209C
+    detail: Conditional repression rather than gene deletion
+    delivery:
+      mode: in_culture
+- experiment_id: full
+  locator: Figure 3B–C, purified Cwc2
+  assay: OBI:0001671
+  design: controlled_laboratory_experiment
+  context_id: purified
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: low
+  locator: Figure 4A, lower protein range
+  assay: OBI:0001671
+  design: controlled_laboratory_experiment
+  context_id: purified
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: mrna
+  locator: Figure 4B, three pre-mRNA substrates
+  assay: OBI:0001671
+  design: controlled_laboratory_experiment
+  context_id: purified
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: uncompeted
+  locator: Discussion, omitted competitor
+  assay: OBI:0001671
+  design: controlled_laboratory_experiment
+  context_id: purified
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: fragment
+  locator: Figure 7B and RRM titration in text
+  assay: OBI:0001671
+  design: controlled_laboratory_experiment
+  context_id: purified
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: baseline
+  locator: Figure 5A, extract alone
+  assay: EFO:0005033
+  design: controlled_laboratory_experiment
+  context_id: extract
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: first
+  locator: Figure 5A, before first step
+  assay: EFO:0005033
+  design: controlled_laboratory_experiment
+  context_id: extract
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: ACT1
+      id: YFL039C
+    detail: Ac/Cla RNA, spliceosome arrested before the first catalytic step
+    delivery:
+      mode: not_stated
+- experiment_id: second
+  locator: Figure 5A, after first step
+  assay: EFO:0005033
+  design: controlled_laboratory_experiment
+  context_id: extract
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: ACT1
+      id: YFL039C
+    detail: ACAC RNA, spliceosome arrested between catalytic steps
+    delivery:
+      mode: not_stated
+- experiment_id: early
+  locator: Discussion, earlier arrest
+  assay: EFO:0005033
+  design: controlled_laboratory_experiment
+  context_id: extract
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Low ATP
+    delivery:
+      mode: not_stated
+- experiment_id: direct1
+  locator: Figure 5B–C, first-stage complexes
+  assay: UNRESOLVED:UV crosslink and denaturing RNA capture with immunoblot
+  design: controlled_laboratory_experiment
+  context_id: extract
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: ACT1
+      id: YFL039C
+    detail: Ac/Cla RNA, spliceosome arrested before the first catalytic step
+    delivery:
+      mode: not_stated
+- experiment_id: direct2
+  locator: Figure 5B–C, second-stage complexes
+  assay: UNRESOLVED:UV crosslink and denaturing RNA capture with immunoblot
+  design: controlled_laboratory_experiment
+  context_id: extract
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: ACT1
+      id: YFL039C
+    detail: ACAC RNA, spliceosome arrested between catalytic steps
+    delivery:
+      mode: not_stated
+- experiment_id: v_T136V
+  locator: Figure 6A, sole-allele complementation
+  assay: EFO:0002907
+  design: controlled_laboratory_experiment
+  context_id: sole
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: CWC2
+      id: YDL209C
+    detail: T136V in tagged Cwc2
+    delivery:
+      mode: in_culture
+- experiment_id: v_Y138A
+  locator: Figure 6A, sole-allele complementation
+  assay: EFO:0002907
+  design: controlled_laboratory_experiment
+  context_id: sole
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: CWC2
+      id: YDL209C
+    detail: Y138A in tagged Cwc2
+    delivery:
+      mode: in_culture
+- experiment_id: v_F183D
+  locator: Figure 6A, sole-allele complementation
+  assay: EFO:0002907
+  design: controlled_laboratory_experiment
+  context_id: sole
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: CWC2
+      id: YDL209C
+    detail: F183D in tagged Cwc2
+    delivery:
+      mode: in_culture
+- experiment_id: v_F186D
+  locator: Figure 6A, sole-allele complementation
+  assay: EFO:0002907
+  design: controlled_laboratory_experiment
+  context_id: sole
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: CWC2
+      id: YDL209C
+    detail: F186D in tagged Cwc2
+    delivery:
+      mode: in_culture
+- experiment_id: level_F186D
+  locator: Figure 6C, protein under complementation
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: dual
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: CWC2
+      id: YDL209C
+    detail: F186D in tagged Cwc2
+    delivery:
+      mode: in_culture
+- experiment_id: v_C87H
+  locator: Figure 6B, sole-allele complementation
+  assay: EFO:0002907
+  design: controlled_laboratory_experiment
+  context_id: sole
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: CWC2
+      id: YDL209C
+    detail: C87H in tagged Cwc2
+    delivery:
+      mode: in_culture
+- experiment_id: level_C87H
+  locator: Figure 6C, protein under complementation
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: dual
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: CWC2
+      id: YDL209C
+    detail: C87H in tagged Cwc2
+    delivery:
+      mode: in_culture
+- experiment_id: v_C73Y
+  locator: Figure 6B, sole-allele complementation
+  assay: EFO:0002907
+  design: controlled_laboratory_experiment
+  context_id: sole
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: CWC2
+      id: YDL209C
+    detail: C73Y in tagged Cwc2
+    delivery:
+      mode: in_culture
+- experiment_id: level_C73Y
+  locator: Figure 6C, protein under complementation
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: dual
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: CWC2
+      id: YDL209C
+    detail: C73Y in tagged Cwc2
+    delivery:
+      mode: in_culture
+- experiment_id: v_Y34A
+  locator: Figure 6B, sole-allele complementation
+  assay: EFO:0002907
+  design: controlled_laboratory_experiment
+  context_id: sole
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: CWC2
+      id: YDL209C
+    detail: Y34A in tagged Cwc2
+    delivery:
+      mode: in_culture
+- experiment_id: v_W37A
+  locator: Figure 6B, sole-allele complementation
+  assay: EFO:0002907
+  design: controlled_laboratory_experiment
+  context_id: sole
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: CWC2
+      id: YDL209C
+    detail: W37A in tagged Cwc2
+    delivery:
+      mode: in_culture
