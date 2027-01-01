@@ -1,0 +1,580 @@
+schema_version: '0.4'
+paper_id: PMC10607637
+claims:
+- backed_by:
+  - e
+  subject:
+    kind: measured_outcome
+    label: residual mass histopathology
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: testicular germ cell tumor
+    id: MONDO:0010108
+  direction: present
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Discussion
+    figure_or_table: Figure 1, Table 1
+    quote: These findings were confirmed in our study cohort, where we observed 57 fibrosis/necrosis (47% of the entire cohort),
+      48 teratoma (39%), and 17 viable tumors (14%).
+  reported_stats:
+    fibrosis_or_necrosis: 57
+    teratoma: 48
+    viable_tumor: 17
+    fibrosis_or_necrosis_pct: 47
+    teratoma_pct: 39
+    viable_tumor_pct: 14
+  notes: 122 patients after 438 exclusions. Table 1 includes primary seminoma despite nonseminoma framing, and four primary
+    procedures despite stated exclusion. Use counts owing to inconsistent percentages.
+  claim_id: PMC10607637.c01
+  context_id: x
+- backed_by:
+  - e
+  subject:
+    kind: measured_outcome
+    label: selected CT intensity and texture features
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: residual mass histopathology
+  direction: not_stated
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2, Table 3
+    quote: In Table 2, we report the 30 selected features associated with the p-value derived from the Kruskal-Wallis analysis.
+      The lower the p-value, the more statistically significant the difference in feature values between groups (fibrosis/necrosis,
+      teratoma, tumor viable) for a specific feature. As shown in Table 2, only First Order and Texture features were included
+      in the subset of selected features, while Shape features were not present. For the features whose p-value was much lower
+      than 0.005 (p-values whose order of magnitude ranged from 10−12 to 10−4, threshold = 5 × 10−3), we used the "<<0.005"
+      notation. As shown in Table 3, which reports the number of selected features based on image type and class, 12 features
+      belonged to the First Order Statistics class, 2 based on the original images and 10 on the wavelet decomposed images,
+      and 18 features belonged to the Texture feature class, 1 based on the original images and 17 on the wavelet decomposed
+      images.
+  comparison:
+    type: multi_level
+  reported_stats:
+    p_value:
+      relation: below
+      value: 0.005
+    first_order: 12
+    texture: 18
+    original: 3
+    wavelet: 27
+    shape: 0
+    clinical: 0
+  notes: Kruskal-Wallis screening across three tissue classes, no pairwise directions or multiplicity correction reported.
+    30 selected from 851 imaging and four clinical inputs after synthetic oversampling. No shape or clinical input retained.
+  claim_id: PMC10607637.c02
+  context_id: x
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: CT radiomics Naive Bayes
+  task:
+    label: three-class residual histology after chemotherapy
+  comparison_outcome: standalone
+  metrics:
+  - name: accuracy
+    method_value: 0.6841
+    higher_is_better: true
+  - name: fibrosis_necrosis_auc
+    method_value: 0.8196
+    higher_is_better: true
+  - name: teratoma_auc
+    method_value: 0.8407
+    higher_is_better: true
+  - name: viable_tumor_auc
+    method_value: 0.8286
+    higher_is_better: true
+  - name: fibrosis_necrosis_sensitivity
+    method_value: 0.6135
+    higher_is_better: true
+  - name: teratoma_sensitivity
+    method_value: 0.6156
+    higher_is_better: true
+  - name: viable_tumor_sensitivity
+    method_value: 0.8162
+    higher_is_better: true
+  - name: fibrosis_necrosis_specificity
+    method_value: 0.8832
+    higher_is_better: true
+  - name: teratoma_specificity
+    method_value: 0.934
+    higher_is_better: true
+  - name: viable_tumor_specificity
+    method_value: 0.7054
+    higher_is_better: true
+  - name: fibrosis_necrosis_precision
+    method_value: 0.6512
+    higher_is_better: true
+  - name: teratoma_precision
+    method_value: 0.7414
+    higher_is_better: true
+  - name: viable_tumor_precision
+    method_value: 0.6675
+    higher_is_better: true
+  - name: fibrosis_necrosis_f_score
+    method_value: 0.6141
+    higher_is_better: true
+  - name: teratoma_f_score
+    method_value: 0.6597
+    higher_is_better: true
+  - name: viable_tumor_f_score
+    method_value: 0.71
+    higher_is_better: true
+  significance: not_tested
+  evaluation_split: cross_validation
+  backed_by:
+  - e
+  locator:
+    section: Results
+    figure_or_table: Figure 4, Figure 5, Figure 6, Figure 7, Figure 8, Figure 9
+    quote: We reported the accuracy, AUC, sensitivity (TPR), specificity (TNR), precision (PPV), and f-score averaged on the
+      100 times repeated 5-fold cross-validation for the six different classifiers (DC, KNN, SVM, Naïve Bayes, Tree, and Ensemble)
+      from Figure 4, Figure 5, Figure 6, Figure 7, Figure 8 and Figure 9.
+  rests_on: figure
+  notes: Accuracy overall, other metrics one versus rest. Average of 100 repeated five-fold validations. Oversampling expands
+    122 patients to 171 cases. Fold-specific preprocessing unclear. No external validation. Lowest accuracy.
+  claim_id: PMC10607637.c03
+  context_id: x
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: CT radiomics discriminant classifier
+  task:
+    label: three-class residual histology after chemotherapy
+  comparison_outcome: standalone
+  metrics:
+  - name: accuracy
+    method_value: 0.8345
+    higher_is_better: true
+  - name: fibrosis_necrosis_auc
+    method_value: 0.9111
+    higher_is_better: true
+  - name: teratoma_auc
+    method_value: 0.9542
+    higher_is_better: true
+  - name: viable_tumor_auc
+    method_value: 0.9166
+    higher_is_better: true
+  - name: fibrosis_necrosis_sensitivity
+    method_value: 0.7796
+    higher_is_better: true
+  - name: teratoma_sensitivity
+    method_value: 0.8537
+    higher_is_better: true
+  - name: viable_tumor_sensitivity
+    method_value: 0.8683
+    higher_is_better: true
+  - name: fibrosis_necrosis_specificity
+    method_value: 0.9077
+    higher_is_better: true
+  - name: teratoma_specificity
+    method_value: 0.9674
+    higher_is_better: true
+  - name: viable_tumor_specificity
+    method_value: 0.8755
+    higher_is_better: true
+  - name: fibrosis_necrosis_precision
+    method_value: 0.8052
+    higher_is_better: true
+  - name: teratoma_precision
+    method_value: 0.9279
+    higher_is_better: true
+  - name: viable_tumor_precision
+    method_value: 0.7869
+    higher_is_better: true
+  - name: fibrosis_necrosis_f_score
+    method_value: 0.7918
+    higher_is_better: true
+  - name: teratoma_f_score
+    method_value: 0.8889
+    higher_is_better: true
+  - name: viable_tumor_f_score
+    method_value: 0.8252
+    higher_is_better: true
+  significance: not_tested
+  evaluation_split: cross_validation
+  backed_by:
+  - e
+  locator:
+    section: Results
+    figure_or_table: Figure 4, Figure 5, Figure 6, Figure 7, Figure 8, Figure 9
+    quote: We reported the accuracy, AUC, sensitivity (TPR), specificity (TNR), precision (PPV), and f-score averaged on the
+      100 times repeated 5-fold cross-validation for the six different classifiers (DC, KNN, SVM, Naïve Bayes, Tree, and Ensemble)
+      from Figure 4, Figure 5, Figure 6, Figure 7, Figure 8 and Figure 9.
+  rests_on: figure
+  notes: Accuracy overall, other metrics one versus rest. Average of 100 repeated five-fold validations. Oversampling expands
+    122 patients to 171 cases. Fold-specific preprocessing unclear. No external validation. Highest teratoma specificity,
+    precision and F-score.
+  claim_id: PMC10607637.c04
+  context_id: x
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: CT radiomics support vector machine
+  task:
+    label: three-class residual histology after chemotherapy
+  comparison_outcome: standalone
+  metrics:
+  - name: accuracy
+    method_value: 0.8532
+    higher_is_better: true
+  - name: fibrosis_necrosis_auc
+    method_value: 0.918
+    higher_is_better: true
+  - name: teratoma_auc
+    method_value: 0.9591
+    higher_is_better: true
+  - name: viable_tumor_auc
+    method_value: 0.9566
+    higher_is_better: true
+  - name: fibrosis_necrosis_sensitivity
+    method_value: 0.7426
+    higher_is_better: true
+  - name: teratoma_sensitivity
+    method_value: 0.8625
+    higher_is_better: true
+  - name: viable_tumor_sensitivity
+    method_value: 0.9493
+    higher_is_better: true
+  - name: fibrosis_necrosis_specificity
+    method_value: 0.9357
+    higher_is_better: true
+  - name: teratoma_specificity
+    method_value: 0.9513
+    higher_is_better: true
+  - name: viable_tumor_specificity
+    method_value: 0.8918
+    higher_is_better: true
+  - name: fibrosis_necrosis_precision
+    method_value: 0.8524
+    higher_is_better: true
+  - name: teratoma_precision
+    method_value: 0.8968
+    higher_is_better: true
+  - name: viable_tumor_precision
+    method_value: 0.8243
+    higher_is_better: true
+  - name: fibrosis_necrosis_f_score
+    method_value: 0.7916
+    higher_is_better: true
+  - name: teratoma_f_score
+    method_value: 0.8789
+    higher_is_better: true
+  - name: viable_tumor_f_score
+    method_value: 0.8811
+    higher_is_better: true
+  significance: not_tested
+  evaluation_split: cross_validation
+  backed_by:
+  - e
+  locator:
+    section: Results
+    figure_or_table: Figure 4, Figure 5, Figure 6, Figure 7, Figure 8, Figure 9
+    quote: We reported the accuracy, AUC, sensitivity (TPR), specificity (TNR), precision (PPV), and f-score averaged on the
+      100 times repeated 5-fold cross-validation for the six different classifiers (DC, KNN, SVM, Naïve Bayes, Tree, and Ensemble)
+      from Figure 4, Figure 5, Figure 6, Figure 7, Figure 8 and Figure 9.
+  rests_on: figure
+  notes: Accuracy overall, other metrics one versus rest. Average of 100 repeated five-fold validations. Oversampling expands
+    122 patients to 171 cases. Fold-specific preprocessing unclear. No external validation. Highest accuracy.
+  claim_id: PMC10607637.c05
+  context_id: x
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: CT radiomics k-nearest neighbors
+  task:
+    label: three-class residual histology after chemotherapy
+  comparison_outcome: standalone
+  metrics:
+  - name: accuracy
+    method_value: 0.8298
+    higher_is_better: true
+  - name: fibrosis_necrosis_auc
+    method_value: 0.9266
+    higher_is_better: true
+  - name: teratoma_auc
+    method_value: 0.9417
+    higher_is_better: true
+  - name: viable_tumor_auc
+    method_value: 0.965
+    higher_is_better: true
+  - name: fibrosis_necrosis_sensitivity
+    method_value: 0.7414
+    higher_is_better: true
+  - name: teratoma_sensitivity
+    method_value: 0.7832
+    higher_is_better: true
+  - name: viable_tumor_sensitivity
+    method_value: 0.958
+    higher_is_better: true
+  - name: fibrosis_necrosis_specificity
+    method_value: 0.933
+    higher_is_better: true
+  - name: teratoma_specificity
+    method_value: 0.9474
+    higher_is_better: true
+  - name: viable_tumor_specificity
+    method_value: 0.8629
+    higher_is_better: true
+  - name: fibrosis_necrosis_precision
+    method_value: 0.8439
+    higher_is_better: true
+  - name: teratoma_precision
+    method_value: 0.8801
+    higher_is_better: true
+  - name: viable_tumor_precision
+    method_value: 0.7874
+    higher_is_better: true
+  - name: fibrosis_necrosis_f_score
+    method_value: 0.7879
+    higher_is_better: true
+  - name: teratoma_f_score
+    method_value: 0.8281
+    higher_is_better: true
+  - name: viable_tumor_f_score
+    method_value: 0.8639
+    higher_is_better: true
+  significance: not_tested
+  evaluation_split: cross_validation
+  backed_by:
+  - e
+  locator:
+    section: Results
+    figure_or_table: Figure 4, Figure 5, Figure 6, Figure 7, Figure 8, Figure 9
+    quote: We reported the accuracy, AUC, sensitivity (TPR), specificity (TNR), precision (PPV), and f-score averaged on the
+      100 times repeated 5-fold cross-validation for the six different classifiers (DC, KNN, SVM, Naïve Bayes, Tree, and Ensemble)
+      from Figure 4, Figure 5, Figure 6, Figure 7, Figure 8 and Figure 9.
+  rests_on: figure
+  notes: Accuracy overall, other metrics one versus rest. Average of 100 repeated five-fold validations. Oversampling expands
+    122 patients to 171 cases. Fold-specific preprocessing unclear. No external validation. Highest viable tumor AUC and sensitivity.
+  claim_id: PMC10607637.c06
+  context_id: x
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: CT radiomics decision tree
+  task:
+    label: three-class residual histology after chemotherapy
+  comparison_outcome: standalone
+  metrics:
+  - name: accuracy
+    method_value: 0.732
+    higher_is_better: true
+  - name: fibrosis_necrosis_auc
+    method_value: 0.8582
+    higher_is_better: true
+  - name: teratoma_auc
+    method_value: 0.8263
+    higher_is_better: true
+  - name: viable_tumor_auc
+    method_value: 0.8835
+    higher_is_better: true
+  - name: fibrosis_necrosis_sensitivity
+    method_value: 0.7467
+    higher_is_better: true
+  - name: teratoma_sensitivity
+    method_value: 0.6618
+    higher_is_better: true
+  - name: viable_tumor_sensitivity
+    method_value: 0.7847
+    higher_is_better: true
+  - name: fibrosis_necrosis_specificity
+    method_value: 0.8456
+    higher_is_better: true
+  - name: teratoma_specificity
+    method_value: 0.8753
+    higher_is_better: true
+  - name: viable_tumor_specificity
+    method_value: 0.8773
+    higher_is_better: true
+  - name: fibrosis_necrosis_precision
+    method_value: 0.7042
+    higher_is_better: true
+  - name: teratoma_precision
+    method_value: 0.7231
+    higher_is_better: true
+  - name: viable_tumor_precision
+    method_value: 0.774
+    higher_is_better: true
+  - name: fibrosis_necrosis_f_score
+    method_value: 0.7231
+    higher_is_better: true
+  - name: teratoma_f_score
+    method_value: 0.6898
+    higher_is_better: true
+  - name: viable_tumor_f_score
+    method_value: 0.7778
+    higher_is_better: true
+  significance: not_tested
+  evaluation_split: cross_validation
+  backed_by:
+  - e
+  locator:
+    section: Results
+    figure_or_table: Figure 4, Figure 5, Figure 6, Figure 7, Figure 8, Figure 9
+    quote: We reported the accuracy, AUC, sensitivity (TPR), specificity (TNR), precision (PPV), and f-score averaged on the
+      100 times repeated 5-fold cross-validation for the six different classifiers (DC, KNN, SVM, Naïve Bayes, Tree, and Ensemble)
+      from Figure 4, Figure 5, Figure 6, Figure 7, Figure 8 and Figure 9.
+  rests_on: figure
+  notes: 'Accuracy overall, other metrics one versus rest. Average of 100 repeated five-fold validations. Oversampling expands
+    122 patients to 171 cases. Fold-specific preprocessing unclear. No external validation. '
+  claim_id: PMC10607637.c07
+  context_id: x
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: CT radiomics ensemble
+  task:
+    label: three-class residual histology after chemotherapy
+  comparison_outcome: standalone
+  metrics:
+  - name: accuracy
+    method_value: 0.8174
+    higher_is_better: true
+  - name: fibrosis_necrosis_auc
+    method_value: 0.9236
+    higher_is_better: true
+  - name: teratoma_auc
+    method_value: 0.9305
+    higher_is_better: true
+  - name: viable_tumor_auc
+    method_value: 0.9536
+    higher_is_better: true
+  - name: fibrosis_necrosis_sensitivity
+    method_value: 0.7835
+    higher_is_better: true
+  - name: teratoma_sensitivity
+    method_value: 0.7802
+    higher_is_better: true
+  - name: viable_tumor_sensitivity
+    method_value: 0.8848
+    higher_is_better: true
+  - name: fibrosis_necrosis_specificity
+    method_value: 0.8886
+    higher_is_better: true
+  - name: teratoma_specificity
+    method_value: 0.9187
+    higher_is_better: true
+  - name: viable_tumor_specificity
+    method_value: 0.9189
+    higher_is_better: true
+  - name: fibrosis_necrosis_precision
+    method_value: 0.7763
+    higher_is_better: true
+  - name: teratoma_precision
+    method_value: 0.8257
+    higher_is_better: true
+  - name: viable_tumor_precision
+    method_value: 0.8526
+    higher_is_better: true
+  - name: fibrosis_necrosis_f_score
+    method_value: 0.7787
+    higher_is_better: true
+  - name: teratoma_f_score
+    method_value: 0.8014
+    higher_is_better: true
+  - name: viable_tumor_f_score
+    method_value: 0.8677
+    higher_is_better: true
+  significance: not_tested
+  evaluation_split: cross_validation
+  backed_by:
+  - e
+  locator:
+    section: Results
+    figure_or_table: Figure 4, Figure 5, Figure 6, Figure 7, Figure 8, Figure 9
+    quote: We reported the accuracy, AUC, sensitivity (TPR), specificity (TNR), precision (PPV), and f-score averaged on the
+      100 times repeated 5-fold cross-validation for the six different classifiers (DC, KNN, SVM, Naïve Bayes, Tree, and Ensemble)
+      from Figure 4, Figure 5, Figure 6, Figure 7, Figure 8 and Figure 9.
+  rests_on: figure
+  notes: 'Accuracy overall, other metrics one versus rest. Average of 100 repeated five-fold validations. Oversampling expands
+    122 patients to 171 cases. Fold-specific preprocessing unclear. No external validation. '
+  claim_id: PMC10607637.c08
+  context_id: x
+- claim_kind: method_performance
+  method:
+    kind: method
+    label: CT radiomics support vector machine
+  task:
+    label: macro-average classification of residual tumor histology
+  comparison_outcome: standalone
+  metrics:
+  - name: auc
+    method_value: 0.945
+    higher_is_better: true
+  - name: sensitivity
+    method_value: 0.851
+    higher_is_better: true
+  - name: specificity
+    method_value: 0.926
+    higher_is_better: true
+  - name: precision
+    method_value: 0.858
+    higher_is_better: true
+  - name: f_score
+    method_value: 0.851
+    higher_is_better: true
+  significance: not_tested
+  evaluation_split: cross_validation
+  backed_by:
+  - e
+  locator:
+    section: Results
+    figure_or_table: Figure 5, Figure 6, Figure 7, Figure 8, Figure 9
+    quote: As reported in Figure 5, the highest value of AUC (0.965) is reached when the KNN classifier is adopted to distinguish
+      the Tumor Viable class from the other two classes, but in general, the SVM classifier reached the highest average AUC
+      (0.945). As reported in Figure 6, the highest value of TPR (0.958) is reached when the KNN classifier is adopted to
+      distinguish the Tumor Viable class from the other two classes, but in general, the SVM classifier reached the highest
+      average TPR (0.851). As reported in Figure 7, the highest value of TNR (0.967) is reached when DC is adopted to distinguish
+      the Teratoma class from the other two classes, but in general, the SVM classifier reached the highest TNR (0.926). As
+      reported in Figure 8, the highest value of PPV (0.928) is reached when DC is adopted to distinguish the Teratoma class
+      from the other two classes, but in general, the SVM classifier reached the highest average PPV (0.858). As reported
+      in Figure 9, the highest value of f-score (0.889) is reached when DC is adopted to distinguish the Teratoma class from
+      the other two classes, but in general, the SVM classifier reached the highest f-score (0.851).
+  rests_on: both
+  notes: Highest reported macro averages. Single center and semi-automatic segmentation. Figure 3 places balancing and feature
+    selection before cross-validation, so performance may be optimistic.
+  claim_id: PMC10607637.c09
+  context_id: x
+discrepancies:
+- discrepancy_id: d1
+  kind: within_paper
+  statements:
+  - locator:
+      section: Abstract
+    quote: 'Aim: To explore this possibility, we conducted a study investigating the role of computed tomography (CT) radiomics
+      models that integrate clinical predictors, enabling personalized prediction of histopathology in metastatic non-seminomatous
+      TGCT patients prior to PC-RPLND.'
+  - locator:
+      section: Results
+      figure_or_table: Table 1
+    quote: Seminoma 13/57 (22.8%) 1/48 (0.021%) 1/17 (0.059%)
+  claim_ids:
+  - PMC10607637.c01
+- discrepancy_id: d2
+  kind: within_paper
+  statements:
+  - locator:
+      section: Materials and Methods
+    quote: 'The exclusion criteria encompassed the following: (a)Lack of contrast-enhanced CT imaging data post-chemotherapy.(b)Inadequate
+      image quality is attributable to motion artifacts.(c)CT scans were conducted at external institutions.(d)Images displaying
+      a tumor size exceeding 15 cm.(e)Patients without comprehensive clinical data, pre-operative and intraoperative records,
+      or patients who underwent primary RPLND.'
+  - locator:
+      section: Results
+      figure_or_table: Table 1
+    quote: Primary 2/57 (3.5%) 0/48 (0%) 2/17 (11.8%)
+  claim_ids:
+  - PMC10607637.c01
