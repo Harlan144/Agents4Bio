@@ -1,167 +1,320 @@
-schema_version: "0.4"
-paper_id: "PMC13543902"
+schema_version: '0.4'
+paper_id: PMC13543902
 models:
-  - model_id: "m1"
-    taxon: "NCBITaxon:10090"
+  - model_id: m1
+    taxon: NCBITaxon:10090
     perturbations:
       - action: knockout
-        entity: {kind: gene, label: RAPTOR, id: "ENSMUSG00000056148"}
-        detail: hepatocyte-specific deletion via albumin-Cre
+        entity:
+          kind: gene
+          label: Rptor
+          id: ENSMUSG00000025583
+        detail: hepatocyte-specific deletion
+    delivery:
+      mode: conditional
+      driver:
+        label: albumin promoter
+    models_disease: []
+  - model_id: mtor
+    taxon: NCBITaxon:10090
+    perturbations:
+      - action: knockout
+        entity:
+          kind: gene
+          label: Mtor
+          id: ENSMUSG00000028991
+        detail: hepatocyte-specific deletion
+    delivery:
+      mode: conditional
+      driver:
+        label: albumin promoter
+    models_disease: []
+  - model_id: rictor
+    taxon: NCBITaxon:10090
+    perturbations:
+      - action: knockout
+        entity:
+          kind: gene
+          label: Rictor
+          id: ENSMUSG00000050310
+        detail: hepatocyte-specific deletion
     delivery:
       mode: conditional
       driver:
         label: albumin promoter
     models_disease: []
 contexts:
-  - context_id: "ctx_hepatocytes"
-    taxon: "NCBITaxon:10090"
-    anatomy: [{kind: anatomy, label: liver, id: "UBERON:0002107"}]
-    cell_type: [{kind: cell_type, label: hepatocyte, id: "CL:0000182"}]
+  - context_id: ctx_m1
+    taxon: NCBITaxon:10090
+    anatomy:
+      - kind: anatomy
+        label: liver
+        id: UBERON:0002107
+    cell_type:
+      - kind: cell_type
+        label: hepatocyte
+        id: CL:0000182
     model_system: animal_in_vivo
     sex: mixed
-    age_or_stage: adult
-    strain_or_population: "PiZ"
+    age_or_stage: 2 months
+    strain_or_population: PiZ
+    model_id: m1
+  - context_id: ctx_mtor
+    taxon: NCBITaxon:10090
+    anatomy:
+      - kind: anatomy
+        label: liver
+        id: UBERON:0002107
+    cell_type:
+      - kind: cell_type
+        label: hepatocyte
+        id: CL:0000182
+    model_system: animal_in_vivo
+    sex: mixed
+    age_or_stage: 2 months
+    strain_or_population: PiZ
+    model_id: mtor
+  - context_id: ctx_rictor
+    taxon: NCBITaxon:10090
+    anatomy:
+      - kind: anatomy
+        label: liver
+        id: UBERON:0002107
+    cell_type:
+      - kind: cell_type
+        label: hepatocyte
+        id: CL:0000182
+    model_system: animal_in_vivo
+    sex: mixed
+    age_or_stage: 2 months
+    strain_or_population: PiZ
+    model_id: rictor
+  - context_id: ctx_chop
+    taxon: NCBITaxon:10090
+    anatomy:
+      - kind: anatomy
+        label: liver
+        id: UBERON:0002107
+    cell_type:
+      - kind: cell_type
+        label: hepatocyte
+        id: CL:0000182
+    model_system: animal_in_vivo
+    sex: mixed
+    age_or_stage: 6–7 weeks for enzymes and pathology, survival followed to 10 weeks
+    strain_or_population: PiZ with hepatocyte Rptor deletion
+    model_id: m1
 experiments:
-  - experiment_id: "exp_bulk_proteomics"
-    locator: "Methods: Proteomics"
-    assay: "OBI:0000470"
-    design: comparative_phylogenetic
-    context_id: ctx_hepatocytes
-    reported_n: 5
+  - experiment_id: exp_mtor_enzymes
+    locator: Figure 1A
+    assay: UNRESOLVED:serum liver enzyme assays
+    design: controlled_laboratory_experiment
+    context_id: ctx_mtor
+    reported_n: 7
     reported_unit: animal
     data_availability:
-      kind: deposited_accession
-      accession_or_file: "PXD061881"
-    datasets:
-      - dataset_id: "PXD061881"
-        repository: "pride"
-        use: deposited
-        described_as: "Liver bulk proteomics"
-        source_kind: repository
-        locatable: true
-  - experiment_id: "exp_survival"
-    locator: "Results"
-    assay: "OBI:0001271"
-    design: comparative_phylogenetic
-    context_id: ctx_hepatocytes
+      kind: not_deposited
+  - experiment_id: exp_tunel
+    locator: Figure 2A,C
+    assay: UNRESOLVED:TUNEL staining
+    design: controlled_laboratory_experiment
+    context_id: ctx_mtor
+    reported_n: 5–6
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: exp_rictor_enzymes
+    locator: Figure 3A
+    assay: UNRESOLVED:serum liver enzyme assays
+    design: controlled_laboratory_experiment
+    context_id: ctx_rictor
+    reported_n: 7
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: exp_liver_enzymes
+    locator: Figure 4A
+    assay: UNRESOLVED:serum liver enzyme assays
+    design: controlled_laboratory_experiment
+    context_id: ctx_m1
+    reported_n: 5–8
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: exp_raptor_survival
+    locator: Figure 4C
+    assay: UNRESOLVED:survival analysis through 10 weeks
+    design: controlled_laboratory_experiment
+    context_id: ctx_m1
     reported_n: 10
     reported_unit: animal
     data_availability:
       kind: not_deposited
-      accession_or_file: null
-    datasets: []
-  - experiment_id: "exp_liver_enzymes"
-    locator: "Results"
-    assay: "UNRESOLVED:ALT AST assay"
-    design: comparative_phylogenetic
-    context_id: ctx_hepatocytes
-    reported_n: 10
+  - experiment_id: exp_aat
+    locator: Figure 5E
+    assay: OBI:0001978
+    design: controlled_laboratory_experiment
+    context_id: ctx_m1
+    reported_n: 3–5
     reported_unit: animal
     data_availability:
       kind: not_deposited
-      accession_or_file: null
-    datasets: []
-  - experiment_id: "exp_serum_proteomics"
-    locator: "Methods: Serum Proteomics"
-    assay: "OBI:0000470"
-    design: comparative_phylogenetic
-    context_id: ctx_hepatocytes
+  - experiment_id: exp_stress
+    locator: Figure 6D–G
+    assay: OBI:0001978
+    design: controlled_laboratory_experiment
+    context_id: ctx_m1
+    reported_n: 3–5 for D–G, also reported as 3–4 for G–H
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: exp_chop_enzymes
+    locator: Figure 7A
+    assay: UNRESOLVED:serum liver enzyme assays
+    design: controlled_laboratory_experiment
+    context_id: ctx_chop
+    reported_n: 6
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: exp_chop_pathology
+    locator: Figure 7B
+    assay: UNRESOLVED:hematoxylin and eosin staining
+    design: controlled_laboratory_experiment
+    context_id: ctx_chop
+    reported_n: not reported for panel B
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: exp_survival
+    locator: Figure 7C
+    assay: UNRESOLVED:survival analysis
+    design: controlled_laboratory_experiment
+    context_id: ctx_chop
+    reported_n: 5
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: exp_egfr
+    locator: Figure 8D,F
+    assay: OBI:0001978
+    design: controlled_laboratory_experiment
+    context_id: ctx_m1
+    reported_n: 3–4
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: exp_ki67
+    locator: Figure 8G–H
+    assay: OBI:0001986
+    design: controlled_laboratory_experiment
+    context_id: ctx_m1
+    reported_n: 4–5
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: exp_serum_proteomics
+    locator: Figure 9B,F
+    assay: OBI:0000470
+    design: controlled_laboratory_experiment
+    context_id: ctx_m1
     reported_n: 5
     reported_unit: animal
     data_availability:
       kind: deposited_accession
-      accession_or_file: "PXD061881"
+      accession_or_file: PXD061881
     datasets:
-      - dataset_id: "PXD061881"
-        repository: "pride"
+      - dataset_id: PXD061881
+        repository: pride
         use: deposited
-        described_as: "Serum proteomics"
+        described_as: Serum proteomics
         source_kind: repository
         locatable: true
-  - experiment_id: "exp_spatial_proteomics"
-    locator: "Methods: Spatial Proteomics"
-    assay: "OBI:0000470"
-    design: comparative_phylogenetic
-    context_id: ctx_hepatocytes
+  - experiment_id: exp_fibrosis
+    locator: Figure 9D–E
+    assay: UNRESOLVED:Sirius red staining
+    design: controlled_laboratory_experiment
+    context_id: ctx_m1
+    reported_n: 3
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: exp_inflammation
+    locator: Figure 4E
+    assay: UNRESOLVED:immunofluorescence and immunohistochemistry
+    design: controlled_laboratory_experiment
+    context_id: ctx_m1
+    reported_n: 5–6 in the panel summary, 12 also stated in legend
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: exp_bulk_proteomics
+    locator: Figure 10–12 and Figure 16B,D
+    assay: OBI:0000470
+    design: controlled_laboratory_experiment
+    context_id: ctx_m1
     reported_n: 5
     reported_unit: animal
     data_availability:
       kind: deposited_accession
-      accession_or_file: "PXD053427"
+      accession_or_file: PXD061881
     datasets:
-      - dataset_id: "PXD053427"
-        repository: "pride"
+      - dataset_id: PXD061881
+        repository: pride
         use: deposited
-        described_as: "Spatial proteomics"
+        described_as: Liver bulk proteomics
         source_kind: repository
         locatable: true
-  - experiment_id: "exp_metabolomics"
-    locator: "Methods: Targeted Metabolomics"
-    assay: "OBI:0000470"
-    design: comparative_phylogenetic
-    context_id: ctx_hepatocytes
+  - experiment_id: exp_metabolomics
+    locator: Figure 12C
+    assay: UNRESOLVED:liver amino acid analysis
+    design: controlled_laboratory_experiment
+    context_id: ctx_m1
     reported_n: 5
     reported_unit: animal
     data_availability:
       kind: not_deposited
-      accession_or_file: null
-    datasets: []
-  - experiment_id: "exp_immunoblotting"
-    locator: "Methods: Immunoblotting"
-    assay: "UNRESOLVED:immunoblotting"
-    design: comparative_phylogenetic
-    context_id: ctx_hepatocytes
+  - experiment_id: exp_spatial_proteomics
+    locator: Figure 13B–C and Figure 14A
+    assay: OBI:0000470
+    design: controlled_laboratory_experiment
+    context_id: ctx_m1
+    reported_n: 5 for 13B and 4 for 13C
+    reported_unit: animal
+    data_availability:
+      kind: deposited_accession
+      accession_or_file: PXD053427
+    datasets:
+      - dataset_id: PXD053427
+        repository: pride
+        use: deposited
+        described_as: Spatial proteomics
+        source_kind: repository
+        locatable: true
+  - experiment_id: exp_zonation
+    locator: Figure 15A–B
+    assay: UNRESOLVED:immunofluorescent staining
+    design: controlled_laboratory_experiment
+    context_id: ctx_m1
     reported_n: 5
     reported_unit: animal
     data_availability:
       kind: not_deposited
-      accession_or_file: null
-    datasets: []
-  - experiment_id: "exp_ki67"
-    locator: "Methods: Immunohistochemistry"
-    assay: "UNRESOLVED:Ki67 immunohistochemistry"
-    design: comparative_phylogenetic
-    context_id: ctx_hepatocytes
+  - experiment_id: exp_blood_ammonia
+    locator: Figure 16A
+    assay: UNRESOLVED:blood ammonia measurement
+    design: controlled_laboratory_experiment
+    context_id: ctx_m1
     reported_n: 5
     reported_unit: animal
     data_availability:
       kind: not_deposited
-      accession_or_file: null
-    datasets: []
-  - experiment_id: "exp_rt_qpcr"
-    locator: "Methods: RT-qPCR"
-    assay: "UNRESOLVED:RT-qPCR"
-    design: comparative_phylogenetic
-    context_id: ctx_hepatocytes
-    reported_n: 5
+  - experiment_id: exp_immunoblotting
+    locator: Figure 16C
+    assay: OBI:0001978
+    design: controlled_laboratory_experiment
+    context_id: ctx_m1
+    reported_n: 3–4
     reported_unit: animal
     data_availability:
       kind: not_deposited
-      accession_or_file: null
-    datasets: []
-  - experiment_id: "exp_blood_ammonia"
-    locator: "Methods: Blood ammonia"
-    assay: "UNRESOLVED:blood ammonia analyzer"
-    design: comparative_phylogenetic
-    context_id: ctx_hepatocytes
-    reported_n: 5
-    reported_unit: animal
-    data_availability:
-      kind: not_deposited
-      accession_or_file: null
-    datasets: []
-  - experiment_id: "exp_chop_ko"
-    locator: "Methods: CHOP crossbreeding"
-    assay: "UNRESOLVED:RT-qPCR"
-    design: non_randomised_intervention
-    context_id: ctx_hepatocytes
-    reported_n: 10
-    reported_unit: animal
-    data_availability:
-      kind: not_deposited
-      accession_or_file: null
-    variable:
-      action: knockout
-      entity: {kind: gene, label: Ddit3, id: "ENSMUSG00000025408"}
-      delivery: {mode: germline}
-    datasets: []
