@@ -137,11 +137,17 @@ def _concept_card_validator(schema_path_str: str) -> Draft202012Validator:
 
 
 def _schema_path(repo_root: Path | None = None) -> Path:
+    candidates: list[Path] = []
     if repo_root is not None:
-        cand = repo_root / "schema" / "concept_card.schema.json"
+        candidates.append(repo_root / "schema" / "concept_card.schema.json")
+    candidates.append(Path(__file__).resolve().parents[2] / "schema" / "concept_card.schema.json")
+    cwd = Path.cwd().resolve()
+    for base in (cwd, *cwd.parents):
+        candidates.append(base / "schema" / "concept_card.schema.json")
+    for cand in candidates:
         if cand.is_file():
             return cand
-    return Path(__file__).resolve().parents[2] / "schema" / "concept_card.schema.json"
+    return candidates[0]
 
 
 def _is_grandfathered_seed(doc: dict[str, Any], filename: str | None) -> bool:
@@ -311,8 +317,14 @@ def load_concept_cards(concepts_dir: Path, *, repo_root: Path | None = None) -> 
     seen_names: dict[str, str] = {}
     seen_labels: dict[str, str] = {}
 
+    effective_repo_root = repo_root
+    if effective_repo_root is None:
+        parent = concepts_dir.resolve().parent
+        if (parent / "schema" / "concept_card.schema.json").is_file():
+            effective_repo_root = parent
+
     for path in sorted(concepts_dir.glob("*.yaml")):
-        card = read_concept_card_file(path, repo_root=repo_root)
+        card = read_concept_card_file(path, repo_root=effective_repo_root)
         cid = card["concept_id"]
         if cid in seen_ids:
             raise ConceptCardError(f"{path.name}: duplicate concept_id {cid!r} (already in {seen_ids[cid]})")
