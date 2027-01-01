@@ -1,0 +1,346 @@
+schema_version: '0.4'
+paper_id: PMC3105549
+models:
+- model_id: wild_model
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: other
+    entity:
+      kind: gene
+      label: MINX splicing reporter
+    detail: Stable WT_MS2in splicing reporter
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: mutant_model
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: MINX splicing reporter
+    detail: SAmut_MS2in, disrupted reporter 3′ splice acceptor
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: exon_model
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: other
+    entity:
+      kind: gene
+      label: MINX splicing reporter
+    detail: Stable WT_MS2ex2 splicing reporter
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: native
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: Cultured cells
+  cell_line:
+    kind: cell_line
+    label: U2OS
+    id: CVCL_0042
+- context_id: wild
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: Stable reporter clone
+  cell_line:
+    kind: cell_line
+    label: U2OS
+    id: CVCL_0042
+  model_id: wild_model
+- context_id: mutant
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: Stable reporter clone
+  cell_line:
+    kind: cell_line
+    label: U2OS
+    id: CVCL_0042
+  model_id: mutant_model
+- context_id: exon
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: Stable reporter clone
+  cell_line:
+    kind: cell_line
+    label: U2OS
+    id: CVCL_0042
+  model_id: exon_model
+- context_id: sim
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: Estimated parameters from human U2OS reporter measurements
+experiments:
+- experiment_id: nativePCR
+  locator: Table I, Figure 1A
+  assay: OBI:0001170
+  design: cross_sectional
+  context_id: native
+  reported_n: 40 introns surveyed
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: pol
+  locator: Figure 1C, RPB1 and RNA FISH
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: wild
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: signal
+  locator: Figure 1D, upper row
+  assay: OBI:0003094
+  design: controlled_laboratory_experiment
+  context_id: wild
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: copy
+  locator: Methods, Cells and plasmids, single-molecule measurements
+  assay: EFO:0009918
+  design: controlled_laboratory_experiment
+  context_id: wild
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: drug
+  locator: Figure 1D, middle row
+  assay: OBI:0003094
+  design: controlled_laboratory_experiment
+  context_id: wild
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Spliceostatin A
+    dose:
+      value: 30
+      unit: ng/mL
+    time:
+      value: 3
+      unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: accept
+  locator: Figure 1D, bottom row
+  assay: OBI:0003094
+  design: controlled_laboratory_experiment
+  context_id: mutant
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MINX splicing reporter
+    detail: SAmut_MS2in, disrupted reporter 3′ splice acceptor
+- experiment_id: rna
+  locator: Figure 1E, untreated reporter
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: wild
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: rna3
+  locator: Figure 1E, splicing inhibition
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: wild
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Spliceostatin A
+    dose:
+      value: 30
+      unit: ng/mL
+    time:
+      value: 3
+      unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: rna24
+  locator: Results, splicing inhibition at the later time as stated in text
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: wild
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Spliceostatin A
+    dose:
+      value: 30
+      unit: ng/mL
+    time:
+      value: 24
+      unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: rnaMut
+  locator: Figure 1E, acceptor mutant
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: mutant
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MINX splicing reporter
+    detail: SAmut_MS2in, disrupted reporter 3′ splice acceptor
+- experiment_id: weak
+  locator: Figure 2A
+  assay: OBI:0003094
+  design: controlled_laboratory_experiment
+  context_id: wild
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: accumulate
+  locator: Figure 2B
+  assay: OBI:0003094
+  design: controlled_laboratory_experiment
+  context_id: wild
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Spliceostatin A
+    dose:
+      value: 30
+      unit: ng/mL
+    time:
+      value: 3
+      unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: trapped
+  locator: Figure 2C
+  assay: OBI:0003094
+  design: controlled_laboratory_experiment
+  context_id: mutant
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: MINX splicing reporter
+    detail: SAmut_MS2in, disrupted reporter 3′ splice acceptor
+- experiment_id: sf3
+  locator: Figure 2D
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: wild
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Spliceostatin A
+    dose:
+      value: 30
+      unit: ng/mL
+    time:
+      value: 3
+      unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: intron
+  locator: Figure 3A/B, intron channel
+  assay: CHMO:0000065
+  design: controlled_laboratory_experiment
+  context_id: wild
+  reported_n: 34
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+- experiment_id: exonic
+  locator: Figure 3A/B, exon channel
+  assay: CHMO:0000065
+  design: controlled_laboratory_experiment
+  context_id: exon
+  reported_n: 12
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+- experiment_id: blot
+  locator: Results on intron turnover, citing supplemental Figure S1
+  assay: OBI:0000860
+  design: controlled_laboratory_experiment
+  context_id: wild
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: fit
+  locator: Figure 3C–E, intron recovery model
+  assay: UNRESOLVED:nonlinear least squares
+  design: simulation
+  context_id: sim
+  reported_n: 34
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+- experiment_id: competition
+  locator: Figure 4A/B, scenarios using fitted MINX parameters
+  assay: UNRESOLVED:kinetic modeling
+  design: simulation
+  context_id: sim
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited

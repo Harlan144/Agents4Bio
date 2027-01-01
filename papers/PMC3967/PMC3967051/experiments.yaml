@@ -1,0 +1,450 @@
+schema_version: '0.4'
+paper_id: PMC3967051
+models:
+- model_id: clip_model
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: RBFOX2
+      id: ENSG00000100320
+      taxon: NCBITaxon:9606
+    detail: Inducible Flag–HA tagged transgene expressed at levels near the endogenous factor
+  delivery:
+    mode: conditional
+    driver:
+      label: Doxycycline inducible expression
+  models_disease: []
+- model_id: depleted_model
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockdown
+    entity:
+      kind: gene
+      label: Rbfox2
+      id: ENSMUSG00000033565
+    detail: Stable hairpin depletion. Two independent hairpins in the RNA sequencing experiment.
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: clip
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: Embryonic stem cell
+    id: CL:0002322
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: Embryonic stem cells
+  cell_line:
+    kind: cell_line
+    label: V6.5
+    id: CVCL_C865
+  model_id: clip_model
+- context_id: depleted
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: Embryonic stem cell
+    id: CL:0002322
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: Embryonic stem cells
+  cell_line:
+    kind: cell_line
+    label: V6.5
+    id: CVCL_C865
+  model_id: depleted_model
+- context_id: reuse
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: Embryonic stem cell
+    id: CL:0002322
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: Embryonic stem cells
+experiments:
+- experiment_id: sites
+  locator: Figures 1A,B and 6D, normalized iCLIP distributions
+  assay: EFO:0008774
+  design: controlled_laboratory_experiment
+  context_id: clip
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE54794
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: RBFOX2
+      id: ENSG00000100320
+      taxon: NCBITaxon:9606
+    detail: Inducible Flag–HA tagged transgene expressed at levels near the endogenous factor
+  datasets:
+  - repository: GEO
+    dataset_id: GSE54794
+    described_as: Mouse ES cell RNA sequencing and human RBFOX2 binding maps
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: strength
+  locator: Figure 1C, splice site scoring
+  assay: OBI:0200187
+  design: controlled_laboratory_experiment
+  context_id: clip
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE54794
+  datasets:
+  - repository: GEO
+    dataset_id: GSE54794
+    described_as: Mouse ES cell RNA sequencing and human RBFOX2 binding maps
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: cons
+  locator: Figures 1D, 2C and 6E, mammalian conservation tracks
+  assay: OBI:0200187
+  design: controlled_laboratory_experiment
+  context_id: clip
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE54794
+  datasets:
+  - repository: GEO
+    dataset_id: GSE54794
+    described_as: Mouse ES cell RNA sequencing and human RBFOX2 binding maps
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - described_as: Placental mammal phastCons scores on mouse sequence
+    use: reused
+    source_kind: atlas
+    locatable: false
+- experiment_id: motifs
+  locator: Figure 2, hexamer analysis and cross-link positions
+  assay: OBI:0200187
+  design: controlled_laboratory_experiment
+  context_id: clip
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE54794
+  datasets:
+  - repository: GEO
+    dataset_id: GSE54794
+    described_as: Mouse ES cell RNA sequencing and human RBFOX2 binding maps
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: rna
+  locator: Figure 3, Supplemental Figure S5 and Results, splicing and gene expression
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: depleted
+  reported_n: Biological duplicates for each of four hairpins
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE54794
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rbfox2
+      id: ENSMUSG00000033565
+    detail: Stable hairpin depletion. Two independent hairpins in the RNA sequencing experiment.
+  datasets:
+  - repository: GEO
+    dataset_id: GSE54794
+    described_as: Mouse ES cell RNA sequencing and human RBFOX2 binding maps
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE41785
+    described_as: RNA sequencing in mouse ES cells from Hurt et al. 2013 (PMC3787261), including Upf1 knockdown
+      and translation inhibition
+    use: reused
+    source_kind: repository
+    locatable: true
+- experiment_id: map
+  locator: Figure 3A–D and Results, relation of binding position to inclusion
+  assay: OBI:0200187
+  design: controlled_laboratory_experiment
+  context_id: clip
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE54794
+  datasets:
+  - repository: GEO
+    dataset_id: GSE54794
+    described_as: Mouse ES cell RNA sequencing and human RBFOX2 binding maps
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: ontology
+  locator: Figure 3E,F, functional terms and additional motif analysis
+  assay: OBI:0200187
+  design: controlled_laboratory_experiment
+  context_id: clip
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE54794
+  datasets:
+  - repository: GEO
+    dataset_id: GSE54794
+    described_as: Mouse ES cell RNA sequencing and human RBFOX2 binding maps
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - described_as: DAVID annotations for mouse ES cell cassette exon sets
+    use: reused
+    source_kind: web_tool
+    locatable: false
+- experiment_id: bound
+  locator: Figures 4B,C and 5A, individual transcript maps and text on kinase transcripts
+  assay: EFO:0008774
+  design: controlled_laboratory_experiment
+  context_id: clip
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE54794
+  datasets:
+  - repository: GEO
+    dataset_id: GSE54794
+    described_as: Mouse ES cell RNA sequencing and human RBFOX2 binding maps
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: genome
+  locator: Figures 6A,F, transcript abundance grouped by predicted Rbfox2 effect
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: depleted
+  reported_n: Biological duplicates per hairpin
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE54794
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rbfox2
+      id: ENSMUSG00000033565
+    detail: Stable hairpin depletion. Two independent hairpins in the RNA sequencing experiment.
+  datasets:
+  - repository: GEO
+    dataset_id: GSE54794
+    described_as: Mouse ES cell RNA sequencing and human RBFOX2 binding maps
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GEO
+    dataset_id: GSE41785
+    described_as: RNA sequencing in mouse ES cells from Hurt et al. 2013 (PMC3787261), including Upf1 knockdown
+      and translation inhibition
+    use: reused
+    source_kind: repository
+    locatable: true
+- experiment_id: decay
+  locator: Figure 6B,C, reanalysis of Hurt et al. 2013 RNA sequencing
+  assay: OBI:0001177
+  design: in_silico_reanalysis
+  context_id: reuse
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Upf1
+      id: ENSMUSG00000058301
+    detail: Hairpin knockdown in published mouse ES cell data
+    delivery:
+      mode: in_culture
+  datasets:
+  - repository: GEO
+    dataset_id: GSE41785
+    described_as: RNA sequencing in mouse ES cells from Hurt et al. 2013 (PMC3787261), including Upf1 knockdown
+      and translation inhibition
+    use: reused
+    source_kind: repository
+    locatable: true
+- experiment_id: validate
+  locator: Supplemental Figure S5 and Results, PCR confirmation
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: depleted
+  reported_n: 21
+  reported_unit: event
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rbfox2
+      id: ENSMUSG00000033565
+    detail: Stable hairpin depletion. Two independent hairpins in the RNA sequencing experiment.
+- experiment_id: silent
+  locator: Results, PCR follow-up on bound cassettes with little apparent change
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: depleted
+  reported_n: 13
+  reported_unit: event
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rbfox2
+      id: ENSMUSG00000033565
+    detail: Stable hairpin depletion. Two independent hairpins in the RNA sequencing experiment.
+- experiment_id: immunoblot
+  locator: Figure 5B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: depleted
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rbfox2
+      id: ENSMUSG00000033565
+    detail: Stable hairpin depletion. Two independent hairpins in the RNA sequencing experiment.
+- experiment_id: six
+  locator: Figure 4B,C, Rbfox2 depletion
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: depleted
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rbfox2
+      id: ENSMUSG00000033565
+    detail: Stable hairpin depletion. Two independent hairpins in the RNA sequencing experiment.
+- experiment_id: translation
+  locator: Figure 4B,C, translation inhibition
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: depleted
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Cycloheximide
+      id: CHEBI:27641
+    dose:
+      value: 10
+      unit: µg/mL
+    time:
+      value: 6
+      unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: totals
+  locator: Supplemental Figure S6, total transcript abundance described in Results
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: depleted
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rbfox2
+      id: ENSMUSG00000033565
+    detail: Stable hairpin depletion. Two independent hairpins in the RNA sequencing experiment.
+- experiment_id: feedback
+  locator: Figure 5C,D, Rbfox2 contrasts
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: depleted
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rbfox2
+      id: ENSMUSG00000033565
+    detail: Stable hairpin depletion. Two independent hairpins in the RNA sequencing experiment.
+- experiment_id: feedback_Ptbp2
+  locator: Figure 5D, autoregulatory contrast for Ptbp2
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: depleted
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Ptbp2
+      id: ENSMUSG00000028134
+    detail: Tagged expression plasmid
+    delivery:
+      mode: in_culture
+- experiment_id: feedback_Tia1
+  locator: Figure 5D, autoregulatory contrast for Tia1
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: depleted
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tia1
+      id: ENSMUSG00000071337
+    detail: Tagged expression plasmid
+    delivery:
+      mode: in_culture
