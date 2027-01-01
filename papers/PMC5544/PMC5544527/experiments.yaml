@@ -1,0 +1,439 @@
+schema_version: '0.4'
+paper_id: PMC5544527
+models:
+- model_id: fx
+  taxon: NCBITaxon:10090
+  delivery:
+    mode: germline
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Fmr1
+      id: ENSMUSG00000000838
+    detail: Male hemizygote for the tm1Cgr allele. Congenic FVB stocks maintained separately.
+  models_disease:
+  - disease:
+      kind: disease
+      label: Fragile X syndrome
+      id: MONDO:0010383
+    short_anchor: Our previous studies revealed tonic
+    sentence_sha256: 280774d9f8b9e41864e62066ab2bc88ba6a878a68d8b9914cab325aa009df34b
+- model_id: syn
+  taxon: NCBITaxon:10090
+  delivery:
+    mode: in_culture
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: GABRA1
+      id: ENSG00000022355
+      taxon: NCBITaxon:9606
+    detail: Stable expression of a human receptor subunit.
+  - action: overexpression
+    entity:
+      kind: gene
+      label: GABRB2
+      id: ENSG00000145864
+      taxon: NCBITaxon:9606
+    detail: Stable expression of a human receptor subunit.
+  - action: overexpression
+    entity:
+      kind: gene
+      label: GABRG2
+      id: ENSG00000113327
+      taxon: NCBITaxon:9606
+    detail: Stable expression of a human receptor subunit.
+  models_disease: []
+contexts:
+- context_id: syn
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: Stable human α1β2γ2 receptor expression in mammalian LTK cells
+  cell_line:
+    kind: cell_line
+    label: LTK-
+    id: CVCL_3392
+  co_taxa:
+  - NCBITaxon:9606
+  model_id: syn
+- context_id: ext
+  taxon: NCBITaxon:10029
+  anatomy: []
+  cell_type: []
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: Transient expression of human α4β3δ receptors in cultured cells, host per Methods
+  cell_line:
+    kind: cell_line
+    label: CHO
+    id: CVCL_0213
+  co_taxa:
+  - NCBITaxon:9606
+- context_id: wt
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Basolateral amygdaloid nuclear complex
+    id: UBERON:0006107
+  cell_type:
+  - kind: cell_type
+    label: Glutamatergic neuron
+    id: CL:0000679
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: P21–30
+  strain_or_population: Principal cells selected by shape and afterhyperpolarization. FVB.129P2
+    wild-type controls only.
+- context_id: mut
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Basolateral amygdaloid nuclear complex
+    id: UBERON:0006107
+  cell_type:
+  - kind: cell_type
+    label: Glutamatergic neuron
+    id: CL:0000679
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: P21–30
+  strain_or_population: Principal cells selected by shape and afterhyperpolarization. FVB.129P2-Fmr1tm1Cgr/J
+    null males only.
+  model_id: fx
+- context_id: contrast
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Basolateral amygdaloid nuclear complex
+    id: UBERON:0006107
+  cell_type:
+  - kind: cell_type
+    label: Glutamatergic neuron
+    id: CL:0000679
+  model_system: animal_primary_ex_vivo
+  sex: male
+  age_or_stage: P21–30
+  strain_or_population: Principal cells selected by shape and afterhyperpolarization. FVB congenic
+    control versus hemizygous null stock, not a littermate design.
+  model_id: fx
+experiments:
+- experiment_id: asyn
+  locator: Figure 1, panel B, left
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: syn
+  reported_n: not_reported
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Allopregnanolone
+      id: CHEBI:50169
+    delivery:
+      mode: in_culture
+- experiment_id: aext
+  locator: Figure 1, panel A and B, left curve
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: ext
+  reported_n: not_reported
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Allopregnanolone
+      id: CHEBI:50169
+    delivery:
+      mode: in_culture
+- experiment_id: sext
+  locator: Figure 1, panel A and B, right curve
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: ext
+  reported_n: not_reported
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: SGE-872
+    delivery:
+      mode: in_culture
+- experiment_id: ssyn
+  locator: Figure 1, panel B, right
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: syn
+  reported_n: 3
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: SGE-872
+    delivery:
+      mode: in_culture
+- experiment_id: alone
+  locator: Figure 1, panel C
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: ext
+  reported_n: 3
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: SGE-872
+    dose:
+      value: 10
+      unit: µM
+    delivery:
+      mode: in_culture
+- experiment_id: base
+  locator: Figure 2, panel C
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: contrast
+  reported_n: 45
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Fmr1
+      id: ENSMUSG00000000838
+    detail: Male hemizygote for the tm1Cgr allele. Congenic FVB stocks maintained separately.
+- experiment_id: wtlo
+  locator: Figure 2, panel C
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: wt
+  reported_n: 8
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: SGE-872
+    dose:
+      value: 100
+      unit: nM
+    delivery:
+      mode: in_culture
+- experiment_id: mutlo
+  locator: Figure 2, panel C
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: mut
+  reported_n: 7
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: SGE-872
+    dose:
+      value: 100
+      unit: nM
+    delivery:
+      mode: in_culture
+- experiment_id: wtmid
+  locator: Figure 2, panel A and C
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: wt
+  reported_n: 8
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: SGE-872
+    dose:
+      value: 1
+      unit: µM
+    delivery:
+      mode: in_culture
+- experiment_id: mutmid
+  locator: Figure 2, panel B and C
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: mut
+  reported_n: 8
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: SGE-872
+    dose:
+      value: 1
+      unit: µM
+    delivery:
+      mode: in_culture
+- experiment_id: wta
+  locator: Figure 2, panel C
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: wt
+  reported_n: 9
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Allopregnanolone
+      id: CHEBI:50169
+    dose:
+      value: 1
+      unit: µM
+    delivery:
+      mode: in_culture
+- experiment_id: muta
+  locator: Figure 2, panel C
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: mut
+  reported_n: 7
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Allopregnanolone
+      id: CHEBI:50169
+    dose:
+      value: 1
+      unit: µM
+    delivery:
+      mode: in_culture
+- experiment_id: wtcmp
+  locator: Figure 2, panel C
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: wt
+  reported_n: not_reported
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: SGE-872
+    dose:
+      value: 1
+      unit: µM
+    delivery:
+      mode: in_culture
+- experiment_id: mutcmp
+  locator: Figure 2, panel C
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: mut
+  reported_n: not_reported
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: SGE-872
+    dose:
+      value: 1
+      unit: µM
+    delivery:
+      mode: in_culture
+- experiment_id: rest
+  locator: Results, comparison with control baseline following Figure 2
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: contrast
+  reported_n: 15
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: Treated Fmr1 null cells
+      description: Mutant neurons after 1 µM SGE-872 compared with the control stock before drug.
+    detail: Two arms differ in genotype and exposure. The separate paired comparison isolates the
+      treatment.
+    dose:
+      value: 1
+      unit: µM
+    delivery:
+      mode: in_culture
+- experiment_id: ph1
+  locator: Figure 3, panel B
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: wt
+  reported_n: 9
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: SGE-872
+    dose:
+      value: 1
+      unit: µM
+    delivery:
+      mode: in_culture
+- experiment_id: ph10
+  locator: Figure 3, panel A and C
+  assay: OBI:0002178
+  design: controlled_laboratory_experiment
+  context_id: wt
+  reported_n: 7
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: SGE-872
+    dose:
+      value: 10
+      unit: µM
+    delivery:
+      mode: in_culture
