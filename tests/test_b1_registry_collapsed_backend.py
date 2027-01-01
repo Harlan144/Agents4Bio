@@ -689,3 +689,39 @@ def test_query_bundle_members_multi_page_no_cap(tmp_path: Path) -> None:
     keys_2 = {m["link_key"] for m in p2["members"]}
     assert keys_1.isdisjoint(keys_2)
     assert len(keys_1 | keys_2) == 55
+
+
+def test_incremental_bundle_query_plans_use_selective_indexes() -> None:
+    """Verify CROSS JOIN and UNION queries avoid full-layer scans on link_bundles."""
+    conn = sqlite3.connect(":memory:")
+    try:
+        from a4b.map_sqlite import _create_schema
+
+        _create_schema(conn)
+        join_plan = [
+            str(r[3])
+            for r in conn.execute(
+                "EXPLAIN QUERY PLAN "
+                "SELECT DISTINCT bm.bundle_id FROM link_bundle_members bm "
+                "CROSS JOIN link_bundles b ON b.bundle_id = bm.bundle_id "
+                "WHERE bm.link_key IN (?, ?) AND b.layer = ?",
+                ("k1", "k2", "L2"),
+            ).fetchall()
+        ]
+        assert any("idx_link_bundle_members_key" in p for p in join_plan), join_plan
+        assert not any("idx_link_bundles_layer_tgt (layer=?)" in p for p in join_plan), join_plan
+
+        union_plan = [
+            str(r[3])
+            for r in conn.execute(
+                "EXPLAIN QUERY PLAN "
+                "SELECT bundle_id FROM link_bundles WHERE layer = 'L2' AND source_cluster_id IN (?, ?) "
+                "UNION "
+                "SELECT bundle_id FROM link_bundles WHERE layer = 'L2' AND target_cluster_id IN (?, ?)",
+                ("c1", "c2", "c1", "c2"),
+            ).fetchall()
+        ]
+        assert any("idx_link_bundles_layer_src" in p and "source_cluster_id=?" in p for p in union_plan), union_plan
+        assert any("idx_link_bundles_layer_tgt" in p and "target_cluster_id=?" in p for p in union_plan), union_plan
+    finally:
+        conn.close()

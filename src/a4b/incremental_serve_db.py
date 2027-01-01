@@ -2243,34 +2243,53 @@ class IncrementalServeDB:
             _insert_batches(conn, "INSERT INTO node_cluster_members VALUES (?,?,?)", member_inserts)
 
             affected_cids = sorted(all_old_cids | new_cids)
+            old_cl_by_cid: dict[str, tuple[str, str | None]] = {}
+            m_rows_by_cid: dict[str, list[str]] = collections.defaultdict(list)
+            all_missing_m_nids: set[str] = set()
+            for chunk in _chunks(affected_cids):
+                ph = ",".join("?" for _ in chunk)
+                for row_cid, row_lbl, row_reg in conn.execute(
+                    f"SELECT cluster_id, canonical_label, registry_id FROM node_clusters WHERE cluster_id IN ({ph})",
+                    list(chunk),
+                ).fetchall():
+                    old_cl_by_cid[str(row_cid)] = (
+                        str(row_lbl),
+                        str(row_reg) if row_reg is not None else None,
+                    )
+                for row_cid, row_nid in conn.execute(
+                    f"SELECT cluster_id, node_id FROM node_cluster_members "
+                    f"WHERE cluster_id IN ({ph}) ORDER BY cluster_id ASC, node_id ASC",
+                    list(chunk),
+                ).fetchall():
+                    nid_s = str(row_nid)
+                    m_rows_by_cid[str(row_cid)].append(nid_s)
+                    if nid_s not in touched_cm_nodes:
+                        all_missing_m_nids.add(nid_s)
+
+            missing_cm_nodes: dict[str, dict[str, Any]] = {}
+            for chunk in _chunks(sorted(all_missing_m_nids)):
+                ph = ",".join("?" for _ in chunk)
+                for r in conn.execute(f"SELECT * FROM nodes WHERE node_id IN ({ph})", list(chunk)).fetchall():
+                    missing_cm_nodes[str(r["node_id"])] = _node_row_to_cm_node(r)
+
+            all_cluster_cm_nodes: dict[str, dict[str, Any]] = {**touched_cm_nodes, **missing_cm_nodes}
+            all_c_taxa: dict[str, set[str]] = dict(touched_node_taxa)
+            if missing_cm_nodes:
+                all_c_taxa.update(_collect_node_taxa_sql(conn, missing_cm_nodes))
+            all_c_id_aliases: dict[str, str] = dict(touched_id_aliases)
+            if missing_cm_nodes:
+                missing_raw_genes = _collect_raw_gene_ids(missing_cm_nodes, curated_lookup, all_c_taxa)
+                all_c_id_aliases.update(build_id_aliases(registry, missing_raw_genes))
+
             label_changed_l2_cids: set[str] = set()
             for cid in affected_cids:
-                old_cl = conn.execute(
-                    "SELECT canonical_label, registry_id FROM node_clusters WHERE cluster_id = ?",
-                    (cid,),
-                ).fetchone()
-                m_rows = conn.execute(
-                    "SELECT node_id, member_role FROM node_cluster_members "
-                    "WHERE cluster_id = ? ORDER BY node_id ASC",
-                    (cid,),
-                ).fetchall()
-                if not m_rows:
+                old_cl = old_cl_by_cid.get(cid)
+                m_nids = m_rows_by_cid.get(cid)
+                if not m_nids:
                     conn.execute("DELETE FROM node_clusters WHERE cluster_id = ?", (cid,))
                     continue
 
-                m_nids = [str(r[0]) for r in m_rows]
-                missing_m_nids = [nid for nid in m_nids if nid not in touched_cm_nodes]
-                cluster_cm_nodes: dict[str, dict[str, Any]] = {
-                    nid: touched_cm_nodes[nid] for nid in m_nids if nid in touched_cm_nodes
-                }
-                for chunk in _chunks(missing_m_nids):
-                    ph = ",".join("?" for _ in chunk)
-                    for r in conn.execute(f"SELECT * FROM nodes WHERE node_id IN ({ph})", list(chunk)).fetchall():
-                        cluster_cm_nodes[str(r["node_id"])] = _node_row_to_cm_node(r)
-
-                c_taxa = _collect_node_taxa_sql(conn, cluster_cm_nodes)
-                c_raw_genes = _collect_raw_gene_ids(cluster_cm_nodes, curated_lookup, c_taxa)
-                c_id_aliases = build_id_aliases(registry, c_raw_genes)
+                cluster_cm_nodes = {nid: all_cluster_cm_nodes[nid] for nid in m_nids}
 
                 descs: list[tuple[str, str, dict[str, Any]]] = []
                 for nid in m_nids:
@@ -2279,11 +2298,11 @@ class IncrementalServeDB:
                         nd,
                         layer=layer,
                         reg=registry,
-                        id_aliases=c_id_aliases,
+                        id_aliases=all_c_id_aliases,
                         aliases=aliases,
                         orthologs={},
                         curated_lookup=curated_lookup,
-                        node_taxa=c_taxa.get(nid),
+                        node_taxa=all_c_taxa.get(nid),
                     )
                     descs.append((nid, str(nd["label"]), d))
 
@@ -2343,9 +2362,9 @@ class IncrementalServeDB:
                 ph = ",".join("?" for _ in chunk)
                 for r in conn.execute(
                     f"SELECT DISTINCT bm.bundle_id FROM link_bundle_members bm "
-                    f"JOIN link_bundles b ON b.bundle_id = bm.bundle_id "
-                    f"WHERE b.layer = ? AND bm.link_key IN ({ph})",
-                    [layer, *chunk],
+                    f"CROSS JOIN link_bundles b ON b.bundle_id = bm.bundle_id "
+                    f"WHERE bm.link_key IN ({ph}) AND b.layer = ?",
+                    [*chunk, layer],
                 ).fetchall():
                     old_bundle_ids.add(str(r[0]))
 
@@ -2572,7 +2591,10 @@ class IncrementalServeDB:
                     ph = ",".join("?" for _ in chunk)
                     for r in conn.execute(
                         f"SELECT bundle_id FROM link_bundles "
-                        f"WHERE layer = 'L2' AND (source_cluster_id IN ({ph}) OR target_cluster_id IN ({ph}))",
+                        f"WHERE layer = 'L2' AND source_cluster_id IN ({ph}) "
+                        f"UNION "
+                        f"SELECT bundle_id FROM link_bundles "
+                        f"WHERE layer = 'L2' AND target_cluster_id IN ({ph})",
                         [*chunk, *chunk],
                     ).fetchall():
                         label_refresh_l2.add(str(r[0]))
