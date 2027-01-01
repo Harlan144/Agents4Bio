@@ -1,0 +1,980 @@
+schema_version: '0.4'
+paper_id: PMC6002489
+claims:
+- claim_id: PMC6002489.c001
+  subject:
+    kind: measured_outcome
+    label: maximum entropy donor score
+  predicate: not_associated_with
+  object:
+    kind: other
+    label: upstream ESR1 pseudo-donor
+    description: unused candidate site on the exonic side of the authentic donor
+  direction: 'null'
+  context_id: motif
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - prediction
+  rests_on: text
+  locator:
+    section: Results
+    quote: 'The 5′ splice site score of the adjacent pseudo-5′ splice site (MaxEnt: 8.67; Yeo and Burge, 2004) is
+      comparable to the authentic 5′ splice site (MaxEnt: 8.63) of this exon.'
+  significance: not_tested
+  comparison:
+    type: two_group
+    comparator:
+      label: authentic downstream donor
+  reported_stats:
+    upstream_score: 8.67
+    downstream_score: 8.63
+  notes: Described as comparable. No test of equal strength or equal usage.
+- claim_id: PMC6002489.c002
+  subject:
+    kind: other
+    label: upstream ESR1 pseudo-donor
+    description: unused candidate site on the exonic side of the authentic donor
+  predicate: precedes
+  object:
+    kind: other
+    label: authentic ESR1 donor
+    description: downstream 5′ splice site of ESR1 exon 1
+  direction: present
+  context_id: motif
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - prediction
+  rests_on: both
+  locator:
+    section: Discussion
+    figure_or_table: Figure 1A
+    quote: Since the two 5′ splice sites of ERα exon 1 are 33 nucleotides apart, the length in-between would allow
+      both 5′ splice sites to bind U1 snRNP but would be in close proximity.
+  significance: not_tested
+  reported_stats:
+    distance_nt: 33
+  notes: The potential binding region for HMGA1a abuts the upstream site.
+- claim_id: PMC6002489.c003
+  subject:
+    kind: protein
+    label: HMGA1a (HMGA1)
+    id: ENSG00000137309
+    form:
+      isoform: HMGA1a
+  predicate: binds
+  object:
+    kind: rna
+    label: ESR1
+    id: ENSG00000091831
+  direction: present
+  context_id: binding
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - shift
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1A–B
+    quote: In the case of ERα exon 1, HMGA1a binds adjacently upstream a pseudo-5′ splice site located 33 nucleotides
+      upstream of the authentic splice site (Figure 1).
+  significance: not_tested
+  qualifiers:
+    measurement_region: exon 1 adjacent to the pseudo-donor
+  notes: The arrowhead marks a shifted species with the wild-type fragment. This is a purified RNA assay, not a
+    cell-based measurement.
+- claim_id: PMC6002489.c004
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: ESR1
+      id: ENSG00000091831
+    detail: binding sequence change in the RNA fragment
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: mobility-shifted ESR1 RNA bound to HMGA1a
+    measures:
+      kind: rna
+      label: ESR1
+      id: ENSG00000091831
+  direction: decrease
+  context_id: binding
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - altered
+  - shift
+  rests_on: both
+  locator:
+    section: Abstract
+    figure_or_table: Figure 1B
+    quote: 'Results: HMGA1a induced exon skipping of a shortened exon 1 of ERα in in vitro splicing assays that
+      was blocked by the HMGA1a RNA decoy and sequence-specific RNA-binding was confirmed by RNA-EMSA.'
+  significance: not_reported
+  comparison:
+    type: two_group
+    comparator:
+      label: native binding region
+  qualifiers:
+    measurement_region: exon 1
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: protein
+        label: HMGA1a (HMGA1)
+        id: ENSG00000137309
+        form:
+          isoform: HMGA1a
+      detail: added recombinant HMGA1a
+  notes: A much weaker or undetectable specific shift on the altered probe supports sequence dependence. No affinity
+    estimate or lane quantification was reported.
+- claim_id: PMC6002489.c005
+  subject:
+    kind: measured_outcome
+    label: exclusion of shortened ESR1 exon 1
+    measures:
+      kind: rna
+      label: ESR1
+      id: ENSG00000091831
+  predicate: occurs_in
+  object:
+    kind: other
+    label: CDC–ERα
+    description: Shortened ESR1 exon 1 plus adjacent sequence in chicken crystallin RNA. This is not the complete
+      endogenous transcript.
+  direction: present
+  context_id: splicing
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - addSR
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2B
+    quote: The splicing recapitulated that of cultured MCF-7 cells (Ohe et al., 2018), except that CDC-ERα showed
+      exon skipping using HeLa nuclear extract in our in vitro splicing assay (Figure 2B, lane 2), thus we added
+      SRSF1 and exon inclusion was observed (Figure 2B, lane 3).
+  significance: not_tested
+  notes: Lane 2. Spontaneous exclusion in HeLa nuclear extract before SRSF1 supplementation. The authors attribute
+    the difference from cultured cells to possible endogenous HMGA1a.
+- claim_id: PMC6002489.c006
+  subject:
+    action: treatment
+    entity:
+      kind: protein
+      label: SRSF1
+      id: ENSG00000136450
+    detail: added SRSF1
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: inclusion of shortened ESR1 exon 1
+    measures:
+      kind: rna
+      label: ESR1
+      id: ENSG00000091831
+  direction: increase
+  context_id: splicing
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - addSR
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2A–B
+    quote: The splicing recapitulated that of cultured MCF-7 cells (Ohe et al., 2018), except that CDC-ERα showed
+      exon skipping using HeLa nuclear extract in our in vitro splicing assay (Figure 2B, lane 2), thus we added
+      SRSF1 and exon inclusion was observed (Figure 2B, lane 3).
+  significance: not_reported
+  comparison:
+    type: two_group
+    comparator:
+      label: extract alone
+    time:
+      value: 2
+      unit: h
+  notes: Lanes 2–3. Supplementation with SRSF1 favored inclusion in this heterologous substrate. Relative band intensities
+    were not quantified.
+- claim_id: PMC6002489.c007
+  subject:
+    action: treatment
+    entity:
+      kind: protein
+      label: HMGA1a (HMGA1)
+      id: ENSG00000137309
+      form:
+        isoform: HMGA1a
+    detail: added recombinant HMGA1a
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: exclusion of shortened ESR1 exon 1
+    measures:
+      kind: rna
+      label: ESR1
+      id: ENSG00000091831
+  direction: increase
+  context_id: splicing
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - addHM
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2B
+    quote: When HMGA1a was added to this reaction, an increase of exon exclusion was observed (Figure 2B, lane 4).
+  significance: not_reported
+  comparison:
+    type: two_group
+    comparator:
+      label: SRSF1 with no added HMGA1a
+    time:
+      value: 2
+      unit: h
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: protein
+        label: SRSF1
+        id: ENSG00000136450
+      detail: added SRSF1
+  notes: Lanes 3–4. Exon exclusion increased even without translation of the reporter. This does not measure the
+    protein isoform ratio.
+- claim_id: PMC6002489.c008
+  subject:
+    kind: other
+    label: shortened ESR1 exon 1
+    description: internal cassette in the splicing reporter
+  predicate: component_of
+  object:
+    kind: other
+    label: detected mature products
+    description: reporter products after three hours without SRSF1 supplementation or decoy
+  direction: absent
+  context_id: splicing
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - time
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2B
+    quote: In this condition, no exon inclusion of CDC-ERα was observed (Figure 2B, lane 6).
+  significance: not_tested
+  notes: Lane 6. No band indicating inclusion was detected. The right panel labels the reaction with HMGA1a but
+    the Results do not say if exogenous protein was present.
+- claim_id: PMC6002489.c009
+  subject:
+    kind: protein
+    label: HMGA1a (HMGA1)
+    id: ENSG00000137309
+    form:
+      isoform: HMGA1a
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: exclusion of shortened ESR1 exon 1
+    measures:
+      kind: rna
+      label: ESR1
+      id: ENSG00000091831
+  direction: not_stated
+  context_id: splicing
+  claim_type: hypothesis
+  asserted_strength: descriptive
+  author_certainty: speculated
+  backed_by:
+  - time
+  - addSR
+  rests_on: text
+  locator:
+    section: Results
+    quote: Since HMGA1a is known to be highly expressed in HeLa cells, it is possible that the endogenous HMGA1a
+      in HeLa nuclear extract induced exon skipping in our in vitro splicing assays before SRSF1 was added (Figure
+      2B, lane 2).
+  notes: Endogenous HMGA1a might contribute to the exclusion observed before SRSF1 addition. Its contribution was
+    not isolated here.
+- claim_id: PMC6002489.c010
+  subject:
+    action: treatment
+    entity:
+      kind: exposure
+      label: altered HMGA1a decoy RNA
+    dose:
+      label: lower of two amounts
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: inclusion of shortened ESR1 exon 1
+    measures:
+      kind: rna
+      label: ESR1
+      id: ENSG00000091831
+  direction: 'null'
+  context_id: splicing
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - changed0
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2B
+    sentence_sha256: 1432b3947b4cfc28cf2b9ff8537916b5b1229bc2dadd58d74af678335644f448
+    short_anchor: While 2′-O-methyl RNA of mutant
+  significance: not_reported
+  comparison:
+    type: two_group
+    comparator:
+      label: three-hour baseline without decoy
+    time:
+      value: 3
+      unit: h
+  notes: Lane 7. No detectable inclusion with the altered control decoy, as in lane 6. No equivalence test result
+    was given.
+- claim_id: PMC6002489.c011
+  subject:
+    action: treatment
+    entity:
+      kind: exposure
+      label: wild-type PSEN2-derived HMGA1a decoy RNA
+    dose:
+      label: lower of two amounts
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: inclusion of shortened ESR1 exon 1
+    measures:
+      kind: rna
+      label: ESR1
+      id: ENSG00000091831
+  direction: increase
+  context_id: splicing
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - intact0
+  - changed0
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2B
+    sentence_sha256: 1432b3947b4cfc28cf2b9ff8537916b5b1229bc2dadd58d74af678335644f448
+    short_anchor: While 2′-O-methyl RNA of mutant
+  significance: not_reported
+  comparison:
+    type: two_group
+    comparator:
+      label: altered decoy at the same level
+    time:
+      value: 3
+      unit: h
+  notes: Lanes 7 and 9. Inclusion product detected with the PSEN2-derived wild-type competitor. There is no panel
+    p value and the Results sentence reporting this comparison does not call it significant. The next sentence gives
+    the authors’ appraisal.
+- claim_id: PMC6002489.c012
+  subject:
+    action: treatment
+    entity:
+      kind: exposure
+      label: altered HMGA1a decoy RNA
+    dose:
+      label: higher of two amounts
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: inclusion of shortened ESR1 exon 1
+    measures:
+      kind: rna
+      label: ESR1
+      id: ENSG00000091831
+  direction: 'null'
+  context_id: splicing
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - changed1
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2B
+    sentence_sha256: 1432b3947b4cfc28cf2b9ff8537916b5b1229bc2dadd58d74af678335644f448
+    short_anchor: While 2′-O-methyl RNA of mutant
+  significance: not_reported
+  comparison:
+    type: two_group
+    comparator:
+      label: three-hour baseline without decoy
+    time:
+      value: 3
+      unit: h
+  notes: Lane 8. No detectable inclusion with the altered control decoy, as in lane 6. No equivalence test result
+    was given.
+- claim_id: PMC6002489.c013
+  subject:
+    action: treatment
+    entity:
+      kind: exposure
+      label: wild-type PSEN2-derived HMGA1a decoy RNA
+    dose:
+      label: higher of two amounts
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: inclusion of shortened ESR1 exon 1
+    measures:
+      kind: rna
+      label: ESR1
+      id: ENSG00000091831
+  direction: increase
+  context_id: splicing
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - intact1
+  - changed1
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2B
+    sentence_sha256: 1432b3947b4cfc28cf2b9ff8537916b5b1229bc2dadd58d74af678335644f448
+    short_anchor: While 2′-O-methyl RNA of mutant
+  significance: not_reported
+  comparison:
+    type: two_group
+    comparator:
+      label: altered decoy at the same level
+    time:
+      value: 3
+      unit: h
+  notes: Lanes 8 and 10. Inclusion product detected with the PSEN2-derived wild-type competitor. There is no panel
+    p value and the Results sentence reporting this comparison does not call it significant. The next sentence gives
+    the authors’ appraisal.
+- claim_id: PMC6002489.c014
+  subject:
+    kind: protein
+    label: HMGA1a (HMGA1)
+    id: ENSG00000137309
+    form:
+      isoform: HMGA1a
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: exclusion of shortened ESR1 exon 1
+    measures:
+      kind: rna
+      label: ESR1
+      id: ENSG00000091831
+  direction: not_stated
+  context_id: splicing
+  claim_type: interpretation
+  asserted_strength: descriptive
+  author_certainty: suggested
+  backed_by:
+  - intact0
+  - intact1
+  - addHM
+  rests_on: text
+  locator:
+    section: Abstract
+    quote: 'Results: HMGA1a induced exon skipping of a shortened exon 1 of ERα in in vitro splicing assays that
+      was blocked by the HMGA1a RNA decoy and sequence-specific RNA-binding was confirmed by RNA-EMSA.'
+  supported_by_claims:
+  - PMC6002489.c007
+  - PMC6002489.c011
+  - PMC6002489.c013
+  notes: The competition experiment supports involvement of RNA recognition. The extract assay by itself does not
+    prove that endogenous HMGA1a accounts for all basal skipping.
+- claim_id: PMC6002489.c015
+  subject:
+    kind: complex
+    label: U1 snRNP
+    id: GO:0005685
+  predicate: binds
+  object:
+    kind: rna
+    label: ESR1
+    id: ENSG00000091831
+  direction: present
+  context_id: binding
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - both
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3B
+    quote: When purified U1 snRNP was added (5-min incubation), two crosslinks with fast and slow mobility were
+      detected using HMGA1aBS-wt RNA (Figure 3B, lane 3).
+  significance: not_tested
+  reported_stats:
+    crosslink_mobility_classes: 2
+  qualifiers:
+    measurement_region: exon 1 donor region
+  notes: Lane 3. Two mobilities were observed with wild-type probe. Only the slower band was clearly assignable
+    by mutation. The gel cannot show simultaneous occupancy of the same molecule.
+- claim_id: PMC6002489.c016
+  subject:
+    action: treatment
+    entity:
+      kind: protein
+      label: HMGA1a (HMGA1)
+      id: ENSG00000137309
+      form:
+        isoform: HMGA1a
+    detail: added recombinant HMGA1a
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: slow-migrating U1 crosslink at authentic donor
+    measures:
+      kind: complex
+      label: U1 snRNP
+      id: GO:0005685
+  direction: decrease
+  context_id: binding
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - both
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3B
+    quote: In the presence of HMGA1a, the fast mobility band increased intensity, while the slow mobility band was
+      almost completely abolished (Figure 3B lane 4).
+  significance: not_reported
+  comparison:
+    type: two_group
+    comparator:
+      label: no added HMGA1a
+    time:
+      value: 5
+      unit: min
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: complex
+        label: U1 snRNP
+        id: GO:0005685
+      detail: purified U1 particle
+  notes: Lanes 3–4. The slower species was nearly lost upon HMGA1a addition.
+- claim_id: PMC6002489.c017
+  subject:
+    action: treatment
+    entity:
+      kind: protein
+      label: HMGA1a (HMGA1)
+      id: ENSG00000137309
+      form:
+        isoform: HMGA1a
+    detail: added recombinant HMGA1a
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: faster-migrating crosslink signal
+  direction: increase
+  context_id: binding
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - both
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3B
+    quote: In the presence of HMGA1a, the fast mobility band increased intensity, while the slow mobility band was
+      almost completely abolished (Figure 3B lane 4).
+  significance: not_reported
+  comparison:
+    type: two_group
+    comparator:
+      label: no added HMGA1a
+    time:
+      value: 5
+      unit: min
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: complex
+        label: U1 snRNP
+        id: GO:0005685
+      detail: purified U1 particle
+  notes: Lanes 3–4. A faster signal increased. This band overlaps internal RNA crosslinks and is not a specific
+    measure of U1 occupancy.
+- claim_id: PMC6002489.c018
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: ESR1
+      id: ENSG00000091831
+    detail: authentic donor inactivated in short RNA
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: slow-migrating U1 crosslink at authentic donor
+    measures:
+      kind: complex
+      label: U1 snRNP
+      id: GO:0005685
+  direction: decrease
+  context_id: binding
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - loss
+  - both
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3A–B
+    quote: The slow mobility crosslink found in HMGA1aBS-wt could not be detected using A5′SSmut, thus can be designated
+      as the U1 snRNA/authentic 5′ splice site-crosslink.
+  significance: not_reported
+  comparison:
+    type: two_group
+    comparator:
+      label: unmodified RNA
+    time:
+      value: 5
+      unit: min
+  conditions:
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: complex
+        label: U1 snRNP
+        id: GO:0005685
+      detail: purified U1 particle
+  notes: Lanes 3 and 8. No detectable slow crosslink with the authentic donor altered. This assigns the slower band.
+- claim_id: PMC6002489.c019
+  subject:
+    action: treatment
+    entity:
+      kind: protein
+      label: HMGA1a (HMGA1)
+      id: ENSG00000137309
+      form:
+        isoform: HMGA1a
+    detail: added recombinant HMGA1a
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: slow-migrating U1 crosslink at authentic donor
+    measures:
+      kind: complex
+      label: U1 snRNP
+      id: GO:0005685
+  direction: increase
+  context_id: binding
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - switch
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3A–B
+    quote: When using P5′SS mut, the intensity of the slow mobility crosslink (U1 snRNA/authentic 5′ splice site)
+      did not decrease, but rather increased in the presence of HMGA1a.
+  significance: not_reported
+  comparison:
+    type: two_group
+    comparator:
+      label: same pseudo-site mutant without HMGA1a
+    time:
+      value: 5
+      unit: min
+  conditions:
+  - role: with
+    entity:
+      action: mutation
+      entity:
+        kind: gene
+        label: ESR1
+        id: ENSG00000091831
+      detail: upstream pseudo-donor inactivated in short RNA
+  - role: with
+    entity:
+      action: treatment
+      entity:
+        kind: complex
+        label: U1 snRNP
+        id: GO:0005685
+      detail: purified U1 particle
+  notes: Lanes 13–14. The authentic-donor signal increased instead of decreasing. Internal crosslinks still obscure
+    the faster signal in both mutants.
+- claim_id: PMC6002489.c020
+  subject:
+    kind: protein
+    label: HMGA1a (HMGA1)
+    id: ENSG00000137309
+    form:
+      isoform: HMGA1a
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: trapping of U1 upstream of the authentic donor
+    measures:
+      kind: complex
+      label: U1 snRNP
+      id: GO:0005685
+  direction: not_stated
+  context_id: binding
+  claim_type: interpretation
+  asserted_strength: descriptive
+  author_certainty: suggested
+  backed_by:
+  - both
+  - loss
+  - switch
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4
+    quote: Taken together, an aberrant complex of HMGA1a-mediated trapping of U1 snRNP to the upstream 5′ splice
+      site inhibited binding of U1 snRNP to the authentic-5′ splice site (Figure 4).
+  supported_by_claims:
+  - PMC6002489.c015
+  - PMC6002489.c016
+  - PMC6002489.c017
+  - PMC6002489.c018
+  - PMC6002489.c019
+  notes: Proposed sequestration at the upstream pseudo-site suppresses authentic recognition. Figure 4 is a model.
+    The authors acknowledge that internal crosslinks preclude unambiguous assignment of the faster signal.
+- claim_id: PMC6002489.c021
+  subject:
+    kind: complex
+    label: U1 snRNP
+    id: GO:0005685
+  predicate: binds
+  object:
+    kind: rna
+    label: ESR1
+    id: ENSG00000091831
+  direction: present
+  context_id: binding
+  claim_type: interpretation
+  asserted_strength: descriptive
+  author_certainty: suggested
+  backed_by:
+  - both
+  - switch
+  rests_on: text
+  locator:
+    section: Discussion
+    quote: We believe U1 snRNP simultaneously binded to both 5′ splice sites of ERα exon 1 in the absence of HMGA1a,
+      but when HMGA1a is added, U1 snRNP is trapped to form an aberrant complex which inhibits U1 snRNP binding
+      to the authentic 5′ splice site (Figure 4).
+  supported_by_claims:
+  - PMC6002489.c015
+  - PMC6002489.c019
+  notes: Dual occupancy before HMGA1a addition is inferred. The crosslink assay does not resolve both particles
+    on one transcript.
+- claim_id: PMC6002489.c022
+  subject:
+    kind: complex
+    label: U1 snRNP
+    id: GO:0005685
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: slow-migrating U1 crosslink at authentic donor
+    measures:
+      kind: complex
+      label: U1 snRNP
+      id: GO:0005685
+  direction: not_stated
+  context_id: binding
+  claim_type: hypothesis
+  asserted_strength: descriptive
+  author_certainty: speculated
+  backed_by:
+  - both
+  - switch
+  rests_on: text
+  locator:
+    section: Discussion
+    quote: First, if U1 snRNP protection at the upstream 5′ splice site is extended more than U1 snRNP binding in
+      PTB independent conditions (Sharma et al., 2011), U1 snRNP binding to authentic-5′ splice site would be inhibited.
+  notes: An extended footprint at the upstream site might occlude the downstream site.
+- claim_id: PMC6002489.c023
+  subject:
+    kind: protein
+    label: HMGA1a (HMGA1)
+    id: ENSG00000137309
+    form:
+      isoform: HMGA1a
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: slow-migrating U1 crosslink at authentic donor
+    measures:
+      kind: complex
+      label: U1 snRNP
+      id: GO:0005685
+  direction: not_stated
+  context_id: binding
+  claim_type: hypothesis
+  asserted_strength: descriptive
+  author_certainty: speculated
+  backed_by:
+  - switch
+  rests_on: text
+  locator:
+    section: Discussion
+    quote: Second, there is still a possibility of HMGA1a trapping U1 snRNP to the authentic 5′ splice site.
+  notes: Direct stabilization of U1 at the authentic site is another possibility. Structure in the intervening GC-rich
+    segment might bring HMGA1a close enough.
+- claim_id: PMC6002489.c024
+  subject:
+    kind: other
+    label: GC bases
+    description: GC content between the two donors
+  predicate: occurs_in
+  object:
+    kind: rna
+    label: ESR1
+    id: ENSG00000091831
+  direction: present
+  context_id: binding
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - both
+  rests_on: both
+  locator:
+    section: Discussion
+    figure_or_table: Figure 3A
+    quote: Though we previously found that HMGA1a traps U1 snRNP when the HMGA1a RNA-binding site is adjacent or
+      at least within ten nucleotides of the 5′ splice site (Ohe and Mayeda, 2010), the sequence between the two
+      5′ splice sites of ERα exon 1 is extremely GC-rich (24 out of 32 nucleotides; 75%) and there is a strong possibility
+      of secondary structure leading to close enough range of the HMGA1a RNA-binding site and 5′ splice site for
+      HMGA1a-induced U1 snRNP trapping.
+  significance: not_tested
+  reported_stats:
+    numerator: 24
+    denominator: 32
+    percent: 75
+  qualifiers:
+    measurement_region: intervening exon 1 sequence
+  notes: Composition as stated in Discussion. The sequence is shown in the diagram. A specific secondary structure
+    was not measured.
+- claim_id: PMC6002489.c025
+  subject:
+    kind: complex
+    label: U1 snRNP
+    id: GO:0005685
+  predicate: associated_with
+  object:
+    kind: pathway_or_process
+    label: alternative mRNA splicing, via spliceosome
+    id: GO:0000380
+  direction: not_stated
+  context_id: binding
+  claim_type: open_question
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - both
+  - switch
+  rests_on: text
+  locator:
+    section: Discussion
+    quote: How the intron-proximal 5′ splice site is favored when two comparable 5′ splice sites exist, is not known
+      (Roca et al., 2013).
+  notes: How is the donor closest to the intron favored over an upstream competitor of similar predicted strength?
+discrepancies:
+- discrepancy_id: PMC6002489.d01
+  kind: within_paper
+  statements:
+  - locator:
+      section: Figure legend
+    quote: HMGA1a regulates alternative splicing of the ERα gene in MCF-7 cells.
+  - locator:
+      section: Results
+      figure_or_table: Figure 1A–B
+    read_from_figure: true
+    quote: The panels show wild-type and altered RNA fragments plus a recombinant protein mobility shift. They contain
+      no MCF-7 cellular splicing measurement.
+  claim_ids:
+  - PMC6002489.c003
+- discrepancy_id: PMC6002489.d02
+  kind: within_paper
+  statements:
+  - locator:
+      section: Figure legend
+    quote: (B) (left panel) HMGA1a induces exon skipping of CDC-ERα (lane 1).
+  - locator:
+      section: Results
+      figure_or_table: Figure 2B
+    read_from_figure: true
+    quote: Lane 1 is starting material. Lane 4 is labelled as receiving added HMGA1a.
+  claim_ids:
+  - PMC6002489.c007
+- discrepancy_id: PMC6002489.d03
+  kind: within_paper
+  statements:
+  - locator:
+      section: Materials and methods
+    sentence_sha256: d49a2c7c36ff3179b5b256ebff7014a15799a0073020f89343fb537e190ba682
+    short_anchor: Where indicated 20 pmol of
+  - locator:
+      section: Results
+      figure_or_table: Figure 2B, left
+    read_from_figure: true
+    quote: The amount in the SRSF1 label is half that specified in Methods.
+  claim_ids:
+  - PMC6002489.c006
+  - PMC6002489.c007
+- discrepancy_id: PMC6002489.d04
+  kind: within_paper
+  statements:
+  - locator:
+      section: Results
+    sentence_sha256: 1432b3947b4cfc28cf2b9ff8537916b5b1229bc2dadd58d74af678335644f448
+    short_anchor: While 2′-O-methyl RNA of mutant
+  - locator:
+      section: Figure legend
+    sentence_sha256: d78c9b948cb9585bafd373b9eca10681f9e1f656381db37200179ab6df4557f1
+    short_anchor: Fifty and one hundred picomoles
+  claim_ids:
+  - PMC6002489.c011
+  - PMC6002489.c013
