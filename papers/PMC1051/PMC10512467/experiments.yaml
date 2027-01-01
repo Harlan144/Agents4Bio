@@ -1,0 +1,391 @@
+schema_version: '0.4'
+paper_id: PMC10512467
+models:
+- model_id: tag_t
+  taxon: NCBITaxon:6239
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: lev-11
+      id: WBGene00002978
+    detail: GFP-LEV-11T in body wall muscle
+  delivery:
+    mode: conditional
+    driver:
+      label: myo-3 promoter
+  models_disease: []
+- model_id: tag_u
+  taxon: NCBITaxon:6239
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: lev-11
+      id: WBGene00002978
+    detail: GFP-LEV-11U in body wall muscle
+  delivery:
+    mode: conditional
+    driver:
+      label: myo-3 promoter
+  models_disease: []
+- model_id: syb
+  taxon: NCBITaxon:6239
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: lev-11
+      id: WBGene00002978
+    detail: syb4266 homozygote carrying premature termination codons in exon 7c
+  delivery:
+    mode: germline
+  models_disease: []
+contexts:
+- context_id: source
+  taxon: NCBITaxon:6239
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: RNA source stage unspecified
+- context_id: events
+  taxon: NCBITaxon:6239
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: WormBase WS289, aggregated junctions
+- context_id: peptides
+  taxon: NCBITaxon:6239
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: Alternative exon segments and homologous regions
+  co_taxa:
+  - NCBITaxon:9606
+  - NCBITaxon:7227
+  - NCBITaxon:29159
+  - NCBITaxon:7719
+- context_id: models
+  taxon: NCBITaxon:6239
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: Predicted structures
+- context_id: purified
+  taxon: NCBITaxon:6239
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: Recombinant worm tropomyosin and rabbit muscle actin
+  co_taxa:
+  - NCBITaxon:9986
+- context_id: tag_t_muscle
+  taxon: NCBITaxon:6239
+  anatomy:
+  - kind: anatomy
+    label: Body wall musculature
+    id: WBbt:0005813
+  cell_type:
+  - kind: cell_type
+    label: striated muscle cell
+    id: CL:0000737
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Stage not reported
+  model_id: tag_t
+  strain_or_population: ON378 ktEx257
+- context_id: tag_u_muscle
+  taxon: NCBITaxon:6239
+  anatomy:
+  - kind: anatomy
+    label: Body wall musculature
+    id: WBbt:0005813
+  cell_type:
+  - kind: cell_type
+    label: striated muscle cell
+    id: CL:0000737
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Stage not reported
+  model_id: tag_u
+  strain_or_population: ON375 ktEx254
+- context_id: homozygotes
+  taxon: NCBITaxon:6239
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Stage not reported
+  model_id: syb
+  strain_or_population: ON387 lev-11(syb4266), N2 background
+- context_id: mutant_muscle
+  taxon: NCBITaxon:6239
+  anatomy:
+  - kind: anatomy
+    label: Body wall musculature
+    id: WBbt:0005813
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Stage not reported
+  model_id: syb
+  strain_or_population: ON387 lev-11(syb4266), N2 background
+- context_id: reproduction
+  taxon: NCBITaxon:6239
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: L4 through end of progeny production
+  model_id: syb
+  strain_or_population: ON387 lev-11(syb4266), N2 background
+experiments:
+- experiment_id: clone
+  locator: Figure 1A, cDNA and sequence confirmation
+  assay: OBI:0001170
+  design: cross_sectional
+  context_id: source
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: OQ473578
+  datasets:
+  - repository: GenBank
+    dataset_id: OQ473578
+    described_as: LEV-11U cDNA from the present work
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: GenBank
+    dataset_id: LC215398
+    described_as: Published LEV-11T cDNA as reference
+    use: reused
+    source_kind: repository
+    locatable: true
+- experiment_id: events
+  locator: Figure 1B, E6 junctions
+  assay: OBI:0001271
+  design: in_silico_reanalysis
+  context_id: events
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - repository: WormBase
+    dataset_id: WS289
+    described_as: Previously accumulated RNA-seq junctions for lev-11. No tissue-specific denominators.
+    use: reused
+    source_kind: repository
+    locatable: true
+- experiment_id: alignment
+  locator: Figure 2 and Table 1, Clustal W
+  assay: OBI:0002567
+  design: comparative_phylogenetic
+  context_id: peptides
+  reported_n: 16 sequences shown in Figure 2
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - repository: RefSeq
+    dataset_id: NP_001288218
+    described_as: Human TPM1.8 reference segment in Figure 2
+    use: reused
+    source_kind: repository
+    locatable: true
+  - repository: RefSeq
+    dataset_id: NP_001018020
+    described_as: Human TPM1.3 reference segment in Figure 2
+    use: reused
+    source_kind: repository
+    locatable: true
+  - repository: RefSeq
+    dataset_id: NP_998839
+    described_as: Human TPM2.1 reference segment in Figure 2
+    use: reused
+    source_kind: repository
+    locatable: true
+  - repository: RefSeq
+    dataset_id: NP_001288155
+    described_as: Human TPM2.3 reference segment in Figure 2
+    use: reused
+    source_kind: repository
+    locatable: true
+  - repository: RefSeq
+    dataset_id: NP_705935
+    described_as: Human TPM3.1 reference segment in Figure 2
+    use: reused
+    source_kind: repository
+    locatable: true
+  - repository: RefSeq
+    dataset_id: NP_001036816
+    described_as: Human TPM3.2 reference segment in Figure 2
+    use: reused
+    source_kind: repository
+    locatable: true
+  - repository: RefSeq
+    dataset_id: NP_003281
+    described_as: Human TPM4.2 reference segment in Figure 2
+    use: reused
+    source_kind: repository
+    locatable: true
+  - repository: RefSeq
+    dataset_id: NP_524360
+    described_as: Fly TM1A reference segment in Figure 2
+    use: reused
+    source_kind: repository
+    locatable: true
+  - repository: RefSeq
+    dataset_id: NP_732004
+    described_as: Fly TM1J reference segment in Figure 2
+    use: reused
+    source_kind: repository
+    locatable: true
+  - repository: RefSeq
+    dataset_id: NP_524361
+    described_as: Fly TM2A reference segment in Figure 2
+    use: reused
+    source_kind: repository
+    locatable: true
+  - repository: RefSeq
+    dataset_id: NP_001354222
+    described_as: Pacific oyster Cra g 1 reference segment in Figure 2
+    use: reused
+    source_kind: repository
+    locatable: true
+  - repository: RefSeq
+    dataset_id: NP_001295835
+    described_as: Pacific oyster Cra g 2 reference segment in Figure 2
+    use: reused
+    source_kind: repository
+    locatable: true
+  - repository: GenBank
+    dataset_id: CAA45469
+    described_as: Ascidian Ctm1 reference segment in Figure 2
+    use: reused
+    source_kind: repository
+    locatable: true
+- experiment_id: coil
+  locator: Figure 3A, COILS on full proteins
+  assay: UNRESOLVED:coiled-coil propensity prediction
+  design: simulation
+  context_id: models
+  reported_n: 3 isoforms
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: dynamics
+  locator: Figure 3B,C, simulation of isolated alternative regions
+  assay: UNRESOLVED:molecular dynamics simulation
+  design: simulation
+  context_id: models
+  reported_n: Three 40 ns runs per sequence. Figure 3B depicts a 20 ns snapshot.
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: charge
+  locator: Figure 4, APBS
+  assay: UNRESOLVED:electrostatic surface potential calculation
+  design: simulation
+  context_id: models
+  reported_n: 3 sequences
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: binding
+  locator: Figure 5, supernatant depletion
+  assay: UNRESOLVED:F-actin co-sedimentation assay
+  design: controlled_laboratory_experiment
+  context_id: purified
+  reported_n: 3 independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: live_t
+  locator: Figure 6A, live
+  assay: CHMO:0002194
+  design: controlled_laboratory_experiment
+  context_id: tag_t_muscle
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: live_u
+  locator: Figure 6B, live
+  assay: CHMO:0002194
+  design: controlled_laboratory_experiment
+  context_id: tag_u_muscle
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: fixed_t
+  locator: Figure 6C–E, fixed and stained for F-actin
+  assay: CHMO:0002194
+  design: controlled_laboratory_experiment
+  context_id: tag_t_muscle
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: fixed_u
+  locator: Figure 6F–H, fixed and stained for F-actin
+  assay: CHMO:0002194
+  design: controlled_laboratory_experiment
+  context_id: tag_u_muscle
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: aggregates
+  locator: Figure 6I–K, high GFP signal
+  assay: CHMO:0002194
+  design: controlled_laboratory_experiment
+  context_id: tag_u_muscle
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: gross
+  locator: Results, homozygous phenotype
+  assay: UNRESOLVED:gross phenotype assessment
+  design: controlled_laboratory_experiment
+  context_id: homozygotes
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: striations
+  locator: Figure 7C
+  assay: CHMO:0002194
+  design: controlled_laboratory_experiment
+  context_id: mutant_muscle
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: motility
+  locator: Figure 7D, movement in liquid
+  assay: EFO:0002908
+  design: controlled_laboratory_experiment
+  context_id: homozygotes
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: brood
+  locator: Figure 7E, progeny per animal
+  assay: UNRESOLVED:brood size assay
+  design: controlled_laboratory_experiment
+  context_id: reproduction
+  reported_n: 7
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
