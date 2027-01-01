@@ -1,0 +1,487 @@
+schema_version: '0.4'
+paper_id: PMC7902210
+models:
+- model_id: loss_model
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: TSN
+      id: ENSG00000211460
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: testis
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: testis
+    id: UBERON:0000473
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 4 months
+  strain_or_population: C57BL/6
+- context_id: tissues
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: testis
+    id: UBERON:0000473
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  - kind: anatomy
+    label: kidney
+    id: UBERON:0002113
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 4 months
+  strain_or_population: C57BL/6
+- context_id: motif
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: Comparison against a recognition consensus
+- context_id: aligned
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: Comparison of orthologous proteins
+  co_taxa:
+  - NCBITaxon:9606
+- context_id: cells
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: Parental
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+- context_id: ctrl
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: Clonal controls from empty vector
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+- context_id: loss
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: TSN-deficient cells derived from HEK293T
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  model_id: loss_model
+experiments:
+- experiment_id: motif_screen
+  locator: Figure 1A
+  assay: OBI:0002567
+  design: in_silico_reanalysis
+  context_id: motif
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: coip
+  locator: Figure 1B • Reciprocal protein recovery from testis
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: testis
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: cap
+  locator: Figure 1C • Brain, testis, kidney and liver
+  assay: UNRESOLVED:cap affinity pull-down with immunoblot
+  design: controlled_laboratory_experiment
+  context_id: tissues
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: rip
+  locator: Figure 2C • Endogenous testis complexes
+  assay: EFO:0005033
+  design: controlled_laboratory_experiment
+  context_id: testis
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: prm2
+  locator: Figure 2A • Prm2 3′ UTR
+  assay: UNRESOLVED:dual luciferase reporter assay
+  design: controlled_laboratory_experiment
+  context_id: cells
+  reported_n: 3 per group, mean and SD. Unit of replication unspecified.
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tsn
+      id: ENSMUSG00000026374
+      taxon: NCBITaxon:10090
+    detail: Untethered mouse TB-RBP
+    dose:
+      value: 400
+      unit: ng
+    delivery:
+      mode: in_culture
+- experiment_id: yh
+  locator: Figure 2B • six YH repeats from Prm2
+  assay: UNRESOLVED:dual luciferase reporter assay
+  design: controlled_laboratory_experiment
+  context_id: cells
+  reported_n: 3 per group, mean and SD. Unit of replication unspecified.
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tsn
+      id: ENSMUSG00000026374
+      taxon: NCBITaxon:10090
+    detail: Untethered mouse TB-RBP
+    dose:
+      value: 400
+      unit: ng
+    delivery:
+      mode: in_culture
+- experiment_id: recruit
+  locator: Figure 3B • six BoxB sites
+  assay: UNRESOLVED:dual luciferase reporter assay
+  design: controlled_laboratory_experiment
+  context_id: cells
+  reported_n: 3 per group, mean and SD. Unit of replication unspecified.
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tsn
+      id: ENSMUSG00000026374
+      taxon: NCBITaxon:10090
+    detail: Reporter-tethered mouse TB-RBP
+    dose:
+      value: 400
+      unit: ng
+    delivery:
+      mode: in_culture
+- experiment_id: control
+  locator: Figure 3B • six BoxB sites
+  assay: UNRESOLVED:dual luciferase reporter assay
+  design: controlled_laboratory_experiment
+  context_id: cells
+  reported_n: 3 per group, mean and SD. Unit of replication unspecified.
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tnrc6a
+      id: ENSMUSG00000052707
+      taxon: NCBITaxon:10090
+    detail: Tethered murine TNRC6A silencing domain
+    delivery:
+      mode: in_culture
+- experiment_id: one_site
+  locator: Figure 3C • one BoxB site
+  assay: UNRESOLVED:dual luciferase reporter assay
+  design: controlled_laboratory_experiment
+  context_id: cells
+  reported_n: 3 per group, mean and SD. Unit of replication unspecified.
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tsn
+      id: ENSMUSG00000026374
+      taxon: NCBITaxon:10090
+    detail: Reporter-tethered mouse TB-RBP
+    delivery:
+      mode: in_culture
+- experiment_id: six_site
+  locator: Figure 3C • six BoxB sites
+  assay: UNRESOLVED:dual luciferase reporter assay
+  design: controlled_laboratory_experiment
+  context_id: cells
+  reported_n: 3 per group, mean and SD. Unit of replication unspecified.
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tsn
+      id: ENSMUSG00000026374
+      taxon: NCBITaxon:10090
+    detail: Reporter-tethered mouse TB-RBP
+    delivery:
+      mode: in_culture
+- experiment_id: specificity
+  locator: Supplementary Figure 1 • six BoxB sites
+  assay: UNRESOLVED:dual luciferase reporter assay
+  design: controlled_laboratory_experiment
+  context_id: cells
+  reported_n: 3 per group, mean and SD. Unit of replication unspecified.
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tsn
+      id: ENSMUSG00000026374
+      taxon: NCBITaxon:10090
+    detail: Reporter-tethered mouse TB-RBP
+    delivery:
+      mode: in_culture
+- experiment_id: tether_dose
+  locator: Figure 3D • cells • six-site reporter, varying effector input
+  assay: UNRESOLVED:dual luciferase reporter assay
+  design: controlled_laboratory_experiment
+  context_id: cells
+  reported_n: 3 per group, mean and SD. Unit of replication unspecified.
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tsn
+      id: ENSMUSG00000026374
+      taxon: NCBITaxon:10090
+    detail: Reporter-tethered mouse TB-RBP
+    delivery:
+      mode: in_culture
+- experiment_id: polysomes
+  locator: Supplementary Figure 2 • RNA fractions assessed by Northern blot
+  assay: UNRESOLVED:polysome profiling
+  design: controlled_laboratory_experiment
+  context_id: cells
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tsn
+      id: ENSMUSG00000026374
+      taxon: NCBITaxon:10090
+    detail: Reporter-tethered mouse TB-RBP
+    delivery:
+      mode: in_culture
+- experiment_id: target
+  locator: Figure 4A • Total reporter RNA
+  assay: OBI:0000860
+  design: controlled_laboratory_experiment
+  context_id: cells
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tsn
+      id: ENSMUSG00000026374
+      taxon: NCBITaxon:10090
+    detail: Reporter-tethered mouse TB-RBP
+    dose:
+      value: 3
+      unit: µg
+    delivery:
+      mode: in_culture
+- experiment_id: positive
+  locator: Figure 4A • Silencing-domain control
+  assay: OBI:0000860
+  design: controlled_laboratory_experiment
+  context_id: cells
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tnrc6a
+      id: ENSMUSG00000052707
+      taxon: NCBITaxon:10090
+    detail: Tethered murine TNRC6A silencing domain
+    delivery:
+      mode: in_culture
+- experiment_id: tether_required
+  locator: Figure 4B
+  assay: OBI:0000860
+  design: controlled_laboratory_experiment
+  context_id: cells
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tsn
+      id: ENSMUSG00000026374
+      taxon: NCBITaxon:10090
+    detail: Reporter-tethered mouse TB-RBP
+    dose:
+      value: 3
+      unit: µg
+    delivery:
+      mode: in_culture
+- experiment_id: rna_response
+  locator: Figure 4C
+  assay: OBI:0000860
+  design: controlled_laboratory_experiment
+  context_id: cells
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tsn
+      id: ENSMUSG00000026374
+      taxon: NCBITaxon:10090
+    detail: Reporter-tethered mouse TB-RBP
+    delivery:
+      mode: in_culture
+- experiment_id: endogenous
+  locator: Figure 5A–B • Immunoblots of knockout cells
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: loss
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: control_tsn
+  locator: Figure 5A • ctrl • six-site reporter, varying effector input
+  assay: UNRESOLVED:dual luciferase reporter assay
+  design: controlled_laboratory_experiment
+  context_id: ctrl
+  reported_n: 3 per group, mean and SD. Unit of replication unspecified.
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tsn
+      id: ENSMUSG00000026374
+      taxon: NCBITaxon:10090
+    detail: Reporter-tethered mouse TB-RBP
+    delivery:
+      mode: in_culture
+- experiment_id: knockout_tsn
+  locator: Figure 5A • loss • six-site reporter, varying effector input
+  assay: UNRESOLVED:dual luciferase reporter assay
+  design: controlled_laboratory_experiment
+  context_id: loss
+  reported_n: 3 per group, mean and SD. Unit of replication unspecified.
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tsn
+      id: ENSMUSG00000026374
+      taxon: NCBITaxon:10090
+    detail: Reporter-tethered mouse TB-RBP
+    delivery:
+      mode: in_culture
+- experiment_id: control_trax
+  locator: Figure 5B • ctrl • six-site reporter, varying effector input
+  assay: UNRESOLVED:dual luciferase reporter assay
+  design: controlled_laboratory_experiment
+  context_id: ctrl
+  reported_n: 3 per group, mean and SD. Unit of replication unspecified.
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: TSNAX
+      id: ENSG00000116918
+    detail: Tethered human TRAX
+    delivery:
+      mode: in_culture
+- experiment_id: knockout_trax
+  locator: Figure 5B • loss • six-site reporter, varying effector input
+  assay: UNRESOLVED:dual luciferase reporter assay
+  design: controlled_laboratory_experiment
+  context_id: loss
+  reported_n: 3 per group, mean and SD. Unit of replication unspecified.
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: TSNAX
+      id: ENSG00000116918
+    detail: Tethered human TRAX
+    delivery:
+      mode: in_culture
+- experiment_id: orthologs
+  locator: Supplementary Figure 3
+  assay: OBI:0002567
+  design: in_silico_reanalysis
+  context_id: aligned
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
