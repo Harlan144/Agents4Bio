@@ -201,20 +201,27 @@ claims:
   comparison:
     type: two_group
     comparator:
-      label: untreated NK cells
+      label: DMSO vehicle control in NK-92 cells
   significance: significant
   claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   backed_by:
   - PMC13618007.e06
-  notes: In the same figure BHB lowered SREBF1 and PPARG expression, cut NK-cell killing of osteosarcoma cells in CCK-8 assays
-    and reduced IFN-gamma and perforin secretion.
-  rests_on: text
+  notes: In Figure 4E the central comparison uses DMSO vehicle. The PBS controls belong to the other two comparisons. The
+    legend specifies an unpaired two-tailed t test. In the same figure BHB lowered SREBF1 and PPARG expression, cut NK-cell
+    killing of osteosarcoma cells in CCK-8 assays and reduced IFN-gamma and perforin secretion.
+  rests_on: both
   locator:
     section: Results
     figure_or_table: Fig. 4E
     quote: FAO analysis revealed a significant reduction in FAO in NK cells treated with BHB (Fig. 4E).
+  reported_stats:
+    stars: 2
+    p_value:
+      relation: below
+      value: 0.01
+    read_from_figure: true
 - claim_id: PMC13618007.c07
   subject:
     kind: other
@@ -319,10 +326,12 @@ claims:
       and posttranslational modification.
 - claim_id: PMC13618007.c10
   subject:
-    kind: gene
-    id: ENSG00000100393
-    label: EP300
-  predicate: decreases
+    action: knockdown
+    entity:
+      kind: gene
+      id: ENSG00000100393
+      label: EP300
+  predicate: increases
   object:
     kind: measured_outcome
     label: fatty acid oxidation in NK cells
@@ -330,7 +339,7 @@ claims:
       kind: cell_type
       id: CL:0000623
       label: natural killer cell
-  direction: decrease
+  direction: increase
   context_id: ctx_nk92
   comparison:
     type: two_group
@@ -339,18 +348,24 @@ claims:
   significance: significant
   claim_type: qualitative_result
   asserted_strength: causal
-  author_certainty: suggested
+  author_certainty: demonstrated
   backed_by:
   - PMC13618007.e10
-  notes: Read from an siRNA knockdown, so the direction is inferred. The authors caution that P300 is a broad acyltransferase
-    and that the rise in fatty acid oxidation may not be a specific reversal of BHB-driven suppression, since BHB-treated
-    si-NC and si-P300 cells were not compared directly.
-  rests_on: text
+  notes: The tested contrast is EP300 knockdown against si-NC. The authors infer an inhibitory role of P300, a broad acyltransferase.
+    They caution that the increase does not establish a specific reversal of the effect of BHB because the two siRNA groups
+    under BHB were not compared directly.
+  rests_on: both
   locator:
     section: Results
     figure_or_table: Fig. 6N
     quote: Notably, P300 knockdown significantly increased FAO activity in NK cells compared with the si-NC group (Fig. 6N),
       consistent with an inhibitory role of P300 in the regulation of NK-cell FAO.
+  reported_stats:
+    stars: 3
+    p_value:
+      relation: below
+      value: 0.001
+    read_from_figure: true
 - claim_id: PMC13618007.c11
   subject:
     action: treatment
@@ -417,18 +432,28 @@ claims:
   comparison:
     type: two_group
     comparator:
-      label: untreated NK cells
-  significance: asserted_without_test
-  claim_type: qualitative_result
+      label: DMSO vehicle control in NK-92 cells
+  significance: significant
+  claim_type: quantitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   backed_by:
   - PMC13618007.e12
-  notes: CAF-conditioned medium had the same effect, and SIRT2 expression rose alongside; immunoprecipitation in the same
-    figure showed stronger SIRT2-FXR1 binding after BHB or CAF-conditioned medium.
-  rests_on: text
+  notes: In the upper plot the two promoter amplicons E1952919 and E1952920 have four and three stars, respectively. The legend
+    specifies one-way ANOVA and thresholds of P below 0.0001 and 0.001. The fold enrichment relative to IgG is approximate.
+    The three neighboring enhancer assays and the conditioned-medium comparison are separate. CAF-conditioned medium had the
+    same effect, and SIRT2 expression rose alongside. Immunoprecipitation in the same figure showed stronger SIRT2-FXR1 binding
+    after BHB or CAF-conditioned medium.
+  rests_on: both
   locator:
     section: Results
     figure_or_table: Fig. 8G
     quote: ChIP-qPCR analysis revealed increased H3K9bhb enrichment at the SIRT2 promoter after BHB or CAF-CM treatment, consistent
       with the observed increase in SIRT2 expression (Fig. 8G).
+  reported_stats:
+    read_from_figure: true
+    approximate: true
+    E1952919_prom_fold: 4.0
+    E1952920_prom_fold: 2.0
+    E1952919_prom_stars: 4
+    E1952920_prom_stars: 3
