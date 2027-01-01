@@ -1,0 +1,223 @@
+schema_version: '0.4'
+paper_id: PMC3286860
+models:
+- model_id: repeat_model
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: HSALR-20b transgene
+    detail: Hemizygous, untranslated RNA with 250 CUG repeats under a human skeletal actin promoter.
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: Myotonic dystrophy type 1
+      id: MONDO:0008056
+    quote: The Thornton laboratory developed the HSALR mouse model of DM1, in which 250 untranslated CUG repeats
+      are expressed in skeletal muscle under the human skeletal actin promoter [40].
+- model_id: double_model
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: HSALR-20b transgene
+    detail: Hemizygous, untranslated RNA with 250 CUG repeats under a human skeletal actin promoter.
+  - action: overexpression
+    entity:
+      kind: gene
+      label: Myo-CELF∆-370-FVBN6 transgene
+    detail: Hemizygous muscle expression of NLSCELF∆ under the mouse myogenin promoter. Inhibits nuclear CELF activity.
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: Myotonic dystrophy type 1
+      id: MONDO:0008056
+    quote: The Thornton laboratory developed the HSALR mouse model of DM1, in which 250 untranslated CUG repeats
+      are expressed in skeletal muscle under the human skeletal actin promoter [40].
+contexts:
+- context_id: culture
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: Myotube
+    id: CL:0002372
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: Day 3 differentiated myotubes
+  cell_line:
+    kind: cell_line
+    label: C2C12
+    id: CVCL_0188
+- context_id: repeat
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Thigh muscle
+    id: UBERON:0004252
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Adult, age and sex matched
+  model_id: repeat_model
+  strain_or_population: FVB-N littermates from HSALR-20b × Myo-CELF∆-370-FVBN6 cross
+- context_id: double
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Thigh muscle
+    id: UBERON:0004252
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: Adult, age and sex matched
+  model_id: double_model
+  strain_or_population: FVB-N littermates from HSALR-20b × Myo-CELF∆-370-FVBN6 cross
+experiments:
+- experiment_id: expanded
+  locator: Figure 1A,B
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: culture
+  reported_n: 4–6 samples per group across independent transfections
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: DMPK
+        id: ENSG00000104936
+        taxon: NCBITaxon:9606
+      detail: DT960, partial human DMPK transcript with 960 CUG repeats. Donor identity corroborated by PMC7049696.
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Cardiac troponin T (TNNT2)
+        id: ENSGALG00010026743
+        taxon: NCBITaxon:9031
+      detail: R35C chicken cardiac troponin T exon 5 reporter
+    delivery:
+      mode: in_culture
+- experiment_id: unexpanded
+  locator: Reporter control without expanded CUG repeat, data not shown
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: culture
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: DMPK
+        id: ENSG00000104936
+        taxon: NCBITaxon:9606
+      detail: DMPKS, corresponding human transcript without expanded repeats. Donor identity corroborated by PMC7049696.
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Cardiac troponin T (TNNT2)
+        id: ENSGALG00010026743
+        taxon: NCBITaxon:9031
+      detail: R35C chicken cardiac troponin T exon 5 reporter
+    delivery:
+      mode: in_culture
+- experiment_id: joint
+  locator: Figure 1A,B
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: culture
+  reported_n: 4–6 samples per group across independent transfections
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: DMPK
+        id: ENSG00000104936
+        taxon: NCBITaxon:9606
+      detail: DT960, partial human DMPK transcript with 960 CUG repeats. Donor identity corroborated by PMC7049696.
+    - action: overexpression
+      entity:
+        kind: gene
+        label: NLSCELF∆ transgene
+      detail: Nuclear dominant negative that suppresses CELF activity. No individual CELF paralog assigned.
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Cardiac troponin T (TNNT2)
+        id: ENSGALG00010026743
+        taxon: NCBITaxon:9031
+      detail: R35C chicken cardiac troponin T exon 5 reporter
+    delivery:
+      mode: in_culture
+- experiment_id: native
+  locator: Endogenous targets in culture, data not shown
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: culture
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: DMPK
+      id: ENSG00000104936
+      taxon: NCBITaxon:9606
+    detail: DT960, partial human DMPK transcript with 960 CUG repeats. Donor identity corroborated by PMC7049696.
+    delivery:
+      mode: in_culture
+- experiment_id: nrap_single
+  locator: Figure 2A,B
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: repeat
+  reported_n: Wild type 6, HSALR 5, bitransgenic 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: nrap_combined
+  locator: Figure 2A,B
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: double
+  reported_n: Wild type 6, HSALR 5, bitransgenic 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: serca_single
+  locator: Figure 3A,B
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: repeat
+  reported_n: Wild type 2, HSALR 6, bitransgenic 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: serca_combined
+  locator: Figure 3A,B
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: double
+  reported_n: Wild type 2, HSALR 6, bitransgenic 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
