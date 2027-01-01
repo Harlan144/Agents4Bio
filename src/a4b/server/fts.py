@@ -1300,7 +1300,7 @@ def query_fts_search(
                 sql = (
                     "SELECT d.item_type, d.payload_json "
                     "FROM search_fts f "
-                    "JOIN search_docs d ON d.doc_id = f.rowid "
+                    "CROSS JOIN search_docs d ON d.doc_id = f.rowid "
                     f"WHERE search_fts MATCH ? AND {where_sql} "
                     "ORDER BY bm25(search_fts, 4.0, 1.0), d.rank_score DESC, d.doc_id ASC "
                     "LIMIT ? OFFSET ?"
@@ -1309,7 +1309,7 @@ def query_fts_search(
                 cnt_sql = (
                     "SELECT COUNT(*) FROM ("
                     "SELECT 1 FROM search_fts f "
-                    "JOIN search_docs d ON d.doc_id = f.rowid "
+                    "CROSS JOIN search_docs d ON d.doc_id = f.rowid "
                     f"WHERE search_fts MATCH ? AND {where_sql} "
                     "LIMIT ?"
                     ")"
@@ -1391,7 +1391,7 @@ def _query_concept_groups_for_nodes(conn: sqlite3.Connection, strict_node_ids: l
         str(r[0])
         for r in conn.execute(
             f"SELECT DISTINCT m.cluster_id FROM node_cluster_members m "
-            f"JOIN node_clusters c ON c.cluster_id = m.cluster_id "
+            f"CROSS JOIN node_clusters c ON c.cluster_id = m.cluster_id "
             f"WHERE c.layer = 'concept_group' AND m.node_id IN ({ph}) ORDER BY m.cluster_id",
             strict_node_ids,
         ).fetchall()
@@ -1662,15 +1662,17 @@ def _query_bundled_node_links(
             n_ph = ",".join("?" for _ in strict_node_ids)
             for row in conn.execute(
                 f"SELECT DISTINCT m.cluster_id FROM node_cluster_members m "
-                f"JOIN node_clusters c ON c.cluster_id = m.cluster_id "
+                f"CROSS JOIN node_clusters c ON c.cluster_id = m.cluster_id "
                 f"WHERE c.layer = ? AND m.node_id IN ({n_ph})",
                 [sql_layer, *strict_node_ids],
             ).fetchall():
                 cluster_ids_set.add(str(row[0]))
 
         for row in conn.execute(
-            "SELECT cluster_id FROM node_clusters WHERE layer = ? AND (cluster_id = ? OR registry_id = ?)",
-            (sql_layer, f"{sql_layer}:{clean_node}", clean_node),
+            "SELECT cluster_id FROM node_clusters WHERE cluster_id = ? AND layer = ? "
+            "UNION "
+            "SELECT cluster_id FROM node_clusters WHERE layer = ? AND registry_id = ?",
+            (f"{sql_layer}:{clean_node}", sql_layer, sql_layer, clean_node),
         ).fetchall():
             cluster_ids_set.add(str(row[0]))
 
@@ -1706,19 +1708,23 @@ def _query_bundled_node_links(
                 ).fetchall()
                 strict_node_ids = [str(r["node_id"]) for r in matched_nodes]
 
+        bundle_id_union = (
+            f"SELECT bundle_id FROM link_bundles WHERE layer = ? AND source_cluster_id IN ({c_ph}) "
+            f"UNION "
+            f"SELECT bundle_id FROM link_bundles WHERE layer = ? AND target_cluster_id IN ({c_ph})"
+        )
+        union_params = [sql_layer, *cluster_ids, sql_layer, *cluster_ids]
         total = int(
             conn.execute(
-                f"SELECT COUNT(*) FROM link_bundles WHERE layer = ? AND "
-                f"(source_cluster_id IN ({c_ph}) OR target_cluster_id IN ({c_ph}))",
-                [sql_layer, *cluster_ids, *cluster_ids],
+                f"SELECT COUNT(*) FROM ({bundle_id_union})",
+                union_params,
             ).fetchone()[0]
         )
         bundle_rows = conn.execute(
-            f"SELECT * FROM link_bundles WHERE layer = ? AND "
-            f"(source_cluster_id IN ({c_ph}) OR target_cluster_id IN ({c_ph})) "
+            f"SELECT * FROM link_bundles WHERE bundle_id IN ({bundle_id_union}) "
             f"ORDER BY CASE WHEN json_extract(context_diff_json, '$.has_strict_edge') = 1 THEN 0 ELSE 1 END, "
             f"paper_count DESC, claim_count DESC, bundle_id ASC LIMIT ? OFFSET ?",
-            [sql_layer, *cluster_ids, *cluster_ids, PAGE_SIZE, offset],
+            [*union_params, PAGE_SIZE, offset],
         ).fetchall()
 
         if not bundle_rows:

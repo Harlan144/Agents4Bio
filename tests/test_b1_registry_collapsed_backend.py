@@ -725,3 +725,116 @@ def test_incremental_bundle_query_plans_use_selective_indexes() -> None:
         assert any("idx_link_bundles_layer_tgt" in p and "target_cluster_id=?" in p for p in union_plan), union_plan
     finally:
         conn.close()
+
+
+def test_fts_and_bundle_search_query_plans_avoid_full_scans() -> None:
+    """Guard against full-layer / covering-index scans in FTS and bundled node-links queries."""
+    from a4b.map_sqlite import _create_schema
+
+    # 1. FTS search + count queries must drive from search_fts MATCH ?, not idx_sdocs_type_rank.
+    fts_conn = sqlite3.connect(":memory:")
+    try:
+        fts_conn.executescript(
+            """
+            CREATE TABLE search_docs (
+                doc_id INTEGER PRIMARY KEY,
+                item_type TEXT NOT NULL,
+                subtype TEXT NOT NULL,
+                directed INTEGER,
+                node_kind TEXT NOT NULL,
+                status TEXT NOT NULL,
+                rank_score INTEGER NOT NULL,
+                payload_json TEXT NOT NULL
+            );
+            CREATE INDEX idx_sdocs_type_rank ON search_docs(item_type, rank_score DESC, doc_id ASC);
+            CREATE VIRTUAL TABLE search_fts USING fts5(
+                title_text,
+                meta_text,
+                content='',
+                contentless_delete=1,
+                tokenize='unicode61'
+            );
+            """
+        )
+        rows_plan = [
+            str(r[3])
+            for r in fts_conn.execute(
+                "EXPLAIN QUERY PLAN "
+                "SELECT d.item_type, d.payload_json "
+                "FROM search_fts f CROSS JOIN search_docs d ON d.doc_id = f.rowid "
+                "WHERE search_fts MATCH ? AND d.item_type = ? "
+                "ORDER BY bm25(search_fts, 4.0, 1.0), d.rank_score DESC, d.doc_id ASC "
+                "LIMIT 50 OFFSET 0",
+                ("BRCA1", "bundle"),
+            ).fetchall()
+        ]
+        cnt_plan = [
+            str(r[3])
+            for r in fts_conn.execute(
+                "EXPLAIN QUERY PLAN "
+                "SELECT COUNT(*) FROM ("
+                "SELECT 1 FROM search_fts f CROSS JOIN search_docs d ON d.doc_id = f.rowid "
+                "WHERE search_fts MATCH ? AND d.item_type = ? LIMIT 1001"
+                ")",
+                ("BRCA1", "bundle"),
+            ).fetchall()
+        ]
+        for plan in (rows_plan, cnt_plan):
+            fts_idx = next((i for i, p in enumerate(plan) if "VIRTUAL TABLE" in p), -1)
+            docs_idx = next((i for i, p in enumerate(plan) if "INTEGER PRIMARY KEY" in p), -1)
+            assert 0 <= fts_idx < docs_idx, plan
+            assert not any("idx_sdocs_type_rank" in p for p in plan), plan
+    finally:
+        fts_conn.close()
+
+    # 2. Bundle / concept-group queries must probe node_id, cluster_id/registry_id, and UNION endpoints.
+    map_conn = sqlite3.connect(":memory:")
+    try:
+        _create_schema(map_conn)
+        ncm_plan = [
+            str(r[3])
+            for r in map_conn.execute(
+                "EXPLAIN QUERY PLAN "
+                "SELECT DISTINCT m.cluster_id FROM node_cluster_members m "
+                "CROSS JOIN node_clusters c ON c.cluster_id = m.cluster_id "
+                "WHERE c.layer = ? AND m.node_id IN (?, ?)",
+                ("L2", "n1", "n2"),
+            ).fetchall()
+        ]
+        assert any("idx_node_cluster_members_node" in p and "node_id=?" in p for p in ncm_plan), ncm_plan
+        assert not any("idx_node_clusters_layer (layer=?)" in p for p in ncm_plan), ncm_plan
+
+        nc_union_plan = [
+            str(r[3])
+            for r in map_conn.execute(
+                "EXPLAIN QUERY PLAN "
+                "SELECT cluster_id FROM node_clusters WHERE cluster_id = ? AND layer = ? "
+                "UNION "
+                "SELECT cluster_id FROM node_clusters WHERE layer = ? AND registry_id = ?",
+                ("L2:x", "L2", "L2", "x"),
+            ).fetchall()
+        ]
+        assert any("cluster_id=?" in p for p in nc_union_plan), nc_union_plan
+        assert any("idx_node_clusters_layer" in p and "registry_id=?" in p for p in nc_union_plan), nc_union_plan
+        assert not any("idx_node_clusters_layer (layer=?)" in p for p in nc_union_plan), nc_union_plan
+
+        lb_union_sql = (
+            "SELECT bundle_id FROM link_bundles WHERE layer = ? AND source_cluster_id IN (?, ?) "
+            "UNION "
+            "SELECT bundle_id FROM link_bundles WHERE layer = ? AND target_cluster_id IN (?, ?)"
+        )
+        lb_plan = [
+            str(r[3])
+            for r in map_conn.execute(
+                "EXPLAIN QUERY PLAN "
+                f"SELECT * FROM link_bundles WHERE bundle_id IN ({lb_union_sql}) "
+                "ORDER BY paper_count DESC, claim_count DESC, bundle_id ASC LIMIT 50 OFFSET 0",
+                ("L2", "c1", "c2", "L2", "c1", "c2"),
+            ).fetchall()
+        ]
+        assert any("idx_link_bundles_layer_src" in p and "source_cluster_id=?" in p for p in lb_plan), lb_plan
+        assert any("idx_link_bundles_layer_tgt" in p and "target_cluster_id=?" in p for p in lb_plan), lb_plan
+        assert not any("idx_link_bundles_layer_tgt (layer=?)" in p for p in lb_plan), lb_plan
+        assert not any("idx_link_bundles_layer_src (layer=?)" in p for p in lb_plan), lb_plan
+    finally:
+        map_conn.close()
