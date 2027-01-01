@@ -1,0 +1,361 @@
+schema_version: '0.4'
+paper_id: PMC5238730
+models:
+- model_id: yeast_model
+  taxon: NCBITaxon:4932
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: HSH155
+      id: YMR288W
+  - action: knockout
+    entity:
+      kind: gene
+      label: PRP5
+      id: YBR237W
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: lysate_model
+  taxon: NCBITaxon:4932
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: HSH155
+      id: YMR288W
+  - action: knockout
+    entity:
+      kind: gene
+      label: PRP5
+      id: YBR237W
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: alignment
+  taxon: NCBITaxon:4932
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: Conserved sites of SF3B1 and Hsh155 compared across orthologues
+  co_taxa:
+  - NCBITaxon:9606
+- context_id: yeast
+  taxon: NCBITaxon:4932
+  anatomy: []
+  cell_type: []
+  model_system: microbial_culture
+  sex: not_reported
+  age_or_stage: Haploid yeast expressing plasmid alleles
+  model_id: yeast_model
+  strain_or_population: yTQ01 derivatives, chromosomal HSH155 and PRP5 replaced by plasmid copies
+- context_id: lysate
+  taxon: NCBITaxon:4932
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: Lysates of haploid yeast expressing tagged factors
+  model_id: lysate_model
+  strain_or_population: yTQ01 derivatives, chromosomal HSH155 and PRP5 replaced by plasmid copies
+- context_id: proteins
+  taxon: NCBITaxon:4932
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: Isolated yeast proteins and fragments in vitro
+experiments:
+- experiment_id: alignment
+  locator: Figure 1A and Supplemental Figure S1
+  assay: OBI:0002567
+  design: comparative_phylogenetic
+  context_id: alignment
+  reported_n: Eight species in the alignment
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - described_as: Supplemental Table S4 compares yeast substitutions with public aggregate TCGA position annotations.
+      No cohort identifier specified.
+    use: reused
+    source_kind: consortium
+    locatable: false
+  - described_as: Published SF3B1 variant sites and protein alignment. Figure S1 supplies the organism list without
+      accessions.
+    use: reused
+    source_kind: repository
+    locatable: false
+- experiment_id: conserved
+  locator: Figure 1C,D
+  assay: UNRESOLVED:ACT1-CUP1 splicing reporter
+  design: controlled_laboratory_experiment
+  context_id: yeast
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: HSH155
+      id: YMR288W
+    detail: Yeast replacements at seven orthologous positions
+    delivery:
+      mode: in_culture
+- experiment_id: open
+  locator: Figure 2B,C
+  assay: UNRESOLVED:ACT1-CUP1 splicing reporter
+  design: controlled_laboratory_experiment
+  context_id: yeast
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: sequencing
+  locator: Figure 2B
+  assay: OBI:0002117
+  design: controlled_laboratory_experiment
+  context_id: yeast
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA356455
+  datasets:
+  - repository: BioProject
+    dataset_id: PRJNA356455
+    described_as: Genomic sequencing of yeast isolates from the open screen
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: UCSC
+    dataset_id: sacCer3
+    described_as: Genome reference used for yeast variant calls
+    use: reused
+    source_kind: repository
+    locatable: true
+  - described_as: Known spliceosomal gene list attributed to Cvitkovic and Jurica (2013).
+    use: reused
+    source_kind: repository
+    locatable: false
+- experiment_id: directed
+  locator: Figure 4B,C
+  assay: UNRESOLVED:ACT1-CUP1 splicing reporter
+  design: controlled_laboratory_experiment
+  context_id: yeast
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: HSH155
+      id: YMR288W
+    detail: Single substitutions from the targeted screen
+    delivery:
+      mode: in_culture
+- experiment_id: selected
+  locator: Figure 5A,B and Supplemental Figure S2C
+  assay: UNRESOLVED:ACT1-CUP1 splicing reporter
+  design: controlled_laboratory_experiment
+  context_id: yeast
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: HSH155
+      id: YMR288W
+    detail: Ten selected replacements in HEAT repeats 4, 5, 6 or 9
+    delivery:
+      mode: in_culture
+- experiment_id: growth
+  locator: Supplemental Figure S2A,B
+  assay: EFO:0002907
+  design: controlled_laboratory_experiment
+  context_id: yeast
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: HSH155
+      id: YMR288W
+    detail: Screened and comparison HSH155 alleles
+    delivery:
+      mode: in_culture
+- experiment_id: synthetic
+  locator: Results following Figure 2 screen
+  assay: EFO:0002907
+  design: controlled_laboratory_experiment
+  context_id: yeast
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: PRP5
+      id: YBR237W
+    detail: SAT to GAR
+    delivery:
+      mode: in_culture
+- experiment_id: rescue
+  locator: Results following Figure 2 screen
+  assay: EFO:0002907
+  design: controlled_laboratory_experiment
+  context_id: yeast
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: PRP9
+      id: YDL030W
+    detail: Genomic library complementation
+    delivery:
+      mode: in_culture
+- experiment_id: tiling
+  locator: Figure 3A–E
+  assay: UNRESOLVED:protein pull-down assay
+  design: controlled_laboratory_experiment
+  context_id: proteins
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: mutant_binding
+  locator: Figure 5A,B
+  assay: UNRESOLVED:protein pull-down assay
+  design: controlled_laboratory_experiment
+  context_id: proteins
+  reported_n: Three independent repeats of normalized protein IP
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: HSH155
+      id: YMR288W
+    detail: HEAT repeat substitutions tested individually
+    delivery:
+      mode: not_stated
+- experiment_id: motif_binding
+  locator: Figure 5C
+  assay: UNRESOLVED:protein pull-down assay
+  design: controlled_laboratory_experiment
+  context_id: proteins
+  reported_n: Three independent repeats of normalized protein IP
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: PRP5
+      id: YBR237W
+    detail: APLD or AAAA in place of DPLD
+    delivery:
+      mode: not_stated
+- experiment_id: lysate_binding
+  locator: Figure 6A and Supplemental Figure S3A,B
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: lysate
+  reported_n: Three independent repeats of normalized protein IP
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: HSH155
+      id: YMR288W
+    detail: Tagged Hsh155 replacements
+    delivery:
+      mode: not_stated
+- experiment_id: lysate_motif
+  locator: Figure 6B
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: lysate
+  reported_n: Three independent repeats of normalized protein IP
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: PRP5
+      id: YBR237W
+    detail: DPLD motif replacements
+    delivery:
+      mode: not_stated
+- experiment_id: wild_rna
+  locator: Figure 6C
+  assay: EFO:0005033
+  design: controlled_laboratory_experiment
+  context_id: lysate
+  reported_n: qPCR technical triplicates
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: mutant_rna
+  locator: Figure 6D and Supplemental Figure S3C,D
+  assay: EFO:0005033
+  design: controlled_laboratory_experiment
+  context_id: lysate
+  reported_n: qPCR technical triplicates
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: HSH155
+      id: YMR288W
+    detail: L313S, H331R, H331D or K335N
+    delivery:
+      mode: not_stated
+- experiment_id: disrupted
+  locator: Figure 6E
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: lysate
+  reported_n: Three independent repeats of normalized protein IP
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: HSH155
+      id: YMR288W
+    detail: H331R or K335N
+    delivery:
+      mode: not_stated
