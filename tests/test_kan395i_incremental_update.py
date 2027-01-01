@@ -702,8 +702,9 @@ def test_systemd_units_and_hygiene() -> None:
         "PrivateTmp=yes",
         "ProtectHome=read-only",
         "MemoryMax=8G",
-        "TimeoutStartSec=1200",
+        "TimeoutStartSec=3600",
         "--allow-non-data-advance",
+        "--step-timeout 3600",
         "Environment=A4B_REGISTRY_INDEX=/var/lib/a4b-submit/registry_v1.sqlite",
         '--registry-index "${A4B_REGISTRY_INDEX}"',
         "Conflicts=a4b-deploy.service a4b-deploy.timer a4b-local-build.service a4b-local-build.timer",
@@ -941,8 +942,41 @@ def test_temp_cwd_restores_and_systemd_sets_working_directory(
     unit = (REPO_ROOT / "server" / "systemd" / "a4b-incremental-update.service").read_text(encoding="utf-8")
     assert "WorkingDirectory=%h/a4b-repo" in unit
     assert "MemoryMax=8G" in unit
-    assert "TimeoutStartSec=1200" in unit
+    assert "TimeoutStartSec=3600" in unit
     assert "--allow-non-data-advance" in unit
+    assert "--step-timeout 3600" in unit
     exec_lines = [ln for ln in unit.splitlines() if ln.startswith("ExecStart=")]
     assert len(exec_lines) == 1
     assert exec_lines[0].startswith("ExecStart=/bin/sh ")
+
+
+def test_concepts_schema_path_wheel_fallback(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import shutil
+    from a4b import concepts
+
+    fake_pkg = tmp_path / "site-packages" / "a4b"
+    fake_pkg.mkdir(parents=True)
+    monkeypatch.setattr(concepts, "__file__", str(fake_pkg / "concepts.py"))
+
+    repo_dir = tmp_path / "repo"
+    schema_dir = repo_dir / "schema"
+    concepts_dir = repo_dir / "concepts"
+    schema_dir.mkdir(parents=True)
+    concepts_dir.mkdir(parents=True)
+    shutil.copy2(REPO_ROOT / "schema" / "concept_card.schema.json", schema_dir / "concept_card.schema.json")
+    outside = tmp_path / "outside"
+    outside.mkdir()
+
+    # Fallback to cwd and parent when installed as a wheel outside the source checkout.
+    sub = repo_dir / "nested" / "dir"
+    sub.mkdir(parents=True)
+    monkeypatch.chdir(sub)
+    assert concepts._schema_path(None).resolve() == (schema_dir / "concept_card.schema.json").resolve()
+
+    # load_concept_cards resolves schema from concepts_dir.parent even when cwd is outside repo.
+    sample_cards = sorted((REPO_ROOT / "concepts").glob("*.yaml"))
+    if sample_cards:
+        shutil.copy2(sample_cards[0], concepts_dir / sample_cards[0].name)
+        monkeypatch.chdir(outside)
+        cards = concepts.load_concept_cards(concepts_dir)
+        assert len(cards) == 1

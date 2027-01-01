@@ -1,0 +1,292 @@
+schema_version: '0.4'
+paper_id: PMC2120247
+models:
+- model_id: disrupted_model
+  taxon: NCBITaxon:4932
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: NAB3
+      id: YPL190C
+    detail: Heterozygous disruption of NAB3 with LEU2
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: conditional_model
+  taxon: NCBITaxon:4932
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: NAB3
+      id: YPL190C
+    detail: Genomic loss with a conditional complement under GAL regulation
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: control_model
+  taxon: NCBITaxon:4932
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: PRP2
+      id: YNR011C
+    detail: prp2-1
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: wt
+  taxon: NCBITaxon:4932
+  anatomy: []
+  cell_type: []
+  model_system: microbial_culture
+  sex: not_reported
+  age_or_stage: Cultured diploids
+  strain_or_population: BJ926
+- context_id: extract
+  taxon: NCBITaxon:4932
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: Splicing extract
+- context_id: domains
+  taxon: NCBITaxon:4932
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: Comparison with previously characterized binding proteins
+  co_taxa:
+  - NCBITaxon:9606
+  - NCBITaxon:8355
+- context_id: disrupted
+  taxon: NCBITaxon:4932
+  anatomy: []
+  cell_type: []
+  model_system: microbial_culture
+  sex: not_reported
+  age_or_stage: Sporulating diploids and haploid progeny
+  model_id: disrupted_model
+  strain_or_population: YSW101 and derivatives
+- context_id: conditional
+  taxon: NCBITaxon:4932
+  anatomy: []
+  cell_type: []
+  model_system: microbial_culture
+  sex: not_reported
+  age_or_stage: Haploids after transfer from galactose to glucose
+  model_id: conditional_model
+  strain_or_population: YSW109-1A
+- context_id: control
+  taxon: NCBITaxon:4932
+  anatomy: []
+  cell_type: []
+  model_system: microbial_culture
+  sex: not_reported
+  age_or_stage: Cultured haploid with temperature-sensitive splicing
+  model_id: control_model
+  strain_or_population: prp2-1
+experiments:
+- experiment_id: crosslink
+  locator: Figure 1 p. 1176
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: wt
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: nuclear
+  locator: Figure 2 p. 1177
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: wt
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: nucleolar
+  locator: Figure 3 p. 1178
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: wt
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: peptides
+  locator: Figure 4 pp. 1178–1179
+  assay: UNRESOLVED:amino-terminal protein microsequencing
+  design: controlled_laboratory_experiment
+  context_id: extract
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - described_as: Npl3p and Nop3p sequences reported independently by Bossie et al. and Russell and Tollervey in
+      1992. The paper compares both to the purified protein.
+    use: reused
+    source_kind: repository
+    locatable: false
+- experiment_id: copy
+  locator: Figure 5A,B p. 1179
+  assay: OBI:0000892
+  design: controlled_laboratory_experiment
+  context_id: wt
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: size
+  locator: Figure 5C p. 1179
+  assay: OBI:0000860
+  design: controlled_laboratory_experiment
+  context_id: wt
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: sequence
+  locator: Figure 6 pp. 1179–1180
+  assay: OBI:0000626
+  design: controlled_laboratory_experiment
+  context_id: wt
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: U05314
+  datasets:
+  - repository: GenBank
+    dataset_id: U05314
+    described_as: NAB3 nucleotide sequence reported in the Figure 6 legend.
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: comparison
+  locator: Figure 4, 6 and 7A,B pp. 1179–1180
+  assay: OBI:0002567
+  design: in_silico_reanalysis
+  context_id: domains
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - described_as: Earlier Nab1p and Nab2p sequence data. The paper cites the original studies and compares their
+      reported domain organization.
+    use: reused
+    source_kind: repository
+    locatable: false
+  - described_as: The study compares the RNA-binding domain with vertebrate hnRNP C proteins, citing the sequences
+      from Xenopus laevis and human and a published consensus.
+    use: reused
+    source_kind: repository
+    locatable: false
+- experiment_id: segregation
+  locator: Figure 8A–C and Table I, pp. 1174, 1180–1181
+  assay: UNRESOLVED:tetrad analysis
+  design: controlled_laboratory_experiment
+  context_id: disrupted
+  reported_n: 54 tetrads
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: complement
+  locator: Results p. 1180 and Table I, YSW102
+  assay: EFO:0920153
+  design: controlled_laboratory_experiment
+  context_id: disrupted
+  reported_n: 16 tetrads
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: NAB3
+      id: YPL190C
+    detail: Functional copy supplied in trans
+    delivery:
+      mode: in_culture
+- experiment_id: retention
+  locator: Results p. 1180, complemented spores
+  assay: EFO:0002907
+  design: controlled_laboratory_experiment
+  context_id: disrupted
+  reported_n: 15 double-positive spores
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Counterselection for loss of the complement
+    delivery:
+      mode: in_culture
+- experiment_id: growth
+  locator: Figure 9A and Table I
+  assay: EFO:0002907
+  design: controlled_laboratory_experiment
+  context_id: conditional
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: depletion
+  locator: Figure 9B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: conditional
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Glucose
+      id: CHEBI:17234
+    delivery:
+      mode: in_culture
+- experiment_id: mrna
+  locator: Figure 9C left
+  assay: OBI:0000860
+  design: controlled_laboratory_experiment
+  context_id: conditional
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Glucose
+      id: CHEBI:17234
+    delivery:
+      mode: in_culture
+- experiment_id: positive
+  locator: Figure 9C right
+  assay: OBI:0000860
+  design: controlled_laboratory_experiment
+  context_id: control
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Restrictive temperature
+    delivery:
+      mode: in_culture

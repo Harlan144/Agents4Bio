@@ -1,0 +1,240 @@
+schema_version: '0.4'
+paper_id: PMC4203006
+models: []
+contexts:
+- context_id: binding
+  taxon: NCBITaxon:10116
+  age_or_stage: not_reported
+  sex: male
+  anatomy:
+  - kind: anatomy
+    label: brain
+    id: UBERON:0000955
+  cell_type: []
+  model_system: cell_free
+  strain_or_population: Sprague–Dawley rats, 250–300 g. Brain lysate pull-down followed by western blot.
+- context_id: ph
+  taxon: NCBITaxon:10116
+  age_or_stage: not_reported
+  sex: male
+  anatomy:
+  - kind: anatomy
+    label: amygdala
+    id: UBERON:0001876
+  cell_type: []
+  model_system: animal_primary_ex_vivo
+  strain_or_population: Sprague–Dawley rats, 250–300 g. Slices including the amygdala. Phosphotyrosine signal normalized to immunoprecipitated
+    EphA4 and then to the stimulated group mean.
+- context_id: long
+  taxon: NCBITaxon:10116
+  age_or_stage: not_reported
+  sex: male
+  anatomy:
+  - kind: anatomy
+    label: lateral amygdaloid nucleus
+    id: UBERON:0002886
+  - kind: anatomy
+    label: basal amygdaloid nucleus
+    id: UBERON:0002887
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: Sprague–Dawley rats, 250–300 g. Placement in the lateral or basal amygdala accepted for local groups. A separate comparator
+    had adjacent placements. Freezing in a different test context.
+- context_id: short
+  taxon: NCBITaxon:10116
+  age_or_stage: not_reported
+  sex: male
+  anatomy:
+  - kind: anatomy
+    label: lateral amygdaloid nucleus
+    id: UBERON:0002886
+  - kind: anatomy
+    label: basal amygdaloid nucleus
+    id: UBERON:0002887
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: Sprague–Dawley rats, 250–300 g. Placement in the lateral or basal amygdala accepted for local groups. Separate short retention
+    endpoint.
+- context_id: train
+  taxon: NCBITaxon:10116
+  age_or_stage: not_reported
+  sex: male
+  anatomy:
+  - kind: anatomy
+    label: lateral amygdaloid nucleus
+    id: UBERON:0002886
+  - kind: anatomy
+    label: basal amygdaloid nucleus
+    id: UBERON:0002887
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: Sprague–Dawley rats, 250–300 g. Placement in the lateral or basal amygdala accepted for local groups. The number receiving
+    mimetic differs from the short retention legend. The analysis is limited to training here.
+- context_id: sys
+  taxon: NCBITaxon:10116
+  age_or_stage: not_reported
+  sex: male
+  anatomy: []
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: Sprague–Dawley rats, 250–300 g. Post-training systemic comparison. Target tissue unknown.
+experiments:
+- experiment_id: binding
+  context_id: binding
+  locator: Figure 1b
+  assay: OBI:0000854
+  reported_n: Mimetic 4, control peptide 3, agarose only 4. Unit unspecified.
+  reported_unit: not_reported
+  design: controlled_laboratory_experiment
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: pep-ephrinA4
+      detail: Ephrin-A4 mimetic in lysate binding assay.
+    - action: treatment
+      entity:
+        kind: exposure
+        label: E-helix control peptide
+      detail: Control in lysate binding assay.
+    delivery:
+      mode: not_stated
+- experiment_id: ph
+  context_id: ph
+  locator: Figure 1c
+  assay: OBI:0001700
+  reported_n: 3 per condition. Sample unit not further defined.
+  reported_unit: not_reported
+  design: controlled_laboratory_experiment
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: Ephrin-A4/Fc
+      detail: Ligand fusion protein. Species of recombinant ligand not specified.
+      dose:
+        value: 4
+        unit: µg/mL
+      time:
+        value: 20
+        unit: min
+    - action: treatment
+      entity:
+        kind: exposure
+        label: pep-ephrinA4
+      detail: Pre-exposure before ligand.
+      dose:
+        value: 0.4
+        unit: µg/µL
+      time:
+        value: 20
+        unit: min
+    delivery:
+      mode: in_culture
+- experiment_id: long
+  context_id: long
+  locator: Figure 2a–c
+  assay: OBI:0003712
+  reported_n: Mimetic 9, control peptide 5, saline 7, adjacent placements 11.
+  reported_unit: animal
+  design: controlled_laboratory_experiment
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: pep-ephrinA4
+      detail: Lateral amygdala treatment 30 min before conditioning. Half a microliter per amygdala.
+      dose:
+        value: 10
+        unit: µg/µL
+    - action: treatment
+      entity:
+        kind: exposure
+        label: E-helix control peptide
+      detail: Lateral amygdala treatment 30 min before conditioning. Half a microliter per amygdala.
+      dose:
+        value: 10
+        unit: µg/µL
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lateral amygdaloid nucleus
+        id: UBERON:0002886
+- experiment_id: short
+  context_id: short
+  locator: Figure 3a,b
+  assay: OBI:0003712
+  reported_n: 8 per group in the one-hour test.
+  reported_unit: animal
+  design: controlled_laboratory_experiment
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: pep-ephrinA4
+    detail: Lateral amygdala treatment 30 min before conditioning. Half a microliter per amygdala.
+    dose:
+      value: 10
+      unit: µg/µL
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lateral amygdaloid nucleus
+        id: UBERON:0002886
+- experiment_id: train
+  context_id: train
+  locator: Figure 3c
+  assay: OBI:0003712
+  reported_n: Mimetic 7, saline 8 in training data.
+  reported_unit: animal
+  design: controlled_laboratory_experiment
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: pep-ephrinA4
+    detail: Lateral amygdala treatment 30 min before conditioning. Half a microliter per amygdala.
+    dose:
+      value: 10
+      unit: µg/µL
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: lateral amygdaloid nucleus
+        id: UBERON:0002886
+- experiment_id: sys
+  context_id: sys
+  locator: Figure 4
+  assay: OBI:0003712
+  reported_n: Mimetic 15, saline 14.
+  reported_unit: animal
+  design: controlled_laboratory_experiment
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: pep-ephrinA4
+    detail: Systemic study arm one hour after conditioning.
+    dose:
+      value: 0.2
+      unit: mg
+    delivery:
+      mode: systemic
