@@ -1,0 +1,389 @@
+schema_version: '0.4'
+paper_id: PMC11343231
+models:
+- model_id: skip_model
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Grin1
+      id: ENSMUSG00000026959
+    detail: GluN1a mice, homozygous deletion of exon 5. Four isoforms lack the N1 segment.
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: include_model
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Grin1
+      id: ENSMUSG00000026959
+    detail: GluN1b mice, homozygous engineered constitutive inclusion of exon 5. Four isoforms include N1.
+  delivery:
+    mode: germline
+  models_disease: []
+contexts:
+- context_id: skip
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: CA1 field of hippocampus
+    id: UBERON:0003881
+  cell_type:
+  - kind: cell_type
+    label: CA1 pyramidal cell
+    id: CL:0020072
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: 25–30 days old, hippocampal slices
+  model_id: skip_model
+- context_id: include
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: CA1 field of hippocampus
+    id: UBERON:0003881
+  cell_type:
+  - kind: cell_type
+    label: CA1 pyramidal cell
+    id: CL:0020072
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: 25–30 days old, hippocampal slices
+  model_id: include_model
+- context_id: wild
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: CA1 field of hippocampus
+    id: UBERON:0003881
+  cell_type:
+  - kind: cell_type
+    label: CA1 pyramidal cell
+    id: CL:0020072
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: 25–30 days old, hippocampal slices
+- context_id: splice_comparison
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: CA1 field of hippocampus
+    id: UBERON:0003881
+  cell_type:
+  - kind: cell_type
+    label: CA1 pyramidal cell
+    id: CL:0020072
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: 25–30 days old, hippocampal slices
+experiments:
+- experiment_id: baseline
+  locator: Figure 2a,c
+  assay: OBI:0002185
+  design: controlled_laboratory_experiment
+  context_id: splice_comparison
+  reported_n: GluN1a 5 neurons from 3 mice, GluN1b 10 neurons from 3 mice by legend
+  reported_unit: cell
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_25703120
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Grin1
+      id: ENSMUSG00000026959
+    detail: GluN1a mice, homozygous deletion of exon 5. Four isoforms lack the N1 segment.
+    delivery:
+      mode: germline
+  datasets:
+  - repository: Figshare
+    dataset_id: figshare_25703120
+    described_as: Peptide-free whole-cell responses, two GluN1 splice groups without peptide, rstb20230236_si_001.xlsx
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: block_skip
+  locator: Figure 2a–c
+  assay: OBI:0002185
+  design: controlled_laboratory_experiment
+  context_id: skip
+  reported_n: 7 neurons from 6 mice with Src40-58 versus 5 neurons from 3 mice without by legend
+  reported_unit: cell
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_25703108
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Src40-58
+    dose:
+      value: 0.03
+      unit: mg/ml
+    detail: Intracellular peptide disrupting Src anchoring
+    delivery:
+      mode: in_culture
+  datasets:
+  - repository: Figshare
+    dataset_id: figshare_25703120
+    described_as: Peptide-free whole-cell responses, two GluN1 splice groups without peptide, rstb20230236_si_001.xlsx
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: Figshare
+    dataset_id: figshare_25703108
+    described_as: GluN1a in the presence of Src40-58, rstb20230236_si_002.xlsx
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: block_include
+  locator: Figure 2a–c
+  assay: OBI:0002185
+  design: controlled_laboratory_experiment
+  context_id: include
+  reported_n: 6 neurons from 4 mice with Src40-58 versus 10 neurons from 3 mice without
+  reported_unit: cell
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_25703114
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Src40-58
+    dose:
+      value: 0.03
+      unit: mg/ml
+    detail: Intracellular peptide disrupting Src anchoring
+    delivery:
+      mode: in_culture
+  datasets:
+  - repository: Figshare
+    dataset_id: figshare_25703120
+    described_as: Peptide-free whole-cell responses, two GluN1 splice groups without peptide, rstb20230236_si_001.xlsx
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: Figshare
+    dataset_id: figshare_25703114
+    described_as: GluN1b in the presence of Src40-58, rstb20230236_si_003.xlsx
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: kinase_skip
+  locator: Figure 3a,c
+  assay: OBI:0002185
+  design: controlled_laboratory_experiment
+  context_id: skip
+  reported_n: 7 neurons from 3 mice with pYEEI versus 6 neurons from 3 mice without
+  reported_unit: cell
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_25703111
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: pYEEI
+    dose:
+      value: 2
+      unit: mM
+    detail: Intracellular Src family kinase activating phosphopeptide
+    delivery:
+      mode: in_culture
+  datasets:
+  - repository: Figshare
+    dataset_id: figshare_25703111
+    described_as: Current-clamp data for the GluN1a and GluN1b peptide and antagonist series, rstb20230236_si_004.xlsx
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: kinase_include
+  locator: Figure 3b,c
+  assay: OBI:0002185
+  design: controlled_laboratory_experiment
+  context_id: include
+  reported_n: 7 neurons from 4 mice with pYEEI versus 6 neurons from 4 mice without
+  reported_unit: cell
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_25703111
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: pYEEI
+    dose:
+      value: 2
+      unit: mM
+    detail: Intracellular Src family kinase activating phosphopeptide
+    delivery:
+      mode: in_culture
+  datasets:
+  - repository: Figshare
+    dataset_id: figshare_25703111
+    described_as: Current-clamp data for the GluN1a and GluN1b peptide and antagonist series, rstb20230236_si_004.xlsx
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: kinase_wild
+  locator: Figure 3c
+  assay: OBI:0002185
+  design: controlled_laboratory_experiment
+  context_id: wild
+  reported_n: 6 neurons from 3 mice with pYEEI versus 6 neurons from 4 mice without
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: pYEEI
+    dose:
+      value: 2
+      unit: mM
+    detail: Intracellular Src family kinase activating phosphopeptide
+    delivery:
+      mode: in_culture
+- experiment_id: antagonist
+  locator: Figure 3a,c
+  assay: OBI:0002185
+  design: controlled_laboratory_experiment
+  context_id: skip
+  reported_n: 6 neurons from 3 mice under APV versus 7 neurons from 3 mice without it
+  reported_unit: cell
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_25703111
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: 2-amino-5-phosphonopentanoic acid
+      id: CHEBI:138644
+    detail: Bath application of the R isomer (D-APV). Dose unspecified.
+    delivery:
+      mode: in_culture
+  datasets:
+  - repository: Figshare
+    dataset_id: figshare_25703111
+    described_as: Current-clamp data for the GluN1a and GluN1b peptide and antagonist series, rstb20230236_si_004.xlsx
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: phospho_control
+  locator: Figure 4a,b
+  assay: OBI:0002182
+  design: controlled_laboratory_experiment
+  context_id: wild
+  reported_n: 12 neurons from 6 mice with pYEEI and 6 neurons from 2 mice with YEEI
+  reported_unit: cell
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_25703117
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: pYEEI
+    dose:
+      value: 2
+      unit: mM
+    detail: Intracellular Src family kinase activating phosphopeptide
+    delivery:
+      mode: in_culture
+  datasets:
+  - repository: Figshare
+    dataset_id: figshare_25703117
+    described_as: Voltage-clamp currents and treatment histogram, rstb20230236_si_005.xlsx
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: phospho_splice
+  locator: Figure 4a,b
+  assay: OBI:0002182
+  design: controlled_laboratory_experiment
+  context_id: splice_comparison
+  reported_n: 6 neurons from 6 mice GluN1a, 9 neurons from 6 mice GluN1b, all with pYEEI
+  reported_unit: cell
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_25703117
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Grin1
+      id: ENSMUSG00000026959
+    detail: GluN1a mice, homozygous deletion of exon 5. Four isoforms lack the N1 segment.
+    delivery:
+      mode: germline
+  datasets:
+  - repository: Figshare
+    dataset_id: figshare_25703117
+    described_as: Voltage-clamp currents and treatment histogram, rstb20230236_si_005.xlsx
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: phospho_skip
+  locator: Figure 4a,b
+  assay: OBI:0002182
+  design: controlled_laboratory_experiment
+  context_id: skip
+  reported_n: 6 neurons from 6 mice with pYEEI
+  reported_unit: cell
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_25703117
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: pYEEI
+    dose:
+      value: 2
+      unit: mM
+    detail: Intracellular Src family kinase activating phosphopeptide
+    delivery:
+      mode: in_culture
+  datasets:
+  - repository: Figshare
+    dataset_id: figshare_25703117
+    described_as: Voltage-clamp currents and treatment histogram, rstb20230236_si_005.xlsx
+    use: deposited
+    source_kind: repository
+    locatable: true
+- experiment_id: phospho_include
+  locator: Figure 4a,b
+  assay: OBI:0002182
+  design: controlled_laboratory_experiment
+  context_id: include
+  reported_n: 9 neurons from 6 mice with pYEEI
+  reported_unit: cell
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: figshare_25703117
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: pYEEI
+    dose:
+      value: 2
+      unit: mM
+    detail: Intracellular Src family kinase activating phosphopeptide
+    delivery:
+      mode: in_culture
+  datasets:
+  - repository: Figshare
+    dataset_id: figshare_25703117
+    described_as: Voltage-clamp currents and treatment histogram, rstb20230236_si_005.xlsx
+    use: deposited
+    source_kind: repository
+    locatable: true
