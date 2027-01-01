@@ -36,7 +36,7 @@ MAX_SEARCH_PAGE = 20
 MAX_LINKS_PAGE = 100
 ALLOWED_LINK_VIEWS: frozenset[str] = frozenset({"strict", "gene", "bundle"})
 ALLOWED_SEARCH_VIEWS: frozenset[str] = frozenset({"strict", "bundle"})
-QUERY_TIMEOUT_SECONDS = 0.250
+QUERY_TIMEOUT_SECONDS = 1.500
 PROGRESS_HANDLER_STEPS = 1000
 
 MAP_SEARCH_PAPERS_PER_LINK = 2
@@ -138,7 +138,8 @@ def run_with_progress_timeout(
         return fn()
     except sqlite3.OperationalError as exc:
         if "interrupted" in str(exc).lower():
-            raise QueryTimeoutError("query exceeded 250 ms time limit") from exc
+            ms = int(round(max(0.0, float(timeout_seconds)) * 1000))
+            raise QueryTimeoutError(f"query exceeded {ms} ms time limit") from exc
         raise
     finally:
         conn.set_progress_handler(None, 0)
@@ -834,6 +835,7 @@ def build_fts_index(
                     PRAGMA journal_mode = DELETE;
                     PRAGMA synchronous = NORMAL;
                     PRAGMA cache_size = -131072;
+                    PRAGMA temp_store = MEMORY;
 
                     CREATE TABLE fts_meta (
                         schema_version TEXT NOT NULL,
@@ -853,11 +855,6 @@ def build_fts_index(
                         rank_score INTEGER NOT NULL,
                         payload_json TEXT NOT NULL
                     );
-
-                    CREATE INDEX idx_sdocs_type_rank ON search_docs(item_type, rank_score DESC, doc_id ASC);
-                    CREATE INDEX idx_sdocs_status_rank ON search_docs(item_type, status, rank_score DESC, doc_id ASC);
-                    CREATE INDEX idx_sdocs_dir_rank ON search_docs(item_type, directed, rank_score DESC, doc_id ASC);
-                    CREATE INDEX idx_sdocs_nkind_rank ON search_docs(item_type, node_kind, rank_score DESC, doc_id ASC);
 
                     CREATE VIRTUAL TABLE search_fts USING fts5(
                         title_text,
@@ -1165,6 +1162,15 @@ def build_fts_index(
                     finally:
                         bundle_cur.close()
                     _flush_batches()
+
+                out_conn.executescript(
+                    """
+                    CREATE INDEX idx_sdocs_type_rank ON search_docs(item_type, rank_score DESC, doc_id ASC);
+                    CREATE INDEX idx_sdocs_status_rank ON search_docs(item_type, status, rank_score DESC, doc_id ASC);
+                    CREATE INDEX idx_sdocs_dir_rank ON search_docs(item_type, directed, rank_score DESC, doc_id ASC);
+                    CREATE INDEX idx_sdocs_nkind_rank ON search_docs(item_type, node_kind, rank_score DESC, doc_id ASC);
+                    """
+                )
 
                 total_docs = node_count + link_count + bundle_count
                 out_conn.execute(

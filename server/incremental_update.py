@@ -234,10 +234,35 @@ def _sigterm_handler(_signum: int, _frame: Any) -> None:
     raise SystemExit(143)
 
 
-def _format_failure_detail(exc: BaseException) -> str:
+def _format_failure_detail(
+    exc: BaseException,
+    *,
+    phase: str = "",
+    phase_elapsed_s: float | None = None,
+    total_elapsed_s: float | None = None,
+) -> str:
+    if not phase:
+        if isinstance(exc, SystemExit):
+            return f"interrupted (SystemExit: {exc.code})"
+        return str(exc) or type(exc).__name__
+
+    if phase_elapsed_s is not None and total_elapsed_s is not None:
+        timing = f"{phase_elapsed_s:.0f}s phase, {total_elapsed_s:.0f}s total"
+    elif phase_elapsed_s is not None:
+        timing = f"{phase_elapsed_s:.0f}s"
+    elif total_elapsed_s is not None:
+        timing = f"{total_elapsed_s:.0f}s total"
+    else:
+        timing = ""
+
     if isinstance(exc, SystemExit):
-        return f"interrupted (SystemExit: {exc.code})"
-    return str(exc) or type(exc).__name__
+        if timing:
+            return f"interrupted in {phase} ({timing}; SystemExit: {exc.code})"
+        return f"interrupted in {phase} (SystemExit: {exc.code})"
+    msg = str(exc) or type(exc).__name__
+    if timing:
+        return f"{phase} ({timing}): {msg}"
+    return f"{phase}: {msg}"
 
 
 def _write_status(
@@ -2726,6 +2751,14 @@ def _incremental_update_locked(
     serve_py = _resolve_serve_python(serve_python, active_release)
     reusable_venv = None if skip_venv_link else _resolve_reusable_venv(active_release, serve_py)
 
+    current_phase = "init"
+    phase_started = t_start
+
+    def _enter_phase(name: str) -> None:
+        nonlocal current_phase, phase_started
+        current_phase = name
+        phase_started = time.perf_counter()
+
     try:
         _cleanup_stale_staging_dirs(releases_dir)
 
@@ -2745,6 +2778,7 @@ def _incremental_update_locked(
         work_serve_map_db = inactive_slot_dir / SERVE_MAP_DB_FILENAME
         work_serve_fts_db = inactive_slot_dir / SERVE_FTS_DB_FILENAME
 
+        _enter_phase("stores_bootstrap" if is_bootstrap else "stores_delta")
         with _temp_cwd(data_repo_root):
             store_summary = _apply_delta_to_stores(
                 mods,
@@ -2769,6 +2803,7 @@ def _incremental_update_locked(
         stage_map_dir.mkdir(parents=True, exist_ok=True)
         os.chmod(stage_map_dir, 0o755)
 
+        _enter_phase("snapshot_stores")
         _snapshot_sqlite(sqlite3_mod, work_map_db, stage_dir / MAP_DB_FILENAME)
         _snapshot_sqlite(sqlite3_mod, work_reviews_db, stage_dir / REVIEWS_DB_FILENAME)
         _snapshot_sqlite(sqlite3_mod, work_layout_db, stage_dir / LAYOUT_DB_FILENAME)
@@ -2835,6 +2870,7 @@ def _incremental_update_locked(
                 serve_op = "bootstrap_streaming"
                 serve_mode = "bootstrap_streaming"
 
+        _enter_phase(f"serve_db:{serve_mode}")
         inactive_slot_dir.mkdir(parents=True, exist_ok=True)
         serve_summary = _run_serve_db_update(
             serve_py=serve_py,
@@ -2867,6 +2903,7 @@ def _incremental_update_locked(
             stage_map_dir / f"{LAYOUT_DB_FILENAME}.sha256",
         )
 
+        _enter_phase("thin_shell")
         _run_build_thin_shell(
             serve_py=serve_py,
             python_bin=python_bin,
@@ -2897,6 +2934,7 @@ def _incremental_update_locked(
             mode=0o644,
         )
 
+        _enter_phase("validate_stage")
         val_info = _validate_stage_release(
             sqlite3_mod,
             stage_dir,
@@ -2918,6 +2956,7 @@ def _incremental_update_locked(
                 registry_index=registry_index,
                 include_pythonpath=not (stage_dir / "venv").is_symlink(),
             )
+            _enter_phase("smoke_check")
             _smoke_check_server(
                 stage_dir,
                 head_sha,
@@ -2957,6 +2996,7 @@ def _incremental_update_locked(
         prev_resolved = current_link.resolve() if current_link.is_symlink() and current_link.exists() else None
         effective_restart_cmd = restart_cmd if restart_cmd is not None else list(DEFAULT_RESTART_CMD)
 
+        _enter_phase("activate")
         activated = True
         restarted = False
         os.replace(stage_dir, final_dir)
@@ -2997,7 +3037,11 @@ def _incremental_update_locked(
                     safe_to_delete = True
                 if safe_to_delete and (prev_resolved is None or final_dir.resolve() != prev_resolved):
                     shutil.rmtree(final_dir, ignore_errors=True)
-                _record_failure("failed", f"rolled back {final_dir.name}: {_format_failure_detail(act_exc)}")
+                _record_failure(
+                    "failed",
+                    f"rolled back {final_dir.name}: "
+                    f"{_format_failure_detail(act_exc, phase='activate', phase_elapsed_s=time.perf_counter() - phase_started, total_elapsed_s=time.perf_counter() - t_start)}",
+                )
                 if isinstance(act_exc, (KeyboardInterrupt, SystemExit)):
                     raise act_exc
                 raise IncrementalUpdateError(f"activation failed for {final_dir.name}: {act_exc}") from act_exc
@@ -3023,7 +3067,15 @@ def _incremental_update_locked(
         }
     except BaseException as exc:
         if not activated:
-            _record_failure("failed", _format_failure_detail(exc))
+            _record_failure(
+                "failed",
+                _format_failure_detail(
+                    exc,
+                    phase=current_phase,
+                    phase_elapsed_s=time.perf_counter() - phase_started,
+                    total_elapsed_s=time.perf_counter() - t_start,
+                ),
+            )
         raise
     finally:
         if stage_dir is not None and stage_dir.exists():
