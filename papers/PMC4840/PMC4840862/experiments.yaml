@@ -1,0 +1,363 @@
+schema_version: '0.4'
+paper_id: PMC4840862
+models: []
+contexts:
+- context_id: control
+  taxon: NCBITaxon:10116
+  anatomy:
+  - kind: anatomy
+    label: trigeminal ganglion
+    id: UBERON:0001675
+  cell_type:
+  - kind: cell_type
+    label: trigeminal sensory neuron
+    id: CL:4023170
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: Unirradiated controls, P45 in Table 1
+  strain_or_population: Sprague-Dawley
+- context_id: early
+  taxon: NCBITaxon:10116
+  anatomy:
+  - kind: anatomy
+    label: trigeminal ganglion
+    id: UBERON:0001675
+  cell_type:
+  - kind: cell_type
+    label: trigeminal sensory neuron
+    id: CL:4023170
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: Three hours after exposure, this time is absent from Table 1
+  strain_or_population: Sprague-Dawley
+- context_id: single
+  taxon: NCBITaxon:10116
+  anatomy:
+  - kind: anatomy
+    label: trigeminal ganglion
+    id: UBERON:0001675
+  cell_type:
+  - kind: cell_type
+    label: trigeminal sensory neuron
+    id: CL:4023170
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: Exposure at P30, followed to P45, P60 or P75
+  strain_or_population: Sprague-Dawley
+- context_id: series
+  taxon: NCBITaxon:10116
+  anatomy:
+  - kind: anatomy
+    label: trigeminal ganglion
+    id: UBERON:0001675
+  cell_type:
+  - kind: cell_type
+    label: trigeminal sensory neuron
+    id: CL:4023170
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: First exposure at P30. Ages 45, 60 and 75 days for one, two and three exposures respectively
+  strain_or_population: Sprague-Dawley
+- context_id: lysate
+  taxon: NCBITaxon:10116
+  anatomy:
+  - kind: anatomy
+    label: trigeminal ganglion
+    id: UBERON:0001675
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: Ganglia from the repeated exposure series, P45 to P75 and P45 controls
+  strain_or_population: Sprague-Dawley
+- context_id: persistent
+  taxon: NCBITaxon:10116
+  anatomy:
+  - kind: anatomy
+    label: trigeminal ganglion
+    id: UBERON:0001675
+  cell_type:
+  - kind: cell_type
+    label: trigeminal sensory neuron
+    id: CL:4023170
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: Long-term follow-up, representative images 45 days after first exposure
+  strain_or_population: Sprague-Dawley
+experiments:
+- experiment_id: base
+  locator: Figure 1a, g–i. Baseline immunolabeling.
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: control
+  reported_n: 3 rats per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: hours
+  locator: Figure 1b. Early response.
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: early
+  reported_n: Not reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: X-irradiation
+    detail: Irradiated series, exposure count not specified for representative sections.
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: head
+        id: UBERON:0000033
+- experiment_id: days
+  locator: Figure 1c–g. Counts in at least 100 neurons per rat per Methods.
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: single
+  reported_n: 3 rats per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: X-irradiation
+    detail: Single exposure
+    dose:
+      value: 4
+      unit: Gy
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: head
+        id: UBERON:0000033
+- experiment_id: burden
+  locator: Figure 1h–n. Fifteen days after last exposure. At least 100 neurons for frequency and at least 30 sections
+    per rat for area.
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: series
+  reported_n: 3 rats per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: X-irradiation
+    detail: One to three 4 Gy exposures, 15 days apart. Age varies with cumulative dose.
+    dose:
+      min: 4
+      max: 12
+      unit: Gy
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: head
+        id: UBERON:0000033
+- experiment_id: levels
+  locator: Figures 1o, 2m–o. Total ganglion lysate immunoblots normalized to tubulin.
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: lysate
+  reported_n: 3 rats per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: X-irradiation
+    detail: Control and one, two or three exposures in the series
+    dose:
+      min: 0
+      max: 12
+      unit: Gy
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: head
+        id: UBERON:0000033
+- experiment_id: factors
+  locator: Figure 2a–l. Repair proteins, 30 neurons per animal.
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: persistent
+  reported_n: 3 rats per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: X-irradiation
+    detail: Irradiated series, exposure count not specified for representative sections.
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: head
+        id: UBERON:0000033
+- experiment_id: chromatin
+  locator: Figure 3. Conventional and ribonucleoprotein-selective staining.
+  assay: CHMO:0000080
+  design: controlled_laboratory_experiment
+  context_id: persistent
+  reported_n: 3 rats per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: X-irradiation
+    detail: Irradiated series, exposure count not specified for representative sections.
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: head
+        id: UBERON:0000033
+- experiment_id: labels
+  locator: Figure 4. Immunogold for 53BP1 and WRAP53.
+  assay: CHMO:0000080
+  design: controlled_laboratory_experiment
+  context_id: persistent
+  reported_n: 3 rats per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: X-irradiation
+    detail: Irradiated series, exposure count not specified for representative sections.
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: head
+        id: UBERON:0000033
+- experiment_id: doseem
+  locator: Figures 3–4, accompanying text on dose comparisons.
+  assay: CHMO:0000080
+  design: controlled_laboratory_experiment
+  context_id: series
+  reported_n: 3 rats per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: X-irradiation
+    detail: One to three 4 Gy exposures, 15 days apart. Age varies with cumulative dose.
+    dose:
+      min: 4
+      max: 12
+      unit: Gy
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: head
+        id: UBERON:0000033
+- experiment_id: pulse
+  locator: Figure 5a–c. Nascent RNA pulse followed by immunogold detection.
+  assay: CHMO:0000080
+  design: controlled_laboratory_experiment
+  context_id: persistent
+  reported_n: 3 rats per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: X-irradiation
+    detail: Irradiated series, exposure count not specified for representative sections.
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: head
+        id: UBERON:0000033
+- experiment_id: elongation
+  locator: Figure 5d. H5 immunogold detection of elongating polymerase.
+  assay: CHMO:0000080
+  design: controlled_laboratory_experiment
+  context_id: persistent
+  reported_n: 3 rats per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: X-irradiation
+    detail: Irradiated series, exposure count not specified for representative sections.
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: head
+        id: UBERON:0000033
+- experiment_id: position
+  locator: Figures 1f and 6. Nuclear landmarks and damage markers.
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: persistent
+  reported_n: 3 rats per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: X-irradiation
+    detail: Irradiated series, exposure count not specified for representative sections.
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: head
+        id: UBERON:0000033
+- experiment_id: landmarks
+  locator: Figure 7. Immunogold identification of nuclear structures.
+  assay: CHMO:0000080
+  design: controlled_laboratory_experiment
+  context_id: persistent
+  reported_n: 3 rats per group
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: X-irradiation
+    detail: Irradiated series, exposure count not specified for representative sections.
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: head
+        id: UBERON:0000033
