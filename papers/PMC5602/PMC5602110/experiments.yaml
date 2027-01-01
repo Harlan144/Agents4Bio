@@ -1,0 +1,320 @@
+schema_version: '0.4'
+paper_id: PMC5602110
+models:
+- model_id: copper_model
+  taxon: NCBITaxon:4932
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: CUP1
+    detail: cup1Δ background, copy unspecified
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: pombe_model
+  taxon: NCBITaxon:4896
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: snw1 (prp45)
+      id: SPCC188.11
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: BY
+  taxon: NCBITaxon:4932
+  anatomy: []
+  cell_type: []
+  model_system: microbial_culture
+  sex: not_reported
+  age_or_stage: Exponential phase, 30 °C
+  strain_or_population: BY4741 and AVY17
+- context_id: veg
+  taxon: NCBITaxon:4932
+  anatomy: []
+  cell_type: []
+  model_system: microbial_culture
+  sex: not_reported
+  age_or_stage: Vegetative cells
+- context_id: copper
+  taxon: NCBITaxon:4932
+  anatomy: []
+  cell_type: []
+  model_system: microbial_culture
+  sex: not_reported
+  age_or_stage: Mid-log phase
+  model_id: copper_model
+  strain_or_population: 46ΔCUP and MHY04
+- context_id: lac
+  taxon: NCBITaxon:4932
+  anatomy: []
+  cell_type: []
+  model_system: microbial_culture
+  sex: not_reported
+  age_or_stage: Mid-log phase
+- context_id: chromatin
+  taxon: NCBITaxon:4932
+  anatomy: []
+  cell_type: []
+  model_system: microbial_culture
+  sex: not_reported
+  age_or_stage: Exponential phase
+  strain_or_population: Matched series bearing tagged spliceosome factors in Table 1
+- context_id: geometry
+  taxon: NCBITaxon:4932
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: Budding yeast contacts in the composite Bact and human C* diagram
+  co_taxa:
+  - NCBITaxon:9606
+- context_id: pombe
+  taxon: NCBITaxon:4896
+  anatomy: []
+  cell_type: []
+  model_system: microbial_culture
+  sex: not_reported
+  age_or_stage: Fission yeast deletion background
+  model_id: pombe_model
+experiments:
+- experiment_id: seq
+  locator: Figure 1A–D and alternative junction survey
+  assay: OBI:0001271
+  design: controlled_laboratory_experiment
+  context_id: BY
+  reported_n: 2
+  reported_unit: independent_culture
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: E-MTAB-5149
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: PRP45
+      id: YAL032C
+    detail: Prp45(1–169), C-terminal truncation
+    delivery:
+      mode: in_culture
+  datasets:
+  - repository: ArrayExpress
+    dataset_id: E-MTAB-5149
+    described_as: Poly(A)-enriched RNA profiles of yeast PRP45 genotypes
+    use: deposited
+    source_kind: repository
+    locatable: true
+  - repository: SGD
+    dataset_id: r64
+    described_as: Budding yeast reference genome
+    use: reused
+    source_kind: repository
+    locatable: true
+  - described_as: Previously identified alternative junctions in Volanakis, Kawashima and Schreiber studies. No
+      accession for this selection.
+    use: reused
+    source_kind: repository
+    locatable: false
+- experiment_id: rt
+  locator: Figure 1E,F
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: veg
+  reported_n: At least three biological replicates
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: PRP45
+      id: YAL032C
+    detail: Prp45(1–169), C-terminal truncation
+    delivery:
+      mode: in_culture
+- experiment_id: cu
+  locator: Figure 2A,B
+  assay: EFO:0002907
+  design: controlled_laboratory_experiment
+  context_id: copper
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: PRP45
+      id: YAL032C
+    detail: Prp45(1–169), C-terminal truncation
+    delivery:
+      mode: in_culture
+- experiment_id: onpg_prp
+  locator: Figure 2C
+  assay: UNRESOLVED:ONPG β-galactosidase activity assay
+  design: controlled_laboratory_experiment
+  context_id: lac
+  reported_n: At least three independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: PRP45
+      id: YAL032C
+    detail: Prp45(1–169), C-terminal truncation
+    delivery:
+      mode: in_culture
+- experiment_id: onpg_mud
+  locator: Figure 2C
+  assay: UNRESOLVED:ONPG β-galactosidase activity assay
+  design: controlled_laboratory_experiment
+  context_id: lac
+  reported_n: At least three independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: MUD2
+      id: YKL074C
+    delivery:
+      mode: in_culture
+- experiment_id: onpg_rrp
+  locator: Figure 2C
+  assay: UNRESOLVED:ONPG β-galactosidase activity assay
+  design: controlled_laboratory_experiment
+  context_id: lac
+  reported_n: At least three independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: RRP6
+      id: YOR001W
+    delivery:
+      mode: in_culture
+- experiment_id: mer
+  locator: Figure 3A,B
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: veg
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: PRP45
+      id: YAL032C
+    detail: Prp45(1–169), C-terminal truncation
+    delivery:
+      mode: in_culture
+- experiment_id: prp_chip
+  locator: Figure 4A,B,J,K
+  assay: OBI:0001954
+  design: controlled_laboratory_experiment
+  context_id: chromatin
+  reported_n: At least four independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: PRP45
+      id: YAL032C
+    detail: Prp45(1–169), C-terminal truncation
+    delivery:
+      mode: in_culture
+- experiment_id: pol_chip
+  locator: Figure 4C,L
+  assay: OBI:0001954
+  design: controlled_laboratory_experiment
+  context_id: chromatin
+  reported_n: At least four independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: PRP45
+      id: YAL032C
+    detail: Prp45(1–169), C-terminal truncation
+    delivery:
+      mode: in_culture
+- experiment_id: factor_chip
+  locator: Figure 4D–I,M–R and lower-resolution DBP2 comparison
+  assay: OBI:0001954
+  design: controlled_laboratory_experiment
+  context_id: chromatin
+  reported_n: At least four independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: PRP45
+      id: YAL032C
+    detail: Prp45(1–169), C-terminal truncation
+    delivery:
+      mode: in_culture
+- experiment_id: contacts
+  locator: Figure 5A
+  assay: UNRESOLVED:spliceosome structure contact mapping
+  design: in_silico_reanalysis
+  context_id: geometry
+  reported_n: Two structures named for the diagram
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - repository: PDB
+    dataset_id: 5GM6
+    described_as: Activated B complex in S. cerevisiae
+    use: reused
+    source_kind: repository
+    locatable: true
+  - repository: PDB
+    dataset_id: 5MQF
+    described_as: Human C* complex as part of the composite diagram
+    use: reused
+    source_kind: repository
+    locatable: true
+- experiment_id: pombe_comp
+  locator: Discussion, fission yeast complementation
+  assay: EFO:0920153
+  design: controlled_laboratory_experiment
+  context_id: pombe
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: snw1 (prp45)
+      id: SPCC188.11
+    detail: Snw1(1–280)
+    delivery:
+      mode: in_culture
