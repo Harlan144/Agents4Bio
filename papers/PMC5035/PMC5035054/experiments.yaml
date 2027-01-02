@@ -1,0 +1,870 @@
+schema_version: '0.4'
+paper_id: PMC5035054
+models:
+- model_id: tagged_model
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: SNRPB2
+      id: ENSG00000125870
+    detail: Stable clonal FV5-tagged U2-B″ expression in HeLa S3 cells
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: v4_model
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: other
+    entity:
+      kind: gene
+      label: CD44
+      id: ENSG00000026508
+    detail: Stable v4-v5-ren splicing reporter in EcR-293
+  delivery:
+    mode: in_culture
+  models_disease: []
+- model_id: int_model
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: other
+    entity:
+      kind: gene
+      label: CD44
+      id: ENSG00000026508
+    detail: Integrated int-ren control lacking CD44 v4-v5
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: tagged
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: Nuclear extract from stable HeLa S3 clone
+  cell_line:
+    kind: cell_line
+    label: HeLa S3
+    id: CVCL_0058
+  model_id: tagged_model
+- context_id: native
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: Cultured cells
+  cell_line:
+    kind: cell_line
+    label: HeLa
+    id: CVCL_0030
+- context_id: v4
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: Inducible reporter clone
+  cell_line:
+    kind: cell_line
+    label: EcR-293
+    id: CVCL_7261
+  model_id: v4_model
+- context_id: int
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: Inducible reporter control clone
+  cell_line:
+    kind: cell_line
+    label: EcR-293
+    id: CVCL_7261
+  model_id: int_model
+- context_id: ftz
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: Human nuclear extract with reporter RNA or DNA containing Drosophila Ftz exons
+  cell_line:
+    kind: cell_line
+    label: HeLa
+    id: CVCL_0030
+- context_id: assembled
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: In vitro nucleosome array on reporter DNA
+experiments:
+- experiment_id: assembly
+  locator: Figure 1A, S1A,B
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: tagged
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: reporter
+  locator: Figure S1C
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: tagged
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: complexes
+  locator: Figure 1B,C
+  assay: UNRESOLVED:Native gel electrophoresis of spliceosomal complexes
+  design: controlled_laboratory_experiment
+  context_id: tagged
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: ATP-γS
+      id: CHEBI:27575
+    delivery:
+      mode: not_stated
+- experiment_id: fractions
+  locator: Figure 1D and S1D,E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: tagged
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: capture
+  locator: Table 1, S1 Table
+  assay: OBI:0000470
+  design: controlled_laboratory_experiment
+  context_id: tagged
+  reported_n: 2 independent experiments pooled (Table 1)
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: pgen.1006318.s005.pdf
+- experiment_id: activity
+  locator: Figure S2A,B
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: v4
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: other
+    entity:
+      kind: gene
+      label: CD44
+      id: ENSG00000026508
+    detail: Stable v4-v5-ren splicing reporter in EcR-293
+- experiment_id: induction
+  locator: Figure S2B
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: v4
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Ponasterone A
+      id: CHEBI:28135
+    dose:
+      value: 1
+      unit: µM
+    time:
+      value: 16
+      unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: drug_controls
+  locator: Figure S2A
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: int
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Ponasterone A
+      id: CHEBI:28135
+    dose:
+      value: 1
+      unit: µM
+    time:
+      value: 16
+      unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: calibration
+  locator: Figure S2C
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: v4
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Sam68 (KHDRBS1)
+      id: ENSG00000121774
+    detail: siRNA against KHDRBS1
+    delivery:
+      mode: in_culture
+- experiment_id: calibration_rna
+  locator: Figure S2C
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: v4
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Sam68 (KHDRBS1)
+      id: ENSG00000121774
+    detail: siRNA against KHDRBS1
+    delivery:
+      mode: in_culture
+- experiment_id: screen
+  locator: Figure 2B,C, S2 Table
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: v4
+  reported_n: 1,155 siRNAs, tested in duplicate
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: pgen.1006318.s006.pdf
+  variable:
+    action: other
+    detail: Separate RNAi depletions
+    entity:
+      kind: gene_set
+      label: Chromatin factor library
+      defined_as: 375 target genes assayed individually
+    delivery:
+      mode: in_culture
+- experiment_id: retest_luc
+  locator: Figure S2D
+  assay: OBI:0002082
+  design: controlled_laboratory_experiment
+  context_id: v4
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: other
+    detail: Separate RNAi depletions
+    entity:
+      kind: gene_set
+      label: Triple-hit panel
+      defined_as: TAF5, H2AFX, CHD7, TADA2β as labeled, HAT1, HDAC2, PHC1, SMARCA2, RFC1, BRD7 and POLE3
+    delivery:
+      mode: in_culture
+- experiment_id: retest_rt
+  locator: Figure S2E
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: v4
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: other
+    detail: Separate RNAi depletions
+    entity:
+      kind: gene_set
+      label: Triple-hit panel
+      defined_as: TAF5, H2AFX, CHD7, TADA2β as labeled, HAT1, HDAC2, PHC1, SMARCA2, RFC1, BRD7 and POLE3
+    delivery:
+      mode: in_culture
+- experiment_id: overlap
+  locator: S3 Table
+  assay: UNRESOLVED:Comparison of published reporter screens
+  design: in_silico_reanalysis
+  context_id: v4
+  reported_n: Two reporter screens
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: pgen.1006318.s007.pdf
+- experiment_id: loss_TAF5
+  locator: Figure 3A,B and S3A-F
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: native
+  reported_n: Three experiments for alternative exon inclusion, independent replicates specified for CD44
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TAF5
+      id: ENSG00000148835
+    detail: siRNA against TAF5
+    delivery:
+      mode: in_culture
+- experiment_id: loss_H2AX
+  locator: Figure 3A,B and S3A-F
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: native
+  reported_n: Three experiments for alternative exon inclusion, independent replicates specified for CD44
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: H2AFx (H2AX)
+      id: ENSG00000188486
+    detail: siRNA against H2AX
+    delivery:
+      mode: in_culture
+- experiment_id: loss_CHD7
+  locator: Figure 3A,B and S3A-F
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: native
+  reported_n: Three experiments for alternative exon inclusion, independent replicates specified for CD44
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CHD7
+      id: ENSG00000171316
+    detail: siRNA against CHD7
+    delivery:
+      mode: in_culture
+- experiment_id: loss_TADA2B
+  locator: Figure 3A,B and S3A-F
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: native
+  reported_n: Three experiments for alternative exon inclusion, independent replicates specified for CD44
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: TADA2β (panel designation, target disputed)
+    detail: TADA2β is the figure label. The only TADA2 library row lists TADA2L with NM_001488 and NM_133439, corresponding
+      to TADA2A. The paralogue affected cannot be established from these records.
+    delivery:
+      mode: in_culture
+- experiment_id: loss_HAT1
+  locator: Figure 3A,B and S3A-F
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: native
+  reported_n: Three experiments for alternative exon inclusion, independent replicates specified for CD44
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HAT1
+      id: ENSG00000128708
+    detail: siRNA against HAT1
+    delivery:
+      mode: in_culture
+- experiment_id: loss_HDAC2
+  locator: Figure 3A,B and S3A-F
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: native
+  reported_n: Three experiments for alternative exon inclusion, independent replicates specified for CD44
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HDAC2
+      id: ENSG00000196591
+    detail: siRNA against HDAC2
+    delivery:
+      mode: in_culture
+- experiment_id: loss_PHC1
+  locator: Figure 3A,B and S3A-F
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: native
+  reported_n: Three experiments for alternative exon inclusion, independent replicates specified for CD44
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: PHC1
+      id: ENSG00000111752
+    detail: siRNA against PHC1
+    delivery:
+      mode: in_culture
+- experiment_id: loss_RFC1
+  locator: Figure 3A,B and S3A-F
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: native
+  reported_n: Three experiments for alternative exon inclusion, independent replicates specified for CD44
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: RFC1
+      id: ENSG00000035928
+    detail: siRNA against RFC1
+    delivery:
+      mode: in_culture
+- experiment_id: loss_BRD7
+  locator: Figure 3A,B and S3A-F
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: native
+  reported_n: Three experiments for alternative exon inclusion, independent replicates specified for CD44
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: BRD7
+      id: ENSG00000166164
+    detail: siRNA against BRD7
+    delivery:
+      mode: in_culture
+- experiment_id: loss_CHD5
+  locator: Figure 3A,B and S3A-F
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: native
+  reported_n: Three experiments for alternative exon inclusion, independent replicates specified for CD44
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: CHD5
+      id: ENSG00000116254
+    detail: siRNA against CHD5
+    delivery:
+      mode: in_culture
+- experiment_id: loss_SMARCAD1
+  locator: Figure 3A,B and S3A-F
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: native
+  reported_n: Three experiments for alternative exon inclusion, independent replicates specified for CD44
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SMARCAD1
+      id: ENSG00000163104
+    detail: siRNA against SMARCAD1
+    delivery:
+      mode: in_culture
+- experiment_id: loss_SIN3A
+  locator: Figure 3A,B and S3A-F
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: native
+  reported_n: Three experiments for alternative exon inclusion, independent replicates specified for CD44
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SIN3A
+      id: ENSG00000169375
+    detail: siRNA against SIN3A
+    delivery:
+      mode: in_culture
+- experiment_id: loss_SMARCA5
+  locator: Figure 3A,B and S3A-F
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: native
+  reported_n: Three experiments for alternative exon inclusion, independent replicates specified for CD44
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: SNF2H (SMARCA5)
+      id: ENSG00000153147
+    detail: siRNA against SMARCA5
+    delivery:
+      mode: in_culture
+- experiment_id: loss_POLE3
+  locator: Figure 3A,B and S3A-F
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: native
+  reported_n: Three experiments for alternative exon inclusion, independent replicates specified for CD44
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: POLE3
+      id: ENSG00000148229
+    detail: siRNA against POLE3
+    delivery:
+      mode: in_culture
+- experiment_id: loss_KHDRBS1
+  locator: Figure 3A,B and S3A-F
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: native
+  reported_n: Three experiments for alternative exon inclusion, independent replicates specified for CD44
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Sam68 (KHDRBS1)
+      id: ENSG00000121774
+    detail: siRNA against KHDRBS1
+    delivery:
+      mode: in_culture
+- experiment_id: cd44
+  locator: Figure 3A and S3A,B
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: native
+  reported_n: Three independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: other
+    entity:
+      kind: gene_set
+      label: Selected screen hits
+      defined_as: The 14 factors assayed separately in Figure 3A, TAF5, H2AX, CHD7, TADA2B, HAT1, HDAC2, PHC1, RFC1,
+        BRD7, CHD5, SMARCAD1, SIN3A, SMARCA5, POLE3. TADA2B denotes the authors’ label only.
+    detail: Individual siRNA depletions
+    delivery:
+      mode: in_culture
+- experiment_id: negative
+  locator: Figure S3C
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: native
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: other
+    entity:
+      kind: gene_set
+      label: Non-hit depletions
+      defined_as: CBX8, HDAC3 and NCAPD2
+    detail: Individual knockdowns
+    delivery:
+      mode: in_culture
+- experiment_id: constitutive
+  locator: Figure S3F
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: native
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: other
+    entity:
+      kind: gene_set
+      label: Factors active on alternative exons
+      defined_as: TAF5, H2AX, CHD7, TADA2B, HAT1, HDAC2, PHC1, RFC1, CHD5, SMARCAD1, SIN3A, SMARCA5, POLE3. TADA2B
+        is the reported label only.
+    detail: Depletion of each factor separately
+    delivery:
+      mode: in_culture
+- experiment_id: regulators
+  locator: Figure S3G
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: native
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: other
+    entity:
+      kind: gene_set
+      label: Factors active on alternative exons
+      defined_as: TAF5, H2AX, CHD7, TADA2B, HAT1, HDAC2, PHC1, RFC1, CHD5, SMARCAD1, SIN3A, SMARCA5, POLE3. TADA2B
+        is the reported label only.
+    detail: Depletion of each factor separately
+    delivery:
+      mode: in_culture
+- experiment_id: coupled
+  locator: Figure 4B
+  assay: UNRESOLVED:Gel-based transcription and splicing assay
+  design: controlled_laboratory_experiment
+  context_id: ftz
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Coupled transcription from naked CMV-Ftz DNA
+    delivery:
+      mode: not_stated
+- experiment_id: gal
+  locator: Figure 4C
+  assay: UNRESOLVED:Gel-based transcription and splicing assay
+  design: controlled_laboratory_experiment
+  context_id: ftz
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Coupled transcription from naked Gal4-E4-Ftz DNA
+    delivery:
+      mode: not_stated
+- experiment_id: spacing
+  locator: Figure S4B
+  assay: UNRESOLVED:Micrococcal nuclease footprinting
+  design: controlled_laboratory_experiment
+  context_id: assembled
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: cmv
+  locator: Figure 4B
+  assay: UNRESOLVED:Gel-based transcription and splicing assay
+  design: controlled_laboratory_experiment
+  context_id: ftz
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Chromatinized Ftz template
+    delivery:
+      mode: not_stated
+- experiment_id: nucleosomal
+  locator: Figure 4C
+  assay: UNRESOLVED:Gel-based transcription and splicing assay
+  design: controlled_laboratory_experiment
+  context_id: ftz
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Chromatinized Ftz template
+    delivery:
+      mode: not_stated
+- experiment_id: partial_recovery
+  locator: Figure 4C
+  assay: UNRESOLVED:Gel-based transcription and splicing assay
+  design: controlled_laboratory_experiment
+  context_id: ftz
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Acetyl-CoA plus sodium butyrate
+    delivery:
+      mode: not_stated
+- experiment_id: supplements
+  locator: Figure S4C
+  assay: UNRESOLVED:Gel-based transcription and splicing assay
+  design: controlled_laboratory_experiment
+  context_id: ftz
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Acetyl-CoA plus sodium butyrate
+    delivery:
+      mode: not_stated
+- experiment_id: activator
+  locator: Figure S4C
+  assay: UNRESOLVED:Gel-based transcription and splicing assay
+  design: controlled_laboratory_experiment
+  context_id: ftz
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Gal4-VP16 activator
+    delivery:
+      mode: not_stated
+- experiment_id: arrest
+  locator: Figure S4C
+  assay: UNRESOLVED:Gel-based transcription and splicing assay
+  design: controlled_laboratory_experiment
+  context_id: ftz
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: α-Amanitin
+      id: CHEBI:37415
+    delivery:
+      mode: not_stated
+- experiment_id: input
+  locator: Figure S4D
+  assay: UNRESOLVED:Gel-based transcription and splicing assay
+  design: controlled_laboratory_experiment
+  context_id: ftz
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Increasing Ftz template amount at fixed extract input
+    delivery:
+      mode: not_stated
+- experiment_id: timing
+  locator: Figure 4E
+  assay: UNRESOLVED:Gel-based transcription and splicing assay
+  design: controlled_laboratory_experiment
+  context_id: ftz
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Chromatinized Ftz template
+    delivery:
+      mode: not_stated
+- experiment_id: cassette_S
+  locator: Figure S4E
+  assay: UNRESOLVED:Gel-based transcription and splicing assay
+  design: controlled_laboratory_experiment
+  context_id: ftz
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Chromatinized Ftz template
+    delivery:
+      mode: not_stated
+- experiment_id: cassette_T
+  locator: Figure S4E
+  assay: UNRESOLVED:Gel-based transcription and splicing assay
+  design: controlled_laboratory_experiment
+  context_id: ftz
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Chromatinized Ftz template
+    delivery:
+      mode: not_stated
