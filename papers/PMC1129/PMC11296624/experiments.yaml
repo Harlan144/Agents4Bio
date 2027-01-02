@@ -1,0 +1,335 @@
+schema_version: "0.4"
+paper_id: "PMC11296624"
+
+models:
+  - model_id: m_gemm
+    taxon: "NCBITaxon:10090"
+    perturbations:
+      - action: mutation
+        entity:
+          kind: gene
+          label: Pik3ca
+          id: "ENSMUSG00000027665"
+        detail: "heterozygous Cre-inducible knock-in Pik3caH1047R (Pik3caLat-H1047R)"
+      - action: knockout
+        entity:
+          kind: gene
+          label: Apc
+          id: "ENSMUSG00000005871"
+        detail: "homozygous Cre-inducible loss-of-function (Apc580S/580S to Apc580D/580D)"
+    delivery:
+      mode: conditional
+      driver:
+        label: "Lgr5-CreERT2 (tamoxifen 2 mg i.p. at 6-8 weeks)"
+        cell_type:
+          - kind: cell_type
+            label: intestinal crypt stem cell
+            id: "CL:0002250"
+    models_disease:
+      - disease:
+          kind: disease
+          label: intestinal neoplasm
+          id: "MONDO:0021118"
+        quote: "Here we have generated mouse intestinal tumours on a pure C57BL/6 background by expressing Pik3caH1047R mutation and Apc loss in Lgr5-positive intestinal stem cells."
+      - disease:
+          kind: disease
+          label: adenoma
+          id: "MONDO:0004972"
+        quote: "Lgr5-Cre:Pik3caH1047R:Apc580D/580D parental tumours were classified as adenomas displaying high-grade dysplasia throughout the polyp mass."
+
+  - model_id: m_syngeneic_im
+    taxon: "NCBITaxon:10090"
+    perturbations: []
+    delivery:
+      mode: site_delivered
+      site:
+        - kind: anatomy
+          label: muscle structure
+          id: "UBERON:0005090"
+    models_disease:
+      - disease:
+          kind: disease
+          label: colorectal cancer
+          id: "MONDO:0005575"
+        quote: "Intestinal tumours from a genetically engineered mouse model, driven by expression of a Pik3ca mutation and loss of Apc, were transplanted into wild type C57BL/6 host mice and subsequently passaged to form a novel syngeneic transplant model of colorectal cancer."
+      - disease:
+          kind: disease
+          label: adenocarcinoma
+          id: "MONDO:0004970"
+        quote: "These solid tumours were classified as poorly differentiated aggressive adenocarcinomas, with both muscle (arrows) and blood vessel (arrow heads) invasion (Fig 1D)."
+
+  - model_id: m_syngeneic_sc
+    taxon: "NCBITaxon:10090"
+    perturbations: []
+    delivery:
+      mode: site_delivered
+      site:
+        - kind: anatomy
+          label: hypodermis
+          id: "UBERON:0002072"
+    models_disease:
+      - disease:
+          kind: disease
+          label: colorectal cancer
+          id: "MONDO:0005575"
+        quote: "These tumours were used to generate a subcutaneous syngeneic graft model of colorectal cancer as an immunocompetent model suitable for assessing immunotherapies."
+      - disease:
+          kind: disease
+          label: adenocarcinoma
+          id: "MONDO:0004970"
+        quote: "F3 tumours were classified as very poorly differentiated, aggressive adenocarcinomas, displaying high-grade dysplasia, and both muscle (arrows) and blood vessel (arrow heads) invasion."
+
+contexts:
+  - context_id: ctx_lat_ctrl
+    taxon: "NCBITaxon:10090"
+    strain_or_population: "C57BL/6 (Lgr5-CreERT2:Pik3caLat-H1047R uninduced)"
+    anatomy:
+      - kind: anatomy
+        label: small intestine
+        id: "UBERON:0002108"
+    cell_type: []
+    model_system: animal_in_vivo
+    sex: not_reported
+    age_or_stage: adult
+    disease_state: healthy
+
+  - context_id: ctx_parental
+    model_id: m_gemm
+    taxon: "NCBITaxon:10090"
+    strain_or_population: C57BL/6
+    anatomy:
+      - kind: anatomy
+        label: gastrointestinal tract
+        id: "UBERON:0005409"
+    cell_type: []
+    model_system: animal_in_vivo
+    sex: not_reported
+    age_or_stage: "adult (6-8 weeks at tamoxifen induction, mean 6 weeks post-tamoxifen)"
+
+  - context_id: ctx_f1_im
+    model_id: m_syngeneic_im
+    taxon: "NCBITaxon:10090"
+    strain_or_population: C57BL/6
+    anatomy:
+      - kind: anatomy
+        label: muscle structure
+        id: "UBERON:0005090"
+    putative_source_organ: gastrointestinal tract
+    cell_type: []
+    model_system: animal_in_vivo
+    sex: not_reported
+    age_or_stage: adult
+
+  - context_id: ctx_f2_im
+    model_id: m_syngeneic_im
+    taxon: "NCBITaxon:10090"
+    strain_or_population: C57BL/6
+    anatomy:
+      - kind: anatomy
+        label: muscle structure
+        id: "UBERON:0005090"
+    putative_source_organ: gastrointestinal tract
+    cell_type: []
+    model_system: animal_in_vivo
+    sex: not_reported
+    age_or_stage: adult
+
+  - context_id: ctx_f3_sc
+    model_id: m_syngeneic_sc
+    taxon: "NCBITaxon:10090"
+    strain_or_population: C57BL/6
+    anatomy:
+      - kind: anatomy
+        label: hypodermis
+        id: "UBERON:0002072"
+    putative_source_organ: gastrointestinal tract
+    cell_type: []
+    model_system: animal_in_vivo
+    sex: not_reported
+    age_or_stage: adult
+
+  - context_id: ctx_f3_sc_female
+    model_id: m_syngeneic_sc
+    taxon: "NCBITaxon:10090"
+    strain_or_population: C57BL/6
+    anatomy:
+      - kind: anatomy
+        label: hypodermis
+        id: "UBERON:0002072"
+    putative_source_organ: gastrointestinal tract
+    cell_type: []
+    model_system: animal_in_vivo
+    sex: female
+    age_or_stage: adult
+
+experiments:
+  - experiment_id: e01
+    locator: "Figure 1A-B"
+    assay: "OBI:0002564"
+    design: controlled_laboratory_experiment
+    context_id: ctx_parental
+    variable:
+      components:
+        - action: mutation
+          entity:
+            kind: gene
+            label: Pik3ca
+            id: "ENSMUSG00000027665"
+          detail: Pik3caH1047R
+        - action: knockout
+          entity:
+            kind: gene
+            label: Apc
+            id: "ENSMUSG00000005871"
+          detail: Apc580D/580D
+    reported_n: not_reported
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+
+  - experiment_id: e02
+    locator: "Figure 1C"
+    assay: "OBI:0002564"
+    design: controlled_laboratory_experiment
+    context_id: ctx_f1_im
+    reported_n: not_reported
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+
+  - experiment_id: e03
+    locator: "Figure 1D"
+    assay: "OBI:0002564"
+    design: controlled_laboratory_experiment
+    context_id: ctx_f2_im
+    reported_n: not_reported
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+
+  - experiment_id: e04
+    locator: "Figure 1E"
+    assay: "OBI:0002564"
+    design: controlled_laboratory_experiment
+    context_id: ctx_f3_sc
+    reported_n: not_reported
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+
+  - experiment_id: e05
+    locator: "S1A-B Fig"
+    assay: "OBI:0003765"
+    design: controlled_laboratory_experiment
+    context_id: ctx_f1_im
+    reported_n: 25
+    reported_unit: event
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+
+  - experiment_id: e06
+    locator: "Figure 2B (Lat-Pik3caH1047R)"
+    assay: "OBI:0001170"
+    design: controlled_laboratory_experiment
+    context_id: ctx_lat_ctrl
+    reported_n: not_reported
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+
+  - experiment_id: e07_f1
+    locator: "Figure 2B (F1)"
+    assay: "OBI:0001170"
+    design: controlled_laboratory_experiment
+    context_id: ctx_f1_im
+    reported_n: not_reported
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+
+  - experiment_id: e07_f2
+    locator: "Figure 2B (F2)"
+    assay: "OBI:0001170"
+    design: controlled_laboratory_experiment
+    context_id: ctx_f2_im
+    reported_n: not_reported
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+
+  - experiment_id: e07_f3
+    locator: "Figure 2B (F3)"
+    assay: "OBI:0001170"
+    design: controlled_laboratory_experiment
+    context_id: ctx_f3_sc
+    reported_n: not_reported
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+
+  - experiment_id: e08
+    locator: "Figure 3A-E (Parental)"
+    assay: "OBI:0001986"
+    design: controlled_laboratory_experiment
+    context_id: ctx_parental
+    variable:
+      components:
+        - action: mutation
+          entity:
+            kind: gene
+            label: Pik3ca
+            id: "ENSMUSG00000027665"
+          detail: Pik3caH1047R
+        - action: knockout
+          entity:
+            kind: gene
+            label: Apc
+            id: "ENSMUSG00000005871"
+          detail: Apc580D/580D
+    reported_n: not_reported
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+
+  - experiment_id: e09
+    locator: "Figure 3A-E (F3)"
+    assay: "OBI:0001986"
+    design: controlled_laboratory_experiment
+    context_id: ctx_f3_sc
+    reported_n: not_reported
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+
+  - experiment_id: e10
+    locator: "Figure 4"
+    assay: "OBI:0002141"
+    design: controlled_laboratory_experiment
+    context_id: ctx_f3_sc_female
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: BYL719
+      detail: "daily oral gavage in 0.5% methylcellulose starting 20 days post-transplantation"
+      dose:
+        value: 50
+        unit: mg/kg
+      delivery:
+        mode: systemic
+    reported_n: 6
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
