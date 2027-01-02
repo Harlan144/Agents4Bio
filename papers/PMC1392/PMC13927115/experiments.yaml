@@ -1,0 +1,210 @@
+schema_version: '0.4'
+paper_id: PMC13927115
+models: []
+contexts:
+- context_id: ctx_cornea
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: cornea
+    id: UBERON:0000964
+  cell_type: []
+  model_system: animal_in_vivo
+  strain_or_population: C57BL/6J
+  sex: female
+  age_or_stage: 6-8 weeks old
+  disease_state:
+    kind: disease
+    label: HSV-1 infectious keratitis
+- context_id: ctx_hcet
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: cornea
+    id: UBERON:0000964
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: HCE-T
+    id: CVCL_1272
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+- context_id: ctx_293t
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Figure 1A-F, Figure 4A-B
+  assay: OBI:0001271
+  design: controlled_laboratory_experiment
+  context_id: ctx_cornea
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: HSV-1 strain F infection
+    detail: Corneal scarification + HSV-1 strain F (5x10^7 PFU, 10 uL) vs mock; RNA-seq at 24 hpi
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cornea
+        id: UBERON:0000964
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1553427
+- experiment_id: e02
+  locator: Figure 2A-G, Figure 4C-D
+  assay: OBI:0003798
+  design: controlled_laboratory_experiment
+  context_id: ctx_cornea
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: HSV-1 strain F infection
+    detail: Time-course HSV-1 corneal infection (0, 12, 24, 48, 72 hpi); plaque assay, RT-qPCR, ELISA, WB
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cornea
+        id: UBERON:0000964
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 3A-E
+  assay: OBI:0003798
+  design: controlled_laboratory_experiment
+  context_id: ctx_cornea
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: amlexanox
+      id: CHEBI:31205
+    dose:
+      value: 25
+      unit: mg/kg
+    detail: Daily i.p. amlexanox (25 mg/kg) for 7 days before and during HSV-1 corneal infection (24 and 48 hpi)
+    delivery:
+      mode: systemic
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 4E-H
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: ctx_hcet
+  variable:
+    action: other
+    entity:
+      kind: exposure
+      label: HSV-1 strain F infection
+    detail: HSV-1 strain F infection (MOI=0.5) time course (0, 6, 12, 24 hpi) in HCE-T cells
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 5A-N
+  assay: OBI:0003798
+  design: controlled_laboratory_experiment
+  context_id: ctx_hcet
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: DTX4
+      id: ENSG00000110042
+    detail: 50 nM si-DTX4 vs si-NC +/- 50 uM amlexanox in HSV-1-infected HCE-T cells (MOI=0.5)
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 6A,C-G
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_hcet
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: DTX4
+      id: ENSG00000110042
+    detail: Endogenous DTX4-TBK1 Co-IP and HA-DTX4 / Flag-TBK1 co-expression in HSV-1-infected HCE-T cells
+    delivery:
+      mode: in_culture
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 6B
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: ctx_293t
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: DTX4
+      id: ENSG00000110042
+    detail: Exogenous Co-IP of HA-DTX4 and Flag-TBK1 in HEK293T cells
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 7A-H
+  assay: OBI:0003798
+  design: controlled_laboratory_experiment
+  context_id: ctx_cornea
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Dtx4
+      id: ENSMUSG00000039982
+    detail: Subconjunctival si-DTX4 (10 ug/eye, days 0 and 1) vs si-NC in HSV-1-infected mouse corneas (48 hpi)
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: cornea
+        id: UBERON:0000964
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
