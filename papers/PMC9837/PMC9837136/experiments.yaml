@@ -1,0 +1,431 @@
+schema_version: '0.4'
+paper_id: PMC9837136
+models:
+- model_id: mos
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Grin1
+      id: ENSMUSG00000026959
+    detail: Mosaic deletion in a subset of postmitotic cortical pyramidal neurons
+  delivery:
+    mode: conditional
+    driver:
+      label: Cdk5r-Cre
+      cell_type:
+      - kind: cell_type
+        label: Pyramidal neuron
+        id: CL:0000598
+  models_disease: []
+contexts:
+- context_id: normal
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Temporal cortex association area
+    id: UBERON:0035013
+  cell_type:
+  - kind: cell_type
+    label: Pyramidal neuron
+    id: CL:0000598
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: P6–7 vs P12–14
+  strain_or_population: C57BL/6J, electroporated WT
+- context_id: early
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Temporal cortex association area
+    id: UBERON:0035013
+  cell_type:
+  - kind: cell_type
+    label: Pyramidal neuron
+    id: CL:0000598
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: P6–7
+  strain_or_population: C57BL/6J, electroporated WT
+- context_id: stim
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Temporal cortex association area
+    id: UBERON:0035013
+  cell_type:
+  - kind: cell_type
+    label: Pyramidal neuron
+    id: CL:0000598
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: P7–10 in Figure 2H, P6–10 in Results
+  strain_or_population: WT
+- context_id: test
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Temporal cortex association area
+    id: UBERON:0035013
+  cell_type:
+  - kind: cell_type
+    label: Pyramidal neuron
+    id: CL:0000598
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: P6–7
+  strain_or_population: Grin1 floxed mosaic and C57BL/6J WT reference
+  model_id: mos
+- context_id: slice
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Temporal cortex association area
+    id: UBERON:0035013
+  cell_type:
+  - kind: cell_type
+    label: Cerebral cortex neuron
+    id: CL:0010012
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: P12–14
+  strain_or_population: Grin1 floxed mosaic and C57BL/6J WT reference
+  model_id: mos
+- context_id: network
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Temporal cortex association area
+    id: UBERON:0035013
+  cell_type:
+  - kind: cell_type
+    label: Pyramidal neuron
+    id: CL:0000598
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: P12–14
+  strain_or_population: Grin1 floxed mosaic and C57BL/6J WT reference
+  model_id: mos
+- context_id: lbl
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Temporal cortex association area
+    id: UBERON:0035013
+  cell_type:
+  - kind: cell_type
+    label: Pyramidal neuron
+    id: CL:0000598
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: P14–15
+  strain_or_population: Grin1 floxed mosaic and C57BL/6J WT reference
+  model_id: mos
+experiments:
+- experiment_id: age
+  locator: Figure 1A–H, Table S1
+  assay: OBI:0002182
+  design: cross_sectional
+  context_id: normal
+  reported_n: 8 at P6–7 and 22 at P12–14
+  reported_unit: cell
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S1
+- experiment_id: silent
+  locator: Figure 2A–E
+  assay: OBI:0002182
+  design: cross_sectional
+  context_id: early
+  reported_n: 8, AMPA comparator reused from Figure 1
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+- experiment_id: minim
+  locator: Figure 2F–H, Table S2
+  assay: OBI:0002182
+  design: controlled_laboratory_experiment
+  context_id: stim
+  reported_n: 19 cells
+  reported_unit: cell
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S2
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: Depolarized holding voltage
+      description: Recording at +40 mV instead of −70 mV
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: Temporal cortex association area
+        id: UBERON:0035013
+- experiment_id: block
+  locator: Figure 2G
+  assay: OBI:0002182
+  design: controlled_laboratory_experiment
+  context_id: stim
+  reported_n: One representative cell
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: D-APV
+    dose:
+      value: 50
+      unit: µM
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: Temporal cortex association area
+        id: UBERON:0035013
+- experiment_id: expr
+  locator: Figure 3A
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: lbl
+  reported_n: A few brains, exact number not given
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Grin1
+      id: ENSMUSG00000026959
+    detail: Mosaic deletion in a subset of postmitotic cortical pyramidal neurons
+- experiment_id: ratio
+  locator: Figure 3B–E, Table S2
+  assay: OBI:0002182
+  design: controlled_laboratory_experiment
+  context_id: test
+  reported_n: 21, group counts given in opposite order across readouts
+  reported_unit: cell
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S2
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Grin1
+      id: ENSMUSG00000026959
+    detail: Mosaic deletion in a subset of postmitotic cortical pyramidal neurons
+- experiment_id: nbqx
+  locator: Figure 3D
+  assay: OBI:0002182
+  design: controlled_laboratory_experiment
+  context_id: test
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: NBQX
+    dose:
+      value: 10
+      unit: µM
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: Temporal cortex association area
+        id: UBERON:0035013
+- experiment_id: loose
+  locator: Figure 4A–F, Table S2
+  assay: UNRESOLVED:Loose cell-attached action potential recording
+  design: controlled_laboratory_experiment
+  context_id: slice
+  reported_n: Upper, 23 mosaic and 30 WT. Lower, 20 mosaic and 26 WT
+  reported_unit: cell
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S2
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Grin1
+      id: ENSMUSG00000026959
+    detail: Mosaic deletion in a subset of postmitotic cortical pyramidal neurons
+- experiment_id: maps
+  locator: Figure 5A–E, Table S3
+  assay: OBI:0002182
+  design: controlled_laboratory_experiment
+  context_id: network
+  reported_n: 22 intact floxed, 25 knockout and 26 WT
+  reported_unit: cell
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S3
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Grin1
+      id: ENSMUSG00000026959
+    detail: Mosaic deletion in a subset of postmitotic cortical pyramidal neurons
+- experiment_id: epsc
+  locator: Figure 6A–C, Table S3
+  assay: OBI:0002182
+  design: controlled_laboratory_experiment
+  context_id: network
+  reported_n: 22 intact floxed, 25 knockout and 26 WT
+  reported_unit: cell
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S3
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Grin1
+      id: ENSMUSG00000026959
+    detail: Mosaic deletion in a subset of postmitotic cortical pyramidal neurons
+- experiment_id: ipsc
+  locator: Figure 7A–G, Table S4
+  assay: OBI:0002182
+  design: controlled_laboratory_experiment
+  context_id: network
+  reported_n: 16 intact floxed, 24 knockout and 26 WT
+  reported_unit: cell
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S4
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Grin1
+      id: ENSMUSG00000026959
+    detail: Mosaic deletion in a subset of postmitotic cortical pyramidal neurons
+- experiment_id: ei
+  locator: Figure 8A–B, Table S5
+  assay: OBI:0002182
+  design: controlled_laboratory_experiment
+  context_id: network
+  reported_n: 16 intact floxed, 24 knockout and 26 WT
+  reported_unit: cell
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S5
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Grin1
+      id: ENSMUSG00000026959
+    detail: Mosaic deletion in a subset of postmitotic cortical pyramidal neurons
+- experiment_id: dist
+  locator: Figure 9A–E, Table S6
+  assay: OBI:0002182
+  design: controlled_laboratory_experiment
+  context_id: network
+  reported_n: 16 intact floxed, 24 knockout and 26 WT
+  reported_unit: cell
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S6
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Grin1
+      id: ENSMUSG00000026959
+    detail: Mosaic deletion in a subset of postmitotic cortical pyramidal neurons
+- experiment_id: mini
+  locator: Figure 10A–F, Table S7
+  assay: OBI:0002182
+  design: controlled_laboratory_experiment
+  context_id: network
+  reported_n: 11 intact floxed, 13 knockout and 17 WT
+  reported_unit: cell
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S7
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Grin1
+      id: ENSMUSG00000026959
+    detail: Mosaic deletion in a subset of postmitotic cortical pyramidal neurons
+- experiment_id: bal
+  locator: Figure 10G–H, Table S7
+  assay: OBI:0002182
+  design: controlled_laboratory_experiment
+  context_id: network
+  reported_n: 11 intact floxed, 13 knockout and 13 WT
+  reported_unit: cell
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S7
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Grin1
+      id: ENSMUSG00000026959
+    detail: Mosaic deletion in a subset of postmitotic cortical pyramidal neurons
+- experiment_id: smaps
+  locator: Figure S1A
+  assay: OBI:0002182
+  design: controlled_laboratory_experiment
+  context_id: network
+  reported_n: Same-slice pairs from 8 floxed, 8 KO and 9 WT slices. Between-slice pairs from 22
+    cells in 12, 25 in 15, 26 in 13 slices respectively.
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Grin1
+      id: ENSMUSG00000026959
+    detail: Mosaic deletion in a subset of postmitotic cortical pyramidal neurons
+- experiment_id: sinhib
+  locator: Figure S1B
+  assay: OBI:0002182
+  design: controlled_laboratory_experiment
+  context_id: network
+  reported_n: Same-slice pairs from 5 floxed, 8 KO and 9 WT slices. Between-slice pairs from 16
+    cells in 10, 24 in 15, 26 in 13 slices respectively.
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Grin1
+      id: ENSMUSG00000026959
+    detail: Mosaic deletion in a subset of postmitotic cortical pyramidal neurons
+- experiment_id: density
+  locator: Methods and Discussion
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: network
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Grin1
+      id: ENSMUSG00000026959
+    detail: Mosaic deletion in a subset of postmitotic cortical pyramidal neurons
