@@ -76,11 +76,16 @@ def _render_points_table_block(
     id_prefix: str = "lb",
     with_notes: bool = True,
     compact: bool = False,
+    compact_claims: bool = False,
 ) -> str:
     """Render the one-sentence points rule, unverified caveat, and contributor table (or empty notice with no table).
 
     with_notes=False leaves out the points rule, the "Showing top N" line and the maintainer-omitted line.
+    compact_claims=True (with compact=True and with_notes=False) shows Claims instead of Points, so rows
+    only need contributor, papers and claims.
     """
+    if compact_claims and (not compact or with_notes or rolling_windows is not None):
+        raise ValueError("compact_claims requires compact=True, with_notes=False and no rolling_windows")
     id_attr = f' id="{e(rules_id)}"' if rules_id else ""
     if points_doc is None:
         return f"""
@@ -89,29 +94,31 @@ def _render_points_table_block(
         </div>
         """
 
-    weights = points_doc["weights"]
-    w_paper = int(weights["paper"])
-    w_full_cov = int(weights["paper_full_coverage"])
-    w_claim = int(weights["claim"])
-    claim_divisor = int(points_doc["claim_divisor"])
-    w_data_yaml = int(weights["data_yaml"])
-    w_dataset_spec = int(weights["dataset_spec"])
-    w_review = int(weights["review"])
-    w_sample_audit = int(weights["sample_sheet_audit"])
-    w_rerun = int(weights["rerun"])
-    rule_html = (
-        f'<p{id_attr} class="muted">'
-        f'Each paper entry counts for {w_paper:,} {_plural(w_paper, "point")} base, plus '
-        f'{w_full_cov:,} {_plural(w_full_cov, "point")} when trusted completeness verifies full coverage of all main figures and tables, plus '
-        f'{w_claim:,} {_plural(w_claim, "point")} per {claim_divisor:,} accepted claims across all your papers (no per-paper cap). '
-        f'Each Stage-1 <span class="code-id">data.yaml</span> backing at least one scored claim counts for {w_data_yaml:,} {_plural(w_data_yaml, "point")}, '
-        f'and each Route B+C dataset spec counts for {w_dataset_spec:,} {_plural(w_dataset_spec, "point")}. '
-        f'Each review counts for {w_review:,} {_plural(w_review, "point")}, or 0 if it missed its planted check. '
-        f'Each independent sample-sheet audit counts for {w_sample_audit:,} {_plural(w_sample_audit, "point")}. '
-        f'Each mechanical Stage-1 data rerun receipt counts for {w_rerun:,} {_plural(w_rerun, "point")} (compute credit). '
-        f'Claims are not yet verified, so points count entries, not correctness.'
-        f'</p>'
-    ) if with_notes else ""
+    rule_html = ""
+    if with_notes:
+        weights = points_doc["weights"]
+        w_paper = int(weights["paper"])
+        w_full_cov = int(weights["paper_full_coverage"])
+        w_claim = int(weights["claim"])
+        claim_divisor = int(points_doc["claim_divisor"])
+        w_data_yaml = int(weights["data_yaml"])
+        w_dataset_spec = int(weights["dataset_spec"])
+        w_review = int(weights["review"])
+        w_sample_audit = int(weights["sample_sheet_audit"])
+        w_rerun = int(weights["rerun"])
+        rule_html = (
+            f'<p{id_attr} class="muted">'
+            f'Each paper entry counts for {w_paper:,} {_plural(w_paper, "point")} base, plus '
+            f'{w_full_cov:,} {_plural(w_full_cov, "point")} when trusted completeness verifies full coverage of all main figures and tables, plus '
+            f'{w_claim:,} {_plural(w_claim, "point")} per {claim_divisor:,} accepted claims across all your papers (no per-paper cap). '
+            f'Each Stage-1 <span class="code-id">data.yaml</span> backing at least one scored claim counts for {w_data_yaml:,} {_plural(w_data_yaml, "point")}, '
+            f'and each Route B+C dataset spec counts for {w_dataset_spec:,} {_plural(w_dataset_spec, "point")}. '
+            f'Each review counts for {w_review:,} {_plural(w_review, "point")}, or 0 if it missed its planted check. '
+            f'Each independent sample-sheet audit counts for {w_sample_audit:,} {_plural(w_sample_audit, "point")}. '
+            f'Each mechanical Stage-1 data rerun receipt counts for {w_rerun:,} {_plural(w_rerun, "point")} (compute credit). '
+            f'Claims are not yet verified, so points count entries, not correctness.'
+            f'</p>'
+        )
 
     left_out_n = int(points_doc["counts"]["entries_left_out"])
     if left_out_n > 0:
@@ -172,24 +179,28 @@ def _render_points_table_block(
                 link_html = _contributor_link_html(handle, contributor_slugs, prefix=prefix)
                 n_fig_papers = int((figure_counts_by_cf or {}).get(handle.casefold(), 0))
                 row_domains = (led_domains_by_cf or {}).get(handle.casefold(), [])
-                n_earned = sum(
-                    1
-                    for aw in _contributor_awards(
-                        int(r["papers"]),
-                        int(r["points"]),
-                        rank_idx,
-                        n_figure_papers=n_fig_papers,
-                        led_domains=row_domains,
+                if compact:
+                    award_badge = ""
+                else:
+                    n_earned = sum(
+                        1
+                        for aw in _contributor_awards(
+                            int(r["papers"]),
+                            int(r["points"]),
+                            rank_idx,
+                            n_figure_papers=n_fig_papers,
+                            led_domains=row_domains,
+                        )
+                        if aw["earned"]
                     )
-                    if aw["earned"]
-                )
-                award_badge = (
-                    ""
-                    if compact
-                    else f'<span class="award-count-pill">{n_earned:,} {_plural(n_earned, "award")}</span>'
-                )
+                    award_badge = f'<span class="award-count-pill">{n_earned:,} {_plural(n_earned, "award")}</span>'
                 who_html = f'<span class="contributor-cell">{rank_html}{avatar_html}{link_html}{award_badge}</span>'
 
+            if compact_claims:
+                body_rows.append(
+                    {"who_html": Markup(who_html), "papers": int(r["papers"]), "claims": int(r["claims"])}
+                )
+                continue
             body_rows.append(
                 {
                     "who_html": Markup(who_html),
@@ -208,6 +219,7 @@ def _render_points_table_block(
         all_time_html = render_template(
             "components/points_table.html",
             compact=compact,
+            compact_claims=compact_claims,
             has_dataset_specs=has_dataset_specs,
             has_sample_audits=has_sample_audits,
             body_rows=body_rows,

@@ -356,6 +356,7 @@ def _create_reviews_db(db_path: Path) -> Path:
             CREATE TABLE review_filings (
                 paper_id TEXT NOT NULL,
                 reviewer_key TEXT NOT NULL,
+                reviewer TEXT NOT NULL,
                 earns INTEGER NOT NULL
             );
             CREATE TABLE reviewer_tally (
@@ -371,8 +372,8 @@ def _create_reviews_db(db_path: Path) -> Path:
         )
         conn.execute("INSERT INTO paper_reviews VALUES ('PMC1000001','PMC1000001.c01','r1','agrees')")
         conn.execute("INSERT INTO paper_reviews VALUES ('PMC1000002','PMC1000002.c01','r1','conflicts')")
-        conn.execute("INSERT INTO review_filings VALUES ('PMC1000001','r1',1)")
-        conn.execute("INSERT INTO review_filings VALUES ('PMC1000002','r1',0)")
+        conn.execute("INSERT INTO review_filings VALUES ('PMC1000001','r1','r1',1)")
+        conn.execute("INSERT INTO review_filings VALUES ('PMC1000002','r1','r1',0)")
         conn.execute("INSERT INTO reviewer_tally VALUES ('r1',2)")
         conn.execute("INSERT INTO paper_verifications VALUES ('PMC1000001','PMC1000001.c01','reader_verified')")
         conn.commit()
@@ -466,7 +467,7 @@ def test_build_thin_shell_site_layout_counts_and_speed(tmp_path: Path) -> None:
 
     index_html = (out_dir / "index.html").read_text(encoding="utf-8")
     assert "60" in index_html
-    assert "Reviewed papers" in index_html
+    assert "join-command-bar" in index_html
     points_html = (out_dir / "points" / "index.html").read_text(encoding="utf-8")
     assert "/contributors/user-01/" in points_html
     desk_html = (out_dir / "desk" / "index.html").read_text(encoding="utf-8")

@@ -115,14 +115,24 @@ def _git(repo: Path, *args: str) -> str:
 
 def _write_shell_assets(repo: Path) -> None:
     assets_dir = repo / "web" / "assets"
-    assets_dir.mkdir(parents=True, exist_ok=True)
-    (assets_dir / "tokens.css").write_text(":root { --s-2: 8px; --s-3: 16px; }\n", encoding="utf-8")
-    (assets_dir / "site.css").write_text("body { margin: 0; }\n", encoding="utf-8")
-    (assets_dir / "app.js").write_text("/* shell */\n", encoding="utf-8")
-    (assets_dir / "favicon.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg"></svg>\n', encoding="utf-8")
+    shutil.copytree(REPO_ROOT / "web" / "assets", assets_dir)
     docs_dir = repo / "docs"
     docs_dir.mkdir(parents=True, exist_ok=True)
     (docs_dir / "JOIN.md").write_text("# Join\nSynthetic join instructions.\n", encoding="utf-8")
+    # The shell build renders the designed web templates, so the data repo carries the web code and its inputs.
+    for py in (REPO_ROOT / "web").glob("*.py"):
+        shutil.copy2(py, repo / "web" / py.name)
+    shutil.copytree(REPO_ROOT / "web" / "templates", repo / "web" / "templates")
+    shutil.copytree(REPO_ROOT / "schema", repo / "schema")
+    shutil.copytree(REPO_ROOT / "concepts", repo / "concepts")
+    shutil.copytree(REPO_ROOT / "docs" / "playbooks", docs_dir / "playbooks")
+    for doc in ("DATASETS.md", "FORMAT_0_4_QUICKREF.md"):
+        shutil.copy2(REPO_ROOT / "docs" / doc, docs_dir / doc)
+    (repo / "registry").mkdir(parents=True, exist_ok=True)
+    shutil.copy2(REPO_ROOT / "registry" / "registry_v1_sources.yaml", repo / "registry" / "registry_v1_sources.yaml")
+    (repo / "src" / "a4b").mkdir(parents=True, exist_ok=True)
+    shutil.copy2(REPO_ROOT / "src" / "a4b" / "site_export.schema.json", repo / "src" / "a4b" / "site_export.schema.json")
+    (repo / ".gitignore").write_text("__pycache__/\n", encoding="utf-8")
 
 
 def _write_paper(

@@ -251,6 +251,7 @@ def _render_home_body(
     rolling_windows: dict[str, Any] | None = None,
     has_pmc9556320_shard: bool = False,
     rel_prefix: str = "",
+    claims_column: bool = False,
 ) -> str:
     c = export["counts"]
     n_p = c["papers_in_export"]
@@ -267,6 +268,7 @@ def _render_home_body(
             led_domains_by_cf=led_domains_by_cf,
             with_notes=False,
             compact=True,
+            compact_claims=claims_column,
         )
 
     n_entities = 0
