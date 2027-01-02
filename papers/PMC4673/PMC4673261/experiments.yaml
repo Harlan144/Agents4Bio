@@ -1,0 +1,770 @@
+schema_version: '0.4'
+paper_id: PMC4673261
+models:
+  - model_id: rat_lung
+    taxon: NCBITaxon:10116
+    perturbations:
+      - action: treatment
+        entity:
+          kind: exposure
+          label: chemical induction of lung carcinogenesis
+    delivery:
+      mode: not_stated
+    models_disease:
+      - disease:
+          kind: disease
+          label: lung cancer
+          id: MONDO:0008903
+        quote: In the present study, we studied the promoter methylation and expression status of TMEM196 in a chemical-induced
+          rat lung cancer model, primary human tumour tissues and multiple lung cancer cell lines.
+  - model_id: spc_expression
+    taxon: NCBITaxon:9606
+    perturbations:
+      - action: overexpression
+        entity:
+          kind: gene
+          label: TMEM196
+          id: ENSG00000173452
+    delivery:
+      mode: in_culture
+    models_disease:
+      - disease:
+          kind: disease
+          label: lung cancer
+          id: MONDO:0008903
+        quote: We found that ectopic expression of TMEM196 in lung cancer cell lines SPC-A-1 and H1975 could inhibit
+          cell growth, colony formation and tumour formation in nude mice.
+  - model_id: h1975_expression
+    taxon: NCBITaxon:9606
+    perturbations:
+      - action: overexpression
+        entity:
+          kind: gene
+          label: TMEM196
+          id: ENSG00000173452
+    delivery:
+      mode: in_culture
+    models_disease:
+      - disease:
+          kind: disease
+          label: lung cancer
+          id: MONDO:0008903
+        quote: We found that ectopic expression of TMEM196 in lung cancer cell lines SPC-A-1 and H1975 could inhibit
+          cell growth, colony formation and tumour formation in nude mice.
+  - model_id: hbe_knockdown
+    taxon: NCBITaxon:9606
+    perturbations:
+      - action: knockdown
+        entity:
+          kind: gene
+          label: TMEM196
+          id: ENSG00000173452
+    delivery:
+      mode: in_culture
+    models_disease: []
+contexts:
+  - context_id: rat_tissue
+    taxon: NCBITaxon:10116
+    anatomy:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+    cell_type: []
+    model_system: animal_primary_ex_vivo
+    sex: not_reported
+    age_or_stage: not reported
+    strain_or_population: Normal lung epithelium and a histological series of rat lung lesions
+    model_id: rat_lung
+  - context_id: primary_vs_normal
+    taxon: NCBITaxon:9606
+    anatomy:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+    cell_type: []
+    model_system: human_primary_ex_vivo
+    sex: not_reported
+    age_or_stage: not reported
+    strain_or_population: Primary lung cancers and normal lung biopsies from healthy controls
+  - context_id: clinical_subset
+    taxon: NCBITaxon:9606
+    anatomy:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+    cell_type: []
+    model_system: human_primary_ex_vivo
+    sex: not_reported
+    age_or_stage: not reported
+    strain_or_population: Primary lung cancers with complete clinicopathological information
+    disease_state:
+      kind: disease
+      label: lung cancer
+      id: MONDO:0008903
+  - context_id: line_panel
+    taxon: NCBITaxon:9606
+    anatomy: []
+    cell_type: []
+    model_system: human_cell_line
+    sex: not_reported
+    age_or_stage: not reported
+    strain_or_population: A549, SPC-A-1, 95D, H1975, H358, H1650, LTEP-a-2, H1395, H446 and H460 compared with immortalised
+      bronchial epithelial HBE cells
+    putative_source_organ: lung
+  - context_id: paired_tissue
+    taxon: NCBITaxon:9606
+    anatomy:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+    cell_type: []
+    model_system: human_primary_ex_vivo
+    sex: not_reported
+    age_or_stage: not reported
+    strain_or_population: Paired primary lung tumours and adjacent non-tumour lung tissue
+  - context_id: methylated_lines
+    taxon: NCBITaxon:9606
+    anatomy: []
+    cell_type: []
+    model_system: human_cell_line
+    sex: not_reported
+    age_or_stage: not reported
+    strain_or_population: SPC-A-1, 95D, H1975, H1650, LTEP-a-2, H446 and H460 with promoter methylation and low
+      TMEM196 expression
+    putative_source_organ: lung
+    disease_state:
+      kind: disease
+      label: lung cancer
+      id: MONDO:0008903
+  - context_id: spc
+    taxon: NCBITaxon:9606
+    anatomy: []
+    cell_type: []
+    model_system: human_cell_line
+    sex: not_reported
+    age_or_stage: not reported
+    strain_or_population: SPC-A-1 lung cancer cells and corresponding vector controls
+    model_id: spc_expression
+    cell_line:
+      kind: cell_line
+      label: SPC-A-1
+      id: CVCL_6955
+    putative_source_organ: lung
+  - context_id: h1975
+    taxon: NCBITaxon:9606
+    anatomy: []
+    cell_type: []
+    model_system: human_cell_line
+    sex: not_reported
+    age_or_stage: not reported
+    strain_or_population: H1975 lung cancer cells and corresponding vector controls
+    model_id: h1975_expression
+    cell_line:
+      kind: cell_line
+      label: H1975
+      id: CVCL_1511
+    putative_source_organ: lung
+  - context_id: graft
+    taxon: NCBITaxon:9606
+    anatomy: []
+    cell_type: []
+    model_system: animal_in_vivo
+    sex: female
+    age_or_stage: 4-week-old hosts
+    strain_or_population: Human SPC-A-1 xenografts in BALB/c nude mice; sex and age refer to the hosts
+    host_taxon: NCBITaxon:10090
+    cell_line:
+      kind: cell_line
+      label: SPC-A-1
+      id: CVCL_6955
+    model_id: spc_expression
+    putative_source_organ: lung
+  - context_id: hbe
+    taxon: NCBITaxon:9606
+    anatomy: []
+    cell_type:
+      - kind: cell_type
+        label: bronchial epithelial cell
+        id: CL:0002328
+    model_system: human_cell_line
+    sex: not_reported
+    age_or_stage: not reported
+    strain_or_population: Immortalised human bronchial epithelial cells and corresponding control cells
+    cell_line:
+      kind: cell_line
+      label: HBE
+    model_id: hbe_knockdown
+    putative_source_organ: bronchus
+  - context_id: immunostaining
+    taxon: NCBITaxon:9606
+    anatomy:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+    cell_type: []
+    model_system: human_primary_ex_vivo
+    sex: not_reported
+    age_or_stage: not reported
+    strain_or_population: Primary lung cancer tissue microarray and adjacent tissue comparison
+  - context_id: survival
+    taxon: NCBITaxon:9606
+    anatomy:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+    cell_type: []
+    model_system: human_in_vivo
+    sex: mixed
+    age_or_stage: not reported
+    strain_or_population: Lung cancer tissue microarray cohort
+    disease_state:
+      kind: disease
+      label: lung cancer
+      id: MONDO:0008903
+  - context_id: adeno
+    taxon: NCBITaxon:9606
+    anatomy:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+    cell_type: []
+    model_system: human_in_vivo
+    sex: not_reported
+    age_or_stage: not reported
+    strain_or_population: Adenocarcinoma subgroup
+    disease_state:
+      kind: disease
+      label: lung adenocarcinoma
+      id: MONDO:0005061
+  - context_id: squamous
+    taxon: NCBITaxon:9606
+    anatomy:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+    cell_type: []
+    model_system: human_in_vivo
+    sex: not_reported
+    age_or_stage: not reported
+    strain_or_population: Squamous cell carcinoma subgroup
+    disease_state:
+      kind: disease
+      label: lung squamous cell carcinoma
+      id: MONDO:0005097
+  - context_id: early
+    taxon: NCBITaxon:9606
+    anatomy:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+    cell_type: []
+    model_system: human_in_vivo
+    sex: not_reported
+    age_or_stage: not reported
+    strain_or_population: TNM stages I–II
+    disease_state:
+      kind: disease
+      label: lung cancer
+      id: MONDO:0008903
+  - context_id: late
+    taxon: NCBITaxon:9606
+    anatomy:
+      - kind: anatomy
+        label: lung
+        id: UBERON:0002048
+    cell_type: []
+    model_system: human_in_vivo
+    sex: not_reported
+    age_or_stage: not reported
+    strain_or_population: TNM stages III–IV
+    disease_state:
+      kind: disease
+      label: lung cancer
+      id: MONDO:0008903
+experiments:
+  - experiment_id: rat_msp
+    locator: Figure 1A; Results, lesion series (Supplementary Table S2)
+    assay: OBI:0001684
+    design: cross_sectional
+    context_id: rat_tissue
+    reported_n: 27 squamous metaplasias, 37 dysplasias, 30 carcinomas in situ and 25 infiltrating carcinomas; tissue
+      counts, not animals
+    reported_unit: not_reported
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: Supplementary Table S2
+  - experiment_id: tissue_msp
+    locator: Figure 1B; Results, primary cancers versus normal lung
+    assay: OBI:0001684
+    design: case_control
+    context_id: primary_vs_normal
+    reported_n: 85 cancers and 20 normal controls
+    reported_unit: donor
+    data_availability:
+      kind: not_deposited
+  - experiment_id: clinical_msp
+    locator: Results, methylation by clinicopathological features (Supplementary Table S3)
+    assay: OBI:0001684
+    design: cross_sectional
+    context_id: clinical_subset
+    reported_n: 62
+    reported_unit: patient
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: Supplementary Table S3
+  - experiment_id: lines_msp
+    locator: Figure 1C
+    assay: OBI:0001684
+    design: cross_sectional
+    context_id: line_panel
+    reported_n: 10 lung cancer cell lines and HBE
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: rat_bgs
+    locator: Figure 1D, representative rat tissue promoter profiles
+    assay: OBI:0000748
+    design: cross_sectional
+    context_id: rat_tissue
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: human_bgs
+    locator: Figure 1D, representative human tissue promoter profiles
+    assay: OBI:0000748
+    design: cross_sectional
+    context_id: primary_vs_normal
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: lines_bgs
+    locator: Figure 1D, representative promoter profiles in lung cancer cell lines
+    assay: OBI:0000748
+    design: cross_sectional
+    context_id: line_panel
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: rat_rna
+    locator: Figure 2A, transcript signal by lesion and methylation status
+    assay: OBI:0001170
+    design: cross_sectional
+    context_id: rat_tissue
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: rat_protein
+    locator: Results, methylation and protein expression (Supplementary Table S4)
+    assay: UNRESOLVED:correlation analysis of TMEM196 promoter methylation and protein expression
+    design: cross_sectional
+    context_id: rat_tissue
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: Supplementary Table S4
+  - experiment_id: lines_rna
+    locator: Figure 2B, TMEM196 transcript
+    assay: OBI:0001170
+    design: cross_sectional
+    context_id: line_panel
+    reported_n: 10 lung cancer cell lines and HBE
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: lines_qpcr
+    locator: Results on Figure 2B and Supplementary Figure S2, quantitative transcript comparison
+    assay: OBI:0000911
+    design: cross_sectional
+    context_id: line_panel
+    reported_n: 10 lung cancer cell lines and HBE
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: paired_rna
+    locator: Figure 2C, paired tumour and adjacent tissue expression
+    assay: OBI:0001170
+    design: cross_sectional
+    context_id: paired_tissue
+    reported_n: 10 pairs
+    reported_unit: patient
+    data_availability:
+      kind: not_deposited
+  - experiment_id: drug_rna
+    locator: Figure 2D, TMEM196 transcript re-expression
+    assay: OBI:0001170
+    design: controlled_laboratory_experiment
+    context_id: methylated_lines
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: 5-aza-2′-deoxycytidine
+        id: CHEBI:50131
+      delivery:
+        mode: in_culture
+    reported_n: Seven named lung cancer cell lines
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: spc_growth
+    locator: Figure 3A, SPC-A-1 proliferation
+    assay: OBI:0000891
+    design: controlled_laboratory_experiment
+    context_id: spc
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: TMEM196
+        id: ENSG00000173452
+    reported_n: three independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: spc_colonies
+    locator: Figure 3B, SPC-A-1 colony count
+    assay: UNRESOLVED:colony formation assay
+    design: controlled_laboratory_experiment
+    context_id: spc
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: TMEM196
+        id: ENSG00000173452
+    reported_n: triplicate
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: h1975_growth
+    locator: Figure 3A, H1975 proliferation
+    assay: OBI:0000891
+    design: controlled_laboratory_experiment
+    context_id: h1975
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: TMEM196
+        id: ENSG00000173452
+    reported_n: three independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: h1975_colonies
+    locator: Figure 3B, H1975 colony count
+    assay: UNRESOLVED:colony formation assay
+    design: controlled_laboratory_experiment
+    context_id: h1975
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: TMEM196
+        id: ENSG00000173452
+    reported_n: triplicate
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: graft_volume
+    locator: Figure 3C, tumour volume
+    assay: OBI:0002141
+    design: controlled_laboratory_experiment
+    context_id: graft
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: TMEM196
+        id: ENSG00000173452
+    reported_n: six mice per group
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: graft_weight
+    locator: Figure 3C, tumour weight
+    assay: CHMO:0002827
+    design: controlled_laboratory_experiment
+    context_id: graft
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: TMEM196
+        id: ENSG00000173452
+    reported_n: six mice per group
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: spc_cycle
+    locator: Figure 4A, SPC-A-1 phase distribution
+    assay: OBI:0000916
+    design: controlled_laboratory_experiment
+    context_id: spc
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: TMEM196
+        id: ENSG00000173452
+    reported_n: three independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: spc_apoptosis
+    locator: Figure 4B1–B2, SPC-A-1 apoptotic fraction
+    assay: OBI:0000916
+    design: controlled_laboratory_experiment
+    context_id: spc
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: TMEM196
+        id: ENSG00000173452
+    reported_n: triplicate
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: spc_closure
+    locator: Figure 5A–B, SPC-A-1 wound closure
+    assay: OBI:0003820
+    design: controlled_laboratory_experiment
+    context_id: spc
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: TMEM196
+        id: ENSG00000173452
+    reported_n: duplicate
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: h1975_cycle
+    locator: Figure 4A, H1975 phase distribution
+    assay: OBI:0000916
+    design: controlled_laboratory_experiment
+    context_id: h1975
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: TMEM196
+        id: ENSG00000173452
+    reported_n: three independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: h1975_apoptosis
+    locator: Figure 4B1–B2, H1975 apoptotic fraction
+    assay: OBI:0000916
+    design: controlled_laboratory_experiment
+    context_id: h1975
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: TMEM196
+        id: ENSG00000173452
+    reported_n: triplicate
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: h1975_closure
+    locator: Figure 5A–B, H1975 wound closure
+    assay: OBI:0003820
+    design: controlled_laboratory_experiment
+    context_id: h1975
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: TMEM196
+        id: ENSG00000173452
+    reported_n: duplicate
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: hbe_rna
+    locator: Figure 6A, TMEM196 transcript
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: hbe
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: TMEM196
+        id: ENSG00000173452
+    reported_n: three repetitions
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: hbe_growth
+    locator: Figure 6B, proliferation
+    assay: OBI:0000891
+    design: controlled_laboratory_experiment
+    context_id: hbe
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: TMEM196
+        id: ENSG00000173452
+    reported_n: three repetitions
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: hbe_colonies
+    locator: Figure 6C, colony count
+    assay: UNRESOLVED:colony formation assay
+    design: controlled_laboratory_experiment
+    context_id: hbe
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: TMEM196
+        id: ENSG00000173452
+    reported_n: three repetitions
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: hbe_apoptosis
+    locator: Figure 6D, apoptotic fraction
+    assay: OBI:0000916
+    design: controlled_laboratory_experiment
+    context_id: hbe
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: TMEM196
+        id: ENSG00000173452
+    reported_n: three repetitions
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: hbe_cycle
+    locator: Figure 6E, phase distribution
+    assay: OBI:0000916
+    design: controlled_laboratory_experiment
+    context_id: hbe
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: TMEM196
+        id: ENSG00000173452
+    reported_n: three repetitions
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: spc_targets
+    locator: Figure 7A, transcript levels in SPC-A-1
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: spc
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: TMEM196
+        id: ENSG00000173452
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: hbe_targets
+    locator: Figure 7B, transcript levels in HBE
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: hbe
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: TMEM196
+        id: ENSG00000173452
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: tma_staining
+    locator: Results, tumour versus adjacent tissue immunostaining (Supplementary Figure S7)
+    assay: OBI:0001986
+    design: cross_sectional
+    context_id: immunostaining
+    reported_n: 145 primary tumours; adjacent tissue count not reported
+    reported_unit: patient
+    data_availability:
+      kind: not_deposited
+  - experiment_id: km_survival
+    locator: Figure 8A, Kaplan–Meier curves by tumour TMEM196 staining; log-rank comparison
+    assay: OBI:0200194
+    design: retrospective_cohort
+    context_id: survival
+    reported_n: 77 high and 68 low
+    reported_unit: patient
+    data_availability:
+      kind: not_deposited
+  - experiment_id: km_adeno
+    locator: Figure 8B1, Kaplan–Meier curves by tumour TMEM196 staining; log-rank comparison
+    assay: OBI:0200194
+    design: retrospective_cohort
+    context_id: adeno
+    reported_n: 43 high and 32 low
+    reported_unit: patient
+    data_availability:
+      kind: not_deposited
+  - experiment_id: km_squamous
+    locator: Figure 8B2, Kaplan–Meier curves by tumour TMEM196 staining; log-rank comparison
+    assay: OBI:0200194
+    design: retrospective_cohort
+    context_id: squamous
+    reported_n: 34 high and 36 low
+    reported_unit: patient
+    data_availability:
+      kind: not_deposited
+  - experiment_id: km_early
+    locator: Figure 8C1, Kaplan–Meier curves by tumour TMEM196 staining; log-rank comparison
+    assay: OBI:0200194
+    design: retrospective_cohort
+    context_id: early
+    reported_n: 54 high and 47 low
+    reported_unit: patient
+    data_availability:
+      kind: not_deposited
+  - experiment_id: km_late
+    locator: Figure 8C2, Kaplan–Meier curves by tumour TMEM196 staining; log-rank comparison
+    assay: OBI:0200194
+    design: retrospective_cohort
+    context_id: late
+    reported_n: 23 high and 21 low
+    reported_unit: patient
+    data_availability:
+      kind: not_deposited
+  - experiment_id: cox_single
+    locator: Results, univariate Cox regression
+    assay: OBI:0200195
+    design: retrospective_cohort
+    context_id: survival
+    reported_n: 145 in the tissue microarray cohort; model-specific number not separately stated
+    reported_unit: patient
+    data_availability:
+      kind: not_deposited
+  - experiment_id: cox_adjusted
+    locator: Table 1, multivariable Cox regression
+    assay: OBI:0200195
+    design: retrospective_cohort
+    context_id: survival
+    reported_n: 145 in the tissue microarray cohort; model-specific number not separately stated
+    reported_unit: patient
+    data_availability:
+      kind: not_deposited
