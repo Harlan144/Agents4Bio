@@ -1,0 +1,1799 @@
+schema_version: '0.4'
+paper_id: PMC6135695
+claims:
+- claim_id: PMC6135695.c01
+  claim_kind: method_performance
+  method:
+    kind: method
+    label: Infinium HumanMethylation450 BeadChip on paired FFPE versus frozen colorectal tumor DNA
+  task:
+    label: CpG probe beta-value concordance (|delta beta| < 0.1) between paired FFPE and frozen colorectal tumor samples
+    outcome_ref:
+      kind: measured_outcome
+      label: DNA methylation
+      id: OBA:2045328
+    assay_ref: OBI:0001332
+    target_entity:
+      kind: disease
+      label: colorectal neoplasm
+      id: MONDO:0005335
+  comparison_outcome: standalone
+  metrics:
+  - name: concordant_probes_tumor_1
+    higher_is_better: true
+    method_value: 293611
+    unit: probes
+  - name: concordant_probes_tumor_2
+    higher_is_better: true
+    method_value: 256104
+    unit: probes
+  - name: concordant_probes_tumor_3
+    higher_is_better: true
+    method_value: 286354
+    unit: probes
+  - name: overlapping_concordant_probes_all_3_tumors
+    higher_is_better: true
+    method_value: 161828
+    unit: probes
+  significance: not_tested
+  evaluation_split: authors_own_data
+  is_authors_own_method: false
+  context_id: ctx_colon_tumor_ffpe_frozen
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Extraction of Infinium probes that were not significantly influenced by formalin fixation and paraffin embedding
+    figure_or_table: Figure 1B-C
+    quote: 'The numbers of probes with differences in β-values of less than 0.1 between frozen and FFPE samples were 293,611
+      (tumor #1), 256,104 (tumor #2), and 286,354 (tumor #3; Figure 1B). The number of probes with differences in β-values
+      of less than 0.1 in all three neoplastic samples was 161,828, and we used these probes for subsequent DNA methylation
+      analysis in frozen and FFPE samples (Figure 1C).'
+- claim_id: PMC6135695.c02
+  subject:
+    kind: measured_outcome
+    label: normal-like methylation epigenotype classification
+    id: OBA:2045328
+  predicate: differs_between
+  object:
+    kind: disease
+    label: familial adenomatous polyposis
+    id: MONDO:0021055
+  direction: increase
+  context_id: ctx_colorectal_crc_fap_combined
+  comparison:
+    type: two_group
+    comparator:
+      label: sporadic colorectal cancer
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  reported_stats:
+    numerator: 18
+    denominator: 23
+    fap_nme_percent: 78
+    fap_ime_n: 5
+    fap_ime_percent: 22
+    sporadic_crc_nme_n: 10
+    sporadic_crc_total_n: 297
+    sporadic_crc_nme_percent: 3
+    normal_mucosa_nme_n: 37
+  rests_on: both
+  locator:
+    section: Hierarchical clustering analysis of FAP neoplasms and sporadic CRC
+    figure_or_table: Figure 2
+    quote: All 37 normal mucosa samples were clustered into the fourth ME, which was named normal-like ME (NME) hereafter,
+      and the NME samples also included 10 (3%) of 297 sporadic CRC and 18 (78%) of 23 FAP neoplasm samples. Although sporadic
+      CRC samples were distributed into four MEs, FAP neoplasms were classified into two MEs, i.e., IME (n = 5, 22%) and NME
+      (n = 18, 78%).
+  notes: FAP neoplasm samples were collected from two FAP patients (23 lesions total); Figure 2 classifies 18/23 FAP neoplasms
+    as NME and 5/23 as IME alongside 297 TCGA sporadic CRCs and 37 normal mucosa samples.
+- claim_id: PMC6135695.c03
+  subject:
+    kind: measured_outcome
+    label: DNA methylation
+    id: OBA:2045328
+    measures:
+      kind: gene_set
+      label: normally methylated clustering marker subgroup
+      defined_as: 48-gene subgroup of normally methylated promoter markers from two-way hierarchical clustering of 1,001 high-CpG
+        genes
+    unit: beta value
+  predicate: differs_between
+  object:
+    kind: disease
+    label: familial adenomatous polyposis
+    id: MONDO:0021055
+  direction: decrease
+  context_id: ctx_colorectal_crc_fap_combined
+  conditions:
+  - role: only_in
+    entity:
+      kind: other
+      label: intermediate methylation epigenotype (IME)
+      description: intermediate DNA methylation epigenotype cluster
+  comparison:
+    type: two_group
+    comparator:
+      label: sporadic IME colorectal cancer
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  reported_stats:
+    p_value: 9.0e-25
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Hierarchical clustering analysis of FAP neoplasms and sporadic CRC
+    figure_or_table: Figure 2
+    quote: Within IME samples, FAP neoplasms showed significantly lower methylation levels than sporadic CRC in some normally
+      methylated markers, commonly methylated markers, and intermediate markers.
+- claim_id: PMC6135695.c04
+  subject:
+    kind: measured_outcome
+    label: DNA methylation
+    id: OBA:2045328
+    measures:
+      kind: gene_set
+      label: common methylation clustering marker subgroup
+      defined_as: 51-gene subgroup of common methylation promoter markers from two-way hierarchical clustering of 1,001 high-CpG
+        genes
+    unit: beta value
+  predicate: differs_between
+  object:
+    kind: disease
+    label: familial adenomatous polyposis
+    id: MONDO:0021055
+  direction: decrease
+  context_id: ctx_colorectal_crc_fap_combined
+  conditions:
+  - role: only_in
+    entity:
+      kind: other
+      label: intermediate methylation epigenotype (IME)
+      description: intermediate DNA methylation epigenotype cluster
+  comparison:
+    type: two_group
+    comparator:
+      label: sporadic IME colorectal cancer
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  reported_stats:
+    p_value: 2.0e-16
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Hierarchical clustering analysis of FAP neoplasms and sporadic CRC
+    figure_or_table: Figure 2
+    quote: Within IME samples, FAP neoplasms showed significantly lower methylation levels than sporadic CRC in some normally
+      methylated markers, commonly methylated markers, and intermediate markers.
+- claim_id: PMC6135695.c05
+  subject:
+    kind: measured_outcome
+    label: DNA methylation
+    id: OBA:2045328
+    measures:
+      kind: gene_set
+      label: intermediate methylation clustering marker subgroup
+      defined_as: 143-gene subgroup of intermediate methylation promoter markers from two-way hierarchical clustering of 1,001
+        high-CpG genes
+    unit: beta value
+  predicate: differs_between
+  object:
+    kind: disease
+    label: familial adenomatous polyposis
+    id: MONDO:0021055
+  direction: decrease
+  context_id: ctx_colorectal_crc_fap_combined
+  conditions:
+  - role: only_in
+    entity:
+      kind: other
+      label: intermediate methylation epigenotype (IME)
+      description: intermediate DNA methylation epigenotype cluster
+  comparison:
+    type: two_group
+    comparator:
+      label: sporadic IME colorectal cancer
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  reported_stats:
+    p_value: 6.0e-27
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Hierarchical clustering analysis of FAP neoplasms and sporadic CRC
+    figure_or_table: Figure 2
+    quote: Within IME samples, FAP neoplasms showed significantly lower methylation levels than sporadic CRC in some normally
+      methylated markers, commonly methylated markers, and intermediate markers.
+- claim_id: PMC6135695.c06
+  subject:
+    kind: measured_outcome
+    label: DNA methylation
+    id: OBA:2045328
+    measures:
+      kind: gene_set
+      label: high methylation clustering marker subgroup
+      defined_as: 100-gene subgroup of high methylation promoter markers from two-way hierarchical clustering of 1,001 high-CpG
+        genes
+    unit: beta value
+  predicate: differs_between
+  object:
+    kind: other
+    label: high methylation epigenotype (HME) sporadic colorectal cancer
+    description: sporadic colorectal cancer classified into high methylation epigenotype
+  direction: increase
+  context_id: ctx_colorectal_crc_fap_combined
+  comparison:
+    type: two_group
+    comparator:
+      label: sporadic IME colorectal cancer
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  reported_stats:
+    p_value: 4.0e-29
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Hierarchical clustering analysis of FAP neoplasms and sporadic CRC
+    figure_or_table: Figure 2
+    quote: These genes included normally methylated markers (genes methylated in all MEs), common methylation markers (genes
+      methylated in HME, IME, and LME, but unmethylated in NME), intermediate methylation markers (genes methylated in HME
+      and IME, but unmethylated in LME and NME), and high methylation markers (genes specifically methylated in HME).
+- claim_id: PMC6135695.c07
+  subject:
+    kind: anatomy
+    label: proximal colon
+    id: UBERON:0008972
+  predicate: differs_between
+  object:
+    kind: other
+    label: IME FAP colorectal neoplasms
+    description: FAP colorectal neoplasms in the intermediate methylation epigenotype cluster
+  direction: increase
+  context_id: ctx_fap_colorectal_neoplasm
+  comparison:
+    type: two_group
+    comparator:
+      label: NME FAP colorectal neoplasms
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  reported_stats:
+    p_value: 0.002
+    test: Fisher's exact test
+    numerator: 5
+    denominator: 5
+    nme_proximal_n: 4
+    nme_distal_n: 13
+    nme_total_n: 17
+  rests_on: both
+  locator:
+    section: Confirmation of two subtypes of FAP tumors
+    figure_or_table: Figure 3A
+    quote: The five IME neoplasms were all located in the proximal colon, whereas the 17 NME neoplasms were significantly
+      located in the distal colon (P = 0.002, Fisher's exact test).
+- claim_id: PMC6135695.c08
+  subject:
+    kind: disease
+    label: colorectal adenocarcinoma
+    id: MONDO:0005008
+  predicate: not_associated_with
+  object:
+    kind: other
+    label: IME FAP colorectal neoplasms
+    description: FAP colorectal neoplasms in the intermediate methylation epigenotype cluster
+  direction: 'null'
+  context_id: ctx_fap_colorectal_neoplasm
+  comparison:
+    type: two_group
+    comparator:
+      label: NME FAP colorectal neoplasms
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  reported_stats:
+    p_value: 0.5
+    test: Fisher's exact test
+    ime_cancer_n: 2
+    ime_adenoma_n: 3
+    nme_cancer_n: 4
+    nme_adenoma_n: 13
+  rests_on: both
+  locator:
+    section: Confirmation of two subtypes of FAP tumors
+    figure_or_table: Figure 3A
+    quote: There were no significant differences between the benign and malignant properties of neoplasms (three adenoma cases
+      versus two cancer cases in IME and 13 adenoma cases versus four cancer cases in NME; P = 0.5).
+  notes: In Figure 3A clustering without sporadic CRC, one FAP cancer sample clustered as an outlier outside IME (n=5) and
+    NME (n=17).
+- claim_id: PMC6135695.c09
+  subject:
+    kind: measured_outcome
+    label: somatic KRAS mutation frequency
+    measures:
+      kind: gene
+      label: KRAS
+      id: ENSG00000133703
+  predicate: differs_between
+  object:
+    kind: other
+    label: IME FAP colorectal neoplasms
+    description: FAP colorectal neoplasms in the intermediate methylation epigenotype cluster
+  direction: increase
+  context_id: ctx_fap_colorectal_neoplasm
+  comparison:
+    type: two_group
+    comparator:
+      label: NME FAP colorectal neoplasms
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  - e04
+  reported_stats:
+    p_value: 0.002
+    test: Fisher's exact test
+    numerator: 5
+    denominator: 5
+    nme_kras_mutant_n: 4
+    nme_kras_wildtype_n: 13
+    nme_total_n: 17
+  rests_on: both
+  locator:
+    section: Confirmation of two subtypes of FAP tumors
+    figure_or_table: Figure 3A-B
+    quote: The five IME tumors were all KRAS mutation(+), whereas 13 of 17 NME tumors were KRAS mutation(-) (P = 0.002; Figure
+      3A and Supplementary Table 1).
+- claim_id: PMC6135695.c10
+  subject:
+    kind: measured_outcome
+    label: somatic BRAF mutation frequency
+    measures:
+      kind: gene
+      label: BRAF
+      id: ENSG00000157764
+  predicate: not_associated_with
+  object:
+    kind: other
+    label: IME FAP colorectal neoplasms
+    description: FAP colorectal neoplasms in the intermediate methylation epigenotype cluster
+  direction: 'null'
+  context_id: ctx_fap_colorectal_neoplasm
+  comparison:
+    type: two_group
+    comparator:
+      label: NME FAP colorectal neoplasms
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  reported_stats:
+    numerator: 0
+    denominator: 23
+  rests_on: both
+  locator:
+    section: Confirmation of two subtypes of FAP tumors
+    figure_or_table: Figure 3A-B
+    quote: BRAF mutations were not detected in any FAP tumors.
+- claim_id: PMC6135695.c11
+  subject:
+    kind: measured_outcome
+    label: DNA methylation
+    id: OBA:2045328
+    measures:
+      kind: gene_set
+      label: high methylation marker genes
+      defined_as: high-CpG promoter genes methylated in sporadic HME colorectal cancer and unmethylated in sporadic IME, LME,
+        and NME colorectal cancer
+    unit: beta value
+  predicate: differs_between
+  object:
+    kind: other
+    label: high methylation epigenotype (HME) sporadic colorectal cancer
+    description: sporadic colorectal cancer classified into high methylation epigenotype
+  direction: increase
+  context_id: ctx_colorectal_crc_fap_combined
+  comparison:
+    type: two_group
+    comparator:
+      label: sporadic IME colorectal cancer
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  reported_stats:
+    p_value: 2.0e-33
+    test: Student's t-test
+    hme_mean_beta: 0.49
+    hme_se: 0.0
+    ime_mean_beta: 0.17
+    ime_se: 0.0
+  rests_on: both
+  locator:
+    section: Extraction of marker genes to characterize four epigenotypes
+    figure_or_table: Figure 4
+    quote: The average β-value of sporadic HME CRC was significantly higher than that of sporadic IME CRC (0.49 ± 0.00 versus
+      0.17 ± 0.00, P = 2 × 10−33, t-test).
+- claim_id: PMC6135695.c12
+  subject:
+    kind: gene_set
+    label: high methylation marker genes
+    defined_as: high-CpG promoter genes methylated in sporadic HME colorectal cancer and unmethylated in sporadic IME, LME,
+      and NME colorectal cancer
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: pattern specification process
+    id: GO:0007389
+  direction: increase
+  context_id: ctx_colorectal_crc_fap_combined
+  comparison:
+    type: two_group
+    comparator:
+      label: background high-CpG promoter genes
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  reported_stats:
+    neg_log10_p: 8.6
+    read_from_figure: true
+    approximate: true
+  rests_on: both
+  locator:
+    section: Extraction of marker genes to characterize four epigenotypes
+    figure_or_table: Figure 4
+    quote: Gene ontology (GO) terms were significantly enriched in genes related to "pattern specification process" and "dopaminergic
+      neuron differentiation" (e.g., WNT6, WNT3, OTX2, WNT5A, and WNT1).
+- claim_id: PMC6135695.c13
+  subject:
+    kind: gene_set
+    label: high methylation marker genes
+    defined_as: high-CpG promoter genes methylated in sporadic HME colorectal cancer and unmethylated in sporadic IME, LME,
+      and NME colorectal cancer
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: dopaminergic neuron differentiation
+    id: GO:0071542
+  direction: increase
+  context_id: ctx_colorectal_crc_fap_combined
+  comparison:
+    type: two_group
+    comparator:
+      label: background high-CpG promoter genes
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  reported_stats:
+    neg_log10_p: 7.4
+    read_from_figure: true
+    approximate: true
+  rests_on: both
+  locator:
+    section: Extraction of marker genes to characterize four epigenotypes
+    figure_or_table: Figure 4
+    quote: Gene ontology (GO) terms were significantly enriched in genes related to "pattern specification process" and "dopaminergic
+      neuron differentiation" (e.g., WNT6, WNT3, OTX2, WNT5A, and WNT1).
+- claim_id: PMC6135695.c14
+  subject:
+    kind: gene_set
+    label: high methylation marker genes
+    defined_as: high-CpG promoter genes methylated in sporadic HME colorectal cancer and unmethylated in sporadic IME, LME,
+      and NME colorectal cancer
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: forebrain regionalization
+    id: GO:0021871
+  direction: increase
+  context_id: ctx_colorectal_crc_fap_combined
+  comparison:
+    type: two_group
+    comparator:
+      label: background high-CpG promoter genes
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  reported_stats:
+    neg_log10_p: 7.1
+    read_from_figure: true
+    approximate: true
+  rests_on: both
+  locator:
+    section: Extraction of marker genes
+    figure_or_table: Figure 4
+    quote: These genes showed significant enrichment of genes related to pattern specification processes, dopaminergic neuron
+      differentiation, and forebrain regionalization.
+- claim_id: PMC6135695.c15
+  subject:
+    kind: measured_outcome
+    label: DNA methylation
+    id: OBA:2045328
+    measures:
+      kind: gene_set
+      label: intermediate methylation marker genes
+      defined_as: high-CpG promoter genes methylated in sporadic HME and IME colorectal cancer and unmethylated in sporadic
+        LME and NME colorectal cancer
+    unit: beta value
+  predicate: differs_between
+  object:
+    kind: other
+    label: intermediate methylation epigenotype (IME) sporadic colorectal cancer
+    description: sporadic colorectal cancer classified into intermediate methylation epigenotype
+  direction: increase
+  context_id: ctx_colorectal_crc_fap_combined
+  comparison:
+    type: two_group
+    comparator:
+      label: sporadic LME colorectal cancer
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  reported_stats:
+    p_value: 2.0e-41
+    test: Student's t-test
+    ime_mean_beta: 0.35
+    ime_se: 0.0
+    lme_mean_beta: 0.15
+    lme_se: 0.0
+  rests_on: both
+  locator:
+    section: Extraction of marker genes to characterize four epigenotypes
+    figure_or_table: Figure 4
+    quote: The average β-value of sporadic IME CRC was significantly higher than that of sporadic LME CRC (0.35 ± 0.00 versus
+      0.15 ± 0.00, P = 2 × 10−41).
+- claim_id: PMC6135695.c16
+  subject:
+    kind: measured_outcome
+    label: DNA methylation
+    id: OBA:2045328
+    measures:
+      kind: gene_set
+      label: intermediate methylation marker genes
+      defined_as: high-CpG promoter genes methylated in sporadic HME and IME colorectal cancer and unmethylated in sporadic
+        LME and NME colorectal cancer
+    unit: beta value
+  predicate: differs_between
+  object:
+    kind: other
+    label: high methylation epigenotype (HME) sporadic colorectal cancer
+    description: sporadic colorectal cancer classified into high methylation epigenotype
+  direction: increase
+  context_id: ctx_colorectal_crc_fap_combined
+  comparison:
+    type: two_group
+    comparator:
+      label: sporadic IME colorectal cancer
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  reported_stats:
+    p_value: 6.0e-24
+    test: Student's t-test
+    hme_mean_beta: 0.56
+    hme_se: 0.0
+    ime_mean_beta: 0.35
+    ime_se: 0.0
+  rests_on: both
+  locator:
+    section: Extraction of marker genes to characterize four epigenotypes
+    figure_or_table: Figure 4
+    quote: The average β-value of sporadic HME CRC was even higher than that of sporadic IME CRC (0.56 ± 0.00 versus 0.35
+      ± 0.00, P = 6 × 10−24).
+- claim_id: PMC6135695.c17
+  subject:
+    kind: gene_set
+    label: intermediate methylation marker genes
+    defined_as: high-CpG promoter genes methylated in sporadic HME and IME colorectal cancer and unmethylated in sporadic
+      LME and NME colorectal cancer
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: cell fate commitment
+    id: GO:0045165
+  direction: increase
+  context_id: ctx_colorectal_crc_fap_combined
+  comparison:
+    type: two_group
+    comparator:
+      label: background high-CpG promoter genes
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  reported_stats:
+    neg_log10_p: 6.1
+    read_from_figure: true
+    approximate: true
+  rests_on: both
+  locator:
+    section: Extraction of marker genes to characterize four epigenotypes
+    figure_or_table: Figure 4
+    quote: GO terms were significantly enriched in genes related to "cell fate commitment" and "anatomical structure maturation"
+      (e.g., NRCAM and TBC1D30).
+- claim_id: PMC6135695.c18
+  subject:
+    kind: gene_set
+    label: intermediate methylation marker genes
+    defined_as: high-CpG promoter genes methylated in sporadic HME and IME colorectal cancer and unmethylated in sporadic
+      LME and NME colorectal cancer
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: anatomical structure maturation
+    id: GO:0071695
+  direction: increase
+  context_id: ctx_colorectal_crc_fap_combined
+  comparison:
+    type: two_group
+    comparator:
+      label: background high-CpG promoter genes
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  reported_stats:
+    neg_log10_p: 5.3
+    read_from_figure: true
+    approximate: true
+  rests_on: both
+  locator:
+    section: Extraction of marker genes to characterize four epigenotypes
+    figure_or_table: Figure 4
+    quote: GO terms were significantly enriched in genes related to "cell fate commitment" and "anatomical structure maturation"
+      (e.g., NRCAM and TBC1D30).
+- claim_id: PMC6135695.c19
+  subject:
+    kind: measured_outcome
+    label: DNA methylation
+    id: OBA:2045328
+    measures:
+      kind: gene_set
+      label: common methylation marker genes
+      defined_as: high-CpG promoter genes methylated in sporadic HME, IME, and LME colorectal cancer and unmethylated in sporadic
+        NME colorectal cancer
+    unit: beta value
+  predicate: differs_between
+  object:
+    kind: other
+    label: low methylation epigenotype (LME) sporadic colorectal cancer
+    description: sporadic colorectal cancer classified into low methylation epigenotype
+  direction: increase
+  context_id: ctx_colorectal_crc_fap_combined
+  comparison:
+    type: two_group
+    comparator:
+      label: sporadic NME colorectal cancer
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  reported_stats:
+    p_value: 3.0e-281
+    test: Student's t-test
+    lme_mean_beta: 0.34
+    lme_se: 0.0
+    nme_mean_beta: 0.11
+    nme_se: 0.0
+  rests_on: both
+  locator:
+    section: Extraction of marker genes to characterize four epigenotypes
+    figure_or_table: Figure 4
+    quote: The average β-value of sporadic LME CRC was significantly higher than that of sporadic NME CRC (0.34 ± 0.00 versus
+      0.11 ± 0.00, P = 3 × 10−281), and those of sporadic IME or HME CRC were even higher than that of sporadic LME CRC (0.48
+      ± 0.00 or 0.55 ± 0.00, respectively).
+- claim_id: PMC6135695.c20
+  subject:
+    kind: measured_outcome
+    label: DNA methylation
+    id: OBA:2045328
+    measures:
+      kind: gene_set
+      label: common methylation marker genes
+      defined_as: high-CpG promoter genes methylated in sporadic HME, IME, and LME colorectal cancer and unmethylated in sporadic
+        NME colorectal cancer
+    unit: beta value
+  predicate: differs_between
+  object:
+    kind: other
+    label: intermediate methylation epigenotype (IME) sporadic colorectal cancer
+    description: sporadic colorectal cancer classified into intermediate methylation epigenotype
+  direction: increase
+  context_id: ctx_colorectal_crc_fap_combined
+  comparison:
+    type: two_group
+    comparator:
+      label: sporadic LME colorectal cancer
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  reported_stats:
+    p_value: 2.0e-34
+    ime_mean_beta: 0.48
+    ime_se: 0.0
+    lme_mean_beta: 0.34
+    lme_se: 0.0
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Extraction of marker genes to characterize four epigenotypes
+    figure_or_table: Figure 4
+    quote: The average β-value of sporadic LME CRC was significantly higher than that of sporadic NME CRC (0.34 ± 0.00 versus
+      0.11 ± 0.00, P = 3 × 10−281), and those of sporadic IME or HME CRC were even higher than that of sporadic LME CRC (0.48
+      ± 0.00 or 0.55 ± 0.00, respectively).
+- claim_id: PMC6135695.c21
+  subject:
+    kind: measured_outcome
+    label: DNA methylation
+    id: OBA:2045328
+    measures:
+      kind: gene_set
+      label: common methylation marker genes
+      defined_as: high-CpG promoter genes methylated in sporadic HME, IME, and LME colorectal cancer and unmethylated in sporadic
+        NME colorectal cancer
+    unit: beta value
+  predicate: differs_between
+  object:
+    kind: other
+    label: high methylation epigenotype (HME) sporadic colorectal cancer
+    description: sporadic colorectal cancer classified into high methylation epigenotype
+  direction: increase
+  context_id: ctx_colorectal_crc_fap_combined
+  comparison:
+    type: two_group
+    comparator:
+      label: sporadic IME colorectal cancer
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  reported_stats:
+    p_value: 4.0e-196
+    hme_mean_beta: 0.55
+    hme_se: 0.0
+    ime_mean_beta: 0.48
+    ime_se: 0.0
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Extraction of marker genes to characterize four epigenotypes
+    figure_or_table: Figure 4
+    quote: The average β-value of sporadic LME CRC was significantly higher than that of sporadic NME CRC (0.34 ± 0.00 versus
+      0.11 ± 0.00, P = 3 × 10−281), and those of sporadic IME or HME CRC were even higher than that of sporadic LME CRC (0.48
+      ± 0.00 or 0.55 ± 0.00, respectively).
+- claim_id: PMC6135695.c22
+  subject:
+    kind: gene_set
+    label: common methylation marker genes
+    defined_as: high-CpG promoter genes methylated in sporadic HME, IME, and LME colorectal cancer and unmethylated in sporadic
+      NME colorectal cancer
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: pattern specification process
+    id: GO:0007389
+  direction: increase
+  context_id: ctx_colorectal_crc_fap_combined
+  comparison:
+    type: two_group
+    comparator:
+      label: background high-CpG promoter genes
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  reported_stats:
+    neg_log10_p: 7.0
+    read_from_figure: true
+    approximate: true
+  rests_on: both
+  locator:
+    section: Extraction of marker genes to characterize four epigenotypes
+    figure_or_table: Figure 4
+    quote: GO terms were significantly enriched in genes related to "pattern specification process", "signal release", and
+      "neuronal system" (e.g., WNT3A, GDNF, and FGFR1).
+- claim_id: PMC6135695.c23
+  subject:
+    kind: gene_set
+    label: common methylation marker genes
+    defined_as: high-CpG promoter genes methylated in sporadic HME, IME, and LME colorectal cancer and unmethylated in sporadic
+      NME colorectal cancer
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: signal release
+    id: GO:0023061
+  direction: increase
+  context_id: ctx_colorectal_crc_fap_combined
+  comparison:
+    type: two_group
+    comparator:
+      label: background high-CpG promoter genes
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  reported_stats:
+    neg_log10_p: 5.0
+    read_from_figure: true
+    approximate: true
+  rests_on: both
+  locator:
+    section: Extraction of marker genes to characterize four epigenotypes
+    figure_or_table: Figure 4
+    quote: GO terms were significantly enriched in genes related to "pattern specification process", "signal release", and
+      "neuronal system" (e.g., WNT3A, GDNF, and FGFR1).
+- claim_id: PMC6135695.c24
+  subject:
+    kind: gene_set
+    label: common methylation marker genes
+    defined_as: high-CpG promoter genes methylated in sporadic HME, IME, and LME colorectal cancer and unmethylated in sporadic
+      NME colorectal cancer
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: Neuronal System
+    id: R-HSA-112316
+  direction: increase
+  context_id: ctx_colorectal_crc_fap_combined
+  comparison:
+    type: two_group
+    comparator:
+      label: background high-CpG promoter genes
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  reported_stats:
+    neg_log10_p: 4.9
+    read_from_figure: true
+    approximate: true
+  rests_on: both
+  locator:
+    section: Extraction of marker genes to characterize four epigenotypes
+    figure_or_table: Figure 4
+    quote: GO terms were significantly enriched in genes related to "pattern specification process", "signal release", and
+      "neuronal system" (e.g., WNT3A, GDNF, and FGFR1).
+- claim_id: PMC6135695.c25
+  subject:
+    kind: measured_outcome
+    label: DNA methylation
+    id: OBA:2045328
+    measures:
+      kind: gene_set
+      label: normally methylated marker genes
+      defined_as: high-CpG promoter genes methylated across all four colorectal methylation epigenotypes (HME, IME, LME, and
+        NME)
+    unit: beta value
+  predicate: not_associated_with
+  object:
+    kind: other
+    label: DNA methylation epigenotype (HME, IME, LME, NME)
+    description: four colorectal neoplasm DNA methylation epigenotype classes
+  direction: 'null'
+  context_id: ctx_colorectal_crc_fap_combined
+  comparison:
+    type: multi_level
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  rests_on: both
+  locator:
+    section: Extraction of marker genes to characterize four epigenotypes
+    figure_or_table: Figure 4
+    quote: Normally methylated marker genes (41 genes) were methylated in all four MEs (average β-value ≥ 0.2). There were
+      no significant differences among DNA methylation levels in HME, IME, LME, and NME neoplasms.
+- claim_id: PMC6135695.c26
+  subject:
+    kind: gene_set
+    label: normally methylated marker genes
+    defined_as: high-CpG promoter genes methylated across all four colorectal methylation epigenotypes (HME, IME, LME, and
+      NME)
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: dendritic spine organization
+    id: GO:0097061
+  direction: increase
+  context_id: ctx_colorectal_crc_fap_combined
+  comparison:
+    type: two_group
+    comparator:
+      label: background high-CpG promoter genes
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  reported_stats:
+    neg_log10_p: 5.0
+    read_from_figure: true
+    approximate: true
+  rests_on: both
+  locator:
+    section: Extraction of marker genes
+    figure_or_table: Figure 4
+    quote: As normally methylated marker genes, 41 genes were identified and showed significant enrichment of genes related
+      to dendritic spin organization.
+- claim_id: PMC6135695.c27
+  subject:
+    kind: measured_outcome
+    label: DNA methylation
+    id: OBA:2045328
+    measures:
+      kind: gene_set
+      label: intermediate methylation marker genes
+      defined_as: high-CpG promoter genes methylated in sporadic HME and IME colorectal cancer and unmethylated in sporadic
+        LME and NME colorectal cancer
+    unit: beta value
+  predicate: differs_between
+  object:
+    kind: disease
+    label: familial adenomatous polyposis
+    id: MONDO:0021055
+  direction: decrease
+  context_id: ctx_colorectal_crc_fap_combined
+  conditions:
+  - role: only_in
+    entity:
+      kind: other
+      label: intermediate methylation epigenotype (IME)
+      description: intermediate DNA methylation epigenotype cluster
+  comparison:
+    type: two_group
+    comparator:
+      label: sporadic IME colorectal cancer
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  reported_stats:
+    p_value: 6.0e-29
+    test: Student's t-test
+    fap_ime_mean_beta: 0.22
+    fap_ime_se: 0.01
+    sporadic_ime_mean_beta: 0.35
+    sporadic_ime_se: 0.0
+  rests_on: both
+  locator:
+    section: Lower methylation levels in FAP tumors
+    figure_or_table: Figure 4
+    quote: In intermediate methylation marker genes, the average β-value of FAP IME neoplasms was 0.22 ± 0.01, which was significantly
+      lower than that of sporadic IME CRC (0.35 ± 0.00, P = 6 × 10−29, t-test) and rather similar to that of sporadic LME
+      CRC (0.15 ± 0.00; Figure 4).
+- claim_id: PMC6135695.c28
+  subject:
+    kind: measured_outcome
+    label: DNA methylation
+    id: OBA:2045328
+    measures:
+      kind: gene
+      label: NRCAM
+      id: ENSG00000091129
+    unit: beta value
+  predicate: differs_between
+  object:
+    kind: disease
+    label: familial adenomatous polyposis
+    id: MONDO:0021055
+  direction: decrease
+  context_id: ctx_colorectal_crc_fap_combined
+  conditions:
+  - role: only_in
+    entity:
+      kind: other
+      label: intermediate methylation epigenotype (IME)
+      description: intermediate DNA methylation epigenotype cluster
+  comparison:
+    type: two_group
+    comparator:
+      label: sporadic IME colorectal cancer
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  reported_stats:
+    p_value: 0.001
+    test: Student's t-test
+  rests_on: both
+  locator:
+    section: Lower methylation levels in FAP tumors
+    figure_or_table: Figure 5
+    quote: Moreover, the β-value of NRCAM was significantly lower in FAP IME neoplasms than sporadic IME CRC (P = 0.001; Figure
+      5).
+- claim_id: PMC6135695.c29
+  subject:
+    kind: measured_outcome
+    label: DNA methylation
+    id: OBA:2045328
+    measures:
+      kind: gene
+      label: TBC1D30
+      id: ENSG00000111490
+    unit: beta value
+  predicate: differs_between
+  object:
+    kind: disease
+    label: familial adenomatous polyposis
+    id: MONDO:0021055
+  direction: decrease
+  context_id: ctx_colorectal_crc_fap_combined
+  conditions:
+  - role: only_in
+    entity:
+      kind: other
+      label: intermediate methylation epigenotype (IME)
+      description: intermediate DNA methylation epigenotype cluster
+  comparison:
+    type: two_group
+    comparator:
+      label: sporadic IME colorectal cancer
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  reported_stats:
+    fap_ime_mean_beta: 0.21
+    fap_ime_se: 0.01
+    sporadic_ime_mean_beta: 0.36
+    sporadic_ime_se: 0.0
+    sporadic_lme_mean_beta: 0.16
+    sporadic_lme_se: 0.0
+  rests_on: both
+  locator:
+    section: Lower methylation levels in FAP tumors
+    figure_or_table: Figure 5
+    quote: The β-value of TBC1D30 in sporadic IME CRC (0.36 ± 0.00) was higher than that in FAP IME neoplasms (0.21 ± 0.01),
+      which was similar to that in sporadic LME CRC (0.16 ± 0.00; Figure 5).
+- claim_id: PMC6135695.c30
+  subject:
+    kind: measured_outcome
+    label: DNA methylation
+    id: OBA:2045328
+    measures:
+      kind: gene_set
+      label: common methylation marker genes
+      defined_as: high-CpG promoter genes methylated in sporadic HME, IME, and LME colorectal cancer and unmethylated in sporadic
+        NME colorectal cancer
+    unit: beta value
+  predicate: differs_between
+  object:
+    kind: disease
+    label: familial adenomatous polyposis
+    id: MONDO:0021055
+  direction: decrease
+  context_id: ctx_colorectal_crc_fap_combined
+  conditions:
+  - role: only_in
+    entity:
+      kind: other
+      label: intermediate methylation epigenotype (IME)
+      description: intermediate DNA methylation epigenotype cluster
+  comparison:
+    type: two_group
+    comparator:
+      label: sporadic IME colorectal cancer
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  reported_stats:
+    p_value: 5.0e-93
+    test: Student's t-test
+    fap_ime_mean_beta: 0.34
+    fap_ime_se: 0.01
+    sporadic_ime_mean_beta: 0.48
+    sporadic_ime_se: 0.0
+  rests_on: both
+  locator:
+    section: Lower methylation levels in FAP tumors
+    figure_or_table: Figure 4
+    quote: In common methylation marker genes, FAP IME neoplasms showed a β-value of 0.34 ± 0.01, which was significantly
+      lower than that of sporadic IME CRC (0.48 ± 0.00, P = 5 × 10−93) and rather similar to that of sporadic LME CRC (0.34
+      ± 0.00; Figure 4).
+- claim_id: PMC6135695.c31
+  subject:
+    kind: measured_outcome
+    label: DNA methylation
+    id: OBA:2045328
+    measures:
+      kind: gene
+      label: GDNF
+      id: ENSG00000168621
+    unit: beta value
+  predicate: differs_between
+  object:
+    kind: disease
+    label: familial adenomatous polyposis
+    id: MONDO:0021055
+  direction: decrease
+  context_id: ctx_colorectal_crc_fap_combined
+  conditions:
+  - role: only_in
+    entity:
+      kind: other
+      label: intermediate methylation epigenotype (IME)
+      description: intermediate DNA methylation epigenotype cluster
+  comparison:
+    type: two_group
+    comparator:
+      label: sporadic IME colorectal cancer
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  reported_stats:
+    p_value: 3.0e-05
+    test: Student's t-test
+  rests_on: both
+  locator:
+    section: Lower methylation levels in FAP tumors
+    figure_or_table: Figure 5
+    quote: The β-values of GDNF and FGFR1 were representatively shown, and significantly lower in FAP IME neoplasms than sporadic
+      IME CRC (P = 3 × 10−5 and P = 0.02, respectively; Figure 5).
+- claim_id: PMC6135695.c32
+  subject:
+    kind: measured_outcome
+    label: DNA methylation
+    id: OBA:2045328
+    measures:
+      kind: gene
+      label: GDNF
+      id: ENSG00000168621
+    unit: beta value
+  predicate: differs_between
+  object:
+    kind: disease
+    label: familial adenomatous polyposis
+    id: MONDO:0021055
+  direction: decrease
+  context_id: ctx_colorectal_crc_fap_combined
+  conditions:
+  - role: only_in
+    entity:
+      kind: other
+      label: normal-like methylation epigenotype (NME)
+      description: normal-like DNA methylation epigenotype cluster
+  comparison:
+    type: two_group
+    comparator:
+      label: sporadic NME colorectal cancer
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  reported_stats:
+    p_value: 0.01
+    read_from_figure: true
+  rests_on: figure
+  locator:
+    section: Lower methylation levels in FAP tumors
+    figure_or_table: Figure 5
+    quote: The β-values of GDNF and FGFR1 were representatively shown, and significantly lower in FAP IME neoplasms than sporadic
+      IME CRC (P = 3 × 10−5 and P = 0.02, respectively; Figure 5).
+  notes: The Figure 5 GDNF panel displays an additional P = 0.01 bracket showing lower GDNF methylation in FAP NME neoplasms
+    than in sporadic NME CRC.
+- claim_id: PMC6135695.c33
+  subject:
+    kind: measured_outcome
+    label: DNA methylation
+    id: OBA:2045328
+    measures:
+      kind: gene
+      label: FGFR1
+      id: ENSG00000077782
+    unit: beta value
+  predicate: differs_between
+  object:
+    kind: disease
+    label: familial adenomatous polyposis
+    id: MONDO:0021055
+  direction: decrease
+  context_id: ctx_colorectal_crc_fap_combined
+  conditions:
+  - role: only_in
+    entity:
+      kind: other
+      label: intermediate methylation epigenotype (IME)
+      description: intermediate DNA methylation epigenotype cluster
+  comparison:
+    type: two_group
+    comparator:
+      label: sporadic IME colorectal cancer
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  reported_stats:
+    p_value: 0.02
+    test: Student's t-test
+  rests_on: both
+  locator:
+    section: Lower methylation levels in FAP tumors
+    figure_or_table: Figure 5
+    quote: The β-values of GDNF and FGFR1 were representatively shown, and significantly lower in FAP IME neoplasms than sporadic
+      IME CRC (P = 3 × 10−5 and P = 0.02, respectively; Figure 5).
+- claim_id: PMC6135695.c34
+  subject:
+    kind: measured_outcome
+    label: DNA methylation
+    id: OBA:2045328
+    measures:
+      kind: gene
+      label: WNT1
+      id: ENSG00000125084
+    unit: beta value
+  predicate: differs_between
+  object:
+    kind: disease
+    label: familial adenomatous polyposis
+    id: MONDO:0021055
+  direction: decrease
+  context_id: ctx_colorectal_crc_fap_combined
+  conditions:
+  - role: only_in
+    entity:
+      kind: other
+      label: intermediate methylation epigenotype (IME)
+      description: intermediate DNA methylation epigenotype cluster
+  comparison:
+    type: two_group
+    comparator:
+      label: sporadic IME colorectal cancer
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  reported_stats:
+    p_value: 2.0e-06
+    test: Student's t-test
+  rests_on: both
+  locator:
+    section: Lower methylation levels in FAP tumors
+    figure_or_table: Figure 5
+    quote: Although high methylation marker genes should be methylated only in HME CRC samples, and their average β-value
+      in IME CRC samples was < 0.2, β-values were even lower in IME FAP neoplasms than in sporadic IME CRC, e.g., WNT1 (P
+      = 2 × 10−6) and OTX2 (P = 0.001), as shown in Figure 5.
+- claim_id: PMC6135695.c35
+  subject:
+    kind: measured_outcome
+    label: DNA methylation
+    id: OBA:2045328
+    measures:
+      kind: gene
+      label: OTX2
+      id: ENSG00000165588
+    unit: beta value
+  predicate: differs_between
+  object:
+    kind: disease
+    label: familial adenomatous polyposis
+    id: MONDO:0021055
+  direction: decrease
+  context_id: ctx_colorectal_crc_fap_combined
+  conditions:
+  - role: only_in
+    entity:
+      kind: other
+      label: intermediate methylation epigenotype (IME)
+      description: intermediate DNA methylation epigenotype cluster
+  comparison:
+    type: two_group
+    comparator:
+      label: sporadic IME colorectal cancer
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  reported_stats:
+    p_value: 0.001
+    test: Student's t-test
+  rests_on: both
+  locator:
+    section: Lower methylation levels in FAP tumors
+    figure_or_table: Figure 5
+    quote: Although high methylation marker genes should be methylated only in HME CRC samples, and their average β-value
+      in IME CRC samples was < 0.2, β-values were even lower in IME FAP neoplasms than in sporadic IME CRC, e.g., WNT1 (P
+      = 2 × 10−6) and OTX2 (P = 0.001), as shown in Figure 5.
+- claim_id: PMC6135695.c36
+  subject:
+    kind: measured_outcome
+    label: high methylation epigenotype classification
+    id: OBA:2045328
+  predicate: differs_between
+  object:
+    kind: disease
+    label: colorectal sessile serrated adenoma/polyp
+    id: MONDO:0006164
+  direction: increase
+  context_id: ctx_colorectal_adenoma_fap_combined
+  comparison:
+    type: two_group
+    comparator:
+      label: sporadic protruded colorectal adenoma
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  reported_stats:
+    numerator: 3
+    denominator: 3
+    protruded_hme_n: 2
+    protruded_ime_n: 25
+    protruded_lme_n: 14
+    protruded_nme_n: 1
+    protruded_total_n: 42
+  rests_on: both
+  locator:
+    section: Comparison with adenoma
+    figure_or_table: Figure 6A
+    quote: All the three SSA samples were classified into HME, together with two protruded adenoma samples. In contrast, 25
+      sporadic protruded adenoma samples were clustered into IME, 14 adenoma samples were clustered into LME, and one adenoma
+      was clustered into NME together with the 37 normal mucosa samples (Figure 6A).
+- claim_id: PMC6135695.c37
+  subject:
+    kind: measured_outcome
+    label: DNA methylation
+    id: OBA:2045328
+    measures:
+      kind: gene_set
+      label: high methylation marker genes
+      defined_as: high-CpG promoter genes methylated in sporadic HME colorectal cancer and unmethylated in sporadic IME, LME,
+        and NME colorectal cancer
+    unit: beta value
+  predicate: differs_between
+  object:
+    kind: other
+    label: high methylation epigenotype (HME) sporadic colorectal adenoma
+    description: sporadic colorectal adenoma classified into high methylation epigenotype
+  direction: increase
+  context_id: ctx_colorectal_adenoma_fap_combined
+  comparison:
+    type: two_group
+    comparator:
+      label: sporadic IME colorectal adenoma
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  reported_stats:
+    p_value: 2.0e-119
+    test: Student's t-test
+  rests_on: both
+  locator:
+    section: Comparison with adenoma
+    figure_or_table: Figure 6B
+    quote: Overall, 186 high methylation marker genes were methylated in sporadic HME adenoma samples (average β-value ≥ 0.2)
+      but unmethylated in IME, LME, and NME samples (average β-value < 0.2), and there was significant difference between
+      sporadic HME adenoma and sporadic IME adenoma (P = 2 × 10−119, t-test).
+- claim_id: PMC6135695.c38
+  subject:
+    kind: measured_outcome
+    label: DNA methylation
+    id: OBA:2045328
+    measures:
+      kind: gene_set
+      label: intermediate methylation marker genes
+      defined_as: high-CpG promoter genes methylated in sporadic HME and IME colorectal cancer and unmethylated in sporadic
+        LME and NME colorectal cancer
+    unit: beta value
+  predicate: differs_between
+  object:
+    kind: other
+    label: intermediate methylation epigenotype (IME) sporadic colorectal adenoma
+    description: sporadic colorectal adenoma classified into intermediate methylation epigenotype
+  direction: increase
+  context_id: ctx_colorectal_adenoma_fap_combined
+  comparison:
+    type: two_group
+    comparator:
+      label: sporadic LME colorectal adenoma
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  reported_stats:
+    p_value: 2.0e-37
+    test: Student's t-test
+    ime_adenoma_mean_beta: 0.28
+    ime_adenoma_se: 0.01
+    lme_adenoma_mean_beta: 0.11
+    lme_adenoma_se: 0.0
+  rests_on: both
+  locator:
+    section: Comparison with adenoma
+    figure_or_table: Figure 6B
+    quote: Sporadic IME adenoma showed significantly higher methylation levels than LME adenoma (β-value 0.28 ± 0.01 versus
+      0.11 ± 0.00, P = 2 × 10−37, t-test), and sporadic HME adenoma showed even higher methylation levels (β-value 0.46 ±
+      0.10, P = 7 × 10−63).
+- claim_id: PMC6135695.c39
+  subject:
+    kind: measured_outcome
+    label: DNA methylation
+    id: OBA:2045328
+    measures:
+      kind: gene_set
+      label: intermediate methylation marker genes
+      defined_as: high-CpG promoter genes methylated in sporadic HME and IME colorectal cancer and unmethylated in sporadic
+        LME and NME colorectal cancer
+    unit: beta value
+  predicate: differs_between
+  object:
+    kind: other
+    label: high methylation epigenotype (HME) sporadic colorectal adenoma
+    description: sporadic colorectal adenoma classified into high methylation epigenotype
+  direction: increase
+  context_id: ctx_colorectal_adenoma_fap_combined
+  comparison:
+    type: two_group
+    comparator:
+      label: sporadic IME colorectal adenoma
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  reported_stats:
+    p_value: 7.0e-63
+    test: Student's t-test
+    hme_adenoma_mean_beta: 0.46
+    hme_adenoma_se: 0.1
+    ime_adenoma_mean_beta: 0.28
+    ime_adenoma_se: 0.01
+  rests_on: both
+  locator:
+    section: Comparison with adenoma
+    figure_or_table: Figure 6B
+    quote: Sporadic IME adenoma showed significantly higher methylation levels than LME adenoma (β-value 0.28 ± 0.01 versus
+      0.11 ± 0.00, P = 2 × 10−37, t-test), and sporadic HME adenoma showed even higher methylation levels (β-value 0.46 ±
+      0.10, P = 7 × 10−63).
+- claim_id: PMC6135695.c40
+  subject:
+    kind: measured_outcome
+    label: DNA methylation
+    id: OBA:2045328
+    measures:
+      kind: gene_set
+      label: common methylation marker genes
+      defined_as: high-CpG promoter genes methylated in sporadic HME, IME, and LME colorectal cancer and unmethylated in sporadic
+        NME colorectal cancer
+    unit: beta value
+  predicate: differs_between
+  object:
+    kind: other
+    label: intermediate methylation epigenotype (IME) sporadic colorectal adenoma
+    description: sporadic colorectal adenoma classified into intermediate methylation epigenotype
+  direction: increase
+  context_id: ctx_colorectal_adenoma_fap_combined
+  comparison:
+    type: two_group
+    comparator:
+      label: sporadic LME colorectal adenoma
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  reported_stats:
+    p_value: 3.0e-255
+    read_from_figure: true
+  rests_on: figure
+  locator:
+    section: Comparison with adenoma
+    figure_or_table: Figure 6B
+    quote: Additionally, 149 common methylation marker genes were methylated in HME, IME, and LME (average β-value ≥ 0.2),
+      but unmethylated in NME (average β-value < 0.2), and 41 normally methylated marker genes were all methylated in HME,
+      IME, LME, and NME samples (average β-value ≥ 0.2), including 37 normal mucosa samples (Figure 6B).
+- claim_id: PMC6135695.c41
+  subject:
+    kind: measured_outcome
+    label: DNA methylation
+    id: OBA:2045328
+    measures:
+      kind: gene_set
+      label: intermediate methylation marker genes
+      defined_as: high-CpG promoter genes methylated in sporadic HME and IME colorectal cancer and unmethylated in sporadic
+        LME and NME colorectal cancer
+    unit: beta value
+  predicate: differs_between
+  object:
+    kind: disease
+    label: familial adenomatous polyposis
+    id: MONDO:0021055
+  direction: decrease
+  context_id: ctx_colorectal_adenoma_fap_combined
+  conditions:
+  - role: only_in
+    entity:
+      kind: other
+      label: intermediate methylation epigenotype (IME)
+      description: intermediate DNA methylation epigenotype cluster
+  comparison:
+    type: two_group
+    comparator:
+      label: sporadic IME colorectal adenoma
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  reported_stats:
+    p_value: 2.0e-17
+    test: Student's t-test
+    fap_ime_mean_beta: 0.23
+    fap_ime_se: 0.01
+    sporadic_ime_adenoma_mean_beta: 0.28
+    sporadic_ime_adenoma_se: 0.01
+  rests_on: both
+  locator:
+    section: Comparison with adenoma
+    figure_or_table: Figure 6B
+    quote: 'Methylation levels of 69 intermediate and 149 common methylation marker genes were significantly lower in FAP
+      IME neoplasms than in sporadic IME adenoma (β-value: 0.23 ± 0.01 versus 0.28 ± 0.01, P = 2 × 10−17; and β-value: 0.35
+      ± 0.01 versus 0.46 ± 0.00, P = 4 × 10−60, respectively).'
+- claim_id: PMC6135695.c42
+  subject:
+    kind: measured_outcome
+    label: DNA methylation
+    id: OBA:2045328
+    measures:
+      kind: gene_set
+      label: common methylation marker genes
+      defined_as: high-CpG promoter genes methylated in sporadic HME, IME, and LME colorectal cancer and unmethylated in sporadic
+        NME colorectal cancer
+    unit: beta value
+  predicate: differs_between
+  object:
+    kind: disease
+    label: familial adenomatous polyposis
+    id: MONDO:0021055
+  direction: decrease
+  context_id: ctx_colorectal_adenoma_fap_combined
+  conditions:
+  - role: only_in
+    entity:
+      kind: other
+      label: intermediate methylation epigenotype (IME)
+      description: intermediate DNA methylation epigenotype cluster
+  comparison:
+    type: two_group
+    comparator:
+      label: sporadic IME colorectal adenoma
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e06
+  reported_stats:
+    p_value: 4.0e-60
+    test: Student's t-test
+    fap_ime_mean_beta: 0.35
+    fap_ime_se: 0.01
+    sporadic_ime_adenoma_mean_beta: 0.46
+    sporadic_ime_adenoma_se: 0.0
+  rests_on: both
+  locator:
+    section: Comparison with adenoma
+    figure_or_table: Figure 6B
+    quote: 'Methylation levels of 69 intermediate and 149 common methylation marker genes were significantly lower in FAP
+      IME neoplasms than in sporadic IME adenoma (β-value: 0.23 ± 0.01 versus 0.28 ± 0.01, P = 2 × 10−17; and β-value: 0.35
+      ± 0.01 versus 0.46 ± 0.00, P = 4 × 10−60, respectively).'
+- claim_id: PMC6135695.c43
+  subject:
+    action: mutation
+    entity:
+      kind: gene
+      label: TP53
+      id: ENSG00000141510
+    detail: somatic TP53 mutation
+  predicate: required_for
+  object:
+    kind: disease
+    label: familial adenomatous polyposis
+    id: MONDO:0021055
+  direction: not_stated
+  context_id: ctx_fap_colorectal_neoplasm
+  claim_type: open_question
+  asserted_strength: causal
+  author_certainty: speculated
+  backed_by:
+  - e03
+  rests_on: text
+  locator:
+    section: DISCUSSION
+    quote: Further studies are necessary to clarify at which stage of tumorigenesis TP53 mutation is required in each subtype
+      of FAP neoplasm.
+  notes: The authors state that additional work is needed to determine which tumorigenesis stage requires TP53 mutation in
+    each molecular subtype of FAP colorectal neoplasms.
+- claim_id: PMC6135695.c44
+  subject:
+    kind: measured_outcome
+    label: DNA methylation
+    id: OBA:2045328
+  predicate: associated_with
+  object:
+    kind: disease
+    label: familial adenomatous polyposis
+    id: MONDO:0021055
+  direction: not_stated
+  context_id: ctx_colorectal_crc_fap_combined
+  claim_type: open_question
+  asserted_strength: causal
+  author_certainty: speculated
+  backed_by:
+  - e05
+  rests_on: text
+  locator:
+    section: DISCUSSION
+    quote: These findings suggest that lower methylation of these oncogenic genes in FAP-associated IME neoplasms might perhaps
+      contribute to the early development of adenoma/cancer in FAP. Further studies of these genes and roles of their reduced
+      methylation should be conducted to fully clarify the tumorigenic mechanisms of FAP neoplasms.
+  notes: The authors note that further investigation is required to determine how reduced promoter methylation of oncogenes
+    such as OTX2, GDNF, and FGFR1 contributes to early adenoma and carcinoma development in FAP.
+discrepancies:
+- discrepancy_id: PMC6135695.d01
+  kind: within_paper
+  claim_ids:
+  - PMC6135695.c02
+  - PMC6135695.c11
+  statements:
+  - locator:
+      section: Hierarchical clustering analysis of FAP neoplasms and sporadic CRC
+      figure_or_table: Figure 2
+    quote: We also analyzed Infinium 450 k data for 297 sporadic CRC and 37 normal mucosa samples supplied by TCGA.
+  - read_from_figure: true
+    quote: In the Figure 4 Tissue type legend, the four sporadic CRC epigenotype subgroups sum to 262 rather than 297 samples
+      (Sporadic HME CRC n=47, Sporadic IME CRC n=101, Sporadic LME CRC n=104, Sporadic NME CRC n=10) and Normal mucosa is
+      listed as n=28 rather than n=37.
+    locator:
+      section: Extraction of marker genes to characterize four epigenotypes
+      figure_or_table: Figure 4
+- discrepancy_id: PMC6135695.d02
+  kind: within_paper
+  claim_ids:
+  - PMC6135695.c27
+  - PMC6135695.c41
+  statements:
+  - locator:
+      section: Lower methylation levels in FAP tumors
+      figure_or_table: Figure 4
+    quote: In intermediate methylation marker genes, the average β-value of FAP IME neoplasms was 0.22 ± 0.01, which was significantly
+      lower than that of sporadic IME CRC (0.35 ± 0.00, P = 6 × 10−29, t-test) and rather similar to that of sporadic LME
+      CRC (0.15 ± 0.00; Figure 4).
+  - locator:
+      section: Comparison with adenoma
+      figure_or_table: Figure 6B
+    quote: 'Methylation levels of 69 intermediate and 149 common methylation marker genes were significantly lower in FAP
+      IME neoplasms than in sporadic IME adenoma (β-value: 0.23 ± 0.01 versus 0.28 ± 0.01, P = 2 × 10−17; and β-value: 0.35
+      ± 0.01 versus 0.46 ± 0.00, P = 4 × 10−60, respectively).'
+- discrepancy_id: PMC6135695.d03
+  kind: within_paper
+  claim_ids:
+  - PMC6135695.c30
+  - PMC6135695.c42
+  statements:
+  - locator:
+      section: Lower methylation levels in FAP tumors
+      figure_or_table: Figure 4
+    quote: In common methylation marker genes, FAP IME neoplasms showed a β-value of 0.34 ± 0.01, which was significantly
+      lower than that of sporadic IME CRC (0.48 ± 0.00, P = 5 × 10−93) and rather similar to that of sporadic LME CRC (0.34
+      ± 0.00; Figure 4).
+  - locator:
+      section: Comparison with adenoma
+      figure_or_table: Figure 6B
+    quote: 'Methylation levels of 69 intermediate and 149 common methylation marker genes were significantly lower in FAP
+      IME neoplasms than in sporadic IME adenoma (β-value: 0.23 ± 0.01 versus 0.28 ± 0.01, P = 2 × 10−17; and β-value: 0.35
+      ± 0.01 versus 0.46 ± 0.00, P = 4 × 10−60, respectively).'
+- discrepancy_id: PMC6135695.d04
+  kind: within_paper
+  claim_ids:
+  - PMC6135695.c02
+  - PMC6135695.c08
+  statements:
+  - locator:
+      section: Hierarchical clustering analysis of FAP neoplasms and sporadic CRC
+      figure_or_table: Figure 2
+    quote: Although sporadic CRC samples were distributed into four MEs, FAP neoplasms were classified into two MEs, i.e.,
+      IME (n = 5, 22%) and NME (n = 18, 78%).
+  - read_from_figure: true
+    quote: In Figure 4 (comparison against sporadic CRC) and Figure 6B (comparison against sporadic adenoma), the Tissue type
+      legend reports FAP NME tumor (n=17) and omits the 18th FAP tumor, whereas Figure 2 and the Results text classify 18
+      of 23 FAP neoplasms as NME in the sporadic CRC comparison.
+    locator:
+      section: Extraction of marker genes to characterize four epigenotypes
+      figure_or_table: Figure 4
