@@ -1,0 +1,369 @@
+schema_version: "0.4"
+paper_id: "PMC13877103"
+models: []
+contexts:
+- context_id: ctx_kenya
+  taxon: NCBITaxon:9606
+  strain_or_population: Kenyan children (non-malaria exposed n = 33, malaria exposed n = 74, Burkitt lymphoma patients
+    n = 26) and Kenyan adults (malaria exposed n = 14, non-malaria exposed n = 7)
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0001969
+    label: blood plasma
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: children and adults
+  disease_state: null
+- context_id: ctx_kenya_child
+  taxon: NCBITaxon:9606
+  strain_or_population: Kenyan child participants with plasma antibody measurements and peripheral NK cell immunophenotyping
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0000178
+    label: blood
+  cell_type:
+  - kind: cell_type
+    id: CL:0000623
+    label: natural killer cell
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: children
+  disease_state: null
+- context_id: ctx_donors
+  taxon: NCBITaxon:9606
+  strain_or_population: the 18 Kenyan donors (10 pediatric cancer patients, 8 healthy children) whose PBMCs were used
+    as effector cells
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0000178
+    label: blood
+  cell_type:
+  - kind: cell_type
+    id: CL:0000623
+    label: natural killer cell
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: children, cancer patients median 7.5 years and healthy controls median 10 years
+  disease_state: null
+- context_id: ctx_adcc
+  taxon: NCBITaxon:9606
+  strain_or_population: overnight IL-2/IL-15-rested PBMCs from Kenyan pediatric cancer patients and healthy children,
+    co-cultured 24 h with CFSE-labelled Burkitt lymphoma target cell lines opsonized with rituximab or isotype control
+  anatomy:
+  - kind: anatomy
+    id: UBERON:0000178
+    label: blood
+  cell_type:
+  - kind: cell_type
+    id: CL:0000623
+    label: natural killer cell
+  model_system: human_primary_ex_vivo
+  sex: mixed
+  age_or_stage: children
+  disease_state: null
+- context_id: ctx_bl_lines
+  taxon: NCBITaxon:9606
+  strain_or_population: EBV-positive Burkitt lymphoma cell lines, commercial (Akata, Mutu, Daudi, Jijoye) and newly
+    established patient-derived lines (BL717, BL720, BL740 of EBV type 1; BL719, BL725 of EBV type 2)
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    id: CL:0000236
+    label: B cell
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not applicable, established cell lines
+  disease_state:
+    kind: disease
+    id: MONDO:0007243
+    label: Burkitt lymphoma
+- context_id: ctx_bl_tumor
+  taxon: NCBITaxon:9606
+  strain_or_population: Burkitt lymphoma tumour cells from Kenyan pediatric patients, profiled ex vivo
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    id: CL:0000236
+    label: B cell
+  model_system: human_primary_ex_vivo
+  sex: mixed
+  age_or_stage: children
+  disease_state:
+    kind: disease
+    id: MONDO:0007243
+    label: Burkitt lymphoma
+- context_id: ctx_surv
+  taxon: NCBITaxon:9606
+  strain_or_population: 99 Kenyan children with confirmed Burkitt lymphoma treated at Moi Teaching and Referral Hospital,
+    57 with rituximab plus combined chemotherapy and 42 with combined chemotherapy alone
+  anatomy: []
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: children
+  disease_state:
+    kind: disease
+    id: MONDO:0007243
+    label: Burkitt lymphoma
+experiments:
+- experiment_id: PMC13877103.e01
+  locator: Figure 1A-1C and S1A-S1D Fig
+  assay: UNRESOLVED:Luminex magnetic-bead multiplex immunoassay of plasma immunoglobulin levels
+  design: cross_sectional
+  context_id: ctx_kenya
+  reported_n: 154
+  reported_unit: donor
+  data_availability:
+    kind: supplementary_table
+- experiment_id: PMC13877103.e02
+  locator: Figure 1D-1F and S1E-S1H Fig
+  assay: OBI:0000916
+  design: cross_sectional
+  context_id: ctx_kenya_child
+  reported_n: not reported
+  reported_unit: donor
+  data_availability:
+    kind: supplementary_table
+- experiment_id: PMC13877103.e03
+  locator: Figure 2A-2C and Figure 2H
+  assay: UNRESOLVED:flow cytometry CFSE target cell lysis assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_adcc
+  reported_n: 11 to 13
+  reported_unit: donor
+  data_availability:
+    kind: deposited_accession
+  datasets:
+  - dataset_id: zenodo_24091048
+    repository: Zenodo
+    use: deposited
+    described_as: raw unmixed flow cytometry fcs files from the ADCC assays
+    source_kind: repository
+    locatable: true
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: rituximab
+      description: chimeric anti-CD20 IgG1 monoclonal antibody, compared with an isotype control antibody
+    dose:
+      value: 10
+      unit: ug/mL
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13877103.e04
+  locator: Figure 2D-2G
+  assay: UNRESOLVED:flow cytometry CFSE target cell lysis assay
+  design: controlled_laboratory_experiment
+  context_id: ctx_adcc
+  reported_n: 5 to 11
+  reported_unit: donor
+  data_availability:
+    kind: deposited_accession
+  datasets:
+  - dataset_id: zenodo_24091048
+    repository: Zenodo
+    use: deposited
+    described_as: raw unmixed flow cytometry fcs files from the replication ADCC assays
+    source_kind: repository
+    locatable: true
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: rituximab
+      description: chimeric anti-CD20 IgG1 monoclonal antibody, compared with an isotype control antibody
+    dose:
+      value: 10
+      unit: ug/mL
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13877103.e05
+  locator: Figure 3A-3F
+  assay: UNRESOLVED:partition of target cell lysis into direct cytotoxicity and ADCC components
+  design: controlled_laboratory_experiment
+  context_id: ctx_adcc
+  reported_n: 11 to 13
+  reported_unit: donor
+  data_availability:
+    kind: supplementary_table
+- experiment_id: PMC13877103.e06
+  locator: Figure 3G-3J
+  assay: UNRESOLVED:pooled comparison of direct cytotoxicity and ADCC by EBV type
+  design: controlled_laboratory_experiment
+  context_id: ctx_adcc
+  reported_n: not reported
+  reported_unit: donor
+  data_availability:
+    kind: supplementary_table
+- experiment_id: PMC13877103.e07
+  locator: S5 Fig
+  assay: UNRESOLVED:partition of target cell lysis into direct cytotoxicity and ADCC components
+  design: controlled_laboratory_experiment
+  context_id: ctx_adcc
+  reported_n: 5 to 11
+  reported_unit: donor
+  data_availability:
+    kind: supplementary_table
+- experiment_id: PMC13877103.e08
+  locator: Figure 4A, 4C, 4E and 4F
+  assay: OBI:0001177
+  design: controlled_laboratory_experiment
+  context_id: ctx_bl_lines
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: supplementary_table
+- experiment_id: PMC13877103.e09
+  locator: Figure 4B and 4D
+  assay: OBI:0001177
+  design: cross_sectional
+  context_id: ctx_bl_tumor
+  reported_n: not reported
+  reported_unit: patient
+  data_availability:
+    kind: supplementary_table
+- experiment_id: PMC13877103.e10
+  locator: Figure 4G and 4H
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: ctx_bl_lines
+  reported_n: 7
+  reported_unit: independent_culture
+  data_availability:
+    kind: supplementary_table
+- experiment_id: PMC13877103.e11
+  locator: Figure 5A-5F
+  assay: UNRESOLVED:flow cytometry CD107a degranulation assay on NK cell subsets
+  design: controlled_laboratory_experiment
+  context_id: ctx_adcc
+  reported_n: 11 to 13
+  reported_unit: donor
+  data_availability:
+    kind: deposited_accession
+  datasets:
+  - dataset_id: zenodo_24091048
+    repository: Zenodo
+    use: deposited
+    described_as: raw unmixed flow cytometry fcs files from the degranulation assays
+    source_kind: repository
+    locatable: true
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: rituximab
+      description: chimeric anti-CD20 IgG1 monoclonal antibody, compared with an isotype control antibody and with
+        medium alone
+    dose:
+      value: 10
+      unit: ug/mL
+    delivery:
+      mode: in_culture
+- experiment_id: PMC13877103.e12
+  locator: Figure 5G-5I
+  assay: UNRESOLVED:correlation of CD107a-positive frequencies between NK cell subsets
+  design: controlled_laboratory_experiment
+  context_id: ctx_adcc
+  reported_n: not reported
+  reported_unit: donor
+  data_availability:
+    kind: supplementary_table
+- experiment_id: PMC13877103.e13
+  locator: Figure 6A-6G
+  assay: UNRESOLVED:flow cytometry CD107a degranulation assay on NK cell subsets
+  design: controlled_laboratory_experiment
+  context_id: ctx_adcc
+  reported_n: 11 to 13
+  reported_unit: donor
+  data_availability:
+    kind: deposited_accession
+  datasets:
+  - dataset_id: zenodo_24091048
+    repository: Zenodo
+    use: deposited
+    described_as: raw unmixed flow cytometry fcs files from the degranulation assays
+    source_kind: repository
+    locatable: true
+- experiment_id: PMC13877103.e14
+  locator: Figure 7A-7I
+  assay: UNRESOLVED:FlowSOM clustering with edgeR differential abundance testing
+  design: controlled_laboratory_experiment
+  context_id: ctx_adcc
+  reported_n: 11 to 13
+  reported_unit: donor
+  data_availability:
+    kind: supplementary_table
+- experiment_id: PMC13877103.e15
+  locator: Figure 8A
+  assay: OBI:0200194
+  design: retrospective_cohort
+  context_id: ctx_surv
+  reported_n: 99
+  reported_unit: patient
+  data_availability:
+    kind: supplementary_table
+- experiment_id: PMC13877103.e16
+  locator: Figure 8B and 8C
+  assay: OBI:0200194
+  design: retrospective_cohort
+  context_id: ctx_surv
+  reported_n: 49
+  reported_unit: patient
+  data_availability:
+    kind: supplementary_table
+- experiment_id: PMC13877103.e17
+  locator: Figure 8D
+  assay: OBI:0200194
+  design: retrospective_cohort
+  context_id: ctx_surv
+  reported_n: 16
+  reported_unit: patient
+  data_availability:
+    kind: supplementary_table
+- experiment_id: PMC13877103.e18
+  locator: S2 Fig
+  assay: OBI:0000916
+  design: cross_sectional
+  context_id: ctx_donors
+  reported_n: 18
+  reported_unit: donor
+  data_availability:
+    kind: supplementary_table
+- experiment_id: PMC13877103.e19
+  locator: S3 Fig
+  assay: UNRESOLVED:principal component analysis of target cell lysis percentages
+  design: controlled_laboratory_experiment
+  context_id: ctx_adcc
+  reported_n: 11 to 13
+  reported_unit: donor
+  data_availability:
+    kind: supplementary_table
+- experiment_id: PMC13877103.e20
+  locator: S4 Fig
+  assay: UNRESOLVED:correlation of target cell lysis with CD56-negative NK cell frequency
+  design: controlled_laboratory_experiment
+  context_id: ctx_adcc
+  reported_n: 11
+  reported_unit: donor
+  data_availability:
+    kind: supplementary_table
+- experiment_id: PMC13877103.e21
+  locator: S6 Fig
+  assay: UNRESOLVED:flow cytometry CD107a degranulation assay on NK cell subsets
+  design: controlled_laboratory_experiment
+  context_id: ctx_adcc
+  reported_n: 5 to 11
+  reported_unit: donor
+  data_availability:
+    kind: supplementary_table
+- experiment_id: PMC13877103.e22
+  locator: S7 Fig
+  assay: UNRESOLVED:flow cytometry CD107a degranulation assay on NK cell subsets
+  design: controlled_laboratory_experiment
+  context_id: ctx_adcc
+  reported_n: 11 to 13
+  reported_unit: donor
+  data_availability:
+    kind: supplementary_table
