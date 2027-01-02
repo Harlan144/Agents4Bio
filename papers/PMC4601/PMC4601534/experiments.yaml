@@ -1,0 +1,515 @@
+schema_version: '0.4'
+paper_id: PMC4601534
+models:
+- model_id: sma
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Smn1
+      id: ENSMUSG00000021645
+    detail: Biallelic loss with human SMN2 present
+  - action: overexpression
+    entity:
+      kind: gene
+      label: SMN2
+      id: ENSG00000205571
+      taxon: NCBITaxon:9606
+    detail: Two human SMN2 copies shared by all mouse groups
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: Spinal muscular atrophy
+      id: MONDO:0001516
+    sentence_sha256: 986dc026878aacde937516df61a5bd697ae2a07503251228e6f2f63746521c61
+    short_anchor: To study splicing defects in
+- model_id: u7
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Smn1
+      id: ENSMUSG00000021645
+    detail: Biallelic loss with human SMN2 present
+  - action: overexpression
+    entity:
+      kind: gene
+      label: SMN2
+      id: ENSG00000205571
+      taxon: NCBITaxon:9606
+    detail: Two human SMN2 copies shared by all mouse groups
+  - action: other
+    entity:
+      kind: other
+      label: Modified U7 transgene
+      description: Inherited multicopy U7 that partly corrects human SMN2 exon 7 inclusion
+  delivery:
+    mode: germline
+  models_disease:
+  - disease:
+      kind: disease
+      label: Spinal muscular atrophy
+      id: MONDO:0001516
+    sentence_sha256: 986dc026878aacde937516df61a5bd697ae2a07503251228e6f2f63746521c61
+    short_anchor: To study splicing defects in
+contexts:
+- context_id: mn
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Lumbar spinal cord
+    id: UBERON:0002792
+  cell_type:
+  - kind: cell_type
+    label: Motor neuron
+    id: CL:0000100
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: P3
+  model_id: sma
+- context_id: corrected
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Lumbar spinal cord
+    id: UBERON:0002792
+  cell_type:
+  - kind: cell_type
+    label: Motor neuron
+    id: CL:0000100
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: P3
+  model_id: u7
+- context_id: cord
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Spinal cord
+    id: UBERON:0002240
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: P3
+  model_id: sma
+- context_id: heart
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Heart
+    id: UBERON:0000948
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: P3
+  model_id: sma
+- context_id: nb
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: Cultured neuroblastoma cells
+  cell_line:
+    kind: cell_line
+    label: Neuro-2a (NB2a)
+    id: CVCL_0470
+- context_id: lists
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Spinal cord
+    id: UBERON:0002240
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: P1–P13 motor neuron and spinal cord studies
+experiments:
+- experiment_id: ej
+  locator: Figure 1A,B and Tables 1, 2a, 2b
+  assay: OBI:0001985
+  design: controlled_laboratory_experiment
+  context_id: mn
+  reported_n: 4 mice per genotype in overlapping comparisons of three
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: E-MTAB-3170
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Smn1
+      id: ENSMUSG00000021645
+    detail: Biallelic loss with human SMN2 present
+  datasets:
+  - source_kind: repository
+    dataset_id: E-MTAB-3170
+    repository: ArrayExpress
+    use: deposited
+    locatable: true
+    described_as: Exon junction arrays from lumbar motor neurons
+- experiment_id: u7ej
+  locator: Figure 1B
+  assay: OBI:0001985
+  design: controlled_laboratory_experiment
+  context_id: corrected
+  reported_n: 4 mice per genotype in overlapping comparisons of three
+  reported_unit: animal
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: E-MTAB-3170
+  variable:
+    action: other
+    entity:
+      kind: other
+      label: Modified U7 transgene
+      description: Inherited multicopy U7 that partly corrects human SMN2 exon 7 inclusion
+  datasets:
+  - source_kind: repository
+    dataset_id: E-MTAB-3170
+    repository: ArrayExpress
+    use: deposited
+    locatable: true
+    described_as: Exon junction arrays from lumbar motor neurons
+- experiment_id: pan
+  locator: Figure 1C and Supplementary File 1 tab 3
+  assay: UNRESOLVED:PANTHER gene ontology classification
+  design: cross_sectional
+  context_id: mn
+  reported_n: 353 matched genes
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: suppl 1.xlsx
+  datasets:
+  - source_kind: web_tool
+    use: reused
+    locatable: false
+    described_as: PANTHER molecular function and biological process classification
+- experiment_id: mnrt
+  locator: Tables 2a,b and Figures 3 and 5D
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: mn
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Smn1
+      id: ENSMUSG00000021645
+    detail: Biallelic loss with human SMN2 present
+- experiment_id: wholert
+  locator: Tables 2a,b and Figure 3
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: cord
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Smn1
+      id: ENSMUSG00000021645
+    detail: Biallelic loss with human SMN2 present
+- experiment_id: heartrt
+  locator: Figure 3
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: heart
+  reported_n: not_reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Smn1
+      id: ENSMUSG00000021645
+    detail: Biallelic loss with human SMN2 present
+- experiment_id: smrna3
+  locator: Figure 2A
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: nb
+  reported_n: 8
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Smn1
+      id: ENSMUSG00000021645
+    detail: Transient reduction in mouse NB2a
+    time:
+      value: 3
+      unit: days
+    delivery:
+      mode: in_culture
+- experiment_id: smwb3
+  locator: Figure 2B,C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: nb
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Smn1
+      id: ENSMUSG00000021645
+    detail: Transient reduction in mouse NB2a
+    time:
+      value: 3
+      unit: days
+    delivery:
+      mode: in_culture
+- experiment_id: nbrt3
+  locator: Tables 2a,b, Figures 3, 4, 5A,B
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: nb
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Smn1
+      id: ENSMUSG00000021645
+    detail: Transient reduction in mouse NB2a
+    time:
+      value: 3
+      unit: days
+    delivery:
+      mode: in_culture
+- experiment_id: viab3
+  locator: Supplementary Figure S1
+  assay: UNRESOLVED:Resazurin assay
+  design: controlled_laboratory_experiment
+  context_id: nb
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Smn1
+      id: ENSMUSG00000021645
+    detail: Transient reduction in mouse NB2a
+    time:
+      value: 3
+      unit: days
+    delivery:
+      mode: in_culture
+- experiment_id: min3
+  locator: Figure 5C
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: nb
+  reported_n: 4
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Smn1
+      id: ENSMUSG00000021645
+    detail: Transient reduction in mouse NB2a
+    time:
+      value: 3
+      unit: days
+    delivery:
+      mode: in_culture
+- experiment_id: small3
+  locator: Supplementary Figure S2
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: nb
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Smn1
+      id: ENSMUSG00000021645
+    detail: Transient reduction in mouse NB2a
+    time:
+      value: 3
+      unit: days
+    delivery:
+      mode: in_culture
+- experiment_id: smrna5
+  locator: Figure 2A
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: nb
+  reported_n: 8
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Smn1
+      id: ENSMUSG00000021645
+    detail: Transient reduction in mouse NB2a
+    time:
+      value: 5
+      unit: days
+    delivery:
+      mode: in_culture
+- experiment_id: smwb5
+  locator: Figure 2B,C
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: nb
+  reported_n: 6
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Smn1
+      id: ENSMUSG00000021645
+    detail: Transient reduction in mouse NB2a
+    time:
+      value: 5
+      unit: days
+    delivery:
+      mode: in_culture
+- experiment_id: nbrt5
+  locator: Tables 2a,b, Figures 3, 4, 5A,B
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: nb
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Smn1
+      id: ENSMUSG00000021645
+    detail: Transient reduction in mouse NB2a
+    time:
+      value: 5
+      unit: days
+    delivery:
+      mode: in_culture
+- experiment_id: viab5
+  locator: Supplementary Figure S1
+  assay: UNRESOLVED:Resazurin assay
+  design: controlled_laboratory_experiment
+  context_id: nb
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Smn1
+      id: ENSMUSG00000021645
+    detail: Transient reduction in mouse NB2a
+    time:
+      value: 5
+      unit: days
+    delivery:
+      mode: in_culture
+- experiment_id: min5
+  locator: Figure 5C
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: nb
+  reported_n: 4
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Smn1
+      id: ENSMUSG00000021645
+    detail: Transient reduction in mouse NB2a
+    time:
+      value: 5
+      unit: days
+    delivery:
+      mode: in_culture
+- experiment_id: small5
+  locator: Supplementary Figure S2
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: nb
+  reported_n: 5
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Smn1
+      id: ENSMUSG00000021645
+    detail: Transient reduction in mouse NB2a
+    time:
+      value: 5
+      unit: days
+    delivery:
+      mode: in_culture
+- experiment_id: compare
+  locator: Tables 3–4, Supplementary File 2 Tables S1–S2
+  assay: UNRESOLVED:Comparison of reported exon-level changes
+  design: in_silico_reanalysis
+  context_id: lists
+  reported_n: Six model, stage and sample combinations
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: suppl 2.pdf
+  datasets:
+  - source_kind: repository
+    dataset_id: E-MTAB-3170
+    repository: ArrayExpress
+    use: deposited
+    locatable: true
+    described_as: Exon junction arrays from lumbar motor neurons
+  - source_kind: web_tool
+    use: reused
+    locatable: false
+    described_as: Published splice-event tables from Zhang et al. 2008 and 2013 and Bäumer et al.
+      2009
