@@ -1,0 +1,80 @@
+schema_version: '0.4'
+paper_id: PMC13221039
+models: []
+contexts:
+- context_id: ctx1
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: blood
+    id: UBERON:0000178
+  cell_type: []
+  model_system: human_in_vivo
+  sex: female
+  age_or_stage: 20-36 years
+  strain_or_population: healthy young non-smoking women in Krakow, Poland, asked to do at least 180 min/week of moderate to vigorous physical activity during menstrual cycles 2 and 3, monitored with Fitbit Alta HR accelerometers
+  disease_state: healthy
+- context_id: ctx2
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: blood
+    id: UBERON:0000178
+  cell_type:
+  - kind: cell_type
+    label: peripheral blood mononuclear cell
+    id: CL:2000001
+  model_system: human_primary_ex_vivo
+  sex: female
+  age_or_stage: 20-36 years
+  strain_or_population: PBMCs from the same healthy young women, co-cultured with K562 target cells at 50:1 for 120 min
+  cell_line:
+    kind: cell_line
+    label: K-562
+    id: CVCL_0004
+  disease_state: healthy
+experiments:
+- experiment_id: e01
+  locator: Table 2 (cell population rows)
+  assay: OBI:0000916
+  design: prospective_cohort
+  context_id: ctx1
+  reported_n: 141
+  reported_unit: donor
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: S1 Dataset
+- experiment_id: e02
+  locator: Table 2 (cytotoxic activity rows)
+  assay: UNRESOLVED:flow cytometric NK cell cytotoxicity assay against K562 cells
+  design: prospective_cohort
+  context_id: ctx1
+  reported_n: 73
+  reported_unit: donor
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: S1 Dataset
+- experiment_id: e03
+  locator: Table 1 (NK cytotoxic activity rows)
+  assay: UNRESOLVED:flow cytometric NK cell cytotoxicity assay against K562 cells
+  design: controlled_laboratory_experiment
+  context_id: ctx2
+  reported_n: 73
+  reported_unit: donor
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: IL2
+      id: ENSG00000109471
+    dose:
+      value: 6
+      unit: U per sample
+    time:
+      value: 120
+      unit: minutes
+    delivery:
+      mode: in_culture
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: S1 Dataset
