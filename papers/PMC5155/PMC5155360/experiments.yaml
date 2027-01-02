@@ -1,0 +1,441 @@
+schema_version: '0.4'
+paper_id: PMC5155360
+models: []
+contexts:
+- context_id: panel
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not reported
+  strain_or_population: Human cell lines of diverse origins, mostly tumour-derived. The authors report
+    seven KEAP1- or NRF2-mutant lines. The legends flag the status of AD293 and HaCaT as unknown.
+- context_id: a549
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not reported
+  strain_or_population: Homozygous KEAP1-mutant cells
+  cell_line:
+    kind: cell_line
+    label: A549
+    id: CVCL_0023
+- context_id: h838
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not reported
+  strain_or_population: Homozygous KEAP1-mutant cells
+  cell_line:
+    kind: cell_line
+    label: H838
+    id: CVCL_1594
+- context_id: biopsies
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: not reported
+  strain_or_population: Lung squamous cell carcinoma (SCC) and adenocarcinoma (AC) biopsies
+  disease_state:
+    kind: disease
+    label: non-small cell lung cancer
+    id: MONDO:0005233
+- context_id: tcga_ac
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not reported
+  strain_or_population: TCGA lung adenocarcinomas
+  disease_state:
+    kind: disease
+    label: lung adenocarcinoma
+    id: MONDO:0005061
+- context_id: tcga_scc
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not reported
+  strain_or_population: TCGA lung squamous cell carcinomas
+  disease_state:
+    kind: disease
+    label: lung squamous cell carcinoma
+    id: MONDO:0005097
+- context_id: paired_ac
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not reported
+  strain_or_population: TCGA lung adenocarcinomas and matched normal lung tissue
+- context_id: paired_scc
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not reported
+  strain_or_population: TCGA lung squamous cell carcinomas and matched normal lung tissue
+- context_id: oncomine
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not reported
+  strain_or_population: Lung tumour expression studies compared by histology in Oncomine
+experiments:
+- experiment_id: basal
+  locator: Figure 1, basal protein expression
+  assay: OBI:0000854
+  design: cross_sectional
+  context_id: panel
+  reported_n: 23 cell lines
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - use: reused
+    described_as: Wellcome Trust Sanger Institute COSMIC database (cell-line KEAP1 and NRF2 status)
+    source_kind: repository
+    locatable: false
+- experiment_id: sfn_rna
+  locator: Figure 2, SFN versus vehicle
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: panel
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: sulforaphane (SFN)
+      id: CHEBI:47807
+    delivery:
+      mode: in_culture
+  reported_n: 23 cell lines; assays in triplicate
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: bjc2016363x1.docx (Supplementary Table 2)
+  datasets:
+  - use: reused
+    described_as: Wellcome Trust Sanger Institute COSMIC database (cell-line KEAP1 and NRF2 status)
+    source_kind: repository
+    locatable: false
+- experiment_id: tbe_rna
+  locator: Figure 2, TBE-31 versus vehicle
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: panel
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: TBE-31
+    delivery:
+      mode: in_culture
+  reported_n: 23 cell lines; assays in triplicate
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: bjc2016363x1.docx (Supplementary Table 2)
+  datasets:
+  - use: reused
+    described_as: Wellcome Trust Sanger Institute COSMIC database (cell-line KEAP1 and NRF2 status)
+    source_kind: repository
+    locatable: false
+- experiment_id: induction_protein
+  locator: Figure 3A, within-line comparisons with vehicle
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: panel
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: NRF2 inducer (SFN or TBE-31 in separate arms)
+    delivery:
+      mode: in_culture
+  reported_n: 23 cell lines; representative of two separate experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: bjc2016363x1.docx (Supplementary Table 3)
+  datasets:
+  - use: reused
+    described_as: Wellcome Trust Sanger Institute COSMIC database (cell-line KEAP1 and NRF2 status)
+    source_kind: repository
+    locatable: false
+- experiment_id: a549_rna
+  locator: Figure 3B, A549 transcript levels
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: NRF2 (NFE2L2)
+      id: ENSG00000116044
+    delivery:
+      mode: in_culture
+  reported_n: Assays in triplicate; independent n not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: h838_rna
+  locator: Figure 3C, H838 transcript levels
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: h838
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: NRF2 (NFE2L2)
+      id: ENSG00000116044
+    delivery:
+      mode: in_culture
+  reported_n: Assays in triplicate; independent n not stated
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: a549_blot
+  locator: Figure 3D, A549 protein expression
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: NRF2 (NFE2L2)
+      id: ENSG00000116044
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: a549_elisa
+  locator: Figure 3E, A549 (white bars)
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: a549
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: NRF2 (NFE2L2)
+      id: ENSG00000116044
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: h838_elisa
+  locator: Figure 3E, H838 (black bars)
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: h838
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: NRF2 (NFE2L2)
+      id: ENSG00000116044
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: ihc
+  locator: Table 1 and Results, aggregate AKR staining by histology
+  assay: OBI:0001986
+  design: cross_sectional
+  context_id: biopsies
+  reported_n: 15 biopsies (8 SCC, 7 AC)
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: ac_status
+  locator: Figure 4, AC by KEAP1/NRF2 alteration status
+  assay: OBI:0001271
+  design: in_silico_reanalysis
+  context_id: tcga_ac
+  reported_n: 230 cases (179 wild type, 51 altered)
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - use: reused
+    described_as: TCGA, Nature 2014 (lung AC)
+    source_kind: consortium
+    locatable: false
+- experiment_id: ac_cul3
+  locator: Results, CUL3 analysis in AC (Supplementary Figure 5)
+  assay: OBI:0001271
+  design: in_silico_reanalysis
+  context_id: tcga_ac
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - use: reused
+    described_as: TCGA, Nature 2014 (lung AC)
+    source_kind: consortium
+    locatable: false
+- experiment_id: scc_status
+  locator: Figure 4, SCC by KEAP1/NRF2 alteration status
+  assay: OBI:0001271
+  design: in_silico_reanalysis
+  context_id: tcga_scc
+  reported_n: 178 cases (120 wild type, 58 altered)
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - use: reused
+    described_as: TCGA Provisional (lung SCC); mutation information from samples shared with TCGA, Nature
+      2012
+    source_kind: consortium
+    locatable: false
+- experiment_id: scc_cul3
+  locator: Results, CUL3 analysis in SCC (Supplementary Figure 5 and Supplementary Figure 6)
+  assay: OBI:0001271
+  design: in_silico_reanalysis
+  context_id: tcga_scc
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - use: reused
+    described_as: TCGA Provisional (lung SCC); mutation information from samples shared with TCGA, Nature
+      2012
+    source_kind: consortium
+    locatable: false
+- experiment_id: scc_coexpression
+  locator: Results, cBioPortal co-expression in SCC (Supplementary Table 5)
+  assay: OBI:0001271
+  design: in_silico_reanalysis
+  context_id: tcga_scc
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: bjc2016363x1.docx (Supplementary Table 5)
+  datasets:
+  - use: reused
+    described_as: TCGA Provisional (lung SCC); mutation information from samples shared with TCGA, Nature
+      2012
+    source_kind: consortium
+    locatable: false
+- experiment_id: ac_paired
+  locator: Figure 5, paired AC and normal tissue; all genotypes
+  assay: OBI:0001271
+  design: in_silico_reanalysis
+  context_id: paired_ac
+  reported_n: 'Methods: 45 pairs (35 wild type, 10 mutant); Results: 51 pairs'
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - use: reused
+    described_as: TCGA, Nature 2014 (lung AC)
+    source_kind: consortium
+    locatable: false
+- experiment_id: scc_paired
+  locator: Figure 5, paired SCC and normal tissue; all genotypes
+  assay: OBI:0001271
+  design: in_silico_reanalysis
+  context_id: paired_scc
+  reported_n: 'Methods: 16 pairs (11 wild type, 5 mutant); Results: 53 pairs'
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - use: reused
+    described_as: TCGA Provisional (lung SCC); mutation information from samples shared with TCGA, Nature
+      2012
+    source_kind: consortium
+    locatable: false
+- experiment_id: ac_paired_mut
+  locator: Results following Figure 5, matched mutant AC subset
+  assay: OBI:0001271
+  design: in_silico_reanalysis
+  context_id: paired_ac
+  reported_n: 10
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - use: reused
+    described_as: TCGA, Nature 2014 (lung AC)
+    source_kind: consortium
+    locatable: false
+- experiment_id: arrays
+  locator: Results, Oncomine lung tumour microarray analyses (Supplementary Figures 8 and 9)
+  assay: OBI:0001463
+  design: in_silico_reanalysis
+  context_id: oncomine
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  datasets:
+  - use: reused
+    described_as: Oncomine, Lee et al (2008)
+    source_kind: web_tool
+    locatable: false
+  - use: reused
+    described_as: Oncomine, Zhu et al (2010)
+    source_kind: web_tool
+    locatable: false
