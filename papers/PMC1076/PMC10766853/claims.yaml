@@ -1,0 +1,513 @@
+schema_version: "0.4"
+paper_id: "PMC10766853"
+claims:
+  - claim_id: PMC10766853.c01
+    claim_kind: method_performance
+    method:
+      kind: method
+      label: 3T MRI T2 mapping
+    task:
+      label: quantify T2 relaxation time in a mostly collagenized calf desmoid tumor
+      outcome_ref:
+        kind: measured_outcome
+        label: T2 relaxation time
+        unit: ms
+      assay_ref: "OBI:0002985"
+      target_entity:
+        kind: disease
+        label: desmoid tumor
+        id: "MONDO:0007608"
+    comparison_outcome: standalone
+    metrics:
+      - name: reader_1_t2_relaxation_time
+        higher_is_better: false
+        method_value: 33.6
+        unit: ms
+      - name: reader_2_t2_relaxation_time
+        higher_is_better: false
+        method_value: 29.3
+        unit: ms
+      - name: tumor_to_muscle_t2_signal_ratio
+        higher_is_better: false
+        method_value: 0.34
+    significance: not_tested
+    evaluation_split: authors_own_data
+    is_authors_own_method: false
+    context_id: ctx_calf
+    backed_by:
+      - PMC10766853.e05
+    rests_on: both
+    locator:
+      section: Methods
+      figure_or_table: "Figure 1"
+      quote: "The T2 relaxation time of the tumor was measured by readers 1 and 2 as 33.6 ms and 29.3 ms, respectively."
+    notes: "Representative baseline MRI example showing low tumor:muscle signal ratio (0.34) on fat-suppressed T2-weighted imaging (Figure 1A) and low T2 relaxation time throughout the mostly collagenized tumor on the T2 map (Figure 1B), with focal higher T2 values in more cellular regions."
+
+  - claim_id: PMC10766853.c02
+    subject:
+      kind: measured_outcome
+      label: maximum tumor diameter
+      measures:
+        kind: disease
+        label: desmoid tumor
+        id: "MONDO:0007608"
+      unit: cm
+    predicate: differs_between
+    object:
+      kind: disease
+      label: desmoid tumor
+      id: "MONDO:0007608"
+    direction: decrease
+    context_id: ctx2
+    comparison:
+      type: two_group
+      comparator:
+        label: baseline MRI assessment
+    significance: not_significant
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10766853.e01
+    reported_stats:
+      mean_percent_change: -8.9
+      p_value: 0.12
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Figure 2"
+      quote: "T2 values showed a statistically significant decrease in best response from baseline: mean -17.9%, p=0.05, paired t-test; however, the change in diameter was not statistically significant (mean -8.9%, p=0.12)."
+    notes: "Best response percentage change in maximum tumor diameter from baseline across 9 longitudinally followed patients (paired t-test). At last follow-up, tumor diameter decreased in 7 of 9 patients by an average of 13% (SD 12%)."
+
+  - claim_id: PMC10766853.c03
+    subject:
+      kind: measured_outcome
+      label: RECIST 1.1 partial response
+      measures:
+        kind: disease
+        label: desmoid tumor
+        id: "MONDO:0007608"
+    predicate: occurs_in
+    object:
+      kind: disease
+      label: desmoid tumor
+      id: "MONDO:0007608"
+    direction: present
+    context_id: ctx2
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: descriptive
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10766853.e01
+    reported_stats:
+      numerator: 1
+      denominator: 9
+      tumor_diameter_percent_change: -34
+    rests_on: text
+    locator:
+      section: Results
+      quote: "Only one subject achieved RECIST1.1 PR at a single timepoint, with a decrease in tumor diameter of 34% (from 4.4 to 2.9 cm)."
+    notes: "Across 26 follow-up timepoints in 9 longitudinal patients, 1 timepoint met RECIST 1.1 partial response, 6 timepoints across 3 patients met progressive disease, and 19 timepoints were stable disease."
+
+  - claim_id: PMC10766853.c04
+    subject:
+      kind: measured_outcome
+      label: T2 relaxation time
+      measures:
+        kind: disease
+        label: desmoid tumor
+        id: "MONDO:0007608"
+      unit: ms
+    predicate: differs_between
+    object:
+      kind: disease
+      label: desmoid tumor
+      id: "MONDO:0007608"
+    direction: decrease
+    context_id: ctx_thigh
+    conditions:
+      - role: only_in
+        entity:
+          kind: chemical
+          label: sorafenib
+          id: "CHEBI:50924"
+    comparison:
+      type: two_group
+      comparator:
+        label: baseline MRI before 4 months of sorafenib
+      time:
+        value: 4
+        unit: months
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: descriptive
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10766853.e06
+    reported_stats:
+      baseline_t2_ms: 59.1
+      follow_up_t2_ms: 55.5
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Figure 3"
+      quote: "Axial T2 map demonstrates small areas of decreased T2 relaxation times (dashed black arrow), bringing the mean tumor T2 down to 55.5 ms (readers 1 and 2: 56 and 54.9 ms, respectively)."
+    notes: "Representative RECIST 1.1 stable disease case on sorafenib where tumor length remained unchanged after 4 months while mean T2 relaxation time decreased from 59.1 ms (readers 1 and 2: 57.5 and 60.7 ms) to 55.5 ms."
+
+  - claim_id: PMC10766853.c05
+    subject:
+      kind: measured_outcome
+      label: tumor:muscle T2 signal ratio
+      measures:
+        kind: disease
+        label: desmoid tumor
+        id: "MONDO:0007608"
+    predicate: differs_between
+    object:
+      kind: disease
+      label: desmoid tumor
+      id: "MONDO:0007608"
+    direction: decrease
+    context_id: ctx2
+    comparison:
+      type: two_group
+      comparator:
+        label: baseline MRI assessment
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: descriptive
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10766853.e03
+    reported_stats:
+      mean_percent_change: -35.5
+      median_percent_change: -41
+      min_percent_change: -52
+      max_percent_change: -1.3
+    rests_on: text
+    locator:
+      section: Results
+      quote: "There was a uniform decrease in signal ratios from baseline to last timepoint assessment, averaging -35.5% (median -41%; range -52% to -1.3%) ( Supplementary Figure 2 )."
+    notes: "Seven of nine (78%) longitudinal patients showed at least a 30% reduction in tumor:muscle T2 signal ratio from baseline (baseline mean 1.75, median 1.55, range 0.49 to 4.62)."
+
+  - claim_id: PMC10766853.c06
+    subject:
+      kind: measured_outcome
+      label: T2 relaxation time
+      measures:
+        kind: disease
+        label: desmoid tumor
+        id: "MONDO:0007608"
+      unit: ms
+    predicate: differs_between
+    object:
+      kind: disease
+      label: desmoid tumor
+      id: "MONDO:0007608"
+    direction: decrease
+    context_id: ctx2
+    comparison:
+      type: two_group
+      comparator:
+        label: baseline MRI assessment
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: descriptive
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10766853.e03
+    reported_stats:
+      numerator: 7
+      denominator: 9
+      mean_follow_up_ms: 49.6
+      mean_change_ms: -9.5
+      mean_percent_change: -15
+    rests_on: text
+    locator:
+      section: Results
+      quote: "Of the nine subjects with serial examinations, the majority –7/9 (78%)—showed a decrease in T2 relaxation times, with mean value at last follow-up of 49.6 ms (std dev = 18.5 ms; median 44.3 ms, range 29.3 - 94.7 ms), for an average decrease of 9.5 ms (-15%; median -10.7 ms, range -26.3 to +9 ms) from baseline ( Supplementary Figure 3 )."
+    notes: "Baseline T2 relaxation time across all 11 subjects was mean 61.4 ms (SD 17.7 ms, median 65.1 ms, range 40.4 to 94.8 ms). Note that the Abstract compares the cohort median at last follow-up (44.3 ms, n=9) against the baseline cohort median (65.1 ms, n=11) as -32%, whereas Results reports the paired individual change (mean -15%, median -10.7 ms, n=9)."
+
+  - claim_id: PMC10766853.c07
+    subject:
+      kind: measured_outcome
+      label: T2 relaxation time
+      measures:
+        kind: disease
+        label: desmoid tumor
+        id: "MONDO:0007608"
+      unit: ms
+    predicate: differs_between
+    object:
+      kind: disease
+      label: desmoid tumor
+      id: "MONDO:0007608"
+    direction: decrease
+    context_id: ctx2
+    comparison:
+      type: two_group
+      comparator:
+        label: baseline MRI assessment
+    significance: significant
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10766853.e03
+    reported_stats:
+      mean_percent_change: -17.9
+      p_value: 0.05
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Figure 2"
+      quote: "T2 values showed a statistically significant decrease in best response from baseline: mean -17.9%, p=0.05, paired t-test; however, the change in diameter was not statistically significant (mean -8.9%, p=0.12)."
+    notes: "Results text and Abstract report p=0.05 (statistically significant at the paper's p <= 0.05 threshold), whereas the Figure 2 legend prints p = 0.06 for the paired t-test; recorded per Results text and flagged in discrepancies."
+
+  - claim_id: PMC10766853.c08
+    subject:
+      kind: measured_outcome
+      label: maximum tumor diameter best response
+      measures:
+        kind: disease
+        label: desmoid tumor
+        id: "MONDO:0007608"
+    predicate: positively_associated_with
+    object:
+      kind: measured_outcome
+      label: T2 relaxation time best response
+      measures:
+        kind: disease
+        label: desmoid tumor
+        id: "MONDO:0007608"
+    direction: increase
+    context_id: ctx2
+    comparison:
+      type: continuous
+    significance: significant
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10766853.e01
+      - PMC10766853.e03
+    reported_stats:
+      pearson_r: 0.88
+      p_value: 0.002
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Figure 2"
+      quote: "As can be seen the waterfall plot in Figure 2 depicting best response by T2 relaxation time alongside best response by diameter, there was good directional agreement between T2 values and tumor diameter measurements (Pearson’s r = 0.88, p = 0.002)."
+    notes: "Waterfall plot of 9 longitudinal patients shows directional agreement between best percentage change in T2 relaxation time and maximum tumor diameter, with discordance in only 1 patient (Subject 4, T2 increased <10% while diameter slightly decreased under RECIST 1.1 SD)."
+
+  - claim_id: PMC10766853.c09
+    subject:
+      kind: measured_outcome
+      label: T2 relaxation time
+      measures:
+        kind: disease
+        label: desmoid tumor
+        id: "MONDO:0007608"
+      unit: ms
+    predicate: positively_associated_with
+    object:
+      kind: measured_outcome
+      label: tumor:muscle T2 signal ratio
+      measures:
+        kind: disease
+        label: desmoid tumor
+        id: "MONDO:0007608"
+    direction: increase
+    context_id: ctx1
+    comparison:
+      type: continuous
+    significance: significant
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10766853.e02
+      - PMC10766853.e03
+    reported_stats:
+      pearson_r: 0.71
+      p_value:
+        value: 0.001
+        relation: below
+    rests_on: text
+    locator:
+      section: Results
+      quote: "Tumor T2 relaxation times were highly correlated with tumor:muscle T2 signal ratios, Pearson r =0.71 (p < 0.001) ( Supplementary Figure 4 )."
+    notes: "Methods specifies correlating ln(signal ratio) with quantitative T2 relaxation times across 36 timepoints. Note internal discrepancy between Results/Supplementary Figure 4 (Pearson r = 0.71) and Abstract (Spearman p=0.78)."
+
+  - claim_id: PMC10766853.c10
+    subject:
+      kind: measured_outcome
+      label: T2 relaxation time
+      measures:
+        kind: disease
+        label: desmoid tumor
+        id: "MONDO:0007608"
+      unit: ms
+    predicate: differs_between
+    object:
+      kind: measured_outcome
+      label: disease progression
+      id: "OBA:2100390"
+    direction: increase
+    context_id: ctx2
+    comparison:
+      type: two_group
+      comparator:
+        label: baseline or nadir MRI assessment
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10766853.e03
+    reported_stats:
+      mean_percent_increase: 35
+      min_percent_increase: 13
+      max_percent_increase: 85
+      pd_timepoints: 6
+    rests_on: text
+    locator:
+      section: Results
+      quote: "T2 relaxation times at the six RECIST1.1 PD timepoints uniformly increased from baseline or corresponding nadir (mean 35% increase, range 13 to 85%), showing that parametric T2 maps are sensitive to the RECIST1.1 threshold of disease progression."
+    notes: "Conversely, the single RECIST 1.1 partial response timepoint showed a 34% decrease in T2 relaxation time (from 79.8 to 52.9 ms)."
+
+  - claim_id: PMC10766853.c11
+    claim_kind: method_performance
+    method:
+      kind: method
+      label: 3T MRI T2 mapping
+    task:
+      label: inter-reader reliability of desmoid tumor T2 relaxation time measurement across two independent radiologists
+      outcome_ref:
+        kind: measured_outcome
+        label: T2 relaxation time
+        unit: ms
+      assay_ref: "OBI:0002985"
+      target_entity:
+        kind: disease
+        label: desmoid tumor
+        id: "MONDO:0007608"
+    comparison_outcome: standalone
+    metrics:
+      - name: inter_reader_icc
+        higher_is_better: true
+        method_value: 0.84
+        p_value:
+          value: 0.001
+          relation: below
+      - name: bland_altman_bias_ms
+        higher_is_better: false
+        method_value: -5.3
+        unit: ms
+        uncertainty:
+          sd: 13.0
+      - name: technical_failure_rate_percent
+        higher_is_better: false
+        method_value: 8.1
+        unit: "%"
+    significance: significant
+    evaluation_split: authors_own_data
+    is_authors_own_method: false
+    context_id: ctx1
+    backed_by:
+      - PMC10766853.e04
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Figure 4"
+      quote: "There was good correlation between readers for T2 mapping, with ICC = 0.84 (two-way random effects model, absolute agreement, individual measurements); this correlation was significant (F = 12.8, p < 0.001)."
+    notes: "Evaluated on 34 acceptable timepoints across 11 subjects (3/37 excluded due to technical failure or small tumor size). Bland-Altman 95% limits of agreement were -30.8 ms to 20.2 ms (bias not significant; note Figure 4 plot and caption report -5.3 ms whereas Results text reports 5.3 ms)."
+
+  - claim_id: PMC10766853.c12
+    subject:
+      kind: disease
+      label: desmoid tumor
+      id: "MONDO:0007608"
+    predicate: predicts
+    object:
+      kind: measured_outcome
+      label: disease progression trait
+      id: "OBA:2100390"
+    direction: not_stated
+    context_id: ctx1
+    claim_type: open_question
+    asserted_strength: associational
+    author_certainty: speculated
+    backed_by:
+      - PMC10766853.e02
+    rests_on: text
+    locator:
+      section: Discussion
+      quote: "A quantitative T2 mapping strategy could enhance objective predictions of which tumors are most at risk for progression during active surveillance."
+    notes: "Authors state that prospective studies are needed to determine whether quantitative T2 mapping can objectively predict which desmoid tumors are most likely to progress during active surveillance."
+
+  - claim_id: PMC10766853.c13
+    subject:
+      kind: measured_outcome
+      label: tumor size
+      id: "EFO:0004134"
+    predicate: marker_of
+    object:
+      kind: disease
+      label: desmoid tumor
+      id: "MONDO:0007608"
+    direction: not_stated
+    context_id: ctx1
+    claim_type: open_question
+    asserted_strength: associational
+    author_certainty: speculated
+    backed_by:
+      - PMC10766853.e02
+    rests_on: text
+    locator:
+      section: Discussion
+      quote: "Future studies could validate the approach with larger sample sizes, focus on establishing T2 mapping protocols for various anatomic regions, and assess whether volumetric analysis or T2 map radiomics could yield additional biomarkers of tumor behavior and therapeutic response."
+    notes: "Authors highlight the open question of whether volumetric tumor assessment or T2 map radiomics in larger cohorts across anatomic regions yields additional biomarkers of desmoid tumor behavior and treatment response."
+
+discrepancies:
+  - discrepancy_id: PMC10766853.d01
+    kind: within_paper
+    statements:
+      - quote: "T2 relaxation times correlated with tumor:muscle T2 signal ratios, Spearman p=0.78 (p<0.001)."
+        locator:
+          section: Abstract
+      - quote: "Tumor T2 relaxation times were highly correlated with tumor:muscle T2 signal ratios, Pearson r =0.71 (p < 0.001) ( Supplementary Figure 4 )."
+        locator:
+          section: Results
+    claim_ids:
+      - PMC10766853.c09
+
+  - discrepancy_id: PMC10766853.d02
+    kind: within_paper
+    statements:
+      - quote: "T2 values showed a statistically significant decrease in best response from baseline: mean -17.9%, p=0.05, paired t-test; however, the change in diameter was not statistically significant (mean -8.9%, p=0.12)."
+        locator:
+          section: Results
+      - quote: "There is good directional agreement with T2 values (r = 0.88, p = 0.002), with T2 values showing greater percentage change vs diameter in all cases except subject 4 (mean -17.9% vs -8.9%, respectively; p = 0.06, paired t-test)."
+        locator:
+          section: Results
+          figure_or_table: "Figure 2"
+    claim_ids:
+      - PMC10766853.c02
+      - PMC10766853.c07
+
+  - discrepancy_id: PMC10766853.d03
+    kind: within_paper
+    statements:
+      - quote: "As shown in the Bland-Altman plot ( Figure 4 ), there was a small bias with an average difference between readers of 5.3 ms, std dev 13.0 ms, but this was not statistically significant (95% limits of agreement: -30.8 ms, 20.2 ms)."
+        locator:
+          section: Results
+          figure_or_table: "Figure 4"
+      - quote: "Bland-Altman plot shows slight bias of -5.3 ms, but this was not statistically significant as the confidence interval contains 0; there was good inter-reader reliability with an ICC of 0.84."
+        locator:
+          section: Results
+          figure_or_table: "Figure 4"
+    claim_ids:
+      - PMC10766853.c11
