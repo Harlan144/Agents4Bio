@@ -1,0 +1,872 @@
+schema_version: '0.4'
+paper_id: PMC3352083
+models:
+- model_id: m_dm_apc_hypomorph
+  taxon: NCBITaxon:7227
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Apc
+      id: FBgn0015589
+    detail: dApcQ8 null allele in germline clone
+  - action: mutation
+    entity:
+      kind: gene
+      label: Apc2
+      id: FBgn0026598
+    detail: e-apcN175K hypomorphic point-mutant allele in germline clone
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: m_dm_apc_null
+  taxon: NCBITaxon:7227
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Apc
+      id: FBgn0015589
+    detail: dApcQ8 null allele in germline clone
+  - action: knockout
+    entity:
+      kind: gene
+      label: Apc2
+      id: FBgn0026598
+    detail: e-apcf90 null allele in germline clone
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: m_dm_dsh_null
+  taxon: NCBITaxon:7227
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: dsh
+      id: FBgn0000499
+    detail: dshv26 null allele in germline clone
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: m_dm_axin_null
+  taxon: NCBITaxon:7227
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Axn
+      id: FBgn0026597
+    detail: axin null allele in germline clone
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: m_dm_wing_apc_null_clone
+  taxon: NCBITaxon:7227
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Apc
+      id: FBgn0015589
+    detail: FRT82B dApcQ8 homozygous null mitotic wing disc clone
+  - action: knockout
+    entity:
+      kind: gene
+      label: Apc2
+      id: FBgn0026598
+    detail: FRT82B e-apcf90 homozygous null mitotic wing disc clone
+  delivery:
+    mode: conditional
+    driver:
+      label: vg.GAL4 UAS.flp
+  models_disease: []
+- model_id: m_dm_wing_dsh_apc_double_null_clone
+  taxon: NCBITaxon:7227
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: dsh
+      id: FBgn0000499
+    detail: FRT101 dshv26 homozygous null mitotic wing disc clone
+  - action: knockout
+    entity:
+      kind: gene
+      label: Apc
+      id: FBgn0015589
+    detail: FRT82B dApcQ8 homozygous null mitotic wing disc clone
+  - action: knockout
+    entity:
+      kind: gene
+      label: Apc2
+      id: FBgn0026598
+    detail: FRT82B e-apcf90 homozygous null mitotic wing disc clone
+  delivery:
+    mode: conditional
+    driver:
+      label: vg.GAL4 UAS.flp
+  models_disease: []
+- model_id: m_sw480_apc_rescue
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: APC
+      id: ENSG00000134982
+    detail: stable wild-type human APC rescue transgene in SW480 cells
+  delivery:
+    mode: in_culture
+  models_disease: []
+contexts:
+- context_id: ctx_dm_embryo_wt
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: embryo
+    id: UBERON:0000922
+  - kind: anatomy
+    label: outer epithelium
+    id: UBERON:0007376
+  - kind: anatomy
+    label: cuticle
+    id: UBERON:0001002
+  cell_type:
+  - kind: cell_type
+    label: epithelial cell
+    id: CL:0000066
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: embryo to first instar larva (3-16 h embryo and cuticle)
+  strain_or_population: wild-type or paternally rescued dApcQ8 e-apcf90/+ sibling control
+- context_id: ctx_dm_embryo_apc_hypo
+  model_id: m_dm_apc_hypomorph
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: embryo
+    id: UBERON:0000922
+  - kind: anatomy
+    label: cuticle
+    id: UBERON:0001002
+  cell_type:
+  - kind: cell_type
+    label: epithelial cell
+    id: CL:0000066
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: embryonic cuticle
+  strain_or_population: dApcQ8 e-apcN175K germline clone
+- context_id: ctx_dm_embryo_apc_null
+  model_id: m_dm_apc_null
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: embryo
+    id: UBERON:0000922
+  - kind: anatomy
+    label: outer epithelium
+    id: UBERON:0007376
+  - kind: anatomy
+    label: cuticle
+    id: UBERON:0001002
+  cell_type:
+  - kind: cell_type
+    label: epithelial cell
+    id: CL:0000066
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: embryo (3-16 h and embryonic cuticle)
+  strain_or_population: FRT82B dApcQ8 e-apcf90 germline clone
+- context_id: ctx_dm_embryo_dsh_null
+  model_id: m_dm_dsh_null
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: embryo
+    id: UBERON:0000922
+  - kind: anatomy
+    label: outer epithelium
+    id: UBERON:0007376
+  cell_type:
+  - kind: cell_type
+    label: epithelial cell
+    id: CL:0000066
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: embryo (approx. 6 h)
+  strain_or_population: dshv26 germline clone
+- context_id: ctx_dm_embryo_axin_null
+  model_id: m_dm_axin_null
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: embryo
+    id: UBERON:0000922
+  - kind: anatomy
+    label: cuticle
+    id: UBERON:0001002
+  cell_type:
+  - kind: cell_type
+    label: epithelial cell
+    id: CL:0000066
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: embryonic cuticle
+  strain_or_population: axin null germline clone
+- context_id: ctx_dm_wing_wt
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: imaginal disc
+    id: UBERON:0000939
+  - kind: anatomy
+    label: wing
+    id: UBERON:0000023
+  cell_type:
+  - kind: cell_type
+    label: epithelial cell
+    id: CL:0000066
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: late third instar larva to adult
+- context_id: ctx_dm_wing_apc_null
+  model_id: m_dm_wing_apc_null_clone
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: imaginal disc
+    id: UBERON:0000939
+  cell_type:
+  - kind: cell_type
+    label: epithelial cell
+    id: CL:0000066
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: late third instar larva
+  strain_or_population: FRT82B dApcQ8 e-apcf90 mitotic wing disc clones in TM6+ female larvae
+- context_id: ctx_dm_wing_dsh_apc_null
+  model_id: m_dm_wing_dsh_apc_double_null_clone
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: imaginal disc
+    id: UBERON:0000939
+  cell_type:
+  - kind: cell_type
+    label: epithelial cell
+    id: CL:0000066
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: late third instar larva
+  strain_or_population: FRT101 dshv26; FRT82B dApcQ8 e-apcf90 double-null mitotic wing disc clones in TM6+ female larvae
+- context_id: ctx_sw480
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: epithelial cell
+    id: CL:0000066
+  cell_line:
+    kind: cell_line
+    label: SW480
+    id: CVCL_0546
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  disease_state:
+    kind: disease
+    label: colorectal cancer
+    id: MONDO:0005575
+- context_id: ctx_sw480_apc
+  model_id: m_sw480_apc_rescue
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: epithelial cell
+    id: CL:0000066
+  cell_line:
+    kind: cell_line
+    label: SW480
+    id: CVCL_0546
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+- context_id: ctx_hela
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: epithelial cell
+    id: CL:0000066
+  cell_line:
+    kind: cell_line
+    label: HeLa
+    id: CVCL_0030
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+experiments:
+- experiment_id: e01
+  locator: Figure 1a,b
+  assay: OBI:0003854
+  design: controlled_laboratory_experiment
+  context_id: ctx_dm_embryo_apc_hypo
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Axn
+      id: FBgn0026597
+    detail: UAS.Axin-GFP driven by arm.GAL4 in dApcQ8 e-apcN175K hypomorphic embryos
+    delivery:
+      mode: conditional
+      driver:
+        label: arm.GAL4
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Figure 1c-f
+  assay: OBI:0003854
+  design: controlled_laboratory_experiment
+  context_id: ctx_dm_embryo_apc_null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Axn
+      id: FBgn0026597
+    detail: UAS.Axin-GFP driven by arm.GAL4 in dApcQ8 e-apcf90 null and paternally rescued sibling embryos
+    delivery:
+      mode: conditional
+      driver:
+        label: arm.GAL4
+  reported_n: 102
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 1g-i
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_dm_embryo_apc_null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Axn
+      id: FBgn0026597
+    detail: UAS.Axin-GFP driven by arm.GAL4 with anti-Armadillo immunofluorescence in 4-5-h embryos
+    delivery:
+      mode: conditional
+      driver:
+        label: arm.GAL4
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02b
+  locator: Figure 1e,f
+  assay: OBI:0003854
+  design: controlled_laboratory_experiment
+  context_id: ctx_dm_embryo_wt
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Axn
+      id: FBgn0026597
+    detail: UAS.Axin-GFP driven by arm.GAL4 in paternally rescued dApcQ8 e-apcf90/+ sibling control embryos expressing zygotic APC
+    delivery:
+      mode: conditional
+      driver:
+        label: arm.GAL4
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03b
+  locator: Figure 1i
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_dm_embryo_wt
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Axn
+      id: FBgn0026597
+    detail: UAS.Axin-GFP driven by arm.GAL4 with anti-Armadillo immunofluorescence in 4-5-h paternally rescued dApcQ8 e-apcf90/+ sibling control embryos
+    delivery:
+      mode: conditional
+      driver:
+        label: arm.GAL4
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: Figure 1j; Figure 3a
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_dm_embryo_wt
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Axn
+      id: FBgn0026597
+    detail: UAS.Axin-GFP or UAS.EDDNmut-GFP driven by arm.GAL4 co-stained for E-APC and Wg in ~6-h wt embryos
+    delivery:
+      mode: conditional
+      driver:
+        label: arm.GAL4
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Figure 1k; Figure S1a
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_dm_embryo_apc_null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Axn
+      id: FBgn0026597
+    detail: UAS.Axin-GFP subcellular localization in dApcQ8 e-apcf90 null mutant embryos
+    delivery:
+      mode: conditional
+      driver:
+        label: arm.GAL4
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 1l
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_dm_embryo_apc_null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Axn
+      id: FBgn0026597
+    detail: Western blot of hand-picked 3-16-h GFP-positive wt and dApcQ8 e-apcf90 null embryonic extracts probed for GFP and actin
+    delivery:
+      mode: conditional
+      driver:
+        label: arm.GAL4
+  reported_n: 2
+  reported_unit: population
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 2a-d,g
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_sw480
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: AXIN1
+      id: ENSG00000103126
+    detail: transient transfection of human Axin-GFP plasmid (100 ng/well) fixed at 18 h and stained for beta-catenin
+    dose:
+      value: 100
+      unit: ng
+    time:
+      value: 18
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 60
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 2e-g
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_sw480_apc
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: AXIN1
+      id: ENSG00000103126
+    detail: transient transfection of human Axin-GFP plasmid (100 ng/well) in SW480 + APC rescue cells fixed at 18 h
+    dose:
+      value: 100
+      unit: ng
+    time:
+      value: 18
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 54
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 3b
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_dm_embryo_wt
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Axn
+      id: FBgn0026597
+    detail: UAS.FGmut-GFP (F87A G91E RGS-domain APC-binding mutant) expressed with arm.GAL4 in wt embryos
+    delivery:
+      mode: conditional
+      driver:
+        label: arm.GAL4
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: Figure 3c
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_dm_embryo_dsh_null
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Axn
+      id: FBgn0026597
+    detail: UAS.FGmut-GFP (F87A G91E RGS-domain APC-binding mutant) expressed with arm.GAL4 in dshv26 null embryos
+    delivery:
+      mode: conditional
+      driver:
+        label: arm.GAL4
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 4a-c
+  assay: OBI:0003854
+  design: controlled_laboratory_experiment
+  context_id: ctx_dm_embryo_wt
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Axn
+        id: FBgn0026597
+      detail: UAS.Axin-GFP wild-type overexpression
+    - action: mutation
+      entity:
+        kind: gene
+        label: Axn
+        id: FBgn0026597
+      detail: UAS.FGmut-GFP (F87A G91E) or UAS.EDDNmut-GFP (E75K D122E D156E N157A) overexpression
+    delivery:
+      mode: conditional
+      driver:
+        label: arm.GAL4
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 4d-f
+  assay: OBI:0003854
+  design: controlled_laboratory_experiment
+  context_id: ctx_dm_wing_wt
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Axn
+        id: FBgn0026597
+      detail: UAS.Axin-GFP wild-type overexpression in wing discs
+    - action: mutation
+      entity:
+        kind: gene
+        label: Axn
+        id: FBgn0026597
+      detail: UAS.FGmut-GFP (F87A G91E) or UAS.EDDNmut-GFP (E75K D122E D156E N157A) overexpression in wing discs
+    delivery:
+      mode: conditional
+      driver:
+        label: vg.GAL4
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure 4g-i
+  assay: OBI:0003854
+  design: controlled_laboratory_experiment
+  context_id: ctx_dm_embryo_axin_null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Axn
+        id: FBgn0026597
+      detail: UAS.Axin-GFP rescue in axin null embryos (n = 58)
+    - action: mutation
+      entity:
+        kind: gene
+        label: Axn
+        id: FBgn0026597
+      detail: UAS.FGmut-GFP (F87A G91E) rescue assay in axin null embryos (n = 57)
+    delivery:
+      mode: conditional
+      driver:
+        label: arm.GAL4
+  reported_n: 57-58 per genotype
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 4j
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_dm_embryo_wt
+  variable:
+    action: mutation
+    entity:
+      kind: gene
+      label: Axn
+      id: FBgn0026597
+    detail: Western blot comparing UAS.FGmut-GFP and UAS.Axin-GFP levels in total embryonic extracts
+    delivery:
+      mode: conditional
+      driver:
+        label: arm.GAL4
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure 5a,b; Figure S2a
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_dm_wing_wt
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Axn
+      id: FBgn0026597
+    detail: UAS.Axin-GFP expressed with vg.GAL4 in late third-instar wing imaginal discs stained for Senseless and E-APC
+    delivery:
+      mode: conditional
+      driver:
+        label: vg.GAL4
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: Figure 5c,d; Figure S2b,c
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_dm_wing_apc_null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Axn
+        id: FBgn0026597
+      detail: UAS.Axin-GFP driven by vg.GAL4 in apc null wing disc clones
+    - action: knockdown
+      entity:
+        kind: gene
+        label: dsh
+        id: FBgn0000499
+      detail: UAS.dshRNAi co-expressed with UAS.Axin-GFP via vg.GAL4 UAS.flp
+    delivery:
+      mode: conditional
+      driver:
+        label: vg.GAL4 UAS.flp
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: Figure 5e; Figure S2d,e
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_dm_wing_apc_null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Axn
+      id: FBgn0026597
+    detail: UAS.Axin-GFP apical vs cytoplasmic puncta localization across 57 apc null clones from 10 wing discs
+    delivery:
+      mode: conditional
+      driver:
+        label: vg.GAL4 UAS.flp
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: Figure 5e
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_dm_wing_dsh_apc_null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Axn
+      id: FBgn0026597
+    detail: UAS.Axin-GFP subcellular localization in dshv26; dApcQ8 e-apcf90 double-null wing disc clones
+    delivery:
+      mode: conditional
+      driver:
+        label: vg.GAL4 UAS.flp
+  reported_n: 10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: Figure 6a-d'
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_hela
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: AXIN1
+        id: ENSG00000103126
+      detail: Flag-Axin or HA-Axin transient transfection
+    - action: overexpression
+      entity:
+        kind: gene
+        label: DVL2
+        id: ENSG00000004975
+      detail: GFP-Dvl2 or Flag-Dvl2 transient transfection
+    - action: overexpression
+      entity:
+        kind: gene
+        label: APC
+        id: ENSG00000134982
+      detail: GFP-APC transient transfection alone or pairwise
+    time:
+      value: 18
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: not_reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: Figure 6e,e'
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_hela
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: APC
+        id: ENSG00000134982
+      detail: GFP-APC co-transfection
+    - action: overexpression
+      entity:
+        kind: gene
+        label: AXIN1
+        id: ENSG00000103126
+      detail: HA-Axin co-transfection
+    - action: overexpression
+      entity:
+        kind: gene
+        label: DVL2
+        id: ENSG00000004975
+      detail: Flag-Dvl2 co-transfection
+    time:
+      value: 18
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: Figure S3
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: ctx_hela
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: APC
+        id: ENSG00000134982
+      detail: GFP-HC minimal Axin-binding central fragment of human APC
+    - action: overexpression
+      entity:
+        kind: gene
+        label: AXIN1
+        id: ENSG00000103126
+      detail: tagged human Axin co-transfection
+    - action: overexpression
+      entity:
+        kind: gene
+        label: DVL2
+        id: ENSG00000004975
+      detail: tagged human Dvl2 co-transfection
+    time:
+      value: 18
+      unit: h
+    delivery:
+      mode: in_culture
+  reported_n: 3
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
