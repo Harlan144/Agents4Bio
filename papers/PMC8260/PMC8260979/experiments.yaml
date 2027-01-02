@@ -1,0 +1,276 @@
+schema_version: '0.4'
+paper_id: PMC8260979
+models:
+- model_id: ex3
+  taxon: NCBITaxon:7227
+  perturbations:
+  - action: knockout
+    entity:
+      kind: gene
+      label: Nab2
+      id: FBgn0028471
+    detail: Zygotic ex3 null
+  delivery:
+    mode: germline
+  models_disease: []
+contexts:
+- context_id: anatomy
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: Brain
+    id: UBERON:0000955
+  cell_type:
+  - kind: cell_type
+    label: Kenyon cell
+    id: CL:0000673
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: Pupa, 48–72 hours after puparium formation
+  model_id: ex3
+- context_id: clean
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: Brain
+    id: UBERON:0000955
+  cell_type: []
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: Pupa, 23.25–25.5 hours after puparium formation by Methods
+  model_id: ex3
+- context_id: oe
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: Brain
+    id: UBERON:0000955
+  cell_type: []
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: Pupa, 23.25–25.5 hours after puparium formation by Methods
+  model_id: ex3
+  strain_or_population: C155-driven neuronal Nab2, rest of brain also sampled
+- context_id: joint
+  taxon: NCBITaxon:7227
+  anatomy:
+  - kind: anatomy
+    label: Brain
+    id: UBERON:0000955
+  cell_type: []
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: Pupa, 23.25–25.5 hours after puparium formation by Methods
+- context_id: cross
+  taxon: NCBITaxon:7227
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: Fly pupal brain with mouse hippocampus at birth
+  co_taxa:
+  - NCBITaxon:10090
+- context_id: mouse
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Hippocampal formation
+    id: UBERON:0002421
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: Postnatal day 0
+experiments:
+- experiment_id: image
+  locator: Figure 1B,C
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: anatomy
+  reported_n: 11 control and 17 mutant brains, scored as 22 and 34 alpha lobes and 11 and 17 beta
+    observations
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Nab2
+      id: FBgn0028471
+    detail: Zygotic ex3 null
+- experiment_id: loss
+  locator: Figures 2–7, Table 1 and Supplemental Table S1 (mmc2.xlsx)
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  context_id: clean
+  reported_n: 10 biological pools per genotype, five of each sex, 20 brains per pool
+  reported_unit: population
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PXD022984
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Nab2
+      id: FBgn0028471
+    detail: Zygotic ex3 null
+  datasets:
+  - source_kind: repository
+    dataset_id: PXD022984
+    repository: PRIDE
+    use: deposited
+    locatable: true
+    described_as: Label-free proteomics of pupal brain in three fly genotypes, ProteomeXchange
+  - source_kind: web_tool
+    use: reused
+    locatable: false
+    described_as: UniProt Drosophila melanogaster, February 2018
+- experiment_id: excess
+  locator: Figures 2–7, Table 1 and Supplemental Table S1 (mmc2.xlsx)
+  assay: OBI:0003930
+  design: controlled_laboratory_experiment
+  context_id: oe
+  reported_n: 10 biological pools per genotype, five of each sex, 20 brains per pool
+  reported_unit: population
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PXD022984
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Nab2
+      id: FBgn0028471
+      taxon: NCBITaxon:7227
+    detail: Neuron-specific EP3716 expression on the zygotic ex3 null background
+    delivery:
+      mode: conditional
+      driver:
+        label: C155-Gal4
+        cell_type:
+        - kind: cell_type
+          label: Neuron
+          id: CL:0000540
+  datasets:
+  - source_kind: repository
+    dataset_id: PXD022984
+    repository: PRIDE
+    use: deposited
+    locatable: true
+    described_as: Label-free proteomics of pupal brain in three fly genotypes, ProteomeXchange
+  - source_kind: web_tool
+    use: reused
+    locatable: false
+    described_as: UniProt Drosophila melanogaster, February 2018
+- experiment_id: joint
+  locator: Figure 2 and Figure 4
+  assay: UNRESOLVED:Correlation of proteome abundance changes
+  design: cross_sectional
+  context_id: joint
+  reported_n: 30 brain pools from 600 animals
+  reported_unit: population
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PXD022984
+  datasets:
+  - source_kind: repository
+    dataset_id: PXD022984
+    repository: PRIDE
+    use: deposited
+    locatable: true
+    described_as: Label-free proteomics of pupal brain in three fly genotypes, ProteomeXchange
+- experiment_id: terms
+  locator: Figures 3D–G, 4C, 5 and 6
+  assay: UNRESOLVED:GO biological process overrepresentation
+  design: cross_sectional
+  context_id: joint
+  reported_n: 10 biological pools per genotype, five of each sex, 20 brains per pool
+  reported_unit: population
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PXD022984
+  datasets:
+  - source_kind: repository
+    dataset_id: PXD022984
+    repository: PRIDE
+    use: deposited
+    locatable: true
+    described_as: Label-free proteomics of pupal brain in three fly genotypes, ProteomeXchange
+  - source_kind: web_tool
+    use: reused
+    locatable: false
+    described_as: FlyEnrichr, 2018 coexpression and AutoRIF predicted and annotated GO biological
+      processes
+- experiment_id: paired
+  locator: Figure 7A,B
+  assay: UNRESOLVED:Cross-species comparison of differentially abundant proteins
+  design: in_silico_reanalysis
+  context_id: cross
+  reported_n: 346 fly and 113 mouse hits as reported in Figure 7
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PXD022984
+  datasets:
+  - source_kind: repository
+    dataset_id: PXD022984
+    repository: PRIDE
+    use: deposited
+    locatable: true
+    described_as: Label-free proteomics of pupal brain in three fly genotypes, ProteomeXchange
+  - source_kind: repository
+    use: reused
+    locatable: false
+    described_as: Published hippocampus proteome in Zc3h14 delta-exon-13 homozygous mice and controls,
+      reference 21
+- experiment_id: motif
+  locator: Figure 7C,D and Supplemental Figure S1
+  assay: UNRESOLVED:RNA motif analysis
+  design: in_silico_reanalysis
+  context_id: cross
+  reported_n: Six protein pairs, 18 transcript labels with alternative forms in Figure S1
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - source_kind: repository
+    dataset_id: PXD022984
+    repository: PRIDE
+    use: deposited
+    locatable: true
+    described_as: Label-free proteomics of pupal brain in three fly genotypes, ProteomeXchange
+  - source_kind: repository
+    use: reused
+    locatable: false
+    described_as: Published hippocampus proteome in Zc3h14 delta-exon-13 homozygous mice and controls,
+      reference 21
+  - source_kind: web_tool
+    use: reused
+    locatable: false
+    described_as: MEME v5.3.2 motif enrichment and location
+- experiment_id: mouse
+  locator: Figure 7C,D and Supplemental Figure S1
+  assay: UNRESOLVED:RNA motif analysis
+  design: in_silico_reanalysis
+  context_id: mouse
+  reported_n: Six mouse transcript entries
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - source_kind: repository
+    dataset_id: PXD022984
+    repository: PRIDE
+    use: deposited
+    locatable: true
+    described_as: Label-free proteomics of pupal brain in three fly genotypes, ProteomeXchange
+  - source_kind: repository
+    use: reused
+    locatable: false
+    described_as: Published hippocampus proteome in Zc3h14 delta-exon-13 homozygous mice and controls,
+      reference 21
+  - source_kind: web_tool
+    use: reused
+    locatable: false
+    described_as: MEME v5.3.2 motif enrichment and location
