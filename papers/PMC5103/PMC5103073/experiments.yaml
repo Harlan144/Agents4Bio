@@ -1,0 +1,1305 @@
+schema_version: "0.4"
+paper_id: PMC5103073
+models:
+- model_id: rest_flox
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity:
+      kind: gene
+      label: Rest
+      id: ENSMUSG00000029249
+    detail: Homozygous floxed Rest alleles (fl/fl); the cell-specific deletion is the experimental variable.
+  delivery:
+    mode: germline
+  models_disease: []
+- model_id: nestin_reporter
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: Nestin-GFP reporter
+      description: Transgenic reporter of Nestin-expressing cells.
+  delivery:
+    mode: germline
+  models_disease: []
+contexts:
+- context_id: mouse_profile
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: dentate gyrus
+    id: UBERON:0001885
+  cell_type:
+  - kind: cell_type
+    label: neural stem cell
+    id: CL:0000047
+  - kind: cell_type
+    label: transit amplifying cell
+    id: CL:0009010
+  - kind: cell_type
+    label: neuron
+    id: CL:0000540
+  model_system: animal_in_vivo
+  strain_or_population: Nestin-GFP reporter and wild-type C57BL6 mice; expression survey across the neurogenic
+    lineage
+  sex: mixed
+  age_or_stage: 6–8 weeks at study entry
+- context_id: mouse_qnp_loss
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: dentate gyrus
+    id: UBERON:0001885
+  cell_type:
+  - kind: cell_type
+    label: neural stem cell
+    id: CL:0000047
+  model_system: animal_in_vivo
+  strain_or_population: Rest fl/fl mice and wild-type littermates; QNPs and their labelled lineage
+  sex: mixed
+  age_or_stage: 6–8 weeks at study entry
+  model_id: rest_flox
+- context_id: mouse_tap_loss
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: dentate gyrus
+    id: UBERON:0001885
+  cell_type:
+  - kind: cell_type
+    label: transit amplifying cell
+    id: CL:0009010
+  model_system: animal_in_vivo
+  strain_or_population: Rest fl/fl mice; labelled proliferating progenitors and their progeny
+  sex: mixed
+  age_or_stage: 6–8 weeks at study entry
+  model_id: rest_flox
+- context_id: mouse_reporter
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: dentate gyrus
+    id: UBERON:0001885
+  cell_type:
+  - kind: cell_type
+    label: neural stem cell
+    id: CL:0000047
+  - kind: cell_type
+    label: transit amplifying cell
+    id: CL:0009010
+  model_system: animal_in_vivo
+  strain_or_population: Nestin-GFP mice
+  sex: mixed
+  age_or_stage: 6–8 weeks at study entry
+  model_id: nestin_reporter
+- context_id: mouse_qnp_gain
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: dentate gyrus
+    id: UBERON:0001885
+  cell_type:
+  - kind: cell_type
+    label: neural stem cell
+    id: CL:0000047
+  model_system: animal_in_vivo
+  strain_or_population: Wild-type C57BL6 mice
+  sex: mixed
+  age_or_stage: 6–8 weeks at study entry
+- context_id: hcn
+  taxon: NCBITaxon:10116
+  anatomy:
+  - kind: anatomy
+    label: hippocampal formation
+    id: UBERON:0002421
+  cell_type:
+  - kind: cell_type
+    label: neural stem cell
+    id: CL:0000047
+  model_system: animal_cell_line
+  cell_line:
+    kind: cell_line
+    label: HCN
+  strain_or_population: Fisher 344 rat
+  sex: not_reported
+  age_or_stage: Adult hippocampal neural stem cell line; iQNP and TAP states and, where indicated, the return
+    to proliferation (TAP′)
+- context_id: hcn_i
+  taxon: NCBITaxon:10116
+  anatomy:
+  - kind: anatomy
+    label: hippocampal formation
+    id: UBERON:0002421
+  cell_type:
+  - kind: cell_type
+    label: neural stem cell
+    id: CL:0000047
+  model_system: animal_cell_line
+  cell_line:
+    kind: cell_line
+    label: HCN
+  strain_or_population: Fisher 344 rat
+  sex: not_reported
+  age_or_stage: Adult hippocampal neural stem cell line; induced quiescent progenitor (iQNP) conditions
+- context_id: hcn_t
+  taxon: NCBITaxon:10116
+  anatomy:
+  - kind: anatomy
+    label: hippocampal formation
+    id: UBERON:0002421
+  cell_type:
+  - kind: cell_type
+    label: neural stem cell
+    id: CL:0000047
+  model_system: animal_cell_line
+  cell_line:
+    kind: cell_line
+    label: HCN
+  strain_or_population: Fisher 344 rat
+  sex: not_reported
+  age_or_stage: Adult hippocampal neural stem cell line; proliferative transit-amplifying progenitor (TAP) conditions
+experiments:
+- experiment_id: profile
+  locator: Results, REST is uniformly expressed in QNPs and TAPs in vivo; Supplementary Figure 1a–f
+  assay: OBI:0001986
+  design: cross_sectional
+  context_id: mouse_profile
+  reported_n: not reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: q_cycling
+  locator: 'Figure 1b–g: Ki67 in QNPs and TAPs'
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: mouse_qnp_loss
+  reported_n: at least 4–5 mice per genotype
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Rest
+      id: ENSMUSG00000029249
+    detail: Conditional deletion in QNPs
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: dentate gyrus
+        id: UBERON:0001885
+- experiment_id: q_neurons
+  locator: 'Figure 1h–l: DCX and NeuN in labelled progeny'
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: mouse_qnp_loss
+  reported_n: at least 4–5 mice per genotype
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Rest
+      id: ENSMUSG00000029249
+    detail: Conditional deletion in QNPs
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: dentate gyrus
+        id: UBERON:0001885
+- experiment_id: t_cycling
+  locator: 'Figure 2b,e,f: Ki67 in labelled cells'
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: mouse_tap_loss
+  reported_n: at least 4–5 mice
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Rest
+      id: ENSMUSG00000029249
+    detail: Conditional deletion in proliferating TAPs
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: dentate gyrus
+        id: UBERON:0001885
+- experiment_id: t_neurons
+  locator: 'Figure 2c,d,g,h: DCX and NeuN in labelled cells'
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: mouse_tap_loss
+  reported_n: at least 4–5 mice
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockout
+    entity:
+      kind: gene
+      label: Rest
+      id: ENSMUSG00000029249
+    detail: Conditional deletion in proliferating TAPs
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: dentate gyrus
+        id: UBERON:0001885
+- experiment_id: state_ki
+  locator: 'Results, In vitro model of quiescent neural stem cells; Supplementary Figure 3c,d,f,h: Ki67'
+  assay: OBI:0002174
+  design: controlled_laboratory_experiment
+  context_id: hcn
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: state_brdu
+  locator: 'Supplementary Figure 3c,d,f,h: BrdU incorporation'
+  assay: OBI:0000664
+  design: controlled_laboratory_experiment
+  context_id: hcn
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: state_cycle
+  locator: 'Supplementary Figure 3g: distributions across cell-cycle phases'
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: hcn
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: state_potential
+  locator: 'Supplementary Figure 3e,i: neuronal and glial markers in TAP′ cultures'
+  assay: OBI:0002174
+  design: controlled_laboratory_experiment
+  context_id: hcn
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: i_ki
+  locator: 'Figure 3b,c: Ki67 in iQNP conditions'
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hcn_i
+  reported_n: at least 3 independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rest
+      id: ENSRNOG00000002074
+    delivery:
+      mode: in_culture
+- experiment_id: i_brdu
+  locator: 'Supplementary Figure 4b,c: BrdU incorporation in iQNP conditions'
+  assay: OBI:0000664
+  design: controlled_laboratory_experiment
+  context_id: hcn_i
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rest
+      id: ENSRNOG00000002074
+    delivery:
+      mode: in_culture
+- experiment_id: i_cycle
+  locator: 'Figure 3d: cell-cycle distribution in iQNP conditions'
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: hcn_i
+  reported_n: at least 3 independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rest
+      id: ENSRNOG00000002074
+    delivery:
+      mode: in_culture
+- experiment_id: i_rna
+  locator: 'Figures 3i and 5a: expression response in iQNP conditions'
+  assay: OBI:0001271
+  design: controlled_laboratory_experiment
+  context_id: hcn_i
+  reported_n: 2 controls and 4 Rest knockdown samples per state (Methods, RNA-seq and ChIP-seq data analysis)
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE70696
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rest
+      id: ENSRNOG00000002074
+    delivery:
+      mode: in_culture
+  datasets:
+  - dataset_id: GSE70696
+    repository: GEO
+    use: deposited
+    described_as: RNA-seq of Rest knockdown and control HCN cells in iQNP and TAP conditions
+    source_kind: repository
+    locatable: true
+- experiment_id: i_cluster
+  locator: 'Figure 3i: transcriptome clustering against both control states'
+  assay: OBI:0200042
+  design: controlled_laboratory_experiment
+  context_id: hcn_i
+  reported_n: 2 controls and 4 Rest knockdown samples per state (Methods, RNA-seq and ChIP-seq data analysis)
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE70696
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rest
+      id: ENSRNOG00000002074
+    delivery:
+      mode: in_culture
+  datasets:
+  - dataset_id: GSE70696
+    repository: GEO
+    use: deposited
+    described_as: RNA-seq of Rest knockdown and control HCN cells in iQNP and TAP conditions
+    source_kind: repository
+    locatable: true
+- experiment_id: i_chip
+  locator: 'Figure 4a,b: REST occupancy in iQNP conditions'
+  assay: OBI:0000716
+  design: controlled_laboratory_experiment
+  context_id: hcn_i
+  reported_n: 1 per antibody preparation per state (two preparations)
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE70695
+  datasets:
+  - dataset_id: GSE70695
+    repository: GEO
+    use: deposited
+    described_as: REST ChIP-seq in rat HCN cells in iQNP and TAP conditions
+    source_kind: repository
+    locatable: true
+- experiment_id: i_motif
+  locator: 'Figure 4c,d: motifs of REST peaks in iQNP conditions'
+  assay: UNRESOLVED:HOMER de novo motif analysis
+  design: controlled_laboratory_experiment
+  context_id: hcn_i
+  reported_n: 1 per antibody preparation per state (two preparations)
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE70695
+  datasets:
+  - dataset_id: GSE70695
+    repository: GEO
+    use: deposited
+    described_as: REST ChIP-seq in rat HCN cells in iQNP and TAP conditions
+    source_kind: repository
+    locatable: true
+- experiment_id: t_ki
+  locator: 'Figure 3f,g: Ki67 in TAP conditions'
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hcn_t
+  reported_n: at least 3 independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rest
+      id: ENSRNOG00000002074
+    delivery:
+      mode: in_culture
+- experiment_id: t_brdu
+  locator: 'Supplementary Figure 4e,f: BrdU incorporation in TAP conditions'
+  assay: OBI:0000664
+  design: controlled_laboratory_experiment
+  context_id: hcn_t
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rest
+      id: ENSRNOG00000002074
+    delivery:
+      mode: in_culture
+- experiment_id: t_cycle
+  locator: 'Figure 3h: cell-cycle distribution in TAP conditions'
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: hcn_t
+  reported_n: at least 3 independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rest
+      id: ENSRNOG00000002074
+    delivery:
+      mode: in_culture
+- experiment_id: t_rna
+  locator: 'Figures 3j and 5b: expression response in TAP conditions'
+  assay: OBI:0001271
+  design: controlled_laboratory_experiment
+  context_id: hcn_t
+  reported_n: 2 controls and 4 Rest knockdown samples per state (Methods, RNA-seq and ChIP-seq data analysis)
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE70696
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rest
+      id: ENSRNOG00000002074
+    delivery:
+      mode: in_culture
+  datasets:
+  - dataset_id: GSE70696
+    repository: GEO
+    use: deposited
+    described_as: RNA-seq of Rest knockdown and control HCN cells in iQNP and TAP conditions
+    source_kind: repository
+    locatable: true
+- experiment_id: t_cluster
+  locator: 'Figure 3j: transcriptome clustering against both control states'
+  assay: OBI:0200042
+  design: controlled_laboratory_experiment
+  context_id: hcn_t
+  reported_n: 2 controls and 4 Rest knockdown samples per state (Methods, RNA-seq and ChIP-seq data analysis)
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE70696
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rest
+      id: ENSRNOG00000002074
+    delivery:
+      mode: in_culture
+  datasets:
+  - dataset_id: GSE70696
+    repository: GEO
+    use: deposited
+    described_as: RNA-seq of Rest knockdown and control HCN cells in iQNP and TAP conditions
+    source_kind: repository
+    locatable: true
+- experiment_id: t_chip
+  locator: 'Figure 4a,b: REST occupancy in TAP conditions'
+  assay: OBI:0000716
+  design: controlled_laboratory_experiment
+  context_id: hcn_t
+  reported_n: 1 per antibody preparation per state (two preparations)
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE70695
+  datasets:
+  - dataset_id: GSE70695
+    repository: GEO
+    use: deposited
+    described_as: REST ChIP-seq in rat HCN cells in iQNP and TAP conditions
+    source_kind: repository
+    locatable: true
+- experiment_id: t_motif
+  locator: 'Figure 4c,d: motifs of REST peaks in TAP conditions'
+  assay: UNRESOLVED:HOMER de novo motif analysis
+  design: controlled_laboratory_experiment
+  context_id: hcn_t
+  reported_n: 1 per antibody preparation per state (two preparations)
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE70695
+  datasets:
+  - dataset_id: GSE70695
+    repository: GEO
+    use: deposited
+    described_as: REST ChIP-seq in rat HCN cells in iQNP and TAP conditions
+    source_kind: repository
+    locatable: true
+- experiment_id: t_tuj1
+  locator: 'Results, REST is required to maintain iQNPs and TAPs in vitro; Supplementary Figure 4g,h: Tuj1'
+  assay: OBI:0002174
+  design: controlled_laboratory_experiment
+  context_id: hcn_t
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rest
+      id: ENSRNOG00000002074
+    delivery:
+      mode: in_culture
+- experiment_id: target_sets
+  locator: 'Figure 5a,b; Supplementary Table 1 and Supplementary Figure 6a–c: binding and expression across
+    states'
+  assay: UNRESOLVED:integration of ChIP-seq and RNA-seq
+  design: controlled_laboratory_experiment
+  context_id: hcn
+  reported_n: 'RNA-seq: 2 controls and 4 Rest knockdown samples per state (Methods, RNA-seq and ChIP-seq data
+    analysis); ChIP-seq: 1 per antibody preparation per state (two preparations)'
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Table 1; Supplementary Data 10
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rest
+      id: ENSRNOG00000002074
+    delivery:
+      mode: in_culture
+  datasets:
+  - dataset_id: GSE70695
+    repository: GEO
+    use: deposited
+    described_as: REST ChIP-seq in rat HCN cells in iQNP and TAP conditions
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE70696
+    repository: GEO
+    use: deposited
+    described_as: RNA-seq of Rest knockdown and control HCN cells in iQNP and TAP conditions
+    source_kind: repository
+    locatable: true
+- experiment_id: target_motifs
+  locator: 'Supplementary Figure 6d–f: motifs in state-specific and shared REST target sets'
+  assay: UNRESOLVED:HOMER de novo motif analysis
+  design: controlled_laboratory_experiment
+  context_id: hcn
+  reported_n: 1 per antibody preparation per state (two preparations)
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE70695, GSE70696
+  datasets:
+  - dataset_id: GSE70695
+    repository: GEO
+    use: deposited
+    described_as: REST ChIP-seq in rat HCN cells in iQNP and TAP conditions
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE70696
+    repository: GEO
+    use: deposited
+    described_as: RNA-seq of Rest knockdown and control HCN cells in iQNP and TAP conditions
+    source_kind: repository
+    locatable: true
+- experiment_id: target_go
+  locator: 'Results, REST binds distinct target genes in iQNPs and TAPs; Supplementary Table 1: functional categories'
+  assay: UNRESOLVED:PANTHER GO classification
+  design: controlled_laboratory_experiment
+  context_id: hcn
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Supplementary Table 1; Supplementary Data 11 and 12
+  datasets:
+  - dataset_id: GSE70695
+    repository: GEO
+    use: deposited
+    described_as: REST ChIP-seq in rat HCN cells in iQNP and TAP conditions
+    source_kind: repository
+    locatable: true
+  - dataset_id: GSE70696
+    repository: GEO
+    use: deposited
+    described_as: RNA-seq of Rest knockdown and control HCN cells in iQNP and TAP conditions
+    source_kind: repository
+    locatable: true
+- experiment_id: state_qpcr
+  locator: 'Figure 5c–i: target transcripts across iQNP and TAP conditions'
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: hcn
+  reported_n: at least 3 independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: i_qpcr
+  locator: 'Figure 5c–i: target transcripts after Rest knockdown'
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: hcn_i
+  reported_n: at least 3 independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rest
+      id: ENSRNOG00000002074
+    delivery:
+      mode: in_culture
+- experiment_id: i_chipq
+  locator: 'Figure 5j: REST occupancy at RE1 and non-RE1 regions of seven loci'
+  assay: OBI:0002169
+  design: controlled_laboratory_experiment
+  context_id: hcn_i
+  reported_n: at least 3 independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: loss_chipq
+  locator: 'Results, REST regulates ribosome biogenesis and cell cycle genes; Supplementary Figure 5d,e: binding
+    after knockdown'
+  assay: OBI:0002169
+  design: controlled_laboratory_experiment
+  context_id: hcn_i
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: Rest
+      id: ENSRNOG00000002074
+    delivery:
+      mode: in_culture
+- experiment_id: gain_Rps6_ki
+  locator: 'Figure 6b,d: Ki67, Rps6'
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hcn_i
+  reported_n: at least 3 independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Rps6
+      id: ENSRNOG00000049025
+    delivery:
+      mode: in_culture
+- experiment_id: gain_Rps6_dual
+  locator: 'Figure 6c,e: BrdU and IdU double labelling, Rps6'
+  assay: OBI:0000664
+  design: controlled_laboratory_experiment
+  context_id: hcn_i
+  reported_n: at least 3 independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Rps6
+      id: ENSRNOG00000049025
+    delivery:
+      mode: in_culture
+- experiment_id: gain_Rad51_ki
+  locator: 'Figure 6b,d: Ki67, Rad51'
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hcn_i
+  reported_n: at least 3 independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Rad51
+      id: ENSRNOG00000037302
+    delivery:
+      mode: in_culture
+- experiment_id: gain_Rad51_dual
+  locator: 'Figure 6c,e: BrdU and IdU double labelling, Rad51'
+  assay: OBI:0000664
+  design: controlled_laboratory_experiment
+  context_id: hcn_i
+  reported_n: at least 3 independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Rad51
+      id: ENSRNOG00000037302
+    delivery:
+      mode: in_culture
+- experiment_id: gain_Tipin_ki
+  locator: 'Figure 6b,d: Ki67, Tipin'
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hcn_i
+  reported_n: at least 3 independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tipin
+      id: ENSRNOG00000043068
+    delivery:
+      mode: in_culture
+- experiment_id: gain_Tipin_dual
+  locator: 'Figure 6c,e: BrdU and IdU double labelling, Tipin'
+  assay: OBI:0000664
+  design: controlled_laboratory_experiment
+  context_id: hcn_i
+  reported_n: at least 3 independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tipin
+      id: ENSRNOG00000043068
+    delivery:
+      mode: in_culture
+- experiment_id: gain_Npm1_ki
+  locator: 'Figure 6b,d: Ki67, Npm1'
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hcn_i
+  reported_n: at least 3 independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Npm1
+      id: ENSRNOG00000004616
+    delivery:
+      mode: in_culture
+- experiment_id: gain_Npm1_dual
+  locator: 'Figure 6c,e: BrdU and IdU double labelling, Npm1'
+  assay: OBI:0000664
+  design: controlled_laboratory_experiment
+  context_id: hcn_i
+  reported_n: at least 3 independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Npm1
+      id: ENSRNOG00000004616
+    delivery:
+      mode: in_culture
+- experiment_id: gain_Cdc20_ki
+  locator: 'Figure 6b,d: Ki67, Cdc20'
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hcn_i
+  reported_n: at least 3 independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Cdc20
+      id: ENSRNOG00000028415
+    delivery:
+      mode: in_culture
+- experiment_id: gain_Cdc20_dual
+  locator: 'Figure 6c,e: BrdU and IdU double labelling, Cdc20'
+  assay: OBI:0000664
+  design: controlled_laboratory_experiment
+  context_id: hcn_i
+  reported_n: at least 3 independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Cdc20
+      id: ENSRNOG00000028415
+    delivery:
+      mode: in_culture
+- experiment_id: gain_Mms22l_ki
+  locator: 'Figure 6b,d: Ki67, Mms22l'
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hcn_i
+  reported_n: at least 3 independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Mms22l
+      id: ENSRNOG00000006996
+    delivery:
+      mode: in_culture
+- experiment_id: gain_Mms22l_dual
+  locator: 'Figure 6c,e: BrdU and IdU double labelling, Mms22l'
+  assay: OBI:0000664
+  design: controlled_laboratory_experiment
+  context_id: hcn_i
+  reported_n: at least 3 independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Mms22l
+      id: ENSRNOG00000006996
+    delivery:
+      mode: in_culture
+- experiment_id: gain_Rpl4_ki
+  locator: 'Figure 6b,d: Ki67, Rpl4'
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hcn_i
+  reported_n: at least 3 independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Rpl4
+      id: ENSRNOG00000009378
+    delivery:
+      mode: in_culture
+- experiment_id: gain_Rpl4_dual
+  locator: 'Figure 6c,e: BrdU and IdU double labelling, Rpl4'
+  assay: OBI:0000664
+  design: controlled_laboratory_experiment
+  context_id: hcn_i
+  reported_n: at least 3 independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Rpl4
+      id: ENSRNOG00000009378
+    delivery:
+      mode: in_culture
+- experiment_id: gain_Rad51_Rpl4_ki
+  locator: 'Figure 6b,d: Ki67, Rad51 + Rpl4'
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hcn_i
+  reported_n: at least 3 independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Rad51
+        id: ENSRNOG00000037302
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Rpl4
+        id: ENSRNOG00000009378
+    delivery:
+      mode: in_culture
+- experiment_id: gain_Rad51_Rpl4_dual
+  locator: 'Figure 6c,e: BrdU and IdU double labelling, Rad51 + Rpl4'
+  assay: OBI:0000664
+  design: controlled_laboratory_experiment
+  context_id: hcn_i
+  reported_n: at least 3 independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Rad51
+        id: ENSRNOG00000037302
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Rpl4
+        id: ENSRNOG00000009378
+    delivery:
+      mode: in_culture
+- experiment_id: gain_Cdc20_Rpl4_ki
+  locator: 'Figure 6b,d: Ki67, Cdc20 + Rpl4'
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hcn_i
+  reported_n: at least 3 independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Cdc20
+        id: ENSRNOG00000028415
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Rpl4
+        id: ENSRNOG00000009378
+    delivery:
+      mode: in_culture
+- experiment_id: gain_Cdc20_Rpl4_dual
+  locator: 'Figure 6c,e: BrdU and IdU double labelling, Cdc20 + Rpl4'
+  assay: OBI:0000664
+  design: controlled_laboratory_experiment
+  context_id: hcn_i
+  reported_n: at least 3 independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Cdc20
+        id: ENSRNOG00000028415
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Rpl4
+        id: ENSRNOG00000009378
+    delivery:
+      mode: in_culture
+- experiment_id: gain_Mms22l_Rpl4_ki
+  locator: 'Figure 6b,d: Ki67, Mms22l + Rpl4'
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hcn_i
+  reported_n: at least 3 independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Mms22l
+        id: ENSRNOG00000006996
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Rpl4
+        id: ENSRNOG00000009378
+    delivery:
+      mode: in_culture
+- experiment_id: gain_Mms22l_Rpl4_dual
+  locator: 'Figure 6c,e: BrdU and IdU double labelling, Mms22l + Rpl4'
+  assay: OBI:0000664
+  design: controlled_laboratory_experiment
+  context_id: hcn_i
+  reported_n: at least 3 independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Mms22l
+        id: ENSRNOG00000006996
+    - action: overexpression
+      entity:
+        kind: gene
+        label: Rpl4
+        id: ENSRNOG00000009378
+    delivery:
+      mode: in_culture
+- experiment_id: rrna
+  locator: 'Figure 6f–h: BrUTP labelling area and intensity per cell'
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: hcn
+  reported_n: at least 3 independent experiments
+  reported_unit: independent_culture
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: ribosomal_profile
+  locator: 'Figure 7a: Npm1, Rpl4 and Rps6 staining by progenitor state'
+  assay: OBI:0003857
+  design: cross_sectional
+  context_id: mouse_reporter
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: mouse_gain_Npm1
+  locator: 'Figure 7c–f: labelled radial QNPs and Ki67-positive subset, Npm1'
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: mouse_qnp_gain
+  reported_n: not reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Npm1
+      id: ENSMUSG00000057113
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: dentate gyrus
+        id: UBERON:0001885
+- experiment_id: mouse_gain_Rpl4
+  locator: 'Figure 7c–f: labelled radial QNPs and Ki67-positive subset, Rpl4'
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: mouse_qnp_gain
+  reported_n: not reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Rpl4
+      id: ENSMUSG00000032399
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: dentate gyrus
+        id: UBERON:0001885
+- experiment_id: mouse_gain_Tipin
+  locator: 'Figure 7c–f: labelled radial QNPs and Ki67-positive subset, Tipin'
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: mouse_qnp_gain
+  reported_n: not reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Tipin
+      id: ENSMUSG00000032397
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: dentate gyrus
+        id: UBERON:0001885
+- experiment_id: mouse_gain_Mms22l
+  locator: 'Figure 7c–f: labelled radial QNPs and Ki67-positive subset, Mms22l'
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: mouse_qnp_gain
+  reported_n: not reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Mms22l
+      id: ENSMUSG00000045751
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: dentate gyrus
+        id: UBERON:0001885
+- experiment_id: mouse_gain_Cdc20
+  locator: 'Figure 7c–f: labelled radial QNPs and Ki67-positive subset, Cdc20'
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: mouse_qnp_gain
+  reported_n: not reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Cdc20
+      id: ENSMUSG00000006398
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: dentate gyrus
+        id: UBERON:0001885
+- experiment_id: mouse_gain_Rps6
+  locator: 'Figure 7c–f: labelled radial QNPs and Ki67-positive subset, Rps6'
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: mouse_qnp_gain
+  reported_n: not reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Rps6
+      id: ENSMUSG00000028495
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: dentate gyrus
+        id: UBERON:0001885
+- experiment_id: mouse_gain_Rad51
+  locator: 'Figure 7c–f: labelled radial QNPs and Ki67-positive subset, Rad51'
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: mouse_qnp_gain
+  reported_n: not reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: Rad51
+      id: ENSMUSG00000027323
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: dentate gyrus
+        id: UBERON:0001885

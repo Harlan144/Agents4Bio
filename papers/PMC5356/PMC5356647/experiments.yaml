@@ -1,0 +1,2012 @@
+schema_version: '0.4'
+paper_id: PMC5356647
+models:
+- model_id: env_low
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  delivery:
+    mode: in_culture
+  models_disease:
+  - disease:
+      kind: disease
+      label: breast cancer
+      id: MONDO:0007254
+    quote: In this study we examined whether tumor-promoting activity of the HERV-K Env protein in BC cell lines was mediated
+      by the Ras/Raf/MEK/ERK signaling pathway both in vitro and in vivo.
+- model_id: env_low_eb
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: ERBB2
+      id: ENSG00000141736
+      taxon: NCBITaxon:9606
+  - action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  delivery:
+    mode: in_culture
+  models_disease:
+  - disease:
+      kind: disease
+      label: breast cancer
+      id: MONDO:0007254
+    quote: Significantly reduced tumor sizes and weights were further demonstrated in these three BC xenografts of MDA-MB-231
+      (A, bottom right), MDA-MB-435.eB1 (B, bottom right), and SKBR3 (C, middle right) cells (n = 8–10; unpaired t test).
+- model_id: scrambled
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: other
+    entity:
+      kind: rna
+      label: scrambled control shRNA (shRNAc)
+  delivery:
+    mode: in_culture
+  models_disease:
+  - disease:
+      kind: disease
+      label: breast cancer
+      id: MONDO:0007254
+    quote: In this study we examined whether tumor-promoting activity of the HERV-K Env protein in BC cell lines was mediated
+      by the Ras/Raf/MEK/ERK signaling pathway both in vitro and in vivo.
+- model_id: graft_env_low
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+  delivery:
+    mode: in_culture
+  models_disease:
+  - disease:
+      kind: disease
+      label: breast cancer
+      id: MONDO:0007254
+    quote: Significantly reduced tumor sizes and weights were further demonstrated in these three BC xenografts of MDA-MB-231
+      (A, bottom right), MDA-MB-435.eB1 (B, bottom right), and SKBR3 (C, middle right) cells (n = 8–10; unpaired t test).
+- model_id: graft_eb_env_low
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: ERBB2
+      id: ENSG00000141736
+      taxon: NCBITaxon:9606
+  - action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+  delivery:
+    mode: in_culture
+  models_disease:
+  - disease:
+      kind: disease
+      label: breast cancer
+      id: MONDO:0007254
+    quote: Significantly reduced tumor sizes and weights were further demonstrated in these three BC xenografts of MDA-MB-231
+      (A, bottom right), MDA-MB-435.eB1 (B, bottom right), and SKBR3 (C, middle right) cells (n = 8–10; unpaired t test).
+- model_id: graft_gag_low
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K gag
+      taxon: NCBITaxon:9606
+  delivery:
+    mode: in_culture
+  models_disease:
+  - disease:
+      kind: disease
+      label: breast cancer
+      id: MONDO:0007254
+    quote: Significantly reduced tumor sizes and weights were further demonstrated in these three BC xenografts of MDA-MB-231
+      (A, bottom right), MDA-MB-435.eB1 (B, bottom right), and SKBR3 (C, middle right) cells (n = 8–10; unpaired t test).
+      Significantly reduced tumor sizes and weights were also demonstrated for xenografts bearing SKBR3 cells transduced
+      with shRNAenv (3C, bottom right) or shRNAgag (n = 5; unpaired t test).
+- model_id: graft_env_high
+  taxon: NCBITaxon:9606
+  perturbations:
+  - action: overexpression
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+    detail: Kenv arm
+  delivery:
+    mode: in_culture
+  models_disease:
+  - disease:
+      kind: disease
+      label: breast cancer
+      id: MONDO:0007254
+    quote: Our results show that overexpression of HERV-K in this metastatic breast cancer cell line does indeed lead
+      to increased lung metastasis.
+contexts:
+- context_id: kd_mcf
+  model_id: env_low
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: cancer cell
+    id: CL:0001064
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: established cell line
+  cell_line:
+    kind: cell_line
+    label: MCF-7
+    id: CVCL_0031
+- context_id: control_mcf
+  model_id: scrambled
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: cancer cell
+    id: CL:0001064
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: established cell line
+  cell_line:
+    kind: cell_line
+    label: MCF-7
+    id: CVCL_0031
+  strain_or_population: Scrambled RNA control background
+- context_id: ipa_mcf
+  model_id: env_low
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: cancer cell
+    id: CL:0001064
+  model_system: in_silico
+  sex: female
+  age_or_stage: cell line–indexed expression profile
+  cell_line:
+    kind: cell_line
+    label: MCF-7
+    id: CVCL_0031
+  strain_or_population: IPA of RNA-seq by cell line; the tables do not distinguish cultured cells from xenograft material
+- context_id: kd_hs
+  model_id: env_low
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: cancer cell
+    id: CL:0001064
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: established cell line
+  cell_line:
+    kind: cell_line
+    label: Hs578T
+    id: CVCL_0332
+- context_id: control_hs
+  model_id: scrambled
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: cancer cell
+    id: CL:0001064
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: established cell line
+  cell_line:
+    kind: cell_line
+    label: Hs578T
+    id: CVCL_0332
+  strain_or_population: Scrambled RNA control background
+- context_id: kd_mb
+  model_id: env_low
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: cancer cell
+    id: CL:0001064
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: established cell line
+  cell_line:
+    kind: cell_line
+    label: MDA-MB-231
+    id: CVCL_0062
+- context_id: control_mb
+  model_id: scrambled
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: cancer cell
+    id: CL:0001064
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: established cell line
+  cell_line:
+    kind: cell_line
+    label: MDA-MB-231
+    id: CVCL_0062
+  strain_or_population: Scrambled RNA control background
+- context_id: ipa_mb
+  model_id: env_low
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: cancer cell
+    id: CL:0001064
+  model_system: in_silico
+  sex: female
+  age_or_stage: cell line–indexed expression profile
+  cell_line:
+    kind: cell_line
+    label: MDA-MB-231
+    id: CVCL_0062
+  strain_or_population: IPA of RNA-seq by cell line; the tables do not distinguish cultured cells from xenograft material
+- context_id: xkd_mb
+  model_id: graft_env_low
+  taxon: NCBITaxon:9606
+  host_taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: cancer cell
+    id: CL:0001064
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 6–8 weeks (mouse host)
+  cell_line:
+    kind: cell_line
+    label: MDA-MB-231
+    id: CVCL_0062
+  strain_or_population: Immunodeficient mice (nude or NOD/SCID/gamma); human tumor xenograft
+- context_id: kd_sk
+  model_id: env_low
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: cancer cell
+    id: CL:0001064
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: established cell line
+  cell_line:
+    kind: cell_line
+    label: SKBR3
+    id: CVCL_0033
+- context_id: ipa_sk
+  model_id: env_low
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: cancer cell
+    id: CL:0001064
+  model_system: in_silico
+  sex: female
+  age_or_stage: cell line–indexed expression profile
+  cell_line:
+    kind: cell_line
+    label: SKBR3
+    id: CVCL_0033
+  strain_or_population: IPA of RNA-seq by cell line; the tables do not distinguish cultured cells from xenograft material
+- context_id: xkd_sk
+  model_id: graft_env_low
+  taxon: NCBITaxon:9606
+  host_taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: cancer cell
+    id: CL:0001064
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 6–8 weeks (mouse host)
+  cell_line:
+    kind: cell_line
+    label: SKBR3
+    id: CVCL_0033
+  strain_or_population: Immunodeficient mice (nude or NOD/SCID/gamma); human tumor xenograft
+- context_id: kd_eb
+  model_id: env_low_eb
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: cancer cell
+    id: CL:0001064
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: established cell line
+  cell_line:
+    kind: cell_line
+    label: MDA-MB-435.eB1
+- context_id: ipa_eb
+  model_id: env_low_eb
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: cancer cell
+    id: CL:0001064
+  model_system: in_silico
+  sex: female
+  age_or_stage: cell line–indexed expression profile
+  cell_line:
+    kind: cell_line
+    label: MDA-MB-435.eB1
+  strain_or_population: IPA of RNA-seq by cell line; the tables do not distinguish cultured cells from xenograft material
+- context_id: xkd_eb
+  model_id: graft_eb_env_low
+  taxon: NCBITaxon:9606
+  host_taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: cancer cell
+    id: CL:0001064
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 6–8 weeks (mouse host)
+  cell_line:
+    kind: cell_line
+    label: MDA-MB-435.eB1
+  strain_or_population: Immunodeficient mice (nude or NOD/SCID/gamma); human tumor xenograft
+- context_id: xgag_sk
+  model_id: graft_gag_low
+  taxon: NCBITaxon:9606
+  host_taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: cancer cell
+    id: CL:0001064
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 6–8 weeks (mouse host)
+  cell_line:
+    kind: cell_line
+    label: SKBR3
+    id: CVCL_0033
+  strain_or_population: Immunodeficient mice (nude or NOD/SCID/gamma); human tumor xenograft
+- context_id: xkd_mb_lung
+  model_id: graft_env_low
+  taxon: NCBITaxon:9606
+  host_taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type:
+  - kind: cell_type
+    label: cancer cell
+    id: CL:0001064
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 6–8 weeks (mouse host)
+  cell_line:
+    kind: cell_line
+    label: MDA-MB-231
+    id: CVCL_0062
+  strain_or_population: Immunodeficient mice (nude or NOD/SCID/gamma); human tumor xenograft
+- context_id: xhigh_mb
+  model_id: graft_env_high
+  taxon: NCBITaxon:9606
+  host_taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: cancer cell
+    id: CL:0001064
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 6–8 weeks (mouse host)
+  cell_line:
+    kind: cell_line
+    label: MDA-MB-231
+    id: CVCL_0062
+  strain_or_population: Immunodeficient mice (nude or NOD/SCID/gamma); human tumor xenograft
+- context_id: xhigh_mb_lung
+  model_id: graft_env_high
+  taxon: NCBITaxon:9606
+  host_taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: lung
+    id: UBERON:0002048
+  cell_type:
+  - kind: cell_type
+    label: cancer cell
+    id: CL:0001064
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 6–8 weeks (mouse host)
+  cell_line:
+    kind: cell_line
+    label: MDA-MB-231
+    id: CVCL_0062
+  strain_or_population: Immunodeficient mice (nude or NOD/SCID/gamma); human tumor xenograft
+- context_id: kd_three
+  model_id: env_low
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: cancer cell
+    id: CL:0001064
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: established cell line
+  strain_or_population: MCF-7, Hs578T and MDA-MB-231
+- context_id: ipa_four
+  model_id: env_low
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: cancer cell
+    id: CL:0001064
+  model_system: in_silico
+  sex: female
+  age_or_stage: cell line–indexed expression profile
+  strain_or_population: MDA-MB-231, MCF-7, SKBR3 and MDA-MB-435.eB1; pathway analyses indexed by line
+- context_id: flow_panel
+  model_id: env_low
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: cancer cell
+    id: CL:0001064
+  model_system: human_cell_line
+  sex: female
+  age_or_stage: established cell line
+  strain_or_population: Hs578T, MDA-MB-231, MDA-MB-435.eB1 and MCF-7
+- context_id: ipa_pair
+  model_id: env_low
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: cancer cell
+    id: CL:0001064
+  model_system: in_silico
+  sex: female
+  age_or_stage: cell line–indexed expression profile
+  strain_or_population: MDA-MB-231 and MCF-7, RNA-seq network analyses
+experiments:
+- experiment_id: rna_mcf
+  locator: Figure 1A (total env RNA)
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: kd_mcf
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: types_mcf
+  locator: Figure 1A (type-specific RNA)
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: kd_mcf
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: env_mcf
+  locator: Figure 1A (Env protein)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: kd_mcf
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: rna_hs
+  locator: Figure 1B (total env RNA)
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: kd_hs
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: types_hs
+  locator: Figure 1B (type-specific RNA)
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: kd_hs
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: env_hs
+  locator: Figure 1B (Env protein)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: kd_hs
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: rna_mb
+  locator: Figure 1C (total env RNA)
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: kd_mb
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: types_mb
+  locator: Figure 1C (type-specific RNA)
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: kd_mb
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: env_mb
+  locator: Figure 1C (Env protein)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: kd_mb
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: rna_sk
+  locator: Figure 1D (total env RNA)
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: kd_sk
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: types_sk
+  locator: Figure 1D (type-specific RNA)
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: kd_sk
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: env_sk
+  locator: Figure 1D (Env protein)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: kd_sk
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: rna_eb
+  locator: Figure 1E (total env RNA)
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: kd_eb
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: types_eb
+  locator: Figure 1E (type-specific RNA)
+  assay: OBI:0001361
+  design: controlled_laboratory_experiment
+  context_id: kd_eb
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: env_eb
+  locator: Figure 1E (Env protein)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: kd_eb
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: prolif_mcf
+  locator: Figure 2A, MCF-7
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: kd_mcf
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: prolif_hs
+  locator: Figure 2A, Hs578T
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: kd_hs
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: prolif_mb
+  locator: Figure 2A, MDA-MB-231
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: kd_mb
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: prolif_sk
+  locator: Figure 2A, SKBR3
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: kd_sk
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: prolif_eb
+  locator: Figure 2A, MDA-MB-435.eB1
+  assay: OBI:0000891
+  design: controlled_laboratory_experiment
+  context_id: kd_eb
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: colonies_mcf
+  locator: Figure 2B
+  assay: UNRESOLVED:anchorage-independent colony formation assay
+  design: controlled_laboratory_experiment
+  context_id: kd_mcf
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: 9
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: colonies_hs
+  locator: Figure 2C
+  assay: UNRESOLVED:anchorage-independent colony formation assay
+  design: controlled_laboratory_experiment
+  context_id: kd_hs
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: 9
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: colonies_mb
+  locator: Figure 2D
+  assay: UNRESOLVED:anchorage-independent colony formation assay
+  design: controlled_laboratory_experiment
+  context_id: kd_mb
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: 9
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: colonies_sk
+  locator: Figure S2C
+  assay: UNRESOLVED:anchorage-independent colony formation assay
+  design: controlled_laboratory_experiment
+  context_id: kd_sk
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: colonies_eb
+  locator: Figure S2D
+  assay: UNRESOLVED:anchorage-independent colony formation assay
+  design: controlled_laboratory_experiment
+  context_id: kd_eb
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: migration_sk
+  locator: Results, Figure S2E
+  assay: OBI:0003820
+  design: controlled_laboratory_experiment
+  context_id: kd_sk
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: migration_eb
+  locator: Results, Figure S2E
+  assay: OBI:0003820
+  design: controlled_laboratory_experiment
+  context_id: kd_eb
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: invasion_eb
+  locator: Results, Figure S2E
+  assay: UNRESOLVED:cell invasion assay
+  design: controlled_laboratory_experiment
+  context_id: kd_eb
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: growth_mb
+  locator: Figure 3A, tumor growth curve
+  assay: UNRESOLVED:xenograft tumor volume measurement
+  design: controlled_laboratory_experiment
+  context_id: xkd_mb
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+  reported_n: not reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: weight_mb
+  locator: Figure 3A, bottom right
+  assay: CHMO:0002827
+  design: controlled_laboratory_experiment
+  context_id: xkd_mb
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+  reported_n: 8–10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: tumor_rna_mb
+  locator: Results, Figure S3A
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: xkd_mb
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+  reported_n: not reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: growth_eb
+  locator: Figure 3B, tumor growth curve
+  assay: UNRESOLVED:xenograft tumor volume measurement
+  design: controlled_laboratory_experiment
+  context_id: xkd_eb
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+  reported_n: not reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: weight_eb
+  locator: Figure 3B, bottom right
+  assay: CHMO:0002827
+  design: controlled_laboratory_experiment
+  context_id: xkd_eb
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+  reported_n: 8–10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: tumor_rna_eb
+  locator: Results, Figure S3B
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: xkd_eb
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+  reported_n: not reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: growth_sk
+  locator: Figure 3C, tumor growth curve
+  assay: UNRESOLVED:xenograft tumor volume measurement
+  design: controlled_laboratory_experiment
+  context_id: xkd_sk
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+  reported_n: not reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: weight_sk
+  locator: Figure 3C, middle right
+  assay: CHMO:0002827
+  design: controlled_laboratory_experiment
+  context_id: xkd_sk
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+  reported_n: 8–10
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: env_weight_sk
+  locator: Figure 3C, bottom right (three groups)
+  assay: CHMO:0002827
+  design: controlled_laboratory_experiment
+  context_id: xkd_sk
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: gag_weight_sk
+  locator: Figure 3C, bottom right (three groups)
+  assay: CHMO:0002827
+  design: controlled_laboratory_experiment
+  context_id: xgag_sk
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K gag
+      taxon: NCBITaxon:9606
+  reported_n: 5
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: lung_kd
+  locator: Figure 3D, lung fluorescence
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: xkd_mb_lung
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+  reported_n: 3
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: morph_mcf
+  locator: Figure 4A
+  assay: OBI:0003854
+  design: controlled_laboratory_experiment
+  context_id: kd_mcf
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: count_mcf
+  locator: Figure 4D, MCF-7
+  assay: UNRESOLVED:anchorage-independent colony formation assay
+  design: controlled_laboratory_experiment
+  context_id: kd_mcf
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: 4
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: cycle_mcf
+  locator: Figure 4E, MCF-7
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: kd_mcf
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: morph_hs
+  locator: Figure 4B
+  assay: OBI:0003854
+  design: controlled_laboratory_experiment
+  context_id: kd_hs
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: count_hs
+  locator: Figure 4D, Hs578T
+  assay: UNRESOLVED:anchorage-independent colony formation assay
+  design: controlled_laboratory_experiment
+  context_id: kd_hs
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: 4
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: cycle_hs
+  locator: Figure 4E, Hs578T
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: kd_hs
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: morph_mb
+  locator: Figure 4C
+  assay: OBI:0003854
+  design: controlled_laboratory_experiment
+  context_id: kd_mb
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: count_mb
+  locator: Figure 4D, MDA-MB-231
+  assay: UNRESOLVED:anchorage-independent colony formation assay
+  design: controlled_laboratory_experiment
+  context_id: kd_mb
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: 4
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: cycle_mb
+  locator: Figure 4E, MDA-MB-231
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: kd_mb
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: 3
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: size_three
+  locator: Figure 4D (colony images)
+  assay: UNRESOLVED:anchorage-independent colony formation assay
+  design: controlled_laboratory_experiment
+  context_id: kd_three
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: 4
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: ipa_mb
+  locator: Tables 1 and 2, RNA-seq and Ingenuity Pathway Analysis
+  assay: OBI:0001271
+  design: controlled_laboratory_experiment
+  context_id: ipa_mb
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: ipa_mcf
+  locator: Tables 1 and 2, RNA-seq and Ingenuity Pathway Analysis
+  assay: OBI:0001271
+  design: controlled_laboratory_experiment
+  context_id: ipa_mcf
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: ipa_sk
+  locator: Tables 1 and 2, RNA-seq and Ingenuity Pathway Analysis
+  assay: OBI:0001271
+  design: controlled_laboratory_experiment
+  context_id: ipa_sk
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: ipa_eb
+  locator: Tables 1 and 2, RNA-seq and Ingenuity Pathway Analysis
+  assay: OBI:0001271
+  design: controlled_laboratory_experiment
+  context_id: ipa_eb
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: ipa_four
+  locator: Tables 1 and 2, RNA-seq and Ingenuity Pathway Analysis
+  assay: OBI:0001271
+  design: controlled_laboratory_experiment
+  context_id: ipa_four
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: phospho_mcf
+  locator: Table 3
+  assay: UNRESOLVED:phosphoprotein antibody array
+  design: controlled_laboratory_experiment
+  context_id: kd_mcf
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: staining_hs
+  locator: Figure 5A
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: kd_hs
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: staining_mb
+  locator: Figure 5B
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: kd_mb
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: staining_mcf
+  locator: Figure 5C
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: kd_mcf
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: flow_hs
+  locator: Figure 5D, Hs578T
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: kd_hs
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: flow_mb
+  locator: Figure 5D, MDA-MB-231
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: kd_mb
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: flow_eb
+  locator: Figure 5D, MDA-MB-435.eB1
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: kd_eb
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: flow_mcf
+  locator: Figure 5D, MCF-7
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: kd_mcf
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: blots_three
+  locator: Figure 5E and Results (Figure S5A)
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: kd_three
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: migration_mcf
+  locator: Figure 6A, migration
+  assay: OBI:0003820
+  design: controlled_laboratory_experiment
+  context_id: kd_mcf
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: 11
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: invasion_mcf
+  locator: Figure 6A, invasion
+  assay: UNRESOLVED:cell invasion assay
+  design: controlled_laboratory_experiment
+  context_id: kd_mcf
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: 11
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: count6_mcf
+  locator: Figure 6B, knockdown vs scrambled control
+  assay: UNRESOLVED:anchorage-independent colony formation assay
+  design: controlled_laboratory_experiment
+  context_id: kd_mcf
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: 4
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: count6_control_kenv_mcf
+  locator: Figure 6B, colony formation
+  assay: UNRESOLVED:anchorage-independent colony formation assay
+  design: controlled_laboratory_experiment
+  context_id: control_mcf
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+    detail: Kenv arm
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: migration_control_kenv_mcf
+  locator: Figure 6A, migration
+  assay: OBI:0003820
+  design: controlled_laboratory_experiment
+  context_id: control_mcf
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+    detail: Kenv arm
+    delivery:
+      mode: in_culture
+  reported_n: 11
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: invasion_control_kenv_mcf
+  locator: Figure 6A, invasion
+  assay: UNRESOLVED:cell invasion assay
+  design: controlled_laboratory_experiment
+  context_id: control_mcf
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+    detail: Kenv arm
+    delivery:
+      mode: in_culture
+  reported_n: 11
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: blot_control_kenv_mcf
+  locator: Figure 6E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: control_mcf
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+    detail: Kenv arm
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: count6_control_kmut_mcf
+  locator: Figure 6B, colony formation
+  assay: UNRESOLVED:anchorage-independent colony formation assay
+  design: controlled_laboratory_experiment
+  context_id: control_mcf
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+    detail: Kmut rescue arm
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: migration_control_kmut_mcf
+  locator: Figure 6A, migration
+  assay: OBI:0003820
+  design: controlled_laboratory_experiment
+  context_id: control_mcf
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+    detail: Kmut rescue arm
+    delivery:
+      mode: in_culture
+  reported_n: 11
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: invasion_control_kmut_mcf
+  locator: Figure 6A, invasion
+  assay: UNRESOLVED:cell invasion assay
+  design: controlled_laboratory_experiment
+  context_id: control_mcf
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+    detail: Kmut rescue arm
+    delivery:
+      mode: in_culture
+  reported_n: 11
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: blot_control_kmut_mcf
+  locator: Figure 6E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: control_mcf
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+    detail: Kmut rescue arm
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: count6_kd_kenv_mcf
+  locator: Figure 6B, colony formation
+  assay: UNRESOLVED:anchorage-independent colony formation assay
+  design: controlled_laboratory_experiment
+  context_id: kd_mcf
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+    detail: Kenv arm
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: migration_kd_kenv_mcf
+  locator: Figure 6A, migration
+  assay: OBI:0003820
+  design: controlled_laboratory_experiment
+  context_id: kd_mcf
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+    detail: Kenv arm
+    delivery:
+      mode: in_culture
+  reported_n: 11
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: invasion_kd_kenv_mcf
+  locator: Figure 6A, invasion
+  assay: UNRESOLVED:cell invasion assay
+  design: controlled_laboratory_experiment
+  context_id: kd_mcf
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+    detail: Kenv arm
+    delivery:
+      mode: in_culture
+  reported_n: 11
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: blot_kd_kenv_mcf
+  locator: Figure 6E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: kd_mcf
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+    detail: Kenv arm
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: count6_kd_kmut_mcf
+  locator: Figure 6B, colony formation
+  assay: UNRESOLVED:anchorage-independent colony formation assay
+  design: controlled_laboratory_experiment
+  context_id: kd_mcf
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+    detail: Kmut rescue arm
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: migration_kd_kmut_mcf
+  locator: Figure 6A, migration
+  assay: OBI:0003820
+  design: controlled_laboratory_experiment
+  context_id: kd_mcf
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+    detail: Kmut rescue arm
+    delivery:
+      mode: in_culture
+  reported_n: 11
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: invasion_kd_kmut_mcf
+  locator: Figure 6A, invasion
+  assay: UNRESOLVED:cell invasion assay
+  design: controlled_laboratory_experiment
+  context_id: kd_mcf
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+    detail: Kmut rescue arm
+    delivery:
+      mode: in_culture
+  reported_n: 11
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: blot_kd_kmut_mcf
+  locator: Figure 6E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: kd_mcf
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+    detail: Kmut rescue arm
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: count6_hs
+  locator: Figure 6C, knockdown vs scrambled control
+  assay: UNRESOLVED:anchorage-independent colony formation assay
+  design: controlled_laboratory_experiment
+  context_id: kd_hs
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: 4
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: count6_control_kenv_hs
+  locator: Figure 6C, colony formation
+  assay: UNRESOLVED:anchorage-independent colony formation assay
+  design: controlled_laboratory_experiment
+  context_id: control_hs
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+    detail: Kenv arm
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: count6_control_kmut_hs
+  locator: Figure 6C, colony formation
+  assay: UNRESOLVED:anchorage-independent colony formation assay
+  design: controlled_laboratory_experiment
+  context_id: control_hs
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+    detail: Kmut rescue arm
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: count6_kd_kenv_hs
+  locator: Figure 6C, colony formation
+  assay: UNRESOLVED:anchorage-independent colony formation assay
+  design: controlled_laboratory_experiment
+  context_id: kd_hs
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+    detail: Kenv arm
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: count6_kd_kmut_hs
+  locator: Figure 6C, colony formation
+  assay: UNRESOLVED:anchorage-independent colony formation assay
+  design: controlled_laboratory_experiment
+  context_id: kd_hs
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+    detail: Kmut rescue arm
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: count6_mb
+  locator: Figure 6D, knockdown vs scrambled control
+  assay: UNRESOLVED:anchorage-independent colony formation assay
+  design: controlled_laboratory_experiment
+  context_id: kd_mb
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: 4
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: count6_control_kenv_mb
+  locator: Figure 6D, colony formation
+  assay: UNRESOLVED:anchorage-independent colony formation assay
+  design: controlled_laboratory_experiment
+  context_id: control_mb
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+    detail: Kenv arm
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: count6_control_kmut_mb
+  locator: Figure 6D, colony formation
+  assay: UNRESOLVED:anchorage-independent colony formation assay
+  design: controlled_laboratory_experiment
+  context_id: control_mb
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+    detail: Kmut rescue arm
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: count6_kd_kenv_mb
+  locator: Figure 6D, colony formation
+  assay: UNRESOLVED:anchorage-independent colony formation assay
+  design: controlled_laboratory_experiment
+  context_id: kd_mb
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+    detail: Kenv arm
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: count6_kd_kmut_mb
+  locator: Figure 6D, colony formation
+  assay: UNRESOLVED:anchorage-independent colony formation assay
+  design: controlled_laboratory_experiment
+  context_id: kd_mb
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+    detail: Kmut rescue arm
+    delivery:
+      mode: in_culture
+  reported_n: 4
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: growth_high
+  locator: Figure 7A
+  assay: UNRESOLVED:xenograft tumor volume measurement
+  design: controlled_laboratory_experiment
+  context_id: xhigh_mb
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+    detail: Kenv arm
+  reported_n: not reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: weight_high
+  locator: Figure 7B
+  assay: CHMO:0002827
+  design: controlled_laboratory_experiment
+  context_id: xhigh_mb
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+    detail: Kenv arm
+  reported_n: not reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: body_high
+  locator: Figure 7C
+  assay: CHMO:0002827
+  design: controlled_laboratory_experiment
+  context_id: xhigh_mb
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+    detail: Kenv arm
+  reported_n: not reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: expression_high
+  locator: Figure 7D
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: xhigh_mb
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+    detail: Kenv arm
+  reported_n: not reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: lung_high
+  locator: Figure 7E
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: xhigh_mb_lung
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+    detail: Kenv arm
+  reported_n: not reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+- experiment_id: flow_panel
+  locator: Figure 5D, comparison across the four cell lines
+  assay: OBI:0000916
+  design: controlled_laboratory_experiment
+  context_id: flow_panel
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: ipa_pair
+  locator: Results, RNA-seq network analysis (Figure S4C)
+  assay: OBI:0001271
+  design: controlled_laboratory_experiment
+  context_id: ipa_pair
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HERV-K env
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+- experiment_id: organs_high
+  locator: Results, organ weights (Figure S6A–E)
+  assay: CHMO:0002827
+  design: controlled_laboratory_experiment
+  context_id: xhigh_mb
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: HERV-K env
+      taxon: NCBITaxon:9606
+    detail: Kenv arm
+  reported_n: not reported
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
