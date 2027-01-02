@@ -1,0 +1,556 @@
+schema_version: '0.4'
+paper_id: PMC13911985
+claims:
+- claim_id: PMC13911985.c01
+  subject:
+    kind: other
+    label: pMR474 CRISPR-Cas9 T-DNA binary vector
+    description: pMR290 binary vector carrying 2x35S-Omega-Cas9 with U6Cons-PIP2-1_G1 and AtU6-26p-PIP2-1_G2 sgRNA cassettes
+  predicate: component_of
+  object:
+    kind: other
+    label: Chardonnay VvPIP2;1 CRISPR-Cas9 transformation construct
+    description: Binary vector construct introduced into Agrobacterium tumefaciens EHA105 for Chardonnay clone 4 transformation
+  direction: present
+  context_id: ctx_leaf
+  significance: not_tested
+  claim_type: method
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Materials and methods
+    figure_or_table: Figure 1
+    quote: The resulting plasmids were used in an LR recombination (Thermo Fisher Scientific, Waltham, MA, USA) to transfer
+      the U6Cons-PIP2-1_G1 and AtU6-26p-PIP2-1_G2 sgRNAs cassette into pMR290 binary vector (Bari et al., 2019) containing
+      2x35SΩ-Cas9 to generate pMR474 (Figure 1).
+  notes: T-DNA schematic of pMR474 (8247 bp) containing NeoR/KanR, 2x35S-Omega-Cas9, and two PIP2;1 sgRNA cassettes.
+- claim_id: PMC13911985.c02
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: VvPIP2;1
+    detail: CRISPR-Cas9 editing with guide 92 (G1) and guide 83 (G2) in pMR474
+  predicate: occurs_in
+  object:
+    kind: gene
+    label: VvPIP2;1
+  direction: present
+  context_id: ctx_leaf
+  significance: not_tested
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  rests_on: both
+  locator:
+    section: Materials and methods
+    figure_or_table: Table 1
+    quote: The sequencing of genomic DNA of the independent lines showed that CRISPR-Cas9 induced deletions at the first target
+      site in both alleles of both lines, and an insertion at the second site in one allele of line 15 only (Table 1). Line
+      9 carries two frameshift deletions (−1 and −4) at the first site; line 15 carries a −1 frameshift and an in frame −6
+      deletion at the first site and a +1 insertion at the second site, so one allele of line 15 could encode a protein lacking
+      two residues.
+  notes: Sanger sequencing and TIDE analysis confirmed biallelic indels in line 9 (-1/-4 bp frameshift deletions at G1, WT/WT
+    at G2) and line 15 (-1 bp frameshift and -6 bp in-frame deletion at G1, WT/+1 bp insertion at G2).
+- claim_id: PMC13911985.c03
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: VvPIP2;1
+    detail: CRISPR-Cas9 knockout lines 9 and 15
+  predicate: decreases
+  object:
+    kind: rna
+    label: VvPIP2;1
+  direction: decrease
+  context_id: ctx_leaf
+  comparison:
+    type: two_group
+    comparator:
+      label: WT
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+    read_from_figure: true
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: Both knockout lines exhibited similar expression of PIP2;1 and significantly lower expression than the WT under
+      all conditions (Figure 2).
+  notes: Both knockout lines 9 and 15 showed strongly reduced VvPIP2;1 transcript levels compared to WT across leaf lamina
+    and petiole under well-watered and moderate drought conditions at both 6 AM and 1 PM (three-way ANOVA genotype P < 0.0001
+    in Figure 2a and 2b).
+- claim_id: PMC13911985.c04
+  subject:
+    kind: rna
+    label: VvPIP2;1
+  predicate: differs_between
+  object:
+    kind: anatomy
+    label: leaf lamina
+    id: PO:0020039
+  direction: increase
+  context_id: ctx_leaf
+  comparison:
+    type: two_group
+    comparator:
+      label: petiole
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: well-watered irrigation
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: Leaf lamina showed greater PIP2;1 expression at predawn (P = 0.002) and midday (~5-fold; P<0.0001) than petioles
+      under well-watered conditions.
+  notes: Under well-watered conditions, VvPIP2;1 expression was higher in leaf lamina than in petioles at predawn (6 AM; text
+    P = 0.002, Figure 2a organ P = 0.0002) and midday (1 PM; ~5-fold, P < 0.0001).
+- claim_id: PMC13911985.c05
+  subject:
+    action: treatment
+    entity:
+      kind: exposure
+      label: moderate drought
+  predicate: decreases
+  object:
+    kind: rna
+    label: VvPIP2;1
+  direction: decrease
+  context_id: ctx_leaf
+  comparison:
+    type: two_group
+    comparator:
+      label: well-watered
+    time:
+      label: midday (1 PM)
+  conditions:
+  - role: only_in
+    entity:
+      kind: anatomy
+      label: leaf lamina
+      id: PO:0020039
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  reported_stats:
+    p_value:
+      value: 0.0001
+      relation: below
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2b
+    quote: Under drought at midday, PIP2;1 expression in the lamina decreased significantly (P<0.0001) and was lowest for
+      knockout lines. In petioles, no differences in PIP2;1 expression were observed between the water treatments among the
+      two knockout lines and WT (Figure 2).
+  notes: Under moderate drought at midday (1 PM), VvPIP2;1 expression in leaf lamina decreased significantly (P < 0.0001),
+    whereas no differences between watering treatments were observed in petioles.
+- claim_id: PMC13911985.c06
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: VvPIP2;1
+    detail: CRISPR-Cas9 knockout lines 9 and 15
+  predicate: no_effect_on
+  object:
+    kind: gene_set
+    label: other grapevine aquaporin isoforms
+    defined_as: VvPIP1;1, VvPIP2;2, VvPIP2;3, VvTIP1;1, and VvTIP2;1
+  direction: 'null'
+  context_id: ctx_leaf
+  comparison:
+    type: two_group
+    comparator:
+      label: WT
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    quote: We did not observe overexpression of other aquaporins (e.g. PIP1;1; PIP2;2; PIP2;3, TIP1;1; and TIP2;1) to compensate
+      for the knock-out of PIP2;1 (Supplementary Figure S1).
+  notes: No compensatory overexpression of PIP1;1, PIP2;2, PIP2;3, TIP1;1, or TIP2;1 was observed in VvPIP2;1 knockout lines
+    (Supplementary Figure S1).
+- claim_id: PMC13911985.c07
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: VvPIP2;1
+    detail: CRISPR-Cas9 knockout lines 9 and 15
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: midday leaf water potential (Psi_leaf-midday)
+    unit: MPa
+  direction: decrease
+  context_id: ctx_leaf
+  comparison:
+    type: two_group
+    comparator:
+      label: WT
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: moderate drought
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  reported_stats:
+    p_value: 0.045
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3a
+    quote: Midday leaf water potential (Ψleaf-midday) differed between the WT and line 15 under mild drought (P = 0.008) and
+      between the WT and both knockout lines under moderate drought (P = 0.045 and P< 0.0001 for lines 9 and 15, Tukey; Figure
+      3). Under this stress, the knockout lines exhibited more negative Ψleaf-midday values than the WT, which reached -1.2
+      MPa.
+  notes: Under moderate drought, knockout lines 9 and 15 reached more negative midday leaf water potential than WT (-1.2 MPa;
+    P = 0.045 for line 9, P < 0.0001 for line 15, Tukey); line 15 also had more negative midday leaf water potential than
+    WT under mild drought (P = 0.008).
+- claim_id: PMC13911985.c08
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: VvPIP2;1
+    detail: CRISPR-Cas9 knockout lines 9 and 15
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: predawn leaf water potential (Psi_leaf-predawn)
+    unit: MPa
+  direction: 'null'
+  context_id: ctx_leaf
+  comparison:
+    type: two_group
+    comparator:
+      label: WT
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3b
+    quote: In contrast, predawn leaf water potential (Ψleaf-predawn) showed no significant differences between the WT and
+      knockout lines across all treatments.
+  notes: Predawn leaf water potential did not differ significantly between WT and knockout lines 9 and 15 across well-watered,
+    mild drought, and moderate drought treatments.
+- claim_id: PMC13911985.c09
+  subject:
+    kind: measured_outcome
+    label: stomatal limitation of net assimilation (ls)
+    unit: '%'
+  predicate: differs_between
+  object:
+    kind: measured_outcome
+    label: mesophyll and biochemical limitations of net assimilation (lm, lb)
+    unit: '%'
+  direction: increase
+  context_id: ctx_leaf
+  comparison:
+    type: two_group
+    comparator:
+      label: mesophyll (lm) and biochemical (lb) limitations
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: moderate drought
+  significance: asserted_without_test
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4
+    quote: Under moderate drought, An was limited mostly by stomatal conductance in all lines (ls = 66-76%), with smaller
+      mesophyll (lm = 13-20%) and biochemical (lb = 11-18%) contributions (Figure 4).
+  notes: Under moderate drought, net assimilation at the operating point was predominantly limited by stomatal conductance
+    in WT (ls = 66%), line 9 (ls = 67%), and line 15 (ls = 76%), with smaller mesophyll (lm = 20%, 15%, 13%) and biochemical
+    (lb = 14%, 18%, 11%) contributions.
+- claim_id: PMC13911985.c10
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: VvPIP2;1
+    detail: CRISPR-Cas9 knockout lines 9 and 15
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: maximum carboxylation rate (Vcmax)
+  direction: increase
+  context_id: ctx_leaf
+  comparison:
+    type: two_group
+    comparator:
+      label: WT
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: moderate drought
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  reported_stats:
+    p_value: 0.001
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5
+    quote: Under well-watered and mild drought conditions, all lines exhibited similar maximum carboxylation rates (Vcmax)
+      and maximum net assimilation rates (Amax). However, under moderate drought, lines 9 and 15 showed higher Vcmax (P =
+      0.001 and P = 0.001, Tukey) and Amax than the WT (Figure 5; Supplementary Figure S2).
+  notes: Under moderate drought, lines 9 and 15 had higher Vcmax (129.6 +/- 6.1 and 132.9 +/- 10.3 vs WT 86.9 +/- 4.6; P =
+    0.001 for both, Tukey) and higher Amax than WT, whereas all lines had similar Vcmax and Amax under well-watered and mild
+    drought conditions.
+- claim_id: PMC13911985.c11
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: VvPIP2;1
+    detail: CRISPR-Cas9 knockout lines 9 and 15
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: net assimilation rate (An)
+    unit: umol CO2 m-2 s-1
+  direction: increase
+  context_id: ctx_leaf
+  comparison:
+    type: two_group
+    comparator:
+      label: WT
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: moderate drought
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  reported_stats:
+    p_value: 0.0005
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6a
+    quote: Net assimilation rate (An) and stomatal conductance (gs) were comparable across all lines under well-watered and
+      mild drought conditions. However, under moderate drought, An was lower in the WT than in lines 9 and 15 (P = 0.0005
+      and P = 0.024, Tukey; Figure 6), and gs was 34 and 19% lower in the WT than in lines 9 and 15, a difference in the same
+      direction in both lines that was not significant with five plants per line (P = 0.31 and P = 0.76; Figure 6).
+  notes: Under moderate drought, instantaneous net assimilation rate (An) was significantly higher in lines 9 (P = 0.0005)
+    and 15 (P = 0.024, Tukey) than in WT; An was comparable across lines under well-watered and mild drought conditions.
+- claim_id: PMC13911985.c12
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: VvPIP2;1
+    detail: CRISPR-Cas9 knockout lines 9 and 15
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: stomatal conductance (gs)
+    unit: mol H2O m-2 s-1
+  direction: 'null'
+  context_id: ctx_leaf
+  comparison:
+    type: two_group
+    comparator:
+      label: WT
+  conditions:
+  - role: under
+    entity:
+      action: treatment
+      entity:
+        kind: exposure
+        label: moderate drought
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: suggested
+  backed_by:
+  - e04
+  reported_stats:
+    p_value: 0.31
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6b
+    quote: However, under moderate drought, An was lower in the WT than in lines 9 and 15 (P = 0.0005 and P = 0.024, Tukey;
+      Figure 6), and gs was 34 and 19% lower in the WT than in lines 9 and 15, a difference in the same direction in both
+      lines that was not significant with five plants per line (P = 0.31 and P = 0.76; Figure 6).
+  notes: Under moderate drought, WT gs was 34% and 19% lower than lines 9 and 15, a consistent directional trend that was
+    not statistically significant with n = 5 plants per line (P = 0.31 and P = 0.76, Tukey).
+- claim_id: PMC13911985.c13
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: VvPIP2;1
+    detail: CRISPR-Cas9 knockout lines 9 and 15
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: mesophyll conductance (gm)
+    unit: mol CO2 m-2 s-1
+  direction: 'null'
+  context_id: ctx_leaf
+  comparison:
+    type: two_group
+    comparator:
+      label: WT
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e04
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 6c
+    quote: In contrast, mesophyll conductance (gm), showed no significant differences between lines under any condition (Figure
+      6).
+  notes: Mesophyll conductance (gm) showed no significant differences between WT and knockout lines 9 and 15 under well-watered,
+    mild drought, or moderate drought conditions.
+- claim_id: PMC13911985.c14
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: VvPIP2;1
+    detail: CRISPR-Cas9 knockout lines 9 and 15
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: leaf hydraulic conductance (Kleaf) vulnerability to dehydration
+    unit: mmol H2O m-2 s-1 MPa-1
+  direction: 'null'
+  context_id: ctx_leaf
+  comparison:
+    type: two_group
+    comparator:
+      label: WT
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e05
+  reported_stats:
+    p_value: 0.39
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 7, Table 2
+    quote: The water potential at 50% loss of Kleaf(P50Kleaf) ranged from Ψleaf = −0.32 to −0.25 MPa, and at 80% loss of Kleaf
+      (P80Kleaf) from Ψleaf = −0.74 to −0.59 MPa across the WT and two lines. Kmax was 16.0, 18.6 and 17.9 mmol H2O m-2 s-1
+      MPa-1 for the WT and lines 9 and 15, respectively (Table 2). A nested nonlinear model comparison indicated that line-specific
+      Kmax improved the fit over a common curve (P = 0.002) whereas line-specific curve shape did not (P = 0.39); however,
+      95% CIs from the bootstrap by plant for the pairwise differences in Kmax, P50Kleaf and P80Kleaf all spanned zero (Supplementary
+      Table S2).
+  notes: All lines showed similar exponential Kleaf vulnerability curves (R^2 = 0.95, 0.92, 0.88; all P < 0.0001) with overlapping
+    95% bootstrap CIs for Kmax (16.0, 18.6, 17.9), P50Kleaf (-0.32, -0.32, -0.25 MPa), and P80Kleaf (-0.72, -0.74, -0.59 MPa);
+    nested model line-specific curve shape P = 0.39 (line-specific Kmax P = 0.002), and bootstrap 95% CIs for all pairwise
+    differences spanned zero.
+discrepancies:
+- discrepancy_id: PMC13911985.d01
+  kind: within_paper
+  claim_ids:
+  - PMC13911985.c01
+  statements:
+  - locator:
+      section: Materials and methods
+    quote: The resulting plasmids were used in an LR recombination (Thermo Fisher Scientific, Waltham, MA, USA) to transfer
+      the U6Cons-PIP2-1_G1 and AtU6-26p-PIP2-1_G2 sgRNAs cassette into pMR290 binary vector (Bari et al., 2019) containing
+      2x35SΩ-Cas9 to generate pMR474 (Figure 1).
+  - locator:
+      section: Materials and methods
+      figure_or_table: Figure 1
+    read_from_figure: true
+    quote: In Figure 1 (pMR474 T-DNA schematic), the U6/Conc promoter is labeled upstream of PIP2-1_83 (guide 83, defined
+      as G2 in Table 1) and the U6-26 promoter is labeled upstream of PIP1-2_92 (swapped promoter-guide pairing relative to
+      Methods U6Cons-PIP2-1_G1 / AtU6-26p-PIP2-1_G2, and typo 'PIP1-2_92' instead of 'PIP2-1_92').
+- discrepancy_id: PMC13911985.d02
+  kind: within_paper
+  claim_ids:
+  - PMC13911985.c04
+  statements:
+  - locator:
+      section: Results
+    quote: Leaf lamina showed greater PIP2;1 expression at predawn (P = 0.002) and midday (~5-fold; P<0.0001) than petioles
+      under well-watered conditions.
+  - locator:
+      section: Results
+      figure_or_table: Figure 2a
+    read_from_figure: true
+    quote: Figure 2a (PIP2;1 - 6 AM) reports ANOVA p-value (Organ) = 0.0002, whereas the Results text reports P = 0.002 for
+      higher PIP2;1 expression in leaf lamina than petioles at predawn.
