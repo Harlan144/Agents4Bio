@@ -1,0 +1,544 @@
+schema_version: "0.4"
+paper_id: "PMC7793748"
+models:
+  - model_id: m_apc_min
+    taxon: "NCBITaxon:10090"
+    perturbations:
+      - action: mutation
+        entity:
+          kind: gene
+          label: Apc
+          id: "ENSMUSG00000005871"
+        detail: "heterozygous Min mutation (ApcMin/+)"
+    delivery:
+      mode: germline
+    models_disease:
+      - disease:
+          kind: disease
+          label: colon adenoma
+          id: "MONDO:0000527"
+        quote: "Representative IHC images and quantitative staining of Smad4 on colon adenoma in the ApcMin/+/DSS mouse model (n=3–4 for each time points)."
+  - model_id: m_smad4_dnk
+    taxon: "NCBITaxon:10090"
+    perturbations:
+      - action: knockout
+        entity:
+          kind: gene
+          label: Smad4
+          id: "ENSMUSG00000024515"
+        detail: "NK cell-specific biallelic Smad4 deletion (NKp46iCre/+ Smad4fl/fl)"
+    delivery:
+      mode: conditional
+      driver:
+        label: "NKp46-iCre"
+        cell_type:
+          - kind: cell_type
+            label: natural killer cell
+            id: "CL:0000623"
+    models_disease:
+      - disease:
+          kind: disease
+          label: colon adenocarcinoma
+          id: "MONDO:0002271"
+        quote: "Deletion of Smad4 in NK cells promoted colon adenoma in the ApcMin/+/dextran sulfate sodium (DSS) mouse model, and promoted adenocarcinoma in the azoxymethane (AOM)/DSS model."
+  - model_id: m_smad4_dnk_apc_min
+    taxon: "NCBITaxon:10090"
+    perturbations:
+      - action: mutation
+        entity:
+          kind: gene
+          label: Apc
+          id: "ENSMUSG00000005871"
+        detail: "heterozygous Min mutation (ApcMin/+)"
+      - action: knockout
+        entity:
+          kind: gene
+          label: Smad4
+          id: "ENSMUSG00000024515"
+        detail: "NK cell-specific biallelic Smad4 deletion (NKp46iCre/+ Smad4fl/fl)"
+    delivery:
+      mode: conditional
+      driver:
+        label: "NKp46-iCre"
+        cell_type:
+          - kind: cell_type
+            label: natural killer cell
+            id: "CL:0000623"
+    models_disease:
+      - disease:
+          kind: disease
+          label: colon adenoma
+          id: "MONDO:0000527"
+        quote: "Our data showed that the Smad4 ΔNK Apc Min/+ mice developed significantly more and larger adenomas in the colon ( Figure 2A )."
+
+contexts:
+  - context_id: ctx_human_pb_nk
+    taxon: "NCBITaxon:9606"
+    anatomy:
+      - kind: anatomy
+        label: blood
+        id: "UBERON:0000178"
+    cell_type:
+      - kind: cell_type
+        label: natural killer cell
+        id: "CL:0000623"
+    model_system: human_in_vivo
+    sex: not_reported
+    age_or_stage: adult
+    disease_state: null
+
+  - context_id: ctx_human_colorectal_fap_crc
+    taxon: "NCBITaxon:9606"
+    anatomy:
+      - kind: anatomy
+        label: colon
+        id: "UBERON:0001155"
+      - kind: anatomy
+        label: colonic epithelium
+        id: "UBERON:0000397"
+    cell_type: []
+    model_system: human_in_vivo
+    sex: not_reported
+    age_or_stage: adult
+    disease_state: null
+
+  - context_id: ctx_human_fap
+    taxon: "NCBITaxon:9606"
+    anatomy:
+      - kind: anatomy
+        label: colon
+        id: "UBERON:0001155"
+      - kind: anatomy
+        label: colonic epithelium
+        id: "UBERON:0000397"
+    cell_type: []
+    model_system: human_in_vivo
+    sex: not_reported
+    age_or_stage: adult
+    disease_state:
+      kind: disease
+      label: classic familial adenomatous polyposis
+      id: "MONDO:0021055"
+
+  - context_id: ctx_human_crc
+    taxon: "NCBITaxon:9606"
+    anatomy:
+      - kind: anatomy
+        label: colon
+        id: "UBERON:0001155"
+      - kind: anatomy
+        label: colonic epithelium
+        id: "UBERON:0000397"
+    cell_type: []
+    model_system: human_in_vivo
+    sex: not_reported
+    age_or_stage: adult
+    disease_state:
+      kind: disease
+      label: colorectal cancer
+      id: "MONDO:0005575"
+
+  - context_id: ctx_human_nk_ex_vivo
+    taxon: "NCBITaxon:9606"
+    anatomy:
+      - kind: anatomy
+        label: blood
+        id: "UBERON:0000178"
+    cell_type:
+      - kind: cell_type
+        label: natural killer cell
+        id: "CL:0000623"
+    model_system: human_primary_ex_vivo
+    sex: not_reported
+    age_or_stage: adult
+    disease_state: healthy
+
+  - context_id: ctx_mouse_apc_min_dss
+    taxon: "NCBITaxon:10090"
+    model_id: m_apc_min
+    strain_or_population: "C57BL/6"
+    anatomy:
+      - kind: anatomy
+        label: colon
+        id: "UBERON:0001155"
+      - kind: anatomy
+        label: colonic epithelium
+        id: "UBERON:0000397"
+    cell_type: []
+    model_system: animal_in_vivo
+    sex: not_reported
+    age_or_stage: "4-5 weeks old at DSS treatment"
+
+  - context_id: ctx_mouse_wt_aom_dss
+    taxon: "NCBITaxon:10090"
+    strain_or_population: "C57BL/6"
+    anatomy:
+      - kind: anatomy
+        label: colon
+        id: "UBERON:0001155"
+      - kind: anatomy
+        label: colonic epithelium
+        id: "UBERON:0000397"
+    cell_type: []
+    model_system: animal_in_vivo
+    sex: not_reported
+    age_or_stage: "5-6 weeks old at AOM injection"
+    disease_state: null
+
+  - context_id: ctx_mouse_smad4_dnk_apc_min_dss
+    taxon: "NCBITaxon:10090"
+    model_id: m_smad4_dnk_apc_min
+    strain_or_population: "C57BL/6"
+    anatomy:
+      - kind: anatomy
+        label: colon
+        id: "UBERON:0001155"
+    cell_type:
+      - kind: cell_type
+        label: natural killer cell
+        id: "CL:0000623"
+    model_system: animal_in_vivo
+    sex: not_reported
+    age_or_stage: "4-5 weeks old at DSS treatment"
+
+  - context_id: ctx_mouse_smad4_dnk_aom_dss
+    taxon: "NCBITaxon:10090"
+    model_id: m_smad4_dnk
+    strain_or_population: "C57BL/6"
+    anatomy:
+      - kind: anatomy
+        label: colon
+        id: "UBERON:0001155"
+    cell_type:
+      - kind: cell_type
+        label: natural killer cell
+        id: "CL:0000623"
+    model_system: animal_in_vivo
+    sex: not_reported
+    age_or_stage: "5-6 weeks old at AOM injection"
+
+experiments:
+  - experiment_id: e01
+    locator: "Figure 1A"
+    assay: "OBI:0000911"
+    design: case_control
+    context_id: ctx_human_pb_nk
+    reported_n: 34
+    reported_unit: donor
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+
+  - experiment_id: e02
+    locator: "Figure 1B"
+    assay: "OBI:0001986"
+    design: cross_sectional
+    context_id: ctx_human_colorectal_fap_crc
+    reported_n: 15
+    reported_unit: patient
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+
+  - experiment_id: e03
+    locator: "Figure 1C"
+    assay: "OBI:0001986"
+    design: controlled_laboratory_experiment
+    context_id: ctx_mouse_apc_min_dss
+    reported_n: "3-4 per time point"
+    reported_unit: animal
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: dextran sulfate sodium
+        id: "CHEBI:191875"
+      detail: "5% DSS in drinking water overnight"
+      time:
+        label: overnight
+      delivery:
+        mode: systemic
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+
+  - experiment_id: e04
+    locator: "Figure 1D"
+    assay: "OBI:0001986"
+    design: controlled_laboratory_experiment
+    context_id: ctx_mouse_wt_aom_dss
+    reported_n: "3 per time point"
+    reported_unit: animal
+    variable:
+      components:
+        - action: treatment
+          entity:
+            kind: chemical
+            label: azoxymethane
+          detail: "single i.p. injection at Week 1"
+          dose:
+            value: 15
+            unit: "mg/kg"
+        - action: treatment
+          entity:
+            kind: chemical
+            label: dextran sulfate sodium
+            id: "CHEBI:191875"
+          detail: "5% DSS in drinking water overnight at Week 2"
+          time:
+            label: overnight
+      delivery:
+        mode: systemic
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+
+  - experiment_id: e05
+    locator: "Figure 2A"
+    assay: "OBI:0002564"
+    design: controlled_laboratory_experiment
+    context_id: ctx_mouse_smad4_dnk_apc_min_dss
+    reported_n: "5-7 per group"
+    reported_unit: animal
+    variable:
+      action: knockout
+      entity:
+        kind: gene
+        label: Smad4
+        id: "ENSMUSG00000024515"
+      detail: "NK cell-specific Smad4 deletion in DSS-treated ApcMin/+ mice"
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+
+  - experiment_id: e06
+    locator: "Figure 2B"
+    assay: "OBI:0002564"
+    design: controlled_laboratory_experiment
+    context_id: ctx_mouse_smad4_dnk_aom_dss
+    reported_n: "4-7 per group"
+    reported_unit: animal
+    variable:
+      action: knockout
+      entity:
+        kind: gene
+        label: Smad4
+        id: "ENSMUSG00000024515"
+      detail: "NK cell-specific Smad4 deletion in AOM/DSS-treated mice"
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+
+  - experiment_id: e07
+    locator: "Figure 3A"
+    assay: "OBI:0001986"
+    design: controlled_laboratory_experiment
+    context_id: ctx_mouse_apc_min_dss
+    reported_n: not_reported
+    reported_unit: animal
+    variable:
+      action: treatment
+      entity:
+        kind: exposure
+        label: freeze-dried black raspberries
+      detail: "dietary freeze-dried black raspberries (BRBs) vs AIN-76A control diet"
+      delivery:
+        mode: systemic
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+
+  - experiment_id: e08
+    locator: "Figure 3B"
+    assay: "OBI:0001986"
+    design: controlled_laboratory_experiment
+    context_id: ctx_mouse_wt_aom_dss
+    reported_n: not_reported
+    reported_unit: animal
+    variable:
+      action: treatment
+      entity:
+        kind: exposure
+        label: freeze-dried black raspberries
+      detail: "dietary freeze-dried black raspberries (BRBs) vs AIN-76A control diet"
+      delivery:
+        mode: systemic
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+
+  - experiment_id: e09
+    locator: "Figure 3C"
+    assay: "OBI:0001986"
+    design: non_randomised_intervention
+    context_id: ctx_human_fap
+    reported_n: 6
+    reported_unit: patient
+    variable:
+      action: treatment
+      entity:
+        kind: exposure
+        label: freeze-dried black raspberries
+      detail: "dietary BRB clinical trial intervention (pre- vs post-BRB)"
+      delivery:
+        mode: systemic
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+
+  - experiment_id: e10
+    locator: "Figure 3D"
+    assay: "OBI:0001986"
+    design: non_randomised_intervention
+    context_id: ctx_human_crc
+    reported_n: 9
+    reported_unit: patient
+    variable:
+      action: treatment
+      entity:
+        kind: exposure
+        label: freeze-dried black raspberries
+      detail: "dietary BRB clinical trial intervention (pre- vs post-BRB)"
+      delivery:
+        mode: systemic
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+
+  - experiment_id: e11
+    locator: "Figure 3E"
+    assay: "OBI:0000911"
+    design: controlled_laboratory_experiment
+    context_id: ctx_human_nk_ex_vivo
+    reported_n: 5
+    reported_unit: donor
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: N-benzoylglycine
+        id: "CHEBI:18089"
+      detail: "hippurate at 100 nM and 1 uM vs DMSO/no treatment"
+      time:
+        value: 16
+        unit: hours
+      delivery:
+        mode: in_culture
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+
+  - experiment_id: e12
+    locator: "Figure 3E"
+    assay: "OBI:0000911"
+    design: controlled_laboratory_experiment
+    context_id: ctx_human_nk_ex_vivo
+    reported_n: 5
+    reported_unit: donor
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: 3-hydroxyphenylacetic acid
+        id: "CHEBI:17445"
+      detail: "3-hydroxyphenylacetic acid at 100 nM and 1 uM vs DMSO/no treatment"
+      time:
+        value: 16
+        unit: hours
+      delivery:
+        mode: in_culture
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+
+  - experiment_id: e13
+    locator: "Figure 3E"
+    assay: "OBI:0000911"
+    design: controlled_laboratory_experiment
+    context_id: ctx_human_nk_ex_vivo
+    reported_n: 5
+    reported_unit: donor
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: 2,4,6-trihydroxybenzoic acid
+        id: "CHEBI:165217"
+      detail: "2,4,6-trihydroxybenzoic acid monohydrate at 100 nM and 1 uM vs DMSO/no treatment"
+      time:
+        value: 16
+        unit: hours
+      delivery:
+        mode: in_culture
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+
+  - experiment_id: e14
+    locator: "Figure 3F"
+    assay: "OBI:0000854"
+    design: controlled_laboratory_experiment
+    context_id: ctx_human_nk_ex_vivo
+    reported_n: 5
+    reported_unit: donor
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: N-benzoylglycine
+        id: "CHEBI:18089"
+      detail: "hippurate at 100 nM and 1 uM vs DMSO/no treatment"
+      time:
+        value: 16
+        unit: hours
+      delivery:
+        mode: in_culture
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+
+  - experiment_id: e15
+    locator: "Figure 3F"
+    assay: "OBI:0000854"
+    design: controlled_laboratory_experiment
+    context_id: ctx_human_nk_ex_vivo
+    reported_n: 5
+    reported_unit: donor
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: 3-hydroxyphenylacetic acid
+        id: "CHEBI:17445"
+      detail: "3-hydroxyphenylacetic acid at 100 nM and 1 uM vs DMSO/no treatment"
+      time:
+        value: 16
+        unit: hours
+      delivery:
+        mode: in_culture
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+
+  - experiment_id: e16
+    locator: "Figure 3F"
+    assay: "OBI:0000854"
+    design: controlled_laboratory_experiment
+    context_id: ctx_human_nk_ex_vivo
+    reported_n: 5
+    reported_unit: donor
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: 2,4,6-trihydroxybenzoic acid
+        id: "CHEBI:165217"
+      detail: "2,4,6-trihydroxybenzoic acid monohydrate at 100 nM and 1 uM vs DMSO/no treatment"
+      time:
+        value: 16
+        unit: hours
+      delivery:
+        mode: in_culture
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
