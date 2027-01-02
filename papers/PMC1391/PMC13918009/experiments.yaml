@@ -1,0 +1,615 @@
+schema_version: "0.4"
+paper_id: PMC13918009
+models: []
+contexts:
+- context_id: mouse_photoaged
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: skin of body
+    id: UBERON:0002097
+  - kind: anatomy
+    label: skin epidermis
+    id: UBERON:0001003
+  - kind: anatomy
+    label: dermis
+    id: UBERON:0002067
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 6-8 weeks
+  strain_or_population: BALB/c
+  disease_state:
+    kind: disease
+    label: skin photoaging
+- context_id: mouse_normal
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: skin of body
+    id: UBERON:0002097
+  - kind: anatomy
+    label: skin epidermis
+    id: UBERON:0001003
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: 6-8 weeks
+  strain_or_population: BALB/c
+  disease_state: healthy
+- context_id: hacat_uvb
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: keratinocyte
+    id: CL:0000312
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not reported
+  cell_line:
+    kind: cell_line
+    label: HaCaT
+    id: CVCL_0038
+  disease_state: null
+- context_id: hacat_normal
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type:
+  - kind: cell_type
+    label: keratinocyte
+    id: CL:0000312
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: not reported
+  cell_line:
+    kind: cell_line
+    label: HaCaT
+    id: CVCL_0038
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: "Figure 1A-C: UV photoaging model and skin photoaging scores after topical alpha-ketobutyrate"
+  assay: "UNRESOLVED:visual skin photoaging scoring"
+  design: controlled_laboratory_experiment
+  context_id: mouse_photoaged
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: solar-simulator UV irradiation
+    - action: treatment
+      entity:
+        kind: chemical
+        label: alpha-ketobutyrate
+        id: CHEBI:16763
+      time:
+        value: 7
+        unit: weeks
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: skin of body
+        id: UBERON:0002097
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Table S2
+- experiment_id: e02
+  locator: "Figure 1D-G: senescence markers gamma-H2AX, p53, p21 and Lamin B1 in photoaged mouse skin"
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: mouse_photoaged
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: alpha-ketobutyrate
+      id: CHEBI:16763
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: skin of body
+        id: UBERON:0002097
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: "Figure S1: epidermal thickness, collagen, elastic fibers, E-cadherin and ZO-1 after alpha-ketobutyrate in photoaged mice"
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: mouse_photoaged
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: alpha-ketobutyrate
+      id: CHEBI:16763
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: skin of body
+        id: UBERON:0002097
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e04
+  locator: "Figure S2: alpha-ketobutyrate alone in normal mice, including ZO-1, E-cadherin and senescence markers"
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: mouse_normal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: alpha-ketobutyrate
+      id: CHEBI:16763
+    dose:
+      value: 12.5
+      unit: "% (w/v)"
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: skin of body
+        id: UBERON:0002097
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: "Figure 2A-D: RNA-seq and GSEA of SASP, NRF2, autophagy and peroxisome gene sets"
+  assay: OBI:0001271
+  design: controlled_laboratory_experiment
+  context_id: mouse_photoaged
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: alpha-ketobutyrate
+      id: CHEBI:16763
+    dose:
+      value: 7.5
+      unit: "% (w/v)"
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: skin of body
+        id: UBERON:0002097
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: GSE296578
+  datasets:
+  - dataset_id: GSE296578
+    repository: NCBI GEO
+    use: deposited
+    described_as: RNA-seq of mouse skin from normal, photoaged, and alpha-ketobutyrate-supplemented photoaged mice
+    source_kind: repository
+    locatable: true
+- experiment_id: e06
+  locator: "Figure 2E and Figure S3: RT-qPCR of SASP transcripts in photoaged mouse skin"
+  assay: OBI:0000893
+  design: controlled_laboratory_experiment
+  context_id: mouse_photoaged
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: alpha-ketobutyrate
+      id: CHEBI:16763
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: skin of body
+        id: UBERON:0002097
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: "Figure 2F-K: SASP proteins CXCL9, MMP10, MMP12, IL10 and IL13RA2"
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: mouse_photoaged
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: alpha-ketobutyrate
+      id: CHEBI:16763
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: skin of body
+        id: UBERON:0002097
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: "Figure 3A-F and Figure S4A,B: PMP70 peroxisome abundance, TEM, and catalase"
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: mouse_photoaged
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: alpha-ketobutyrate
+      id: CHEBI:16763
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: skin of body
+        id: UBERON:0002097
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: "Figure S5A-D: peroxisome abundance and catalase after alpha-ketobutyrate in normal mice"
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: mouse_normal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: alpha-ketobutyrate
+      id: CHEBI:16763
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: skin of body
+        id: UBERON:0002097
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e10
+  locator: "Figure 3G-N and Figure S4C-F, S6: 4-PBA effects on peroxisomes, photoaging scores, senescence markers and SASP"
+  assay: "UNRESOLVED:visual skin photoaging scoring"
+  design: controlled_laboratory_experiment
+  context_id: mouse_photoaged
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: sodium 4-phenylbutyrate
+      id: CHEBI:75316
+    dose:
+      value: 4
+      unit: "% (w/v)"
+    time:
+      value: 7
+      unit: weeks
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: skin of body
+        id: UBERON:0002097
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: "Figure 4A-D and Figure S7A,B: total NRF2, p-NRF2, HO-1, SOD1 and NQO1 after alpha-ketobutyrate"
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: mouse_photoaged
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: alpha-ketobutyrate
+      id: CHEBI:16763
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: skin of body
+        id: UBERON:0002097
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: "Figure S5E-H: p-NRF2, HO-1, SOD1 and NQO1 after alpha-ketobutyrate in normal mice"
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: mouse_normal
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: alpha-ketobutyrate
+      id: CHEBI:16763
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: skin of body
+        id: UBERON:0002097
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: "Figure 4E-L and Figures S7-S9: NRF2-IN-1 pretreatment with alpha-ketobutyrate"
+  assay: "UNRESOLVED:visual skin photoaging scoring"
+  design: controlled_laboratory_experiment
+  context_id: mouse_photoaged
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: alpha-ketobutyrate
+        id: CHEBI:16763
+      dose:
+        value: 12.5
+        unit: "% (w/v)"
+    - action: treatment
+      entity:
+        kind: chemical
+        label: NRF2-IN-1
+      dose:
+        value: 0.1
+        unit: mg/kg
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: skin of body
+        id: UBERON:0002097
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: "Figure 5A-D: LC3B and p62 after alpha-ketobutyrate in photoaged mouse skin"
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: mouse_photoaged
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: alpha-ketobutyrate
+      id: CHEBI:16763
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: skin of body
+        id: UBERON:0002097
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: "Figure 5E-H: LC3B and p62 after 4-PBA in photoaged mouse skin"
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: mouse_photoaged
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: sodium 4-phenylbutyrate
+      id: CHEBI:75316
+    dose:
+      value: 4
+      unit: "% (w/v)"
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: skin of body
+        id: UBERON:0002097
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e16
+  locator: "Figure 5I-L: LC3B and p62 after NRF2-IN-1 in alpha-ketobutyrate-supplemented photoaged mice"
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: mouse_photoaged
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: alpha-ketobutyrate
+        id: CHEBI:16763
+      dose:
+        value: 12.5
+        unit: "% (w/v)"
+    - action: treatment
+      entity:
+        kind: chemical
+        label: NRF2-IN-1
+      dose:
+        value: 0.1
+        unit: mg/kg
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: skin of body
+        id: UBERON:0002097
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e17
+  locator: "Figure 6A,B: PEX5 immunofluorescence as a peroxisome readout in UVB-exposed HaCaT cells"
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hacat_uvb
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: alpha-ketobutyrate
+      id: CHEBI:16763
+    dose:
+      value: 500
+      unit: uM
+    time:
+      value: 24
+      unit: hours
+    delivery:
+      mode: in_culture
+  reported_n: 30
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e18
+  locator: "Figure 6C-H and Figure S10: PEX5 knockdown or overexpression and 4-PBA effects on SA-beta-gal and senescence markers in HaCaT cells"
+  assay: "UNRESOLVED:SA-beta-gal staining"
+  design: controlled_laboratory_experiment
+  context_id: hacat_uvb
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: PEX5
+        id: ENSG00000139197
+    - action: overexpression
+      entity:
+        kind: gene
+        label: PEX5
+        id: ENSG00000139197
+        taxon: NCBITaxon:9606
+    - action: treatment
+      entity:
+        kind: chemical
+        label: alpha-ketobutyrate
+        id: CHEBI:16763
+      dose:
+        value: 500
+        unit: uM
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e19
+  locator: "Figure 6I-N and Figure S11: p-NRF2 and NRF2 targets in UVB-exposed HaCaT cells"
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: hacat_uvb
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: alpha-ketobutyrate
+        id: CHEBI:16763
+      dose:
+        value: 500
+        unit: uM
+    - action: knockdown
+      entity:
+        kind: gene
+        label: PEX5
+        id: ENSG00000139197
+    - action: overexpression
+      entity:
+        kind: gene
+        label: PEX5
+        id: ENSG00000139197
+        taxon: NCBITaxon:9606
+    - action: treatment
+      entity:
+        kind: chemical
+        label: sodium 4-phenylbutyrate
+        id: CHEBI:75316
+      dose:
+        value: 5
+        unit: mM
+    delivery:
+      mode: in_culture
+  reported_n: 30
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e20
+  locator: "Figure 6O-R: p-NRF2 after 4-PBA in photoaged mouse skin"
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: mouse_photoaged
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: sodium 4-phenylbutyrate
+      id: CHEBI:75316
+    dose:
+      value: 4
+      unit: "% (w/v)"
+    delivery:
+      mode: site_delivered
+      site:
+      - kind: anatomy
+        label: skin of body
+        id: UBERON:0002097
+  reported_n: 6
+  reported_unit: animal
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e21
+  locator: "Figure S10A-C: PEX5 knockdown in normally cultured HaCaT cells"
+  assay: "UNRESOLVED:SA-beta-gal staining"
+  design: controlled_laboratory_experiment
+  context_id: hacat_normal
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: PEX5
+      id: ENSG00000139197
+    delivery:
+      mode: in_culture
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
