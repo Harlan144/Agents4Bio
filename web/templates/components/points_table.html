@@ -5,7 +5,7 @@
               <tr>
                 {% if compact %}<th>Contributor</th>
                 <th>Papers</th>
-                <th>Points</th>{% else %}<th>Contributor</th>
+                <th>{% if compact_claims %}Claims{% else %}Points{% endif %}</th>{% else %}<th>Contributor</th>
                 <th>Papers entered</th>
                 <th>Full coverage</th>
                 <th>Claims entered</th>
@@ -21,7 +21,7 @@
               {% for r in body_rows %}{% if compact %}<tr>
                   <td>{{ r.who_html }}</td>
                   <td>{{ r.papers | comma }}</td>
-                  <td><strong>{{ r.points | comma }}</strong></td>
+                  <td><strong>{% if compact_claims %}{{ r.claims | comma }}{% else %}{{ r.points | comma }}{% endif %}</strong></td>
                 </tr>{% else %}<tr>
                   <td>{{ r.who_html }}</td>
                   <td>{{ r.papers | comma }}</td>

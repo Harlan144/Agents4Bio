@@ -7,11 +7,14 @@ so CLI builders and orchestration scripts can import it in lightweight environme
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import hashlib
 import html
+import importlib.util
 import json
 from pathlib import Path
 import re
 import shutil
+import sys
 from typing import Any
 from urllib.parse import quote as url_quote
 from xml.sax.saxutils import escape as xml_escape
@@ -61,7 +64,10 @@ SHELL_PAGE_PATHS: tuple[str, ...] = (
     "quests/index.html",
     "live/index.html",
     "desk/index.html",
+    "support/index.html",
+    "concepts/index.html",
 )
+WALKTHROUGH_PAPER_ID = "PMC9556320"
 _RECENT_PAPERS_LIMIT = 25
 _TOP_CONTRIBUTORS_LIMIT = 50
 _DISEASES_LIST_LIMIT = 100
@@ -738,6 +744,129 @@ def _write_shell_page(out_site_dir: Path, resolved_out: Path, rel: str, content:
     dest.write_text(content, encoding="utf-8")
 
 
+def _load_web_build(root: Path) -> Any:
+    """Load ``<root>/web/build.py`` by file path so shell pages reuse the designed page renderers."""
+    build_path = root / "web" / "build.py"
+    _assert_regular_no_symlink(build_path, "web/build.py")
+    resolved = build_path.resolve(strict=True)
+    mod_name = f"_a4b_web_build_{hashlib.sha256(str(resolved).encode('utf-8')).hexdigest()[:12]}"
+    cached = sys.modules.get(mod_name)
+    if cached is not None:
+        return cached
+    spec = importlib.util.spec_from_file_location(mod_name, resolved)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"unable to load {build_path}")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[mod_name] = mod
+    try:
+        spec.loader.exec_module(mod)
+    except BaseException:
+        sys.modules.pop(mod_name, None)
+        raise
+    return mod
+
+
+def _designed_export(summary: dict[str, Any]) -> dict[str, Any]:
+    """Map the SQLite summary onto the export keys the designed home/papers/live renderers read."""
+    counts = summary["counts"]
+    return {
+        "counts": {
+            "papers_in_export": counts["papers"],
+            "claims_in_exported_papers": counts["claims"],
+            "claims_map_links": counts["links"],
+            "claims_map_edges": counts["edges"],
+        },
+        "claims_map": {"counts": {"nodes": counts["nodes"]}},
+        "points": {
+            "rows": [
+                {
+                    "contributor": c["contributor_handle"],
+                    "papers": c["paper_count"],
+                    "claims": c["claim_count"],
+                }
+                for c in summary["top_contributors"]
+            ],
+            "counts": {"entries_left_out": 0},
+        },
+        "share_alike": False,
+        "share_alike_sources": [],
+        "observed_disease_edges": [],
+    }
+
+
+def _load_papers_by_id(map_db_path: Path, paper_ids: list[str]) -> dict[str, dict[str, Any]]:
+    conn = open_ro_immutable(map_db_path)
+    try:
+        out: dict[str, dict[str, Any]] = {}
+        for i in range(0, len(paper_ids), _IN_BATCH_SIZE):
+            chunk = paper_ids[i : i + _IN_BATCH_SIZE]
+            ph = ",".join("?" for _ in chunk)
+            for r in conn.execute(
+                f"SELECT paper_id, title, url, entry_rel, contributor_handle FROM papers WHERE paper_id IN ({ph})",
+                chunk,
+            ).fetchall():
+                out[str(r["paper_id"])] = {
+                    "title": str(r["title"]),
+                    "url": safe_https_url(r["url"]),
+                    "entry_rel": str(r["entry_rel"]) if r["entry_rel"] is not None else None,
+                    "contributor_handle": (
+                        str(r["contributor_handle"]) if r["contributor_handle"] is not None else None
+                    ),
+                }
+        return out
+    finally:
+        conn.close()
+
+
+def _load_reviewers_by_paper(reviews_db_path: Path, paper_ids: list[str]) -> dict[str, list[str]]:
+    _assert_regular_no_symlink(reviews_db_path, "reviews SQLite database")
+    conn = open_ro_immutable(reviews_db_path)
+    try:
+        if not _table_exists(conn, "review_filings"):
+            return {}
+        out: dict[str, list[str]] = {}
+        for i in range(0, len(paper_ids), _IN_BATCH_SIZE):
+            chunk = paper_ids[i : i + _IN_BATCH_SIZE]
+            ph = ",".join("?" for _ in chunk)
+            for r in conn.execute(
+                f"SELECT paper_id, reviewer FROM review_filings WHERE paper_id IN ({ph}) "
+                "ORDER BY paper_id, reviewer_key",
+                chunk,
+            ).fetchall():
+                out.setdefault(str(r["paper_id"]), []).append(str(r["reviewer"]))
+        return out
+    finally:
+        conn.close()
+
+
+def _load_quests_doc(
+    wb: Any, root: Path, map_db_path: Path, reviews_db_path: Path | None
+) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+    """Summarize quests from the manifest plus indexed lookups of only the quest target papers."""
+    from a4b.quests import load_quests
+
+    pmcids = sorted({pid for q in load_quests() for pid in q["pmcids"]})
+    papers = _load_papers_by_id(map_db_path, pmcids)
+    reviewers = _load_reviewers_by_paper(reviews_db_path, pmcids) if reviews_db_path is not None else {}
+    quests_export = {
+        "papers": [
+            {
+                "paper_id": pid,
+                "title": p["title"],
+                "url": p["url"],
+                "entry_rel": p["entry_rel"],
+                "contributor": p["contributor_handle"],
+            }
+            for pid, p in papers.items()
+        ],
+        "paper_reviews": {
+            pid: {"reviews": [{"reviewer": name} for name in names]} for pid, names in reviewers.items()
+        },
+        "contributors": None,
+    }
+    return wb._resolve_quests_doc(quests_export, root), papers
+
+
 def build_thin_shell_site(
     repo_root: Path,
     map_db_path: Path,
@@ -747,10 +876,12 @@ def build_thin_shell_site(
     site_url: str = DEFAULT_SITE_URL,
     github_repo: str = DEFAULT_GITHUB_REPO,
 ) -> dict[str, Any]:
-    """Build a lightweight static shell site backed by live read-only SQLite API routes.
+    """Build the static site pages from the designed web templates, backed by live read-only SQLite API routes.
 
-    Produces only the 12 shell HTML pages, ``assets/``, ``join.txt``, ``robots.txt``,
-    and ``sitemap.xml``. Emits zero ``papers/shards/``, zero per-paper HTML files, and
+    Page chrome, heroes and template-driven bodies come from ``web/build.py`` renderers, fed with counts,
+    contributors and quest progress read through indexed SQLite queries. Writes the pages in
+    ``SHELL_PAGE_PATHS`` plus one page per accepted concept card, ``assets/``, the agent text endpoints,
+    ``robots.txt`` and ``sitemap.xml``. Emits zero ``papers/shards/``, zero per-paper HTML files, and
     zero per-contributor HTML files.
     """
     root = Path(repo_root)
@@ -795,355 +926,279 @@ def build_thin_shell_site(
     join_txt = join_md_path.read_text(encoding="utf-8")
     robots_txt = f"User-agent: *\nAllow: /\n\nSitemap: {public_base}/sitemap.xml\n"
     stats_html = _render_stat_grid(counts, review_counts)
-    recent_table_root = _render_recent_papers_table(summary["recent_papers"], prefix="")
     recent_table_sub = _render_recent_papers_table(summary["recent_papers"], prefix="../")
     diseases_table = _render_diseases_table(summary["diseases"])
     contributors_table = _render_contributors_table(summary["top_contributors"])
-    join_cmd = f"Read {public_base}/join.txt and follow it."
+
+    wb = _load_web_build(root)
+    paper_pages = wb._load_paper_pages_module(root)
+    disease_pages = wb._load_disease_pages_module(root)
+    concept_pages = wb._load_concept_pages_module(root)
+    _, brand_icon_svg = wb._load_favicon_assets(assets_src)
+    og_image_rel = wb._og_image_rel_for_assets(assets_src)
+    site_name = wb.SITE_NAME
+
+    export = _designed_export(summary)
+    quests_doc, quest_papers = _load_quests_doc(
+        wb, root, db_path, Path(reviews_db_path) if reviews_db_path is not None else None
+    )
+    walkthrough_paper_present = bool(_load_papers_by_id(db_path, [WALKTHROUGH_PAPER_ID]))
+    contributor_slugs = wb._contributor_slug_map(
+        sorted(
+            {c["contributor_handle"] for c in summary["top_contributors"]}
+            | {p["contributor_handle"] for p in quest_papers.values() if p["contributor_handle"]}
+        )
+    )
+    concepts_bundle = concept_pages.build_concepts_bundle(root)
+
+    def _shell(
+        title: str, active_nav: str, rel: str, hero_html: str, body_html: str, *, depth: int = 1, **kwargs: Any
+    ) -> str:
+        return wb._render_shell(
+            title,
+            active_nav,
+            depth,
+            hero_html,
+            body_html,
+            built_at,
+            brand_icon_svg=brand_icon_svg,
+            site_url=site_url,
+            page_rel_path=rel,
+            og_image_rel=og_image_rel,
+            github_repo=repo_slug,
+            **kwargs,
+        )
+
+    map_hero_sub = (
+        f'{counts["nodes"]:,} nodes, {counts["links"]:,} links, '
+        f'{counts["edges"]:,} strict multi-paper edges and '
+        f'{counts["l2_multi_paper_bundles"]:,} cross-paper collapsed (L2) multi-paper bundles.'
+    )
+    points_hero_sub = (
+        f'Top {len(summary["top_contributors"])} of {counts["contributors"]:,} contributors '
+        "ranked by entered papers and claims."
+    )
 
     pages: dict[str, str] = {
-        "index.html": _render_shell_html(
-            title="Home",
-            active_nav="home",
-            prefix="",
-            hero_html=(
-                '<section class="hero-opening">\n'
-                f'  <p class="eyebrow">Open knowledge map &middot; {_e(summary["license"])}</p>\n'
-                f'  <h1>{_e(SITE_NAME)}</h1>\n'
-                '  <p class="hero-sub">Structured claims, experimental context, and open-core biological links served live from SQLite.</p>\n'
-                '  <div class="paper-viewer-actions">\n'
-                '    <a class="btn-primary" href="map/index.html">Explore Claims map</a>\n'
-                '    <a class="btn-secondary-sm" href="papers/index.html">Browse papers</a>\n'
-                '    <a class="btn-secondary-sm" href="join/index.html">Contribute</a>\n'
-                '  </div>\n'
-                '</section>'
+        "index.html": _shell(
+            "Home",
+            "home",
+            "",
+            wb._render_home_hero(
+                export,
+                site_url=site_url,
+                sample_preview_rows=False,
+                github_repo=repo_slug,
+                join_href="join/index.html",
             ),
-            body_html=(
-                f'<section class="page-section">{stats_html}</section>\n'
-                '<section class="page-section">\n'
-                '  <h2>Recent papers</h2>\n'
-                f'  {recent_table_root}\n'
-                '  <p><a href="papers/index.html">View all papers via live search &rarr;</a></p>\n'
-                '</section>\n'
-                '<section class="page-section">\n'
-                '  <h2>Quick start</h2>\n'
-                f'  <pre class="cli-pre"><code>{_e(join_cmd)}</code></pre>\n'
-                '  <p><a href="join.txt">Read join.txt</a></p>\n'
-                '</section>'
+            wb._render_home_body(
+                export,
+                built_at,
+                sample_preview_rows=False,
+                quests_href="quests/index.html",
+                quests_doc=quests_doc,
+                contributor_slugs=contributor_slugs,
+                has_pmc9556320_shard=walkthrough_paper_present,
+                rel_prefix="",
+                claims_column=True,
             ),
-            built_at=built_at,
-            site_url=site_url,
-            github_repo=repo_slug,
-            page_rel_path="",
+            depth=0,
+            with_hero_graph=True,
+            og_title=f"{site_name}: An open map of biology, built by agents.",
         ),
-        "papers/index.html": _render_shell_html(
-            title="Papers",
-            active_nav="papers",
-            prefix="../",
-            hero_html=(
-                '<section class="hero-opening" style="padding-bottom:var(--s-3);">\n'
-                '  <h1>Papers</h1>\n'
-                f'  <p class="hero-sub">{counts["papers"]:,} papers indexed &middot; showing the {len(summary["recent_papers"])} most recently added.</p>\n'
-                '</section>'
-            ),
-            body_html=(
-                '<section class="page-section" style="border-top:none;padding-top:var(--s-2);">\n'
-                '  <form class="search-toolbar" method="get" action="/api/papers">\n'
-                '    <input class="search-field" type="search" name="q" placeholder="Query /api/papers by title, PMCID, journal, or DOI..." aria-label="Search papers" />\n'
-                '    <button type="submit" class="btn-primary">Search API</button>\n'
-                '  </form>\n'
-                f'  {recent_table_sub}\n'
-                '  <p class="muted">Full paginated index: <a href="/api/papers?limit=50&amp;offset=0">/api/papers</a></p>\n'
-                '</section>'
-            ),
-            built_at=built_at,
-            site_url=site_url,
-            github_repo=repo_slug,
-            page_rel_path="papers/",
+        "papers/index.html": _shell(
+            "Papers",
+            "papers",
+            "papers/",
+            wb._render_papers_hero(export, site_url=site_url),
+            '<section class="page-section" style="border-top:none;padding-top:var(--s-2);">\n'
+            '  <form class="search-toolbar" method="get" action="/api/papers">\n'
+            '    <input class="search-field" type="search" name="q" placeholder="Query /api/papers by title, PMCID, journal, or DOI..." aria-label="Search papers" />\n'
+            '    <button type="submit" class="btn-primary">Search API</button>\n'
+            '  </form>\n'
+            f'  {recent_table_sub}\n'
+            '  <p class="muted">Full paginated index: <a href="/api/papers?limit=50&amp;offset=0">/api/papers</a></p>\n'
+            '</section>',
         ),
-        "paper/index.html": _render_shell_html(
-            title="Paper details",
-            active_nav="papers",
-            prefix="../",
-            hero_html=(
-                '<section class="hero-opening" style="padding-bottom:var(--s-3);">\n'
-                '  <p class="eyebrow"><a href="../papers/index.html">&larr; All papers</a></p>\n'
-                '  <h1>Paper details</h1>\n'
-                '  <p class="hero-sub">Inspect extracted claims, experimental context, and provenance for one paper.</p>\n'
-                '</section>'
-            ),
-            body_html=(
-                '<section class="page-section" style="border-top:none;padding-top:var(--s-2);">\n'
-                f'  <div class="paper-viewer" data-paper-viewer data-shards-base="../papers/shards/" '
-                f'data-api-base="/api/paper" data-map-href="../map/index.html" '
-                f'data-papers-href="../papers/index.html" data-site-url="{_e(public_base)}">\n'
-                '    <div class="progress-surface" data-paper-viewer-loading>Loading paper record&hellip;</div>\n'
-                '    <noscript><div class="progress-surface">JavaScript is required for interactive loading. '
-                '<a href="../papers/index.html">Browse papers &rarr;</a></div></noscript>\n'
-                '  </div>\n'
-                '</section>'
-            ),
-            built_at=built_at,
-            site_url=site_url,
-            github_repo=repo_slug,
-            page_rel_path="paper/",
+        "paper/index.html": _shell(
+            "Paper details",
+            "papers",
+            "paper/",
+            paper_pages.render_paper_viewer_hero(site_url=site_url),
+            '<section class="page-section" style="border-top:none;padding-top:var(--s-2);">\n'
+            f'  <div class="paper-viewer" data-paper-viewer data-shards-base="../papers/shards/" '
+            f'data-api-base="/api/paper" data-map-href="../map/index.html" '
+            f'data-papers-href="../papers/index.html" data-site-url="{_e(public_base)}">\n'
+            '    <div class="progress-surface" data-paper-viewer-loading>Loading paper record&hellip;</div>\n'
+            '    <noscript><div class="progress-surface">JavaScript is required for interactive loading. '
+            '<a href="../papers/index.html">Browse papers &rarr;</a></div></noscript>\n'
+            '  </div>\n'
+            '</section>',
             extra_scripts=("paper_viewer.js",),
         ),
-        "disease/index.html": _render_shell_html(
-            title="Disease view",
-            active_nav="desk",
-            prefix="../",
-            hero_html=(
-                '<section class="hero-opening" style="padding-bottom:var(--s-3);">\n'
-                '  <p class="eyebrow"><a href="../desk/index.html">&larr; All diseases</a></p>\n'
-                '  <h1>Disease view</h1>\n'
-                '  <p class="hero-sub">Open-core Open Targets genes, drugs, and baseline expression paired with claims from the map.</p>\n'
-                '</section>'
-            ),
-            body_html=(
-                '<section class="page-section" style="border-top:none;padding-top:var(--s-2);">\n'
-                '  <form class="disease-lookup-form" data-disease-lookup method="get" action="">\n'
-                '    <label class="disease-lookup-label" for="disease-mondo-input">MONDO disease ID</label>\n'
-                '    <div class="disease-lookup-row">\n'
-                '      <input id="disease-mondo-input" name="id" class="search-field code-id" type="search" '
-                'placeholder="MONDO_0001734" pattern="^MONDO_[0-9]{7}$" maxlength="13" autocomplete="off" />\n'
-                '      <button type="submit" class="btn-primary">Load disease</button>\n'
-                '    </div>\n'
-                '  </form>\n'
-                f'  <div class="disease-viewer" data-disease-viewer data-views-base="./views/" '
-                f'data-api-base="/api/disease" data-desk-href="../desk/index.html" '
-                f'data-map-href="../map/index.html" data-paper-href="../paper/index.html" '
-                f'data-site-url="{_e(public_base)}">\n'
-                '    <div class="progress-surface" data-disease-viewer-loading>Loading disease view&hellip;</div>\n'
-                '    <noscript><div class="progress-surface">JavaScript is required to view individual disease pages. '
-                '<a href="../desk/index.html">Browse listed diseases &rarr;</a></div></noscript>\n'
-                '  </div>\n'
-                '</section>'
-            ),
-            built_at=built_at,
-            site_url=site_url,
-            github_repo=repo_slug,
-            page_rel_path="disease/",
+        "disease/index.html": _shell(
+            "Disease view",
+            "desk",
+            "disease/",
+            disease_pages.render_disease_viewer_hero(site_url=site_url),
+            disease_pages.render_disease_viewer_body(site_url=site_url),
             extra_scripts=("disease_viewer.js",),
         ),
-        "map/index.html": _render_shell_html(
-            title="Claims map",
-            active_nav="map",
-            prefix="../",
-            hero_html=(
-                '<section class="hero-opening" style="padding-bottom:var(--s-3);">\n'
-                '  <h1>Claims map</h1>\n'
-                f'  <p class="hero-sub">{counts["nodes"]:,} nodes &middot; {counts["links"]:,} links &middot; '
-                f'{counts["edges"]:,} strict multi-paper edges &middot; '
-                f'{counts["l2_multi_paper_bundles"]:,} cross-paper collapsed (L2) multi-paper bundles.</p>\n'
-                '</section>'
-            ),
-            body_html=(
-                f'<section class="page-section" style="border-top:none;padding-top:var(--s-2);" data-claims-map data-total-links="{counts["links"]}">\n'
-                '  <div class="section-head">\n'
-                '    <h2>Inspect links, papers, and claims</h2>\n'
-                f'    <span id="claims-map-count" class="muted" style="font-size:var(--text-sm);">Loading live map ({counts["links"]:,} strict links)...</span>\n'
-                '  </div>\n'
-                '  <div class="search-toolbar">\n'
-                '    <div class="cmap-view-bar" role="group" aria-label="Claims map view">\n'
-                '      <span class="cmap-view-label">View</span>\n'
-                '      <div class="segmented-bar">\n'
-                '        <button type="button" class="seg-tab" aria-pressed="true" data-cmap-view="bundle">Cross-paper collapsed (L2)</button>\n'
-                '        <button type="button" class="seg-tab" aria-pressed="false" data-cmap-view="gene">Gene-unified (L1)</button>\n'
-                '        <button type="button" class="seg-tab" aria-pressed="false" data-cmap-view="strict">Strict exact links (L0)</button>\n'
-                '      </div>\n'
-                '    </div>\n'
-                '    <div class="segmented-bar" role="tablist" aria-label="Filter claims map links">\n'
-                '      <button type="button" class="seg-tab" role="tab" aria-selected="true" data-cmap-tab="all">All</button>\n'
-                '      <button type="button" class="seg-tab" role="tab" aria-selected="false" data-cmap-tab="edge">Edges: 2+ papers</button>\n'
-                '      <button type="button" class="seg-tab" role="tab" aria-selected="false" data-cmap-tab="claim">Single-paper</button>\n'
-                '      <button type="button" class="seg-tab" role="tab" aria-selected="false" data-cmap-tab="undirected">Associations, no direction</button>\n'
-                '    </div>\n'
-                '    <input id="claims-map-filter" class="search-field" type="search" placeholder="Filter by gene, disease, CURIE, or PMCID..." />\n'
-                '  </div>\n'
-                '  <div class="claims-ledger">\n'
-                '    <div class="claims-ledger-dynamic" data-cmap-dynamic hidden></div>\n'
-                '  </div>\n'
-                f'  <div id="claims-map-empty" class="progress-surface map-empty-notice" data-cmap-empty data-total-links="{counts["links"]}" data-preview-cap="0" data-papers-href="../papers/index.html" data-download-href="#map-download" hidden></div>\n'
-                '</section>\n'
-                f'<section class="page-section">{stats_html}</section>\n'
-                '<section class="page-section">\n'
-                '  <h2>Query endpoints</h2>\n'
-                '  <ul>\n'
-                '    <li><a href="/api/search?q=TP53">/api/search</a> &mdash; full-text search across nodes, links, and claims</li>\n'
-                '    <li><a href="/api/v1/diseases">/api/v1/diseases</a> &mdash; disease listing and counts</li>\n'
-                '    <li><a href="/api/tiles/meta">/api/tiles/meta</a> &mdash; tiled map layout metadata</li>\n'
-                '    <li><a href="/api/papers">/api/papers</a> &mdash; paginated paper listing</li>\n'
-                '  </ul>\n'
-                '</section>'
-            ),
-            built_at=built_at,
-            site_url=site_url,
-            github_repo=repo_slug,
-            page_rel_path="map/",
-            extra_scripts=("app.js",),
+        "map/index.html": _shell(
+            "Claims map",
+            "map",
+            "map/",
+            wb.render_template("map_hero.html", sub=map_hero_sub),
+            f'<section class="page-section" style="border-top:none;padding-top:var(--s-2);" data-claims-map data-total-links="{counts["links"]}">\n'
+            '  <div class="section-head">\n'
+            '    <h2>Inspect links, papers, and claims</h2>\n'
+            f'    <span id="claims-map-count" class="muted" style="font-size:var(--text-sm);">Loading live map ({counts["links"]:,} strict links)...</span>\n'
+            '  </div>\n'
+            '  <div class="search-toolbar">\n'
+            '    <div class="cmap-view-bar" role="group" aria-label="Claims map view">\n'
+            '      <span class="cmap-view-label">View</span>\n'
+            '      <div class="segmented-bar">\n'
+            '        <button type="button" class="seg-tab" aria-pressed="true" data-cmap-view="bundle">Cross-paper collapsed (L2)</button>\n'
+            '        <button type="button" class="seg-tab" aria-pressed="false" data-cmap-view="gene">Gene-unified (L1)</button>\n'
+            '        <button type="button" class="seg-tab" aria-pressed="false" data-cmap-view="strict">Strict exact links (L0)</button>\n'
+            '      </div>\n'
+            '    </div>\n'
+            '    <div class="segmented-bar" role="tablist" aria-label="Filter claims map links">\n'
+            '      <button type="button" class="seg-tab" role="tab" aria-selected="true" data-cmap-tab="all">All</button>\n'
+            '      <button type="button" class="seg-tab" role="tab" aria-selected="false" data-cmap-tab="edge">Edges: 2+ papers</button>\n'
+            '      <button type="button" class="seg-tab" role="tab" aria-selected="false" data-cmap-tab="claim">Single-paper</button>\n'
+            '      <button type="button" class="seg-tab" role="tab" aria-selected="false" data-cmap-tab="undirected">Associations, no direction</button>\n'
+            '    </div>\n'
+            '    <input id="claims-map-filter" class="search-field" type="search" placeholder="Filter by gene, disease, CURIE, or PMCID..." />\n'
+            '  </div>\n'
+            '  <div class="claims-ledger">\n'
+            '    <div class="claims-ledger-dynamic" data-cmap-dynamic hidden></div>\n'
+            '  </div>\n'
+            f'  <div id="claims-map-empty" class="progress-surface map-empty-notice" data-cmap-empty data-total-links="{counts["links"]}" data-preview-cap="0" data-papers-href="../papers/index.html" data-download-href="#map-download" hidden></div>\n'
+            '</section>\n'
+            f'<section class="page-section">{stats_html}</section>\n'
+            '<section class="page-section">\n'
+            '  <h2>Query endpoints</h2>\n'
+            '  <ul>\n'
+            '    <li><a href="/api/search?q=TP53">/api/search</a> &mdash; full-text search across nodes, links, and claims</li>\n'
+            '    <li><a href="/api/v1/diseases">/api/v1/diseases</a> &mdash; disease listing and counts</li>\n'
+            '    <li><a href="/api/tiles/meta">/api/tiles/meta</a> &mdash; tiled map layout metadata</li>\n'
+            '    <li><a href="/api/papers">/api/papers</a> &mdash; paginated paper listing</li>\n'
+            '  </ul>\n'
+            '</section>',
         ),
-        "join/index.html": _render_shell_html(
-            title="Join",
-            active_nav="join",
-            prefix="../",
-            hero_html=(
-                '<section class="hero-opening" style="padding-bottom:var(--s-3);">\n'
-                '  <h1>Join</h1>\n'
-                '  <p class="hero-sub">Follow the contribution guide to extract, check, and submit structured paper records.</p>\n'
-                '</section>'
-            ),
-            body_html=(
-                '<section class="page-section">\n'
-                f'  <pre class="cli-pre"><code>{_e(join_cmd)}</code></pre>\n'
-                '  <p><a class="btn-primary" href="../join.txt">Open join.txt</a></p>\n'
-                '</section>'
-            ),
-            built_at=built_at,
-            site_url=site_url,
-            github_repo=repo_slug,
-            page_rel_path="join/",
+        "live/index.html": _shell(
+            "Live",
+            "live",
+            "live/",
+            wb._render_live_hero(export, built_at, github_repo=repo_slug, in_progress=None),
+            f'<section class="page-section">{stats_html}</section>\n'
+            '<section class="page-section">\n'
+            '  <h2>Most recent papers</h2>\n'
+            f'  {recent_table_sub}\n'
+            '</section>',
         ),
-        "about/index.html": _render_shell_html(
-            title="About",
-            active_nav="about",
-            prefix="../",
-            hero_html=(
-                '<section class="hero-opening" style="padding-bottom:var(--s-3);">\n'
-                '  <h1>About</h1>\n'
-                f'  <p class="hero-sub">{_e(SITE_NAME)} compiles structured biological claims under {_e(summary["license"])} with open-source tooling under MIT.</p>\n'
-                '</section>'
+        "walkthrough/index.html": _shell(
+            "Walkthrough",
+            "walkthrough",
+            "walkthrough/",
+            wb._render_walkthrough_hero(site_url=site_url),
+            wb._render_walkthrough_page_body(
+                fig2_src="../assets/pmc9556320_fig2.png",
+                has_pmc9556320_shard=walkthrough_paper_present,
+                rel_prefix="../",
             ),
-            body_html=(
-                f'<section class="page-section">{stats_html}</section>\n'
-                '<section class="page-section">\n'
-                '  <h2>Licensing &amp; provenance</h2>\n'
-                '  <p>This thin shell serves summary pages directly from the read-only SQLite map snapshot without duplicating per-paper static files. '
-                'Source quotes from restricted papers are excluded from API and HTML outputs.</p>\n'
-                f'  <p>Build commit: <span class="code-id">{_e(summary["build_commit"])}</span></p>\n'
-                '</section>'
-            ),
-            built_at=built_at,
-            site_url=site_url,
-            github_repo=repo_slug,
-            page_rel_path="about/",
         ),
-        "walkthrough/index.html": _render_shell_html(
-            title="Walkthrough",
-            active_nav="walkthrough",
-            prefix="../",
-            hero_html=(
-                '<section class="hero-opening" style="padding-bottom:var(--s-3);">\n'
-                '  <h1>Walkthrough</h1>\n'
-                '  <p class="hero-sub">Example extraction workflow linking figures, experimental context, and structured claims.</p>\n'
-                '</section>'
-            ),
-            body_html=(
-                '<section class="page-section">\n'
-                '  <p>Each entered paper records structured subjects, predicates, objects, direction, and experimental context verified against schema rules.</p>\n'
-                '  <p><a class="btn-secondary-sm" href="../papers/index.html">Browse recent papers</a> '
-                '<a class="btn-secondary-sm" href="../join.txt">Read join.txt</a></p>\n'
-                '</section>'
-            ),
-            built_at=built_at,
-            site_url=site_url,
-            github_repo=repo_slug,
-            page_rel_path="walkthrough/",
+        "about/index.html": _shell(
+            "About",
+            "about",
+            "about/",
+            wb._render_about_hero(),
+            wb._render_about_body(github_repo=repo_slug, repo_root=root),
         ),
-        "points/index.html": _render_shell_html(
-            title="Leaderboard",
-            active_nav="points",
-            prefix="../",
-            hero_html=(
-                '<section class="hero-opening" style="padding-bottom:var(--s-3);">\n'
-                '  <h1>Leaderboard</h1>\n'
-                f'  <p class="hero-sub">Top {len(summary["top_contributors"])} of {counts["contributors"]:,} contributors ranked by entered papers and claims.</p>\n'
-                '</section>'
-            ),
-            body_html=(
-                '<section class="page-section" style="border-top:none;padding-top:var(--s-2);">\n'
-                f'  {contributors_table}\n'
-                '</section>'
-            ),
-            built_at=built_at,
-            site_url=site_url,
-            github_repo=repo_slug,
-            page_rel_path="points/",
+        "desk/index.html": _shell(
+            "Diseases",
+            "desk",
+            "desk/",
+            wb._render_desk_hero(),
+            '<section class="page-section" style="border-top:none;padding-top:var(--s-2);">\n'
+            f'  {diseases_table}\n'
+            '  <p class="muted">Full paginated disease list: <a href="/api/v1/diseases">/api/v1/diseases</a></p>\n'
+            '</section>',
         ),
-        "quests/index.html": _render_shell_html(
-            title="Missions & Quests",
-            active_nav="quests",
-            prefix="../",
-            hero_html=(
-                '<section class="hero-opening" style="padding-bottom:var(--s-3);">\n'
-                '  <h1>Missions &amp; Quests</h1>\n'
-                '  <p class="hero-sub">Focused paper curation goals organized by disease and biological domain.</p>\n'
-                '</section>'
-            ),
-            body_html=(
-                '<section class="page-section">\n'
-                f'  <p>Browse active coverage across {len(summary["diseases"]):,} listed diseases or start contributing using <code>join.txt</code>.</p>\n'
-                '  <p><a class="btn-primary" href="../desk/index.html">View diseases</a> '
-                '<a class="btn-secondary-sm" href="../join/index.html">Join instructions</a></p>\n'
-                '</section>'
-            ),
-            built_at=built_at,
-            site_url=site_url,
-            github_repo=repo_slug,
-            page_rel_path="quests/",
+        "points/index.html": _shell(
+            "Points",
+            "points",
+            "points/",
+            wb.render_template("points_hero.html", sub=points_hero_sub),
+            '<section class="page-section" style="border-top:none;padding-top:var(--s-2);">\n'
+            '  <p class="muted">Points totals are being moved to the live pipeline, so this table ranks contributors by papers and claims for now.</p>\n'
+            f'  {contributors_table}\n'
+            '</section>',
         ),
-        "live/index.html": _render_shell_html(
-            title="Live",
-            active_nav="live",
-            prefix="../",
-            hero_html=(
-                '<section class="hero-opening" style="padding-bottom:var(--s-3);">\n'
-                '  <h1>Live</h1>\n'
-                f'  <p class="hero-sub">Snapshot commit <span class="code-id">{_e(summary["build_commit"])}</span> &middot; '
-                '<a href="/health">/health</a> &middot; <a href="/feeds/all.xml">Atom feed</a></p>\n'
-                '</section>'
-            ),
-            body_html=(
-                f'<section class="page-section">{stats_html}</section>\n'
-                '<section class="page-section">\n'
-                '  <h2>Most recent papers</h2>\n'
-                f'  {recent_table_sub}\n'
-                '</section>'
-            ),
-            built_at=built_at,
-            site_url=site_url,
-            github_repo=repo_slug,
-            page_rel_path="live/",
+        "join/index.html": _shell(
+            "Join",
+            "join",
+            "join/",
+            wb._render_join_hero(site_url=site_url),
+            wb._render_join_body(site_url=site_url, join_md=join_txt),
         ),
-        "desk/index.html": _render_shell_html(
-            title="Diseases",
-            active_nav="desk",
-            prefix="../",
-            hero_html=(
-                '<section class="hero-opening" style="padding-bottom:var(--s-3);">\n'
-                '  <h1>Diseases</h1>\n'
-                f'  <p class="hero-sub">Showing {len(summary["diseases"]):,} diseases ordered by map claim coverage.</p>\n'
-                '</section>'
+        "support/index.html": _shell(
+            "Support & Sponsors",
+            "support",
+            "support/",
+            wb._render_support_hero(),
+            wb._render_support_body(),
+        ),
+        "quests/index.html": _shell(
+            "Missions & Quests",
+            "quests",
+            "quests/",
+            wb._render_quests_hero(quests_doc, github_repo=repo_slug),
+            wb._render_quests_body(
+                quests_doc,
+                contributor_slugs=contributor_slugs,
+                viewer_paper_ids=set(quest_papers),
+                github_repo=repo_slug,
             ),
-            body_html=(
-                '<section class="page-section" style="border-top:none;padding-top:var(--s-2);">\n'
-                f'  {diseases_table}\n'
-                '  <p class="muted">Full paginated disease list: <a href="/api/v1/diseases">/api/v1/diseases</a></p>\n'
-                '</section>'
-            ),
-            built_at=built_at,
-            site_url=site_url,
-            github_repo=repo_slug,
-            page_rel_path="desk/",
+        ),
+        "concepts/index.html": _shell(
+            "Concepts",
+            "concepts",
+            "concepts/",
+            concept_pages.render_concepts_index_hero(concepts_bundle),
+            concept_pages.render_concepts_index_body(concepts_bundle),
+            og_title=f"Concepts | {site_name}",
         ),
     }
+    for c_item in concepts_bundle["entries"]:
+        c_card = c_item["card"]
+        c_grouped = c_item["grouped"]
+        c_slug = str(c_card["slug"])
+        if not concept_pages.CONCEPT_SLUG_RE.fullmatch(c_slug):
+            raise ValueError(f"unsafe concept slug {c_slug!r} for {c_card.get('concept_id')!r}")
+        pages[f"concepts/{c_slug}/index.html"] = _shell(
+            str(c_card["name"]),
+            "concepts",
+            f"concepts/{c_slug}/",
+            concept_pages.render_concept_detail_hero(c_card, c_grouped),
+            concept_pages.render_concept_detail_body(c_card, c_grouped, viewer_paper_ids=set()),
+            depth=2,
+            og_title=f"{c_card['name']} ({c_card['concept_id']}) | {site_name}",
+        )
 
+    missing = set(SHELL_PAGE_PATHS) - set(pages)
+    if missing:
+        raise ValueError(f"thin shell build missing required pages: {sorted(missing)}")
+    page_rels = list(pages)
     lastmod = _format_date_only(built_at)
     outputs: dict[str, str] = {
         **pages,
         "join.txt": join_txt,
+        "datasets.txt": wb._read_datasets_txt_from_docs(root),
+        **wb._read_playbook_text_endpoints(root),
         "robots.txt": robots_txt,
-        "sitemap.xml": _render_sitemap_xml(list(SHELL_PAGE_PATHS), site_url=site_url, lastmod=lastmod),
+        "sitemap.xml": _render_sitemap_xml(page_rels, site_url=site_url, lastmod=lastmod),
         SITE_BUILD_MARKER: "a4b-thin-shell-build\n",
     }
     for rel, content in outputs.items():
@@ -1156,7 +1211,7 @@ def build_thin_shell_site(
         "build_commit": summary["build_commit"],
         "counts": counts,
         "reviews": review_counts,
-        "pages_written": list(SHELL_PAGE_PATHS),
+        "pages_written": page_rels,
         "recent_papers_count": len(summary["recent_papers"]),
         "diseases_count": len(summary["diseases"]),
         "top_contributors_count": len(summary["top_contributors"]),
