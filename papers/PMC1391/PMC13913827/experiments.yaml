@@ -1,0 +1,489 @@
+schema_version: "0.4"
+paper_id: PMC13913827
+models: []
+contexts:
+  - context_id: mouse_ovary
+    taxon: NCBITaxon:10090
+    anatomy:
+      - kind: anatomy
+        label: ovary
+        id: UBERON:0000992
+    cell_type: []
+    model_system: animal_in_vivo
+    sex: female
+    age_or_stage: 3-month-old and 9-month-old
+    strain_or_population: C57BL/6J
+  - context_id: mouse_ovary_diet
+    taxon: NCBITaxon:10090
+    anatomy:
+      - kind: anatomy
+        label: ovary
+        id: UBERON:0000992
+    cell_type: []
+    model_system: animal_in_vivo
+    sex: female
+    age_or_stage: 1-month-old or 7-month-old at treatment start, treated for 2 months
+    strain_or_population: C57BL/6J
+  - context_id: mouse_gc_scrna
+    taxon: NCBITaxon:10090
+    anatomy:
+      - kind: anatomy
+        label: ovary
+        id: UBERON:0000992
+    cell_type:
+      - kind: cell_type
+        label: granulosa cell
+        id: CL:0000501
+    model_system: in_silico
+    sex: female
+    age_or_stage: 2-month-old and 9-month-old
+    strain_or_population: mouse ovary subset of GSE290742
+  - context_id: human_gc_scrna
+    taxon: NCBITaxon:9606
+    anatomy:
+      - kind: anatomy
+        label: ovary
+        id: UBERON:0000992
+    cell_type:
+      - kind: cell_type
+        label: granulosa cell
+        id: CL:0000501
+    model_system: in_silico
+    sex: female
+    age_or_stage: 18-28 years and 47-49 years
+    strain_or_population: human ovary donors in GSE255690
+  - context_id: kgn
+    taxon: NCBITaxon:9606
+    anatomy: []
+    cell_type:
+      - kind: cell_type
+        label: granulosa cell
+        id: CL:0000501
+    model_system: human_cell_line
+    sex: not_reported
+    age_or_stage: not reported
+    cell_line:
+      kind: cell_line
+      label: KGN
+      id: CVCL_0375
+  - context_id: cov434
+    taxon: NCBITaxon:9606
+    anatomy: []
+    cell_type:
+      - kind: cell_type
+        label: granulosa cell
+        id: CL:0000501
+    model_system: human_cell_line
+    sex: not_reported
+    age_or_stage: not reported
+    cell_line:
+      kind: cell_line
+      label: COV434
+      id: CVCL_2010
+  - context_id: mouse_primary_gc
+    taxon: NCBITaxon:10090
+    anatomy:
+      - kind: anatomy
+        label: ovary
+        id: UBERON:0000992
+    cell_type:
+      - kind: cell_type
+        label: granulosa cell
+        id: CL:0000501
+    model_system: animal_primary_ex_vivo
+    sex: female
+    age_or_stage: about 3-month-old and 9-month-old after the dietary study
+    strain_or_population: C57BL/6J
+  - context_id: mouse_oocyte
+    taxon: NCBITaxon:10090
+    anatomy:
+      - kind: anatomy
+        label: ovary
+        id: UBERON:0000992
+    cell_type:
+      - kind: cell_type
+        label: oocyte
+        id: CL:0000023
+    model_system: animal_primary_ex_vivo
+    sex: female
+    age_or_stage: about 3-month-old and 9-month-old after the dietary study
+    strain_or_population: C57BL/6J
+experiments:
+  - experiment_id: e01_follicles
+    locator: Figure 1B-D follicle counts in 3 M and 9 M ovaries
+    assay: OBI:0600020
+    design: cross_sectional
+    context_id: mouse_ovary
+    reported_n: 5 per group
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: e02_lipidomics
+    locator: Figure 1E-H ovarian UPLC-MS/MS lipidomics
+    assay: CHMO:0000715
+    design: cross_sectional
+    context_id: mouse_ovary
+    reported_n: 5 biological replicates per group, each pooled from four ovaries
+    reported_unit: animal
+    data_availability:
+      kind: deposited_accession
+      accession_or_file: MTBLS16231
+    datasets:
+      - dataset_id: MTBLS16231
+        repository: MetaboLights
+        use: deposited
+        described_as: Raw ovarian lipidomics data
+        source_kind: repository
+        locatable: true
+  - experiment_id: e03_oa_ratio
+    locator: Figure 2A-B oleic acid abundance and C18:1/C18:0 ratio
+    assay: CHMO:0000715
+    design: cross_sectional
+    context_id: mouse_ovary
+    reported_n: 5 per group
+    reported_unit: animal
+    data_availability:
+      kind: deposited_accession
+      accession_or_file: MTBLS16231
+    datasets:
+      - dataset_id: MTBLS16231
+        repository: MetaboLights
+        use: deposited
+        described_as: Raw ovarian lipidomics data
+        source_kind: repository
+        locatable: true
+  - experiment_id: e04_scd1_ovary
+    locator: Figure 2D-F ovarian Scd1 protein and mRNA
+    assay: OBI:0000854
+    design: cross_sectional
+    context_id: mouse_ovary
+    reported_n: 5 per group for western blot and 6 per group for RT-qPCR
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: e05_mouse_scrna
+    locator: Figure 2G-H mouse ovarian scRNA-seq Scd1 in granulosa cells
+    assay: EFO:0008913
+    design: in_silico_reanalysis
+    context_id: mouse_gc_scrna
+    reported_n: 3 mice per age group
+    reported_unit: animal
+    data_availability:
+      kind: deposited_accession
+      accession_or_file: GSE290742
+    datasets:
+      - dataset_id: GSE290742
+        repository: GEO
+        use: reused
+        described_as: Mouse subset of ovarian scRNA-seq reanalyzed for granulosa-cell Scd1
+        source_kind: repository
+        locatable: true
+  - experiment_id: e06_human_scrna
+    locator: Figure 2I-J human ovarian scRNA-seq SCD1 in granulosa cells
+    assay: EFO:0008913
+    design: in_silico_reanalysis
+    context_id: human_gc_scrna
+    reported_n: 3 donors per age group
+    reported_unit: donor
+    data_availability:
+      kind: deposited_accession
+      accession_or_file: GSE255690
+    datasets:
+      - dataset_id: GSE255690
+        repository: GEO
+        use: reused
+        described_as: Human ovarian scRNA-seq reanalyzed for granulosa-cell SCD1
+        source_kind: repository
+        locatable: true
+  - experiment_id: e07_ihc
+    locator: Figure 2K Scd1 immunohistochemistry in ovarian sections
+    assay: OBI:0001986
+    design: cross_sectional
+    context_id: mouse_ovary
+    reported_n: not reported
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: e08_kgn_oa
+    locator: Figure 3A-B SCD1 knockdown and oleic acid abundance in KGN cells
+    assay: OBI:0003110
+    design: controlled_laboratory_experiment
+    context_id: kgn
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: SCD
+        id: ENSG00000099194
+      delivery:
+        mode: in_culture
+    reported_n: 4 per group for oleic acid mass spectrometry
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: e09_kgn_death
+    locator: Figure 3C-F Annexin V/PI, TEM, and GSDMD-N staining in KGN cells
+    assay: OBI:0000916
+    design: controlled_laboratory_experiment
+    context_id: kgn
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: SCD
+        id: ENSG00000099194
+      delivery:
+        mode: in_culture
+    reported_n: 3 per group for Annexin V+/PI+ quantification
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: e10_kgn_pyroptosis
+    locator: Figure 3G-K pyroptosis proteins, transcripts, cytokines, and ROS in KGN cells
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: kgn
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: SCD
+        id: ENSG00000099194
+      delivery:
+        mode: in_culture
+    reported_n: 3 per group
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: e11_pparg_loc
+    locator: Figure 4A-F PPARγ localization, PPRE activity, CD36 and FABP4
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: kgn
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: SCD
+        id: ENSG00000099194
+      delivery:
+        mode: in_culture
+    reported_n: 3 per group
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: e12_txnip
+    locator: Figure 4G-L TXNIP overlap, NLRP3 binding, and PPARγ ChIP at the TXNIP promoter
+    assay: OBI:0001954
+    design: controlled_laboratory_experiment
+    context_id: kgn
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: SCD
+        id: ENSG00000099194
+      delivery:
+        mode: in_culture
+    reported_n: 3 per group for ChIP-qPCR
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: e13_rescue
+    locator: Figure 4M-O TXNIP and pyroptosis rescue with oleic acid, rosiglitazone, siPPARγ, and siTXNIP
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: kgn
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: SCD
+        id: ENSG00000099194
+      delivery:
+        mode: in_culture
+    reported_n: not reported for western blot; ELISA n not stated in the panel legend beyond figure-wide SEM
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: e14_sirt1
+    locator: Figure 5A-G SIRT1-PPARγ interaction, acetylation, localization, and PPRE activity
+    assay: OBI:0001700
+    design: controlled_laboratory_experiment
+    context_id: kgn
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: SCD
+        id: ENSG00000099194
+      delivery:
+        mode: in_culture
+    reported_n: 3 per group for luciferase and nuclear-to-cytoplasmic ratio
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: e15_fertility
+    locator: Figure 6B litter size after dietary oleic acid
+    assay: OBI:0003984
+    design: controlled_laboratory_experiment
+    context_id: mouse_ovary_diet
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: oleic acid
+        id: CHEBI:16196
+      dose:
+        value: 300
+        unit: mg/kg/day
+      time:
+        value: 2
+        unit: months
+      delivery:
+        mode: systemic
+    reported_n: 11-20 per group
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: e16_diet_follicles
+    locator: Figure 6C-D follicle counts after dietary oleic acid
+    assay: OBI:0600020
+    design: controlled_laboratory_experiment
+    context_id: mouse_ovary_diet
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: oleic acid
+        id: CHEBI:16196
+      dose:
+        value: 300
+        unit: mg/kg/day
+      time:
+        value: 2
+        unit: months
+      delivery:
+        mode: systemic
+    reported_n: 5 per group
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: e17_ovary
+    locator: Figure 6E ovarian TXNIP and pyroptosis-related proteins after dietary oleic acid
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: mouse_ovary_diet
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: oleic acid
+        id: CHEBI:16196
+      dose:
+        value: 300
+        unit: mg/kg/day
+      time:
+        value: 2
+        unit: months
+      delivery:
+        mode: systemic
+    reported_n: not reported
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: e17_diet_gc
+    locator: Figure 6F-H primary granulosa-cell pyroptosis markers and PPARγ localization
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: mouse_primary_gc
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: oleic acid
+        id: CHEBI:16196
+      dose:
+        value: 300
+        unit: mg/kg/day
+      time:
+        value: 2
+        unit: months
+      delivery:
+        mode: systemic
+    reported_n: 4 per group for PPARγ nuclear-to-cytoplasmic ratio
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: e18_oocyte
+    locator: Figure 6I-N oocyte ROS and mitochondrial membrane potential
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: mouse_oocyte
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: oleic acid
+        id: CHEBI:16196
+      dose:
+        value: 300
+        unit: mg/kg/day
+      time:
+        value: 2
+        unit: months
+      delivery:
+        mode: systemic
+    reported_n: 4 per group for ROS and 6 per group for JC-1 and TMRE/MTG
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: e19_enzymes
+    locator: Figure S2B-F Fasn, Acaca, Elovl3, Elovl6, and Elovl7 expression
+    assay: OBI:0000893
+    design: cross_sectional
+    context_id: mouse_ovary
+    reported_n: not reported
+    reported_unit: animal
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: Figures S1-S5
+  - experiment_id: e20_supp_pheno
+    locator: Figure S5A-G body weight, ovarian weight, estrous cycle, and GSDMD staining
+    assay: OBI:0600020
+    design: controlled_laboratory_experiment
+    context_id: mouse_ovary_diet
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: oleic acid
+        id: CHEBI:16196
+      dose:
+        value: 300
+        unit: mg/kg/day
+      time:
+        value: 2
+        unit: months
+      delivery:
+        mode: systemic
+    reported_n: not reported
+    reported_unit: animal
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: Figures S1-S5
