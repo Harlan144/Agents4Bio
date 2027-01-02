@@ -1,0 +1,532 @@
+schema_version: "0.4"
+paper_id: "PMC2637891"
+claims:
+  - claim_id: PMC2637891.c01
+    claim_kind: method_performance
+    method:
+      kind: method
+      label: two-step nested methylation-specific PCR for APC promoter 1A
+    task:
+      label: "discriminate methylated from unmethylated CpG islands in APC promoter 1A using nested methylation-specific PCR amplicon sizes"
+      outcome_ref:
+        kind: measured_outcome
+        label: promoter 1A CpG island methylation
+        id: "EFO:0006959"
+        measures:
+          kind: gene
+          label: APC
+          id: "ENSG00000134982"
+      assay_ref: "OBI:0000634"
+      target_entity:
+        kind: gene
+        label: APC
+        id: "ENSG00000134982"
+    comparison_outcome: standalone
+    metrics:
+      - name: methylated_msp_amplicon_length
+        higher_is_better: false
+        method_value: 98
+        unit: bp
+      - name: unmethylated_msp_amplicon_length
+        higher_is_better: false
+        method_value: 111
+        unit: bp
+    significance: not_tested
+    evaluation_split: authors_own_data
+    is_authors_own_method: true
+    context_id: ctx_escc_patients
+    backed_by:
+      - e01_primary_bisulfite_pcr
+      - e02_msp_escc_vs_normal
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Figure 1"
+      quote: "The products of primary amplification with primers designed for promoter sequence without CpG dinucleotides were either 402 or 320 bp. The product of the first step of PCR was used for the second step amplification by applying primers, which specifically distinguish methylated from unmethylated cytosines. The products of the second amplification were 98 bp for methylated and 111 bp for unmethylated cytosine in CpG islands of promoter."
+
+  - claim_id: PMC2637891.c02
+    claim_kind: method_performance
+    method:
+      kind: method
+      label: primary CpG-free bisulfite PCR amplification of APC promoter 1A
+    task:
+      label: "amplify CpG-free flanking regions of sodium-bisulfite-treated APC promoter 1A in agarose beads to generate templates for nested secondary MSP"
+      assay_ref: "OBI:0002692"
+      target_entity:
+        kind: gene
+        label: APC
+        id: "ENSG00000134982"
+    comparison_outcome: standalone
+    metrics:
+      - name: primary_primer_set_1_amplicon_length
+        higher_is_better: false
+        method_value: 402
+        unit: bp
+      - name: primary_primer_set_2_amplicon_length
+        higher_is_better: false
+        method_value: 320
+        unit: bp
+    significance: not_tested
+    evaluation_split: authors_own_data
+    is_authors_own_method: true
+    context_id: ctx_escc_patients
+    backed_by:
+      - e01_primary_bisulfite_pcr
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Figure 2"
+      quote: "PCR products of primary amplification subsequent to bisulfite treatment. Lanes 1 and 2 show the 402 bp and lanes 3 and 4 the 320 bp PCR products. Either of the above PCR products could be used for secondary nested amplification."
+
+  - claim_id: PMC2637891.c03
+    subject:
+      kind: measured_outcome
+      label: promoter 1A hypermethylation
+      id: "EFO:0006959"
+      measures:
+        kind: gene
+        label: APC
+        id: "ENSG00000134982"
+    predicate: differs_between
+    object:
+      kind: disease
+      label: esophageal squamous cell carcinoma
+      id: "MONDO:0005580"
+    direction: increase
+    context_id: ctx_escc_patients
+    comparison:
+      type: two_group
+      comparator:
+        label: paired adjacent normal nonmalignant esophageal tissues
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - e02_msp_escc_vs_normal
+    reported_stats:
+      numerator: 20
+      denominator: 45
+      methylated_tumor_percent: 44.4
+      methylated_normal_count: 0
+      normal_denominator: 45
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Figure 3"
+      quote: "Carrying out MSP on DNA extracted from normal tissues, 111 bp products were obtained, which indicate that normal tissues are unmethylated (Figure 3). In contrast, achievement of 98 bp amplification products for 20 out of 45 tumor tissues points out that 44.4% of tumor tissues are methylated either in one or both alleles of APC."
+
+  - claim_id: PMC2637891.c04
+    subject:
+      kind: measured_outcome
+      label: biallelic promoter 1A hypermethylation
+      measures:
+        kind: gene
+        label: APC
+        id: "ENSG00000134982"
+    predicate: occurs_in
+    object:
+      kind: disease
+      label: esophageal squamous cell carcinoma
+      id: "MONDO:0005580"
+    direction: present
+    context_id: ctx_escc_patients
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: descriptive
+    author_certainty: demonstrated
+    backed_by:
+      - e02_msp_escc_vs_normal
+    reported_stats:
+      numerator: 7
+      denominator: 45
+      percentage: 16
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Figure 3"
+      quote: "Conversely 7(16%) other tumor tissues were methylated for both alleles of APC, indicating that their corresponding tissues were homogeneous and composed of only one type of cells (Figure 3)."
+
+  - claim_id: PMC2637891.c05
+    subject:
+      kind: measured_outcome
+      label: heterozygous or cellularly heterogeneous promoter 1A methylation
+      measures:
+        kind: gene
+        label: APC
+        id: "ENSG00000134982"
+    predicate: occurs_in
+    object:
+      kind: disease
+      label: esophageal squamous cell carcinoma
+      id: "MONDO:0005580"
+    direction: present
+    context_id: ctx_escc_patients
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: descriptive
+    author_certainty: demonstrated
+    backed_by:
+      - e02_msp_escc_vs_normal
+    reported_stats:
+      numerator: 13
+      denominator: 20
+      total_cohort_denominator: 45
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Figure 4"
+      quote: "Among methylated tumor tissues, 13 were heterozygous for the APC promoter; for which both 111 bp and 98 bp products were observed (Figure 4)."
+    notes: "Authors note that co-detection of 98 bp methylated and 111 bp unmethylated MSP bands in 13 of 20 methylated tumors can reflect either cellular admixture of methylated tumor and unmethylated cells or monoallelic promoter methylation."
+
+  - claim_id: PMC2637891.c06
+    subject:
+      kind: measured_outcome
+      label: unmethylated promoter 1A status
+      measures:
+        kind: gene
+        label: APC
+        id: "ENSG00000134982"
+    predicate: occurs_in
+    object:
+      kind: anatomy
+      label: blood
+      id: "UBERON:0000178"
+    direction: present
+    context_id: ctx_healthy_blood
+    significance: not_tested
+    claim_type: qualitative_result
+    asserted_strength: descriptive
+    author_certainty: demonstrated
+    backed_by:
+      - e03_msp_healthy_blood_control
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Figure 4"
+      quote: "Lanes 5 and 6; negative control (blood) which results in 111 bp product."
+    notes: "In Figure 4 negative-control blood lanes, lane 5 (unmethylated primers) displays the 111 bp product while lane 6 (methylated primers) shows no band, confirming absence of APC promoter 1A methylation in healthy donor blood DNA."
+
+  - claim_id: PMC2637891.c07
+    subject:
+      action: treatment
+      entity:
+        kind: other
+        label: CpG DNA methylase
+        description: "in vitro bacterial CpG methyltransferase enzymatic treatment of purified healthy donor blood genomic DNA"
+    predicate: increases
+    object:
+      kind: measured_outcome
+      label: promoter 1A CpG island methylation
+      id: "EFO:0006959"
+      measures:
+        kind: gene
+        label: APC
+        id: "ENSG00000134982"
+    direction: increase
+    context_id: ctx_cell_free_dna
+    comparison:
+      type: two_group
+      comparator:
+        label: untreated healthy donor blood genomic DNA
+    significance: not_tested
+    claim_type: qualitative_result
+    asserted_strength: causal
+    author_certainty: demonstrated
+    backed_by:
+      - e04_msp_in_vitro_methylase_controls
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Figure 5"
+      quote: "In contrast the same DNA could only be amplified by methylated APC promoter specific primers if it was treated with DNA methylase (Figure 5, lane 3)."
+    notes: "Figure 5 shows the 98 bp methylated MSP product in lane 3 (methylase-treated blood DNA with methylated primers) and lane 1 (universally methylated control DNA with methylated primers), with no 111 bp product in lanes 2 or 4 (unmethylated primers)."
+
+  - claim_id: PMC2637891.c08
+    subject:
+      kind: measured_outcome
+      label: promoter 1A hypermethylation
+      id: "EFO:0006959"
+      measures:
+        kind: gene
+        label: APC
+        id: "ENSG00000134982"
+    predicate: differs_between
+    object:
+      kind: other
+      label: well-differentiated esophageal squamous cell carcinoma tumors
+      description: "well-differentiated esophageal squamous cell carcinoma tumors graded by WHO 1977 histopathological criteria (n=8)"
+    direction: increase
+    context_id: ctx_escc_patients
+    comparison:
+      type: multi_level
+      comparator:
+        label: moderately differentiated (n=5) and poorly differentiated (n=32) esophageal squamous cell carcinoma tumors
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: suggested
+    backed_by:
+      - e02_msp_escc_vs_normal
+      - e05_histopathology_differentiation
+    reported_stats:
+      numerator: 5
+      denominator: 8
+      well_differentiated_methylated_percent: 62.5
+      moderately_differentiated_methylated_count: 2
+      moderately_differentiated_denominator: 5
+      moderately_differentiated_methylated_percent: 40
+      poorly_differentiated_methylated_count: 13
+      poorly_differentiated_denominator: 32
+      poorly_differentiated_methylated_percent: 40.6
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Table 1"
+      quote: "Among poorly differentiated tumors, 13 (41%) were methylated, while 19 (59%) were unmethylated. This condition was also true for moderately differentiated tissue samples in which 2 out of 5 (40%) tumors were methylated while 3(60%) others displayed unmethylated tumors. The highest rate of methylation was found in well differentiated tumors where 5 out of 8 (62.5%) tissues were methylated (Table 1)."
+    notes: "Authors note small sample counts in the moderately differentiated (n=5) and well-differentiated (n=8) strata as a study limitation requiring additional samples in future cohorts."
+
+  - claim_id: PMC2637891.c09
+    subject:
+      kind: measured_outcome
+      label: promoter 1A hypermethylation
+      id: "EFO:0006959"
+      measures:
+        kind: gene
+        label: APC
+        id: "ENSG00000134982"
+    predicate: negatively_associated_with
+    object:
+      kind: measured_outcome
+      label: overall survival
+      id: "EFO:0000638"
+      unit: years
+    direction: decrease
+    context_id: ctx_escc_patients
+    comparison:
+      type: survival
+      comparator:
+        label: patients with unmethylated APC promoter tumors
+      time:
+        value: 2
+        unit: years
+    significance: significant
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - e02_msp_escc_vs_normal
+      - e06_two_year_survival_followup
+    reported_stats:
+      numerator: 11
+      denominator: 20
+      methylated_two_year_survival_percent: 55
+      unmethylated_survived_count: 21
+      unmethylated_denominator: 25
+      unmethylated_two_year_survival_percent: 84
+      fisher_exact_p_below: 0.05
+      chi_square: 6.86
+      df: 2
+      p_value:
+        value: 0.001
+        relation: below
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Table 1"
+      quote: "Fisher's exact test, which examines the association between APC methylation circumstances and mortality of patients, showed the statistically significant correlation (P < 0.05). In addition, the Pearson Chi-Square test indicted the same relation. This statistic (X2 = 6.86), at 2 degree of freedom (df), revealed that there is a significant association (p < 0:001) between presence of hypermethylated APC promoter and mortality rate among SCCE patients."
+    notes: "The Results prose frames the statistical test endpoint as two-year mortality rate, whereas Table 1 reports two-year post-surgical survival counts (11/20 [55%] surviving with methylated APC promoter vs 21/25 [84%] with unmethylated APC promoter; total 32/45). Note that chi-square = 6.86 at df = 2 corresponds to p = 0.0324 rather than the printed p < 0:001."
+
+  - claim_id: PMC2637891.c10
+    subject:
+      kind: other
+      label: poor tumor differentiation grade
+      description: "shift in WHO 1977 histopathological tumor differentiation status from well differentiated toward poorly differentiated"
+    predicate: positively_associated_with
+    object:
+      kind: measured_outcome
+      label: overall survival
+      id: "EFO:0000638"
+      unit: years
+    direction: increase
+    conditions:
+      - role: only_in
+        entity:
+          kind: measured_outcome
+          label: promoter 1A hypermethylation
+          id: "EFO:0006959"
+          measures:
+            kind: gene
+            label: APC
+            id: "ENSG00000134982"
+    context_id: ctx_escc_patients
+    comparison:
+      type: multi_level
+      comparator:
+        label: well-differentiated APC-methylated esophageal squamous cell carcinoma tumors
+      time:
+        value: 2
+        unit: years
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: suggested
+    backed_by:
+      - e02_msp_escc_vs_normal
+      - e05_histopathology_differentiation
+      - e06_two_year_survival_followup
+    reported_stats:
+      well_differentiated_survived: 1
+      well_differentiated_methylated_n: 5
+      well_differentiated_survival_percent: 20
+      moderate_differentiated_survived: 2
+      moderate_differentiated_methylated_n: 2
+      moderate_table_printed_survival_percent: 40
+      poor_differentiated_survived: 8
+      poor_differentiated_methylated_n: 13
+      poor_differentiated_survival_percent: 61
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Table 1"
+      quote: "Moreover, as differentiation status turns from well to poor, survival rate of patients with methylated promoters increases, while the converse is true for unmethylated promoters."
+    notes: "Direction follows the Results sentence per Rule 22/26; Table 1 counts for methylated moderate tumors show 2/2 surviving (100%, misprinted as 40% using total moderate n=5), making actual subgroup survival non-monotonic (1/5 [20%] well, 2/2 [100%] moderate, 8/13 [61%] poor); see discrepancy PMC2637891.d01."
+
+  - claim_id: PMC2637891.c11
+    subject:
+      kind: other
+      label: poor tumor differentiation grade
+      description: "shift in WHO 1977 histopathological tumor differentiation status from well differentiated toward poorly differentiated"
+    predicate: negatively_associated_with
+    object:
+      kind: measured_outcome
+      label: overall survival
+      id: "EFO:0000638"
+      unit: years
+    direction: decrease
+    conditions:
+      - role: only_in
+        entity:
+          kind: measured_outcome
+          label: unmethylated promoter 1A status
+          measures:
+            kind: gene
+            label: APC
+            id: "ENSG00000134982"
+    context_id: ctx_escc_patients
+    comparison:
+      type: multi_level
+      comparator:
+        label: well-differentiated APC-unmethylated esophageal squamous cell carcinoma tumors
+      time:
+        value: 2
+        unit: years
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: suggested
+    backed_by:
+      - e02_msp_escc_vs_normal
+      - e05_histopathology_differentiation
+      - e06_two_year_survival_followup
+    reported_stats:
+      well_differentiated_survived: 3
+      well_differentiated_unmethylated_n: 3
+      well_differentiated_survival_percent: 100
+      moderate_differentiated_survived: 2
+      moderate_differentiated_unmethylated_n: 3
+      moderate_differentiated_survival_percent: 67
+      poor_differentiated_survived: 16
+      poor_differentiated_unmethylated_n: 19
+      poor_differentiated_survival_percent: 84
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Table 1"
+      quote: "Moreover, as differentiation status turns from well to poor, survival rate of patients with methylated promoters increases, while the converse is true for unmethylated promoters."
+    notes: "Direction follows the Results sentence per Rule 22/26; in Table 1, unmethylated two-year survival is lower in poor (16/19, 84%) than well (3/3, 100%) differentiation, though non-monotonic across all three strata due to moderate (2/3, 67%); see discrepancy PMC2637891.d01."
+
+  - claim_id: PMC2637891.c12
+    subject:
+      kind: measured_outcome
+      label: promoter 1A hypermethylation
+      id: "EFO:0006959"
+      measures:
+        kind: gene
+        label: APC
+        id: "ENSG00000134982"
+    predicate: marker_of
+    object:
+      kind: disease
+      label: esophageal squamous cell carcinoma
+      id: "MONDO:0005580"
+    direction: present
+    context_id: ctx_escc_patients
+    claim_type: interpretation
+    asserted_strength: associational
+    author_certainty: suggested
+    backed_by:
+      - e02_msp_escc_vs_normal
+      - e05_histopathology_differentiation
+      - e06_two_year_survival_followup
+    supported_by_claims:
+      - PMC2637891.c03
+      - PMC2637891.c08
+      - PMC2637891.c09
+    rests_on: text
+    locator:
+      section: Conclusion
+      quote: "Identifying correlation between differentiation status and APC promoter methylation in conjunction with lower survival rate of patients with hypermethylated APC promoter implies the importance of epigenetic control of tumor suppressor genes in the tumorigenesis of SCCE, as well as the significant indicatory role of APC hypermetylation for evaluating tumor malignancy and predicting survival of SCCE patients subsequent to treatment."
+
+  - claim_id: PMC2637891.c13
+    subject:
+      kind: gene
+      label: APC
+      id: "ENSG00000134982"
+    predicate: associated_with
+    object:
+      kind: disease
+      label: esophageal squamous cell carcinoma
+      id: "MONDO:0005580"
+    direction: not_stated
+    context_id: ctx_escc_patients
+    claim_type: open_question
+    asserted_strength: associational
+    author_certainty: speculated
+    backed_by:
+      - e02_msp_escc_vs_normal
+    rests_on: text
+    locator:
+      section: Discussion
+      quote: "Nevertheless, further study on promoter 1B is recommended for a better understanding of the role of this promoter and its possible function in SCCE."
+    notes: "Authors explicitly identify the functional and epigenetic role of alternative APC promoter 1B in esophageal squamous cell carcinoma as an open question for future study, since their MSP assay targeted only promoter 1A."
+
+discrepancies:
+  - discrepancy_id: PMC2637891.d01
+    kind: within_paper
+    statements:
+      - quote: "As Table 1 shows, patients with unmethylated tumors, in all states of differentiation, are more likely to survive for two or more years after treatment. Moreover, as differentiation status turns from well to poor, survival rate of patients with methylated promoters increases, while the converse is true for unmethylated promoters."
+        locator:
+          section: Results
+      - quote: "Poor\t32\t24\t13 (40.6%)\t8 (61%)\t19 (59%)\t16 (84%)\nModerate\t5\t4\t2 (40%)\t2 (40%)\t3 (60%)\t2 (67%)\nwell\t8\t4\t5 (62%)\t1 (20%)\t3 (37.5%)\t3 (100%)"
+        locator:
+          section: Results
+          figure_or_table: "Table 1"
+    claim_ids:
+      - PMC2637891.c09
+      - PMC2637891.c10
+      - PMC2637891.c11
+
+  - discrepancy_id: PMC2637891.d02
+    kind: within_paper
+    statements:
+      - quote: "As figure 5 shows following bisulfite treatment of blood DNA of healthy donors and carrying out MSP, it is negative for APC promoter methylation because it could only be amplified with unmethylated APC promoter specific primers."
+        locator:
+          section: Results
+      - quote: "MSP results of two positive controls. Lane 1; MSP product of universally methylated DNA by applying methylated cytosine specific primers. Lane 2; the same as lane 1 but unmethylated cytosine specific primers were used. lane 3; MSP product of blood DNA extracted from a healthy donor treated with DNA methylase (CpG methyl transferase) and application of methylated cytosine specific primers, lane 4; the same as lane 3 but unmethylated cytosine specific primers were used."
+        locator:
+          section: Results
+          figure_or_table: "Figure 5"
+    claim_ids:
+      - PMC2637891.c06
+      - PMC2637891.c07
