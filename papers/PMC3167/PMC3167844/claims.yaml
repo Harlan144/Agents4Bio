@@ -1443,7 +1443,7 @@ claims:
   predicate: decreases
   object:
     kind: measured_outcome
-    label: axon length
+    label: total axon length including branches
     id: OBA:1000115
     unit: um
     measures:
@@ -1470,17 +1470,17 @@ claims:
   reported_stats:
     cko_gfp_total_length_um: 605
     cko_apcn_total_length_um: 432
-    cko_apcn_major_length_um: 250
     p_value:
       value: 0.01
       relation: below
     read_from_figure: true
     approximate: true
-  rests_on: both
+  rests_on: figure
+  notes: The hash in 5E denotes a reduction relative to knockout GFP. The text compares with control GFP. Major axon length is a separate measure in 5D, about 250 µm with APC-N. The authors argue against a general slowing of axon growth.
   locator:
     section: Results
-    figure_or_table: Figure 5D-E
-    quote: Interestingly, expression of APC-N did not slow down axon outgrowth. The average length of major axons and the total length of axons were comparable to those GFP expressing control neurons.
+    figure_or_table: Figure 5E
+    quote: (D) Average length of major axons and (E) total axon (including axon branches) length from neurons expressing GFP or APC truncation mutants as indicated.
 - claim_id: PMC3167844.c39
   subject:
     action: knockout
@@ -1723,15 +1723,15 @@ claims:
     kind: pathway_or_process
     label: actin cytoskeleton organization
     id: GO:0030036
-  predicate: mediates
+  predicate: associated_with
   object:
     kind: pathway_or_process
     label: microtubule polymerization
     id: GO:0046785
   direction: not_stated
   context_id: ctx_cortical_wt
-  claim_type: open_question
-  asserted_strength: causal
+  claim_type: hypothesis
+  asserted_strength: associational
   author_certainty: speculated
   backed_by:
   - e07
@@ -1745,15 +1745,15 @@ claims:
     kind: protein
     label: ASEF (Arhgef4)
     id: ENSMUSG00000037509
-  predicate: mediates
+  predicate: associated_with
   object:
     kind: pathway_or_process
     label: filopodium assembly
     id: GO:0046847
   direction: not_stated
   context_id: ctx_cortical_wt
-  claim_type: open_question
-  asserted_strength: causal
+  claim_type: hypothesis
+  asserted_strength: associational
   author_certainty: speculated
   backed_by:
   - e08
@@ -1768,15 +1768,15 @@ claims:
     kind: protein
     label: KAP3 (Kifap3)
     id: ENSMUSG00000026585
-  predicate: required_for
+  predicate: associated_with
   object:
     kind: pathway_or_process
     label: microtubule cytoskeleton organization
     id: GO:0000226
   direction: not_stated
   context_id: ctx_cortical_wt
-  claim_type: open_question
-  asserted_strength: causal
+  claim_type: hypothesis
+  asserted_strength: associational
   author_certainty: speculated
   backed_by:
   - e07
@@ -1785,7 +1785,7 @@ claims:
   locator:
     section: Discussion
     quote: Loss of this mechanism might explain the striking disruption of microtubule orientation in the growth cone due to APC deletion.
-  notes: Authors suggest without direct experimental testing in cortical neurons that losing APC armadillo-repeat binding to the kinesin-2 subunit KAP3 causes growth cone microtubule misorientation.
+  notes: Impaired interaction between APC and kinesin-2 through KAP3 is one proposed explanation for misoriented microtubules in growth cones. The study did not test KAP3 loss or establish necessity.
 - claim_id: PMC3167844.c48
   subject:
     action: overexpression
@@ -1796,12 +1796,15 @@ claims:
     detail: N-terminal APC fragment (APC-N)
   predicate: decreases
   object:
-    kind: protein
-    label: APC2
-    id: ENSMUSG00000020135
-  direction: not_stated
+    kind: measured_outcome
+    label: APC2 function
+    measures:
+      kind: protein
+      label: APC2
+      id: ENSMUSG00000020135
+  direction: decrease
   context_id: ctx_cortical_apc_cko
-  claim_type: open_question
+  claim_type: hypothesis
   asserted_strength: causal
   author_certainty: speculated
   backed_by:
@@ -1810,7 +1813,7 @@ claims:
   locator:
     section: Discussion
     quote: Indeed, the N-terminus of APC is thought to act as a dominant-negative mutant when endogenous APC is present and further may have off target effects including suppression of function of a closely related family member, APC2 [44].
-  notes: Authors raise the open possibility that exogenous N-terminal APC fragments inhibit the paralog APC2 when expressed in wild-type neurons.
+  notes: The authors consider off-target inhibition of APC2 function when discussing earlier work in neurons retaining endogenous APC. This is a possible explanation for different outcomes across systems. The cortical knockout rescue in e13 did not measure APC2 abundance or function.
 discrepancies:
 - discrepancy_id: PMC3167844.d01
   kind: within_paper
