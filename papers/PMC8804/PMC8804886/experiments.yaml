@@ -1,0 +1,223 @@
+schema_version: "0.4"
+paper_id: "PMC8804886"
+models: []
+contexts:
+  - context_id: ctx_jpi_cohort
+    taxon: "NCBITaxon:9606"
+    anatomy:
+      - kind: anatomy
+        label: gastrointestinal tract
+        id: "UBERON:0005409"
+    cell_type: []
+    model_system: human_in_vivo
+    sex: not_reported
+    age_or_stage: "infancy and childhood (gastrointestinal symptom onset 0.08 to 2.0 years)"
+    strain_or_population: "multi-center cohort of patients with confirmed germline chromosome 10 microdeletions encompassing PTEN and BMPR1A"
+    disease_state:
+      kind: disease
+      label: juvenile polyposis of infancy
+      id: "MONDO:0019190"
+  - context_id: ctx_jpi_early_onset
+    taxon: "NCBITaxon:9606"
+    anatomy:
+      - kind: anatomy
+        label: colon
+        id: "UBERON:0001155"
+    cell_type: []
+    model_system: human_in_vivo
+    sex: not_reported
+    age_or_stage: "gastrointestinal symptom onset at 12 months of age or younger"
+    strain_or_population: "patients with juvenile polyposis of infancy and germline PTEN-BMPR1A microdeletion presenting at 12 months of age or under"
+    disease_state:
+      kind: disease
+      label: juvenile polyposis of infancy
+      id: "MONDO:0019190"
+  - context_id: ctx_jpi_late_onset
+    taxon: "NCBITaxon:9606"
+    anatomy:
+      - kind: anatomy
+        label: colon
+        id: "UBERON:0001155"
+    cell_type: []
+    model_system: human_in_vivo
+    sex: not_reported
+    age_or_stage: "gastrointestinal symptom onset over 1 year of age (1 to 2 years)"
+    strain_or_population: "patients with juvenile polyposis of infancy and germline PTEN-BMPR1A microdeletion presenting at over 1 year of age"
+    disease_state:
+      kind: disease
+      label: juvenile polyposis of infancy
+      id: "MONDO:0019190"
+  - context_id: ctx_jpi_mti_blood
+    taxon: "NCBITaxon:9606"
+    anatomy:
+      - kind: anatomy
+        label: blood
+        id: "UBERON:0000178"
+      - kind: anatomy
+        label: blood serum
+        id: "UBERON:0001977"
+    cell_type: []
+    model_system: human_in_vivo
+    sex: not_reported
+    age_or_stage: "infancy and childhood (symptom onset 0.42 to 1.50 years; longitudinal follow-up over 29.8 cumulative patient-years)"
+    strain_or_population: "patients with juvenile polyposis of infancy and germline PTEN-BMPR1A microdeletion treated with sirolimus or everolimus"
+    disease_state:
+      kind: disease
+      label: juvenile polyposis of infancy
+      id: "MONDO:0019190"
+  - context_id: ctx_jpi_mti_gi
+    taxon: "NCBITaxon:9606"
+    anatomy:
+      - kind: anatomy
+        label: gastrointestinal tract
+        id: "UBERON:0005409"
+      - kind: anatomy
+        label: small intestine
+        id: "UBERON:0002108"
+    cell_type: []
+    model_system: human_in_vivo
+    sex: not_reported
+    age_or_stage: "infancy and childhood (symptom onset 0.42 to 1.50 years; cumulative 29.8 patient-years on mTOR inhibitors)"
+    strain_or_population: "patients with juvenile polyposis of infancy and germline PTEN-BMPR1A microdeletion treated with sirolimus or everolimus"
+    disease_state:
+      kind: disease
+      label: juvenile polyposis of infancy
+      id: "MONDO:0019190"
+experiments:
+  - experiment_id: e01_natural_history
+    locator: "Figure 1A-C; Results (Clinical features and natural history of JPI)"
+    assay: "UNRESOLVED:retrospective clinical chart review and literature cohort synthesis"
+    design: retrospective_cohort
+    context_id: ctx_jpi_cohort
+    reported_n: 25
+    reported_unit: patient
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: "Supplementary Material, Table S1"
+  - experiment_id: e02_age_stratification
+    locator: "Figure 1B; Results (Patients presenting aged 12 months or under have a more severe phenotype)"
+    assay: "STATO:0000701"
+    design: retrospective_cohort
+    context_id: ctx_jpi_cohort
+    reported_n: 25
+    reported_unit: patient
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: "Supplementary Material, Table S1"
+  - experiment_id: e03_colectomy_survival_all
+    locator: "Figure 2A; Results (Treatment with mTOR inhibitors reduces risk of colectomy)"
+    assay: "OBI:0200194"
+    design: retrospective_cohort
+    context_id: ctx_jpi_cohort
+    reported_n: 25
+    reported_unit: patient
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: mTOR inhibitor
+        id: "CHEBI:68481"
+      detail: "oral sirolimus (n = 5, commonly aiming for trough level 5 ng/ml) or everolimus (n = 2) compared with conventional standard of care (n = 18)"
+      delivery:
+        mode: systemic
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: "Supplementary Material, Table S1"
+  - experiment_id: e04_colectomy_survival_early
+    locator: "Figure 2B; Results (Treatment with mTOR inhibitors reduces risk of colectomy)"
+    assay: "OBI:0200194"
+    design: retrospective_cohort
+    context_id: ctx_jpi_early_onset
+    reported_n: 14
+    reported_unit: patient
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: mTOR inhibitor
+        id: "CHEBI:68481"
+      detail: "mTOR inhibitor initiated prior to colectomy (n = 3) versus conventional treatment (n = 11)"
+      delivery:
+        mode: systemic
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: "Supplementary Material, Table S1"
+  - experiment_id: e05_colectomy_survival_late
+    locator: "Figure 2C; Results (Treatment with mTOR inhibitors reduces risk of colectomy)"
+    assay: "OBI:0200194"
+    design: retrospective_cohort
+    context_id: ctx_jpi_late_onset
+    reported_n: 11
+    reported_unit: patient
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: mTOR inhibitor
+        id: "CHEBI:68481"
+      detail: "mTOR inhibitor initiated prior to colectomy (n = 1) versus conventional treatment"
+      delivery:
+        mode: systemic
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: "Supplementary Material, Table S1"
+  - experiment_id: e06_serum_albumin
+    locator: "Figure 3A-C; Results (Treatment with mTOR inhibitors improve protein-losing enteropathy and chronic gastrointestinal bleeding)"
+    assay: "OBI:2100022"
+    design: retrospective_cohort
+    context_id: ctx_jpi_mti_blood
+    reported_n: 7
+    reported_unit: patient
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: mTOR inhibitor
+        id: "CHEBI:68481"
+      detail: "longitudinal sirolimus (n = 5) or everolimus (n = 2) pre-treatment versus post-treatment serum albumin monitoring"
+      delivery:
+        mode: systemic
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: e07_hemoglobin
+    locator: "Figure 3D-F; Results (Treatment with mTOR inhibitors improve protein-losing enteropathy and chronic gastrointestinal bleeding)"
+    assay: "OBI:2100014"
+    design: retrospective_cohort
+    context_id: ctx_jpi_mti_blood
+    reported_n: 7
+    reported_unit: patient
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: mTOR inhibitor
+        id: "CHEBI:68481"
+      detail: "longitudinal sirolimus (n = 5) or everolimus (n = 2) pre-treatment versus post-treatment blood hemoglobin monitoring"
+      delivery:
+        mode: systemic
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: e08_endoscopy_and_safety
+    locator: "Figure 4A-C; Results (Effects of mTOR inhibitor treatment on health-care utilization, growth and development; mTOR inhibitors were well tolerated with no serious adverse events)"
+    assay: "UNRESOLVED:gastrointestinal endoscopy and longitudinal clinical follow-up"
+    design: retrospective_cohort
+    context_id: ctx_jpi_mti_gi
+    reported_n: 7
+    reported_unit: patient
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: mTOR inhibitor
+        id: "CHEBI:68481"
+      detail: "sirolimus (17.8 cumulative patient-years, n = 5) or everolimus (12.0 cumulative patient-years, n = 2)"
+      time:
+        value: 29.8
+        unit: "patient-years"
+      delivery:
+        mode: systemic
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: "Supplementary Material, Table S1"
