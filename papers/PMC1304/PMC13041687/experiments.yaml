@@ -1,0 +1,251 @@
+schema_version: "0.4"
+paper_id: "PMC13041687"
+models: []
+contexts:
+- context_id: ctx_sle
+  taxon: "NCBITaxon:9606"
+  strain_or_population: "Thawed cryopreserved PBMCs or NK cells isolated from them, from adults with SLE and sex-, ethnicity- and age-matched healthy controls of the Swiss SLE Cohort Study"
+  anatomy:
+  - {kind: anatomy, id: "UBERON:0000178", label: blood}
+  cell_type:
+  - {kind: cell_type, id: "CL:0000623", label: natural killer cell}
+  model_system: human_primary_ex_vivo
+  sex: mixed
+  age_or_stage: "adults; patients median age 42 years (range 20 to 80), controls median 36 years (range 23 to 79)"
+  disease_state: {kind: disease, id: "MONDO:0007915", label: systemic lupus erythematosus}
+- context_id: ctx_sle_pbmc
+  taxon: "NCBITaxon:9606"
+  strain_or_population: "Thawed cryopreserved PBMCs from adults with SLE and matched healthy controls, gated into NK, B, CD8+ T and CD4+ T cells"
+  anatomy:
+  - {kind: anatomy, id: "UBERON:0000178", label: blood}
+  cell_type:
+  - {kind: cell_type, id: "CL:0000623", label: natural killer cell}
+  - {kind: cell_type, id: "CL:0000236", label: B cell}
+  - {kind: cell_type, id: "CL:0000625", label: "CD8-positive, alpha-beta T cell"}
+  - {kind: cell_type, id: "CL:0000624", label: "CD4-positive, alpha-beta T cell"}
+  model_system: human_primary_ex_vivo
+  sex: mixed
+  age_or_stage: adults
+  disease_state: {kind: disease, id: "MONDO:0007915", label: systemic lupus erythematosus}
+- context_id: ctx_hc
+  taxon: "NCBITaxon:9606"
+  strain_or_population: "PBMCs or isolated NK cells from healthy control donors, cultured in vitro"
+  anatomy:
+  - {kind: anatomy, id: "UBERON:0000178", label: blood}
+  cell_type:
+  - {kind: cell_type, id: "CL:0000623", label: natural killer cell}
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: adults
+  disease_state: healthy
+experiments:
+- experiment_id: PMC13041687.e01
+  locator: "Figure 1A, Figure 1B, Figure 1C"
+  assay: "OBI:0000916"
+  design: case_control
+  context_id: ctx_sle
+  reported_n: 32
+  reported_unit: donor
+  data_availability: {kind: source_data_file}
+- experiment_id: PMC13041687.e02
+  locator: "Figure 1D"
+  assay: "OBI:0000916"
+  design: case_control
+  context_id: ctx_sle
+  reported_n: 64
+  reported_unit: donor
+  data_availability: {kind: source_data_file}
+- experiment_id: PMC13041687.e03
+  locator: "Figure 1E, Figure 1F, Figure 3B, Supplemental Figure 4"
+  assay: "CHMO:0000080"
+  design: case_control
+  context_id: ctx_sle
+  reported_n: 10
+  reported_unit: donor
+  data_availability: {kind: source_data_file}
+- experiment_id: PMC13041687.e04
+  locator: "Figure 1G"
+  assay: "OBI:0000893"
+  design: case_control
+  context_id: ctx_sle
+  reported_n: 24
+  reported_unit: donor
+  data_availability: {kind: source_data_file}
+- experiment_id: PMC13041687.e05
+  locator: "Supplemental Figure 1"
+  assay: "OBI:0000916"
+  design: case_control
+  context_id: ctx_sle_pbmc
+  reported_n: 38
+  reported_unit: donor
+  data_availability: {kind: source_data_file}
+- experiment_id: PMC13041687.e06
+  locator: "Figure 2A, Figure 2B, Figure 2C"
+  assay: "EFO:0002766"
+  design: case_control
+  context_id: ctx_sle
+  reported_n: 8
+  reported_unit: donor
+  data_availability: {kind: deposited_accession}
+  datasets:
+  - dataset_id: PXD059825
+    repository: ProteomeXchange
+    use: deposited
+    described_as: "raw LC-MS/MS data and processed output tables of NK cells from SLE patients and healthy controls"
+    source_kind: repository
+    locatable: true
+- experiment_id: PMC13041687.e07
+  locator: "Figure 2D, Figure 2E, Figure 2F"
+  assay: "OBI:0000916"
+  design: case_control
+  context_id: ctx_sle
+  reported_n: 36
+  reported_unit: donor
+  data_availability: {kind: source_data_file}
+- experiment_id: PMC13041687.e08
+  locator: "Figure 2G, Figure 2H"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_hc
+  variable:
+    action: treatment
+    entity: {kind: chemical, id: "CHEBI:22689", label: bafilomycin A1}
+    detail: "V-ATPase inhibitor added during overnight activation of healthy-donor NK cells"
+    dose: {value: 100, unit: nM}
+    time: {label: overnight}
+    delivery: {mode: in_culture}
+  reported_n: 17
+  reported_unit: donor
+  data_availability: {kind: source_data_file}
+- experiment_id: PMC13041687.e09
+  locator: "Figure 2H"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_hc
+  variable:
+    action: other
+    entity: {kind: other, label: nutrient starvation, description: "healthy-donor NK cells cultured overnight under starvation conditions"}
+    time: {label: overnight}
+    delivery: {mode: in_culture}
+  reported_n: 12
+  reported_unit: donor
+  data_availability: {kind: source_data_file}
+- experiment_id: PMC13041687.e10
+  locator: "Figure 2I"
+  assay: "OBI:0000893"
+  design: controlled_laboratory_experiment
+  context_id: ctx_hc
+  variable:
+    action: treatment
+    entity: {kind: chemical, id: "CHEBI:22689", label: bafilomycin A1}
+    detail: "added during overnight activation, then cells were fractionated into whole-cell, cytosolic and mitochondrial fractions"
+    dose: {value: 100, unit: nM}
+    time: {label: overnight}
+    delivery: {mode: in_culture}
+  reported_n: 11
+  reported_unit: donor
+  data_availability: {kind: source_data_file}
+- experiment_id: PMC13041687.e11
+  locator: "Figure 3A"
+  assay: "OBI:0000916"
+  design: case_control
+  context_id: ctx_sle
+  reported_n: 29
+  reported_unit: donor
+  data_availability: {kind: source_data_file}
+- experiment_id: PMC13041687.e12
+  locator: "Figure 3C, Figure 3D"
+  assay: "OBI:0000893"
+  design: case_control
+  context_id: ctx_sle
+  reported_n: 20
+  reported_unit: donor
+  data_availability: {kind: source_data_file}
+- experiment_id: PMC13041687.e13
+  locator: "Figure 3E"
+  assay: "OBI:0000893"
+  design: case_control
+  context_id: ctx_sle
+  reported_n: 24
+  reported_unit: donor
+  data_availability: {kind: source_data_file}
+- experiment_id: PMC13041687.e14
+  locator: "Supplemental Figure 5"
+  assay: "UNRESOLVED:Seahorse extracellular flux assay"
+  design: case_control
+  context_id: ctx_sle
+  reported_n: 20
+  reported_unit: donor
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13041687.e15
+  locator: "Supplemental Figure 3"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_hc
+  variable:
+    action: other
+    entity: {kind: other, label: PBMC cryopreservation, description: "PBMCs frozen in liquid nitrogen and thawed, compared with freshly isolated PBMCs from the same healthy donors"}
+    delivery: {mode: in_culture}
+  reported_n: 4
+  reported_unit: donor
+  data_availability: {kind: not_deposited}
+- experiment_id: PMC13041687.e16
+  locator: "Figure 4A, Figure 4B, Figure 4C, Figure 4D, Figure 4E, Figure 4F"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_sle
+  variable:
+    action: treatment
+    entity: {kind: chemical, label: urolithin A}
+    detail: "mitophagy activator added during overnight IL-2 plus IL-12 activation of SLE NK cells"
+    dose: {value: 1, unit: uM}
+    time: {label: overnight}
+    delivery: {mode: in_culture}
+  reported_n: 29
+  reported_unit: donor
+  data_availability: {kind: source_data_file}
+- experiment_id: PMC13041687.e17
+  locator: "Figure 5A, Figure 5B, Figure 5C, Figure 5D, Figure 5E"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_sle
+  variable:
+    action: treatment
+    entity: {kind: chemical, id: "CHEBI:5801", label: hydroxychloroquine}
+    detail: "added during overnight IL-2 plus IL-12 activation of SLE NK cells"
+    dose: {value: 100, unit: nM}
+    time: {label: overnight}
+    delivery: {mode: in_culture}
+  reported_n: 30
+  reported_unit: donor
+  data_availability: {kind: source_data_file}
+- experiment_id: PMC13041687.e18
+  locator: "Figure 5F, Figure 5G"
+  assay: "OBI:0000893"
+  design: controlled_laboratory_experiment
+  context_id: ctx_hc
+  variable:
+    action: treatment
+    entity: {kind: chemical, id: "CHEBI:5801", label: hydroxychloroquine}
+    detail: "added during overnight activation of healthy-donor NK cells before subcellular fractionation; the legend gives 1 mM, the Methods give 1 uM for isolated NK cells"
+    dose: {label: "1 uM per Methods (1 mM in the Figure 5 legend)"}
+    time: {label: overnight}
+    delivery: {mode: in_culture}
+  reported_n: 10
+  reported_unit: donor
+  data_availability: {kind: source_data_file}
+- experiment_id: PMC13041687.e19
+  locator: "Figure 6"
+  assay: "OBI:0000893"
+  design: controlled_laboratory_experiment
+  context_id: ctx_sle
+  variable:
+    action: treatment
+    entity: {kind: chemical, id: "CHEBI:5801", label: hydroxychloroquine}
+    detail: "added during overnight activation of SLE NK cells before qPCR of mitophagy-related genes"
+    dose: {value: 1, unit: uM}
+    time: {label: overnight}
+    delivery: {mode: in_culture}
+  reported_n: 11
+  reported_unit: donor
+  data_availability: {kind: source_data_file}
