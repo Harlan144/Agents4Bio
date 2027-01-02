@@ -1,0 +1,1793 @@
+schema_version: '0.4'
+paper_id: PMC6429586
+claims:
+- claim_id: PMC6429586.c01
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Qki
+      id: ENSMUSG00000062078
+    detail: Floxed exon 2 on both alleles, affecting the Qki locus rather than selectively removing
+      Qki5
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: Exon 2 read coverage
+    measures:
+      kind: rna
+      label: Qki
+      id: ENSMUSG00000062078
+  direction: decrease
+  context_id: cort
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - rna
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1A
+    quote: Importantly, Exon 2 of Qk mRNA was greatly reduced in Qk cKO, indicating high efficiency
+      of Cre recombination and low contamination of non-neural tissue (Figure 1A).
+  significance: not_tested
+  comparison:
+    type: two_group
+    comparator:
+      label: E14.5 Qki floxed littermates without the conditional deletion
+  notes: The targeted exon has little signal in the mutant track. No exon-specific test is printed.
+- claim_id: PMC6429586.c02
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Qki
+      id: ENSMUSG00000062078
+    detail: Floxed exon 2 on both alleles, affecting the Qki locus rather than selectively removing
+      Qki5
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: Exon 2 signal normalized to Gapdh
+    measures:
+      kind: rna
+      label: Qki
+      id: ENSMUSG00000062078
+  direction: decrease
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - qrt
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1B
+    quote: This reduction was also confirmed by a quantitative RT-PCR assay (Figure 1B).
+  significance: not_tested
+  comparison:
+    type: two_group
+    comparator:
+      label: E14.5 Qki floxed littermates without the conditional deletion
+  reported_stats:
+    approximate: true
+    read_from_figure: true
+    comparison_mean_signal: 0.1
+    reference_mean_signal: 1
+  notes: The exon-specific PCR signal falls to roughly one tenth of control. No significance annotation.
+- claim_id: PMC6429586.c03
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Qki
+      id: ENSMUSG00000062078
+    detail: Floxed exon 2 on both alleles, affecting the Qki locus rather than selectively removing
+      Qki5
+  predicate: decreases
+  object:
+    kind: rna
+    label: Qki
+    id: ENSMUSG00000062078
+  direction: decrease
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - rna
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table S1, Qk row
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: E14.5 Qki floxed littermates without the conditional deletion
+  reported_stats:
+    log_fc: -0.64
+    log_cpm: 8.08
+    p_value: 9.42e-12
+    p_adjust: 2.17e-07
+    read_from_figure: true
+  notes: Gene-level edgeR result under the paper’s Qk alias. The negative logFC agrees with the
+    loss of signal at exon 2.
+- claim_id: PMC6429586.c04
+  subject:
+    kind: measured_outcome
+    label: Loss of Qki exon 2 signal
+    measures:
+      kind: rna
+      label: Qki
+      id: ENSMUSG00000062078
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: Efficient recombination with little non-neural contamination
+  direction: not_stated
+  context_id: cort
+  claim_type: interpretation
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - rna
+  - qrt
+  rests_on: text
+  locator:
+    section: Results
+    quote: Importantly, Exon 2 of Qk mRNA was greatly reduced in Qk cKO, indicating high efficiency
+      of Cre recombination and low contamination of non-neural tissue (Figure 1A).
+  notes: The targeted-exon readouts support the authors’ assessment of sample composition. Neither
+    directly quantifies the fraction of recombined cells.
+  supported_by_claims:
+  - PMC6429586.c01
+  - PMC6429586.c02
+- claim_id: PMC6429586.c05
+  subject:
+    kind: protein
+    label: Qki
+    id: ENSMUSG00000062078
+    form:
+      isoform: Qki5
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: Preferential nuclear isoform expression relative to Qki6 and Qki7
+    measures:
+      kind: gene_set
+      label: Expression hits after cortical Qki loss
+      defined_as: 58 genes meeting edgeR P < 0.01 and FDR < 0.1 before filtering, 38 retained after
+        the RPKM filter. Results gives 15 higher and 43 lower. Table S1 contains 15 negative and
+        43 positive logFC entries, with no explicit sign convention.
+  direction: not_stated
+  context_id: cort
+  claim_type: hypothesis
+  asserted_strength: associational
+  author_certainty: speculated
+  backed_by:
+  - rna
+  rests_on: text
+  locator:
+    section: Results
+    quote: This suggests the possibility that the nuclear isoform Qki5, which functions in pre-mRNA
+      splicing rather than in regulating expression level, is expressed in embryonic cortices at
+      higher levels than the other isoforms, Qki6 and Qki7, which play roles in steady-state level
+      of mRNA abundance [11,27].
+  notes: Authors infer relative isoform predominance from the limited steady-state response to the
+    locus-wide knockout. This is not direct protein quantitation.
+- claim_id: PMC6429586.c06
+  subject:
+    kind: gene_set
+    label: Splicing events after cortical Qki loss
+    defined_as: 859 significant changes versus littermate controls at Fisher P < 0.01 and FDR <
+      0.1 in Quantas. Of these, 358 met the inclusion-difference filter. The six classes in Figure
+      2C and Table S2 include 223 cassette, 53 tandem cassette, 12 mutually exclusive, 13 alternative
+      donor, 32 alternative acceptor and 25 retained intron events.
+  predicate: enriched_in
+  object:
+    kind: gene_set
+    label: Cassette exon events
+    defined_as: All cassette exon events in the reference distribution for Figure 2C
+  direction: present
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - class
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2C
+    quote: 'Notably, the cassette-type exon was significantly enriched compared with other types
+      (enrichment score: 1.49) (Figure 2C).'
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: Background frequencies of alternative exon classes in Figure 2C
+  reported_stats:
+    numerator: 223
+    denominator: 358
+    percent: 62.3
+    enrichment_ratio: 1.49
+    stars: 1
+    threshold_p: 0.001
+    read_from_figure: true
+  notes: Overrepresented relative to the reference event frequencies. Asterisk denotes Fisher P
+    < 0.001. The absolute reference counts are not given.
+- claim_id: PMC6429586.c07
+  subject:
+    kind: gene_set
+    label: Splicing events after cortical Qki loss
+    defined_as: 859 significant changes versus littermate controls at Fisher P < 0.01 and FDR <
+      0.1 in Quantas. Of these, 358 met the inclusion-difference filter. The six classes in Figure
+      2C and Table S2 include 223 cassette, 53 tandem cassette, 12 mutually exclusive, 13 alternative
+      donor, 32 alternative acceptor and 25 retained intron events.
+  predicate: enriched_in
+  object:
+    kind: gene_set
+    label: Alternative 5′ splice site events
+    defined_as: All alternative 5′ splice site events in the reference distribution for Figure 2C
+  direction: present
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - class
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 2C
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: Background frequencies of alternative exon classes in Figure 2C
+  reported_stats:
+    numerator: 13
+    denominator: 358
+    percent: 3.6
+    enrichment_ratio: 0.37
+    stars: 1
+    threshold_p: 0.001
+    read_from_figure: true
+  notes: Underrepresented, enrichment ratio below 1 relative to the reference event frequencies.
+    Asterisk denotes Fisher P < 0.001. The absolute reference counts are not given.
+- claim_id: PMC6429586.c08
+  subject:
+    kind: gene_set
+    label: Splicing events after cortical Qki loss
+    defined_as: 859 significant changes versus littermate controls at Fisher P < 0.01 and FDR <
+      0.1 in Quantas. Of these, 358 met the inclusion-difference filter. The six classes in Figure
+      2C and Table S2 include 223 cassette, 53 tandem cassette, 12 mutually exclusive, 13 alternative
+      donor, 32 alternative acceptor and 25 retained intron events.
+  predicate: enriched_in
+  object:
+    kind: gene_set
+    label: Alternative 3′ splice site events
+    defined_as: All alternative 3′ splice site events in the reference distribution for Figure 2C
+  direction: present
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - class
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 2C
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: Background frequencies of alternative exon classes in Figure 2C
+  reported_stats:
+    numerator: 32
+    denominator: 358
+    percent: 8.9
+    enrichment_ratio: 0.35
+    stars: 1
+    threshold_p: 0.001
+    read_from_figure: true
+  notes: Underrepresented, enrichment ratio below 1 relative to the reference event frequencies.
+    Asterisk denotes Fisher P < 0.001. The absolute reference counts are not given.
+- claim_id: PMC6429586.c09
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Qki
+      id: ENSMUSG00000062078
+    detail: Floxed exon 2 on both alleles, affecting the Qki locus rather than selectively removing
+      Qki5
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: Inclusion of the cassette exon distinct from exon N
+    measures:
+      kind: rna
+      label: Flna
+      id: ENSMUSG00000031328
+  direction: increase
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - rna
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table S2, All_Events row 94 and CA row 63
+    quote: Interestingly, our aberrant pre-mRNA splicing list from Qk cKO includes alternative exons
+      from both Nin and Flna. However, the Qki-dependent alternative splicing exon of Flna was different
+      from the critical exon N of Flna, which contains a premature stop codon, thereby controlling
+      Flna protein level through the nonsense-mediated decay pathway.
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: E14.5 Qki floxed littermates without the conditional deletion
+  reported_stats:
+    reference_inclusion: 0.513395544290063
+    mutant_inclusion: 0.683901277036338
+    control_minus_mutant: -0.170505732746275
+    p_value: 4.37157194495069e-14
+    p_adjust: 6.28413467086662e-12
+    read_from_figure: true
+  notes: The cassette event increases in mutant cortex. The authors distinguish this event from
+    the stop-bearing exon regulated by PTBP1. No direct binding can be assigned from the unmarked
+    CLIP columns.
+- claim_id: PMC6429586.c10
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Qki
+      id: ENSMUSG00000062078
+    detail: Floxed exon 2 on both alleles, affecting the Qki locus rather than selectively removing
+      Qki5
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: Exon 18 inclusion
+    measures:
+      kind: rna
+      label: Nin
+      id: ENSMUSG00000021068
+  direction: decrease
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - rna
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4A and Table S2, All_Events row 281 and CA row 169
+    quote: By contrast, we found that a large alternative exon 18 of Nin was dramatically downregulated
+      in Qk cKO cortices.
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: E14.5 Qki floxed littermates without the conditional deletion
+  reported_stats:
+    reference_inclusion: 0.293006181830808
+    mutant_inclusion: 0.103138991981701
+    control_minus_mutant: 0.189867189849107
+    p_value: 2.10280751712172e-18
+    p_adjust: 4.83645728937996e-16
+    read_from_figure: true
+  notes: Table S2 expresses the difference as control minus conditional knockout. The inclusion
+    fraction falls in mutant cortex and the CA sheet flags a downstream intron contact.
+- claim_id: PMC6429586.c11
+  subject:
+    kind: protein
+    label: Qki
+    id: ENSMUSG00000062078
+    form:
+      isoform: Qki5
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: Position-dependent regulation of cassette exon inclusion
+    measures:
+      kind: gene_set
+      label: Splicing events after cortical Qki loss
+      defined_as: 859 significant changes versus littermate controls at Fisher P < 0.01 and FDR
+        < 0.1 in Quantas. Of these, 358 met the inclusion-difference filter. The six classes in
+        Figure 2C and Table S2 include 223 cassette, 53 tandem cassette, 12 mutually exclusive,
+        13 alternative donor, 32 alternative acceptor and 25 retained intron events.
+  direction: not_stated
+  context_id: cort
+  claim_type: interpretation
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - positions
+  - rna
+  rests_on: text
+  locator:
+    section: Results
+    quote: In addition, the changes of their cassette type exons are largely consistent with a position
+      dependent alternative splicing mechanism, which we previously defined as evidenced by adding
+      the information of Qki5-HITS-CLIP (high throughput sequencing-cross linking immunoprecipitation)
+      result (Figure 2D, Supplemental Table S2 and [11]).
+  notes: Authors find broad agreement with a model of inclusion favored by downstream binding and
+    exclusion favored by upstream or exonic binding. The CA sheet also has opposite-direction and
+    unmarked events.
+  supported_by_claims:
+  - PMC6429586.c10
+  - PMC6429586.c06
+- claim_id: PMC6429586.c12
+  subject:
+    kind: gene_set
+    label: Differentially spliced cortical genes
+    defined_as: 251 genes with RPKM > 1 and absolute inclusion difference above 0.1 between control
+      and Qki conditional knockout. Includes Flna and Nin with distinct alternative exons.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: actin filament-based process
+    id: GO:0030029
+  direction: present
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - david
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3A
+    quote: This comprehensive analysis revealed that cytoskeleton-related GO terms, such as actin
+      filament, cell adhesion, cell projection, and microtubule, are over-represented in the GO
+      terms ranked among the top 5 terms.
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: 12,490 genes expressed at RPKM > 1 in mouse cortex
+  reported_stats:
+    p_value: 0.00024
+    read_from_figure: true
+    approximate: true
+  notes: DAVID overrepresentation. Approximate P read on the logarithmic axis. The paper presents
+    the five highest terms in each ontology. No adjusted value is displayed for this panel.
+- claim_id: PMC6429586.c13
+  subject:
+    kind: gene_set
+    label: Differentially spliced cortical genes
+    defined_as: 251 genes with RPKM > 1 and absolute inclusion difference above 0.1 between control
+      and Qki conditional knockout. Includes Flna and Nin with distinct alternative exons.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: cell adhesion
+    id: GO:0007155
+  direction: present
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - david
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3A
+    quote: This comprehensive analysis revealed that cytoskeleton-related GO terms, such as actin
+      filament, cell adhesion, cell projection, and microtubule, are over-represented in the GO
+      terms ranked among the top 5 terms.
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: 12,490 genes expressed at RPKM > 1 in mouse cortex
+  reported_stats:
+    p_value: 0.0009
+    read_from_figure: true
+    approximate: true
+  notes: DAVID overrepresentation. Approximate P read on the logarithmic axis. The paper presents
+    the five highest terms in each ontology. No adjusted value is displayed for this panel.
+- claim_id: PMC6429586.c14
+  subject:
+    kind: gene_set
+    label: Differentially spliced cortical genes
+    defined_as: 251 genes with RPKM > 1 and absolute inclusion difference above 0.1 between control
+      and Qki conditional knockout. Includes Flna and Nin with distinct alternative exons.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: Biological adhesion
+  direction: present
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - david
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3A
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: 12,490 genes expressed at RPKM > 1 in mouse cortex
+  reported_stats:
+    p_value: 0.0009
+    read_from_figure: true
+    approximate: true
+  notes: DAVID overrepresentation. Approximate P read on the logarithmic axis. The paper presents
+    the five highest terms in each ontology. No adjusted value is displayed for this panel.
+- claim_id: PMC6429586.c15
+  subject:
+    kind: gene_set
+    label: Differentially spliced cortical genes
+    defined_as: 251 genes with RPKM > 1 and absolute inclusion difference above 0.1 between control
+      and Qki conditional knockout. Includes Flna and Nin with distinct alternative exons.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: cell projection organization
+    id: GO:0030030
+  direction: present
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - david
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3A
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: 12,490 genes expressed at RPKM > 1 in mouse cortex
+  reported_stats:
+    p_value: 0.0015
+    read_from_figure: true
+    approximate: true
+  notes: DAVID overrepresentation. Approximate P read on the logarithmic axis. The paper presents
+    the five highest terms in each ontology. No adjusted value is displayed for this panel.
+- claim_id: PMC6429586.c16
+  subject:
+    kind: gene_set
+    label: Differentially spliced cortical genes
+    defined_as: 251 genes with RPKM > 1 and absolute inclusion difference above 0.1 between control
+      and Qki conditional knockout. Includes Flna and Nin with distinct alternative exons.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: actin filament organization
+    id: GO:0007015
+  direction: present
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - david
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3A
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: 12,490 genes expressed at RPKM > 1 in mouse cortex
+  reported_stats:
+    p_value: 0.0022
+    read_from_figure: true
+    approximate: true
+  notes: DAVID overrepresentation. Approximate P read on the logarithmic axis. The paper presents
+    the five highest terms in each ontology. No adjusted value is displayed for this panel.
+- claim_id: PMC6429586.c17
+  subject:
+    kind: gene_set
+    label: Differentially spliced cortical genes
+    defined_as: 251 genes with RPKM > 1 and absolute inclusion difference above 0.1 between control
+      and Qki conditional knockout. Includes Flna and Nin with distinct alternative exons.
+  predicate: enriched_in
+  object:
+    kind: cellular_component
+    label: cell projection
+    id: GO:0042995
+  direction: present
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - david
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3A
+    quote: This comprehensive analysis revealed that cytoskeleton-related GO terms, such as actin
+      filament, cell adhesion, cell projection, and microtubule, are over-represented in the GO
+      terms ranked among the top 5 terms.
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: 12,490 genes expressed at RPKM > 1 in mouse cortex
+  reported_stats:
+    p_value: 1.3e-05
+    read_from_figure: true
+    approximate: true
+  notes: DAVID overrepresentation. Approximate P read on the logarithmic axis. The paper presents
+    the five highest terms in each ontology. No adjusted value is displayed for this panel.
+- claim_id: PMC6429586.c18
+  subject:
+    kind: gene_set
+    label: Differentially spliced cortical genes
+    defined_as: 251 genes with RPKM > 1 and absolute inclusion difference above 0.1 between control
+      and Qki conditional knockout. Includes Flna and Nin with distinct alternative exons.
+  predicate: enriched_in
+  object:
+    kind: cellular_component
+    label: cytoskeleton
+    id: GO:0005856
+  direction: present
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - david
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3A
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: 12,490 genes expressed at RPKM > 1 in mouse cortex
+  reported_stats:
+    p_value: 6.0e-05
+    read_from_figure: true
+    approximate: true
+  notes: DAVID overrepresentation. Approximate P read on the logarithmic axis. The paper presents
+    the five highest terms in each ontology. No adjusted value is displayed for this panel.
+- claim_id: PMC6429586.c19
+  subject:
+    kind: gene_set
+    label: Differentially spliced cortical genes
+    defined_as: 251 genes with RPKM > 1 and absolute inclusion difference above 0.1 between control
+      and Qki conditional knockout. Includes Flna and Nin with distinct alternative exons.
+  predicate: enriched_in
+  object:
+    kind: cellular_component
+    label: intracellular membraneless organelle
+    id: GO:0043232
+  direction: present
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - david
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3A
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: 12,490 genes expressed at RPKM > 1 in mouse cortex
+  reported_stats:
+    p_value: 0.00028
+    read_from_figure: true
+    approximate: true
+  notes: DAVID overrepresentation. Approximate P read on the logarithmic axis. The paper presents
+    the five highest terms in each ontology. No adjusted value is displayed for this panel.
+- claim_id: PMC6429586.c20
+  subject:
+    kind: gene_set
+    label: Differentially spliced cortical genes
+    defined_as: 251 genes with RPKM > 1 and absolute inclusion difference above 0.1 between control
+      and Qki conditional knockout. Includes Flna and Nin with distinct alternative exons.
+  predicate: enriched_in
+  object:
+    kind: cellular_component
+    label: membraneless organelle
+    id: GO:0043228
+  direction: present
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - david
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3A
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: 12,490 genes expressed at RPKM > 1 in mouse cortex
+  reported_stats:
+    p_value: 0.00028
+    read_from_figure: true
+    approximate: true
+  notes: DAVID overrepresentation. Approximate P read on the logarithmic axis. The paper presents
+    the five highest terms in each ontology. No adjusted value is displayed for this panel.
+- claim_id: PMC6429586.c21
+  subject:
+    kind: gene_set
+    label: Differentially spliced cortical genes
+    defined_as: 251 genes with RPKM > 1 and absolute inclusion difference above 0.1 between control
+      and Qki conditional knockout. Includes Flna and Nin with distinct alternative exons.
+  predicate: enriched_in
+  object:
+    kind: cellular_component
+    label: microtubule
+    id: GO:0005874
+  direction: present
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - david
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3A
+    quote: This comprehensive analysis revealed that cytoskeleton-related GO terms, such as actin
+      filament, cell adhesion, cell projection, and microtubule, are over-represented in the GO
+      terms ranked among the top 5 terms.
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: 12,490 genes expressed at RPKM > 1 in mouse cortex
+  reported_stats:
+    p_value: 0.0012
+    read_from_figure: true
+    approximate: true
+  notes: DAVID overrepresentation. Approximate P read on the logarithmic axis. The paper presents
+    the five highest terms in each ontology. No adjusted value is displayed for this panel.
+- claim_id: PMC6429586.c22
+  subject:
+    kind: gene_set
+    label: Differentially spliced cortical genes
+    defined_as: 251 genes with RPKM > 1 and absolute inclusion difference above 0.1 between control
+      and Qki conditional knockout. Includes Flna and Nin with distinct alternative exons.
+  predicate: enriched_in
+  object:
+    kind: gene_set
+    label: actin binding genes
+    defined_as: Genes annotated to GO:0003779 (actin binding)
+  direction: present
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - david
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3A
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: 12,490 genes expressed at RPKM > 1 in mouse cortex
+  reported_stats:
+    p_value: 0.002
+    read_from_figure: true
+    approximate: true
+  notes: DAVID overrepresentation. Approximate P read on the logarithmic axis. The paper presents
+    the five highest terms in each ontology. No adjusted value is displayed for this panel.
+- claim_id: PMC6429586.c23
+  subject:
+    kind: gene_set
+    label: Differentially spliced cortical genes
+    defined_as: 251 genes with RPKM > 1 and absolute inclusion difference above 0.1 between control
+      and Qki conditional knockout. Includes Flna and Nin with distinct alternative exons.
+  predicate: enriched_in
+  object:
+    kind: gene_set
+    label: cytoskeletal protein binding genes
+    defined_as: Genes annotated to GO:0008092 (cytoskeletal protein binding)
+  direction: present
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - david
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3A
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: 12,490 genes expressed at RPKM > 1 in mouse cortex
+  reported_stats:
+    p_value: 0.004
+    read_from_figure: true
+    approximate: true
+  notes: DAVID overrepresentation. Approximate P read on the logarithmic axis. The paper presents
+    the five highest terms in each ontology. No adjusted value is displayed for this panel.
+- claim_id: PMC6429586.c24
+  subject:
+    kind: gene_set
+    label: Differentially spliced cortical genes
+    defined_as: 251 genes with RPKM > 1 and absolute inclusion difference above 0.1 between control
+      and Qki conditional knockout. Includes Flna and Nin with distinct alternative exons.
+  predicate: enriched_in
+  object:
+    kind: gene_set
+    label: phospholipid binding genes
+    defined_as: Genes annotated to GO:0005543 (phospholipid binding)
+  direction: present
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - david
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3A
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: 12,490 genes expressed at RPKM > 1 in mouse cortex
+  reported_stats:
+    p_value: 0.005
+    read_from_figure: true
+    approximate: true
+  notes: DAVID overrepresentation. Approximate P read on the logarithmic axis. The paper presents
+    the five highest terms in each ontology. No adjusted value is displayed for this panel.
+- claim_id: PMC6429586.c25
+  subject:
+    kind: gene_set
+    label: Differentially spliced cortical genes
+    defined_as: 251 genes with RPKM > 1 and absolute inclusion difference above 0.1 between control
+      and Qki conditional knockout. Includes Flna and Nin with distinct alternative exons.
+  predicate: enriched_in
+  object:
+    kind: gene_set
+    label: GTPase regulator activity genes
+    defined_as: Genes annotated to GO:0030695 (GTPase regulator activity)
+  direction: present
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - david
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3A
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: 12,490 genes expressed at RPKM > 1 in mouse cortex
+  reported_stats:
+    p_value: 0.0065
+    read_from_figure: true
+    approximate: true
+  notes: DAVID overrepresentation. Approximate P read on the logarithmic axis. The paper presents
+    the five highest terms in each ontology. No adjusted value is displayed for this panel.
+- claim_id: PMC6429586.c26
+  subject:
+    kind: gene_set
+    label: Differentially spliced cortical genes
+    defined_as: 251 genes with RPKM > 1 and absolute inclusion difference above 0.1 between control
+      and Qki conditional knockout. Includes Flna and Nin with distinct alternative exons.
+  predicate: enriched_in
+  object:
+    kind: gene_set
+    label: profilin binding genes
+    defined_as: Genes annotated to GO:0005522 (profilin binding)
+  direction: present
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - david
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3A
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: 12,490 genes expressed at RPKM > 1 in mouse cortex
+  reported_stats:
+    p_value: 0.007
+    read_from_figure: true
+    approximate: true
+  notes: DAVID overrepresentation. Approximate P read on the logarithmic axis. The paper presents
+    the five highest terms in each ontology. No adjusted value is displayed for this panel.
+- claim_id: PMC6429586.c27
+  subject:
+    kind: gene_set
+    label: Differentially spliced cortical genes
+    defined_as: 251 genes with RPKM > 1 and absolute inclusion difference above 0.1 between control
+      and Qki conditional knockout. Includes Flna and Nin with distinct alternative exons.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: axon development
+    id: GO:0061564
+  direction: present
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - meta
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3B–C and Table 2
+    quote: GO terms, such as axon development, protein localization to cell periphery, and microtubule-based
+      process, were identified as statistically enriched ontology clusters among Qki-regulated alternative
+      splicing events (Figure 3B,C and Table 2).
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: 12,490 genes expressed at RPKM > 1 in mouse cortex
+  reported_stats:
+    log_p: -9.397
+    log_q: -5.617
+    numerator: 26
+    denominator: 468
+    read_from_figure: true
+  notes: Metascape cluster representative. Log statistics and InTerm_InList ratio as printed. The
+    longer symbol list spans related terms and is not counted as the numerator.
+- claim_id: PMC6429586.c28
+  subject:
+    kind: gene_set
+    label: Differentially spliced cortical genes
+    defined_as: 251 genes with RPKM > 1 and absolute inclusion difference above 0.1 between control
+      and Qki conditional knockout. Includes Flna and Nin with distinct alternative exons.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: protein localization to cell periphery
+    id: GO:1990778
+  direction: present
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - meta
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3B–C and Table 2
+    quote: GO terms, such as axon development, protein localization to cell periphery, and microtubule-based
+      process, were identified as statistically enriched ontology clusters among Qki-regulated alternative
+      splicing events (Figure 3B,C and Table 2).
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: 12,490 genes expressed at RPKM > 1 in mouse cortex
+  reported_stats:
+    log_p: -8.11
+    log_q: -4.934
+    numerator: 19
+    denominator: 291
+    read_from_figure: true
+  notes: Metascape cluster representative. Log statistics and InTerm_InList ratio as printed. The
+    longer symbol list spans related terms and is not counted as the numerator.
+- claim_id: PMC6429586.c29
+  subject:
+    kind: gene_set
+    label: Differentially spliced cortical genes
+    defined_as: 251 genes with RPKM > 1 and absolute inclusion difference above 0.1 between control
+      and Qki conditional knockout. Includes Flna and Nin with distinct alternative exons.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: microtubule-based process
+    id: GO:0007017
+  direction: present
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - meta
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3B–C and Table 2
+    quote: GO terms, such as axon development, protein localization to cell periphery, and microtubule-based
+      process, were identified as statistically enriched ontology clusters among Qki-regulated alternative
+      splicing events (Figure 3B,C and Table 2).
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: 12,490 genes expressed at RPKM > 1 in mouse cortex
+  reported_stats:
+    log_p: -7.738
+    log_q: -4.63
+    numerator: 31
+    denominator: 770
+    read_from_figure: true
+  notes: Metascape cluster representative. Log statistics and InTerm_InList ratio as printed. The
+    longer symbol list spans related terms and is not counted as the numerator.
+- claim_id: PMC6429586.c30
+  subject:
+    kind: gene_set
+    label: Differentially spliced cortical genes
+    defined_as: 251 genes with RPKM > 1 and absolute inclusion difference above 0.1 between control
+      and Qki conditional knockout. Includes Flna and Nin with distinct alternative exons.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: protein localization to membrane raft
+    id: GO:1903044
+  direction: present
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - meta
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3B–C and Table 2
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: 12,490 genes expressed at RPKM > 1 in mouse cortex
+  reported_stats:
+    log_p: -6.406
+    log_q: -3.43
+    numerator: 4
+    denominator: 6
+    read_from_figure: true
+  notes: Metascape cluster representative. Log statistics and InTerm_InList ratio as printed. The
+    longer symbol list spans related terms and is not counted as the numerator.
+- claim_id: PMC6429586.c31
+  subject:
+    kind: gene_set
+    label: Differentially spliced cortical genes
+    defined_as: 251 genes with RPKM > 1 and absolute inclusion difference above 0.1 between control
+      and Qki conditional knockout. Includes Flna and Nin with distinct alternative exons.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: negative regulation of cell projection organization
+    id: GO:0031345
+  direction: present
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - meta
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3B–C and Table 2
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: 12,490 genes expressed at RPKM > 1 in mouse cortex
+  reported_stats:
+    log_p: -5.72
+    log_q: -2.864
+    numerator: 13
+    denominator: 199
+    read_from_figure: true
+  notes: Metascape cluster representative. Log statistics and InTerm_InList ratio as printed. The
+    longer symbol list spans related terms and is not counted as the numerator.
+- claim_id: PMC6429586.c32
+  subject:
+    kind: gene_set
+    label: Differentially spliced cortical genes
+    defined_as: 251 genes with RPKM > 1 and absolute inclusion difference above 0.1 between control
+      and Qki conditional knockout. Includes Flna and Nin with distinct alternative exons.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: localization within membrane
+    id: GO:0051668
+  direction: present
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - meta
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3B
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: 12,490 genes expressed at RPKM > 1 in mouse cortex
+  reported_stats:
+    negative_log_p: 5.25
+    read_from_figure: true
+    approximate: true
+  notes: Additional Metascape top-ten cluster represented on the negative log P axis. No exact q
+    value shown for this term.
+- claim_id: PMC6429586.c33
+  subject:
+    kind: gene_set
+    label: Differentially spliced cortical genes
+    defined_as: 251 genes with RPKM > 1 and absolute inclusion difference above 0.1 between control
+      and Qki conditional knockout. Includes Flna and Nin with distinct alternative exons.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: synapse organization
+    id: GO:0050808
+  direction: present
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - meta
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3B
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: 12,490 genes expressed at RPKM > 1 in mouse cortex
+  reported_stats:
+    negative_log_p: 5.2
+    read_from_figure: true
+    approximate: true
+  notes: Additional Metascape top-ten cluster represented on the negative log P axis. No exact q
+    value shown for this term.
+- claim_id: PMC6429586.c34
+  subject:
+    kind: gene_set
+    label: Differentially spliced cortical genes
+    defined_as: 251 genes with RPKM > 1 and absolute inclusion difference above 0.1 between control
+      and Qki conditional knockout. Includes Flna and Nin with distinct alternative exons.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: negative regulation of epithelial cell proliferation
+    id: GO:0050680
+  direction: present
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - meta
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3B
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: 12,490 genes expressed at RPKM > 1 in mouse cortex
+  reported_stats:
+    negative_log_p: 4.88
+    read_from_figure: true
+    approximate: true
+  notes: Additional Metascape top-ten cluster represented on the negative log P axis. No exact q
+    value shown for this term.
+- claim_id: PMC6429586.c35
+  subject:
+    kind: gene_set
+    label: Differentially spliced cortical genes
+    defined_as: 251 genes with RPKM > 1 and absolute inclusion difference above 0.1 between control
+      and Qki conditional knockout. Includes Flna and Nin with distinct alternative exons.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: cell junction organization
+    id: GO:0034330
+  direction: present
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - meta
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3B
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: 12,490 genes expressed at RPKM > 1 in mouse cortex
+  reported_stats:
+    negative_log_p: 4.84
+    read_from_figure: true
+    approximate: true
+  notes: Additional Metascape top-ten cluster represented on the negative log P axis. No exact q
+    value shown for this term.
+- claim_id: PMC6429586.c36
+  subject:
+    kind: gene_set
+    label: Differentially spliced cortical genes
+    defined_as: 251 genes with RPKM > 1 and absolute inclusion difference above 0.1 between control
+      and Qki conditional knockout. Includes Flna and Nin with distinct alternative exons.
+  predicate: enriched_in
+  object:
+    kind: pathway_or_process
+    label: regulation of plasma membrane bounded cell projection assembly
+    id: GO:0120032
+  direction: present
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - meta
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Figure 3B
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: 12,490 genes expressed at RPKM > 1 in mouse cortex
+  reported_stats:
+    negative_log_p: 4.75
+    read_from_figure: true
+    approximate: true
+  notes: Additional Metascape top-ten cluster represented on the negative log P axis. No exact q
+    value shown for this term.
+- claim_id: PMC6429586.c37
+  subject:
+    kind: protein
+    label: Qki
+    id: ENSMUSG00000062078
+    form:
+      isoform: Qki5
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: Pre-mRNA splicing in the progenitor-to-neuron transition
+    measures:
+      kind: gene_set
+      label: Differentially spliced cortical genes
+      defined_as: 251 genes with RPKM > 1 and absolute inclusion difference above 0.1 between control
+        and Qki conditional knockout. Includes Flna and Nin with distinct alternative exons.
+  direction: not_stated
+  context_id: cort
+  claim_type: interpretation
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - meta
+  - david
+  - rna
+  rests_on: text
+  locator:
+    section: Results
+    quote: These results suggest that Qki5 is an important factor in pre-mRNA splicing during NPC-to-neuron
+      transition in the embryonic neural stem cells.
+  notes: Authors propose a neural progenitor function from the enrichment pattern and repeated occurrence
+    of Flna and Nin. Enrichment alone cannot establish a developmental phenotype.
+  supported_by_claims:
+  - PMC6429586.c12
+  - PMC6429586.c17
+  - PMC6429586.c27
+  - PMC6429586.c29
+  - PMC6429586.c09
+  - PMC6429586.c10
+- claim_id: PMC6429586.c38
+  subject:
+    kind: measured_outcome
+    label: Exon 18 inclusion
+    measures:
+      kind: rna
+      label: Nin
+      id: ENSMUSG00000021068
+  predicate: occurs_in
+  object:
+    kind: cell_type
+    label: Neural stem cell
+    id: CL:0000047
+  direction: present
+  context_id: npc
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - culture
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4A
+    quote: Large exon 18 (>2.1 kb) is almost exclusively included in mouse and human NPCs, as well
+      as in our previous mRNA-SEQ result from mouse neural stem cells, and completely excluded in
+      cortical neurons (Figure 4A and [16]).
+  significance: not_tested
+  notes: High inclusion in the mouse neural stem cell track. The human and neuron statements also
+    draw on prior literature. The unsorted cortical inclusion fraction in Table S2 is a different
+    population.
+- claim_id: PMC6429586.c39
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Qki
+      id: ENSMUSG00000062078
+    detail: Floxed exon 2 on both alleles, affecting the Qki locus rather than selectively removing
+      Qki5
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: Constitutive exon signal relative to Gapdh
+    measures:
+      kind: rna
+      label: Nin
+      id: ENSMUSG00000021068
+  direction: 'null'
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - qrt
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4C
+    quote: The result from two PCR primer sets flanking the constitutive exons and exon 29a-specific
+      did not show any differences between control and Qk cKO.
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: E14.5 Qki floxed littermates without the conditional deletion
+  reported_stats:
+    p_value: 0.26
+    read_from_figure: true
+  notes: No detectable change in total Nin by quantitative PCR.
+- claim_id: PMC6429586.c40
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Qki
+      id: ENSMUSG00000062078
+    detail: Floxed exon 2 on both alleles, affecting the Qki locus rather than selectively removing
+      Qki5
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: Exon 18 signal relative to total Nin
+    measures:
+      kind: rna
+      label: Nin
+      id: ENSMUSG00000021068
+  direction: decrease
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - qrt
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4D
+    quote: By contrast, large exon 18 expression levels were significantly reduced in Qk cKO, reflecting
+      mRNA-SEQ data (Figure 4A,C-E).
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: E14.5 Qki floxed littermates without the conditional deletion
+  reported_stats:
+    p_value: 0.02
+    read_from_figure: true
+  notes: Normalized signal in mutant cortex is approximately half that in controls. The P value
+    is printed.
+- claim_id: PMC6429586.c41
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Qki
+      id: ENSMUSG00000062078
+    detail: Floxed exon 2 on both alleles, affecting the Qki locus rather than selectively removing
+      Qki5
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: Exon 29a signal relative to total Nin
+    measures:
+      kind: rna
+      label: Nin
+      id: ENSMUSG00000021068
+  direction: 'null'
+  context_id: cort
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - qrt
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4E
+    quote: The result from two PCR primer sets flanking the constitutive exons and exon 29a-specific
+      did not show any differences between control and Qk cKO.
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: E14.5 Qki floxed littermates without the conditional deletion
+  reported_stats:
+    p_value: 0.9
+    read_from_figure: true
+  notes: No detectable difference at exon 29a. This assay does not directly measure CEP250 binding.
+- claim_id: PMC6429586.c42
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Qki
+      id: ENSMUSG00000062078
+    detail: Floxed exon 2 on both alleles, affecting the Qki locus rather than selectively removing
+      Qki5
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: Exon 18-containing product detected by flanking RT-PCR
+    measures:
+      kind: rna
+      label: Nin
+      id: ENSMUSG00000021068
+  direction: decrease
+  context_id: cort
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - gel
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4F
+    quote: Importantly, this large exon (over 2.1 kb) is dramatically decreased in Qk cKO cortices
+      (Figure 4F).
+  significance: not_tested
+  comparison:
+    type: two_group
+    comparator:
+      label: E14.5 Qki floxed littermates without the conditional deletion
+  notes: The upper product is markedly reduced in mutants. The short product is visible in both
+    groups.
+- claim_id: PMC6429586.c43
+  subject:
+    kind: protein
+    label: Qki
+    id: ENSMUSG00000062078
+    form:
+      isoform: Qki5
+  predicate: binds
+  object:
+    kind: rna
+    label: Nin
+    id: ENSMUSG00000021068
+    form:
+      isoform: Pre-mRNA intron downstream of exon 18
+  direction: present
+  context_id: brain
+  claim_type: qualitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - binding
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 4A and Table S2 CA row 169
+    quote: In addition, we mapped Qki5 HITS-CLIP data, which we have previously performed using
+      E14.5 mouse whole brain, around large exon 18. The Qki5 binding map indicated a significant
+      peak at the intron downstream from alternative large exon 18 of Nin, which contained the clear
+      Qki5-binding motif ACUAAC (Figure 4A).
+  significance: asserted_without_test
+  notes: Qki5 CLIP clusters downstream of the large exon overlap a recognition motif. The text calls
+    the peak significant without specifying a peak test or its value here. Whole brain is the source
+    of the prior binding map.
+- claim_id: PMC6429586.c44
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: QKI
+      id: ENSG00000112531
+    detail: Qki5 isoform. The transgene species is not specified.
+  predicate: increases
+  object:
+    kind: measured_outcome
+    label: Exon 18 signal relative to total NIN
+    measures:
+      kind: rna
+      label: NIN
+      id: ENSG00000100503
+  direction: increase
+  context_id: cells
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - hek5
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure S1
+    quote: In an additional gain-of-function study, we observed upregulation of large exon 18 of
+      NIN in Qki5-over-expressed HEK293 cells, not Qki6 (Supplemental Figure S1).
+  significance: significant
+  comparison:
+    type: two_group
+    comparator:
+      label: Corresponding control cells in Figure S1
+  reported_stats:
+    p_value: 0.0053
+    read_from_figure: true
+  notes: Human HEK293 cells. Increase after Qki5 expression. Each comparison has its own control.
+    There is no direct test of the difference between the isoforms.
+- claim_id: PMC6429586.c45
+  subject:
+    action: overexpression
+    entity:
+      kind: gene
+      label: QKI
+      id: ENSG00000112531
+    detail: Qki6 isoform. The transgene species is not specified.
+  predicate: no_effect_on
+  object:
+    kind: measured_outcome
+    label: Exon 18 signal relative to total NIN
+    measures:
+      kind: rna
+      label: NIN
+      id: ENSG00000100503
+  direction: 'null'
+  context_id: cells
+  claim_type: quantitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - hek6
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure S1
+    quote: In an additional gain-of-function study, we observed upregulation of large exon 18 of
+      NIN in Qki5-over-expressed HEK293 cells, not Qki6 (Supplemental Figure S1).
+  significance: not_significant
+  comparison:
+    type: two_group
+    comparator:
+      label: Corresponding control cells in Figure S1
+  reported_stats:
+    p_value: 0.74
+    read_from_figure: true
+  notes: Human HEK293 cells. No significant change with Qki6. Each comparison has its own control.
+    There is no direct test of the difference between the isoforms.
+- claim_id: PMC6429586.c46
+  subject:
+    kind: protein
+    label: Qki
+    id: ENSMUSG00000062078
+    form:
+      isoform: Qki5
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: Exon 18 inclusion
+    measures:
+      kind: rna
+      label: Nin
+      id: ENSMUSG00000021068
+  direction: not_stated
+  context_id: brain
+  claim_type: interpretation
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - binding
+  - rna
+  - qrt
+  - gel
+  rests_on: text
+  locator:
+    section: Discussion
+    quote: Indeed, the present data demonstrate not only the reduction of Nin exon 18 inclusion
+      in Qk conditional knockout cortices, but the mechanism by which the direct Qki5 action on
+      downstream ACUAAC site enhances exon inclusion in a manner consistent with our previously
+      defined position-dependent map of Qki5 functional exon regulation (Figure 4 and [11]).
+  notes: The authors propose direct enhancement of exon 18 inclusion through downstream binding.
+    The in vivo deletion affects all Qki isoforms. The binding motif was not mutated in this report.
+  supported_by_claims:
+  - PMC6429586.c43
+  - PMC6429586.c10
+  - PMC6429586.c40
+  - PMC6429586.c42
+- claim_id: PMC6429586.c47
+  subject:
+    action: knockout
+    entity:
+      kind: gene
+      label: Qki
+      id: ENSMUSG00000062078
+    detail: Floxed exon 2 on both alleles, affecting the Qki locus rather than selectively removing
+      Qki5
+  predicate: associated_with
+  object:
+    kind: protein
+    label: Nin
+    id: ENSMUSG00000021068
+    form:
+      isoform: Proposed NPC-neuron hybrid Ninein
+  direction: not_stated
+  context_id: cort
+  claim_type: interpretation
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - rna
+  - qrt
+  - gel
+  rests_on: text
+  locator:
+    section: Discussion
+    quote: Interestingly, we found that Qki5 knockout resulted in exclusion of a very large exon
+      18 of Nin, thereby generating the NPC-neuron hybrid Ninein protein in neural stem cells.
+  notes: The reduced exon 18 signal without a detectable change in exon 29a motivates a hybrid protein
+    model. The isoform and binding partners in Figure 4B are schematic. Protein production was not
+    measured.
+  supported_by_claims:
+  - PMC6429586.c39
+  - PMC6429586.c40
+  - PMC6429586.c41
+  - PMC6429586.c42
+- claim_id: PMC6429586.c48
+  subject:
+    kind: protein
+    label: Nin
+    id: ENSMUSG00000021068
+    form:
+      isoform: Proposed NPC-neuron hybrid Ninein
+  predicate: associated_with
+  object:
+    kind: measured_outcome
+    label: Abnormal centrosomal localization of γ-tubulin
+    measures:
+      kind: protein
+      label: Gamma tubulin
+      id: FPLX:TUBG
+  direction: not_stated
+  context_id: cort
+  claim_type: hypothesis
+  asserted_strength: associational
+  author_certainty: speculated
+  backed_by:
+  - qrt
+  rests_on: text
+  locator:
+    section: Discussion
+    quote: This hybrid Ninein protein might be involved in the phenotypic features of Qki5 conditional
+      knockout mice because Qki5-null neural stem cells exhibit mislocalization of centrosomal protein
+      γ-tubulin [11].
+  notes: Hypothesized link to a phenotype in earlier work, with no localization or rescue assay
+    in this paper.
+- claim_id: PMC6429586.c49
+  subject:
+    kind: protein
+    label: Qki
+    id: ENSMUSG00000062078
+    form:
+      isoform: Qki5
+  predicate: associated_with
+  object:
+    kind: pathway_or_process
+    label: neuron differentiation
+    id: GO:0030182
+  direction: not_stated
+  context_id: brain
+  claim_type: interpretation
+  asserted_strength: associational
+  author_certainty: suggested
+  backed_by:
+  - binding
+  - culture
+  - rna
+  rests_on: text
+  locator:
+    section: Results
+    quote: This evidence supports the idea that Qki5 enhances NPC-Ninein expression via alternative
+      splicing, and non-Qki5-expressing neurons express neuron-Ninein, suggesting a role of Qki5
+      in the NPC-to-neuron transition (Figure 4G).
+  notes: The model in Figure 4G proposes a progenitor-to-neuron switch governed in part by Qki5.
+    Evidence for developmental loss of the regulator itself is from earlier work.
+  supported_by_claims:
+  - PMC6429586.c43
+  - PMC6429586.c38
+  - PMC6429586.c10
+discrepancies:
+- discrepancy_id: PMC6429586.d01
+  kind: within_paper
+  claim_ids:
+  - PMC6429586.c01
+  - PMC6429586.c03
+  statements:
+  - quote: Embryonic day 14.5 mouse cortex RNA from two independent Qkfl/fl (control) and Nestin-cre:Qkfl/fl
+      (Qk cKO) littermates was used to prepare mRNA libraries through polyA selection and 150 base
+      pair (bp) paired-end sequencing using the Illumina (San Diego, CA, USA) HiSeq system.
+    locator:
+      section: Results
+  - quote: Total RNA was obtained from three independent replicates of E14.5 mouse cortices from
+      control and Qk conditional knockouts.
+    locator:
+      section: Materials and Methods
+- discrepancy_id: PMC6429586.d02
+  kind: within_paper
+  claim_ids:
+  - PMC6429586.c03
+  statements:
+  - quote: In Qk cKO, steady-state levels of 15 transcripts were significantly upregulated, and
+      43 transcripts were significantly downregulated (EdgeR statistics; p < 0.01, FDR < 0.1) (Figure
+      2A and Supplemental Table S1).
+    locator:
+      section: Results
+  - quote: Fifteen rows have a negative logFC and 43 have a positive logFC. Direction appears reversed
+      from Results if logFC denotes mutant over control as suggested by the Qk row. The table does
+      not label the sign convention.
+    read_from_figure: true
+    locator:
+      section: Results
+      figure_or_table: Table S1
