@@ -1,0 +1,481 @@
+schema_version: '0.4'
+paper_id: PMC12747669
+models:
+- model_id: model_ct26_h_luc
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity:
+      kind: other
+      label: lentiviral GFP-luciferase transduction and Transwell selection
+      description: Infection of CT-26 mouse colon carcinoma cells with a lentiviral dual GFP-luciferase vector followed by 2-week puromycin selection and Transwell chamber migration selection of lower-compartment highly migratory cells (CT-26-H-LUC)
+  delivery:
+    mode: in_culture
+  models_disease:
+  - disease:
+      kind: disease
+      label: colorectal cancer
+      id: MONDO:0005575
+    quote: The mouse colon cancer cell line, CT-26, was acquired from the ATCC and cultivated in RPMI 1640 complete medium (Meilunbio, China) with 5% CO2 at 37 °C.
+- model_id: model_orthotopic_crc
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: treatment
+    entity:
+      kind: other
+      label: oral antibiotic cocktail (ampicillin, neomycin, metronidazole, vancomycin)
+      description: Drinking-water antibiotic regimen containing 0.2 g/L ampicillin, 0.2 g/L neomycin, 0.2 g/L metronidazole, and 0.1 g/L vancomycin for 2 weeks prior to orthotopic tumor implantation
+    time:
+      value: 2
+      unit: weeks
+  - action: other
+    entity:
+      kind: cell_line
+      label: CT26
+      id: CVCL_7254
+    detail: Orthotopic injection of 1 x 10^6 high-migratory GFP/luciferase-expressing CT26-H-LUC cells into the serosal layer of the cecum
+  delivery:
+    mode: site_delivered
+    site:
+    - kind: anatomy
+      label: cecum
+      id: UBERON:0001153
+  models_disease:
+  - disease:
+      kind: disease
+      label: colorectal cancer
+      id: MONDO:0005575
+    quote: An orthotopic mouse model of CRC was established by injecting a suspension of 1 × 106 CT26-H-LUC cells into the cecum’s serosal layer after the final dose of antibiotic treatment.
+contexts:
+- context_id: ctx_human_cohort
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult (<=75 years; group means 60-63 years)
+  strain_or_population: Enrolled human cohort (n=97) comprising postoperative Stage II/III CRC patients with metastasis diagnosed 6 months to 2 years post-resection (M, n=21), postoperative Stage II/III CRC patients metastasis-free for >=2 years (C, n=37), and healthy check-up controls (H, n=39)
+  disease_state:
+    kind: disease
+    label: colorectal cancer
+    id: MONDO:0005575
+- context_id: ctx_human_serum
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult (<=75 years; group means 60-63 years)
+  strain_or_population: Fasting venous serum samples from postoperative metastatic Stage II/III CRC patients (M, n=16), postoperative non-metastatic Stage II/III CRC patients (C, n=24), and healthy controls (H, n=38)
+  disease_state:
+    kind: disease
+    label: colorectal cancer
+    id: MONDO:0005575
+- context_id: ctx_human_feces
+  taxon: NCBITaxon:9606
+  anatomy:
+  - kind: anatomy
+    label: feces
+    id: UBERON:0001988
+  cell_type: []
+  model_system: human_in_vivo
+  sex: mixed
+  age_or_stage: adult (<=75 years; group means 60-63 years)
+  strain_or_population: Stool specimens from postoperative metastatic Stage II/III CRC patients (M, n=21), postoperative non-metastatic Stage II/III CRC patients (C, n=37), and healthy controls (H, n=39)
+  disease_state:
+    kind: disease
+    label: colorectal cancer
+    id: MONDO:0005575
+- context_id: ctx_ct26_cell_line
+  taxon: NCBITaxon:10090
+  model_id: model_ct26_h_luc
+  anatomy:
+  - kind: anatomy
+    label: colon
+    id: UBERON:0001155
+  cell_type: []
+  cell_line:
+    kind: cell_line
+    label: CT-26
+    id: CVCL_7254
+  model_system: animal_cell_line
+  sex: not_reported
+  age_or_stage: not_reported
+  strain_or_population: Stable puromycin-selected, Transwell-enriched highly migratory CT-26-H-LUC mouse colon carcinoma cells expressing dual GFP-luciferase reporter
+  disease_state: null
+- context_id: ctx_mouse_orthotopic
+  taxon: NCBITaxon:10090
+  model_id: model_orthotopic_crc
+  anatomy:
+  - kind: anatomy
+    label: cecum
+    id: UBERON:0001153
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 6 weeks old at baseline (20 +/- 2 g; evaluated after 5 weeks of FMT)
+  strain_or_population: SPF male BALB/c mice bearing bioluminescence-confirmed orthotopic cecal CT26-H-LUC tumors randomized into four arms (FMT-NS, FMT-M, FMT-H, FMT-C; n=12/group)
+  disease_state: null
+- context_id: ctx_mouse_cecal_tumor
+  taxon: NCBITaxon:10090
+  model_id: model_orthotopic_crc
+  anatomy:
+  - kind: anatomy
+    label: cecum
+    id: UBERON:0001153
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 6 weeks old at baseline (sacrificed 12 h after final gavage of 5-week FMT regimen)
+  strain_or_population: Dissected primary orthotopic cecal tumors from surviving male BALB/c mice across FMT-NS, FMT-M, FMT-H, and FMT-C arms
+  disease_state: null
+- context_id: ctx_mouse_feces
+  taxon: NCBITaxon:10090
+  model_id: model_orthotopic_crc
+  anatomy:
+  - kind: anatomy
+    label: feces
+    id: UBERON:0001988
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 6 weeks old at baseline (stool collected prior to sacrifice after 5 weeks of FMT)
+  strain_or_population: Post-FMT fecal samples from orthotopic CT26-H-LUC male BALB/c mice across FMT-NS, FMT-M, FMT-H, and FMT-C arms
+  disease_state: null
+- context_id: ctx_mouse_liver
+  taxon: NCBITaxon:10090
+  model_id: model_orthotopic_crc
+  anatomy:
+  - kind: anatomy
+    label: liver
+    id: UBERON:0002107
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 6 weeks old at baseline (sacrificed 12 h after final gavage of 5-week FMT regimen)
+  strain_or_population: Dissected liver tissues from orthotopic CT26-H-LUC male BALB/c mice across FMT-NS, FMT-M, FMT-H, and FMT-C arms
+  disease_state: null
+- context_id: ctx_mouse_serum
+  taxon: NCBITaxon:10090
+  model_id: model_orthotopic_crc
+  anatomy:
+  - kind: anatomy
+    label: blood serum
+    id: UBERON:0001977
+  cell_type: []
+  model_system: animal_in_vivo
+  sex: male
+  age_or_stage: 6 weeks old at baseline (sacrificed 12 h after final gavage of 5-week FMT regimen)
+  strain_or_population: Blood serum from orthotopic CT26-H-LUC male BALB/c mice across FMT-NS, FMT-M, FMT-H, and FMT-C arms
+  disease_state: null
+experiments:
+- experiment_id: e01
+  locator: Table 1
+  assay: UNRESOLVED:demographic questionnaire and surgical pathology record review
+  design: case_control
+  context_id: ctx_human_cohort
+  reported_n: 97 (M=21, C=37, H=39)
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e02
+  locator: Table 2
+  assay: OBI:0000661
+  design: case_control
+  context_id: ctx_human_serum
+  reported_n: 78 (M=16, C=24, H=38)
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e03
+  locator: Figure 2A, Figure 2B, Figure 2C, Figure 2D, Figure 2E, Figure 3A, Figure 3B, Figure 3C, Figure 3D, Figure 3E, Figure 3F, Figure 3G, Supplementary Figure S4
+  assay: OBI:0002763
+  design: case_control
+  context_id: ctx_human_feces
+  reported_n: 97 (M=21, C=37, H=39)
+  reported_unit: patient
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1225466
+  datasets:
+  - dataset_id: PRJNA1225466
+    repository: SRA
+    use: deposited
+    described_as: 16S rRNA V3-V4 amplicon sequencing of fecal samples from postoperative metastatic CRC patients, postoperative non-metastatic CRC patients, and healthy controls
+    source_kind: repository
+    locatable: true
+- experiment_id: e04
+  locator: Figure 4A, Figure 4B, Figure 4C, Figure 4D, Figure 4E, Figure 4F, Supplementary Figure S4
+  assay: OBI:0003110
+  design: case_control
+  context_id: ctx_human_feces
+  reported_n: 97 (M=21, C=37, H=39)
+  reported_unit: patient
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e05
+  locator: Materials and methods, Supplementary Figure S1
+  assay: OBI:0000185
+  design: controlled_laboratory_experiment
+  context_id: ctx_ct26_cell_line
+  reported_n: not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e06
+  locator: Figure 1A, Figure 1B, Table 3
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_orthotopic
+  reported_n: 48 (12 per group across FMT-NS, FMT-M, FMT-H, and FMT-C)
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: fecal microbiota transplantation (FMT-M, FMT-C, FMT-H) or saline gavage
+      description: Oral gavage of 200 uL pooled donor stool suspension (1 g equal-weight mixed stool from 5 M, 5 C, or 5 H donors in 5 mL normal saline) or normal saline control 3 times per week for 5 weeks
+    dose:
+      value: 200
+      unit: uL
+    time:
+      value: 5
+      unit: weeks
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e07
+  locator: Figure 1C
+  assay: CHMO:0001285
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_cecal_tumor
+  reported_n: 3-5 per group
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: fecal microbiota transplantation (FMT-M, FMT-C, FMT-H) or saline gavage
+      description: Oral gavage of 200 uL pooled donor stool suspension (from M, C, or H donors) or normal saline 3 times per week for 5 weeks
+    dose:
+      value: 200
+      unit: uL
+    time:
+      value: 5
+      unit: weeks
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e08
+  locator: Figure 1B, Figure 1D
+  assay: OBI:0600020
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  reported_n: 3-5 per group
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: fecal microbiota transplantation (FMT-M, FMT-C, FMT-H) or saline gavage
+      description: Oral gavage of 200 uL pooled donor stool suspension (from M, C, or H donors) or normal saline 3 times per week for 5 weeks
+    dose:
+      value: 200
+      unit: uL
+    time:
+      value: 5
+      unit: weeks
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e09
+  locator: Figure 5A, Figure 5B, Figure 5C, Figure 5D, Supplementary Table S1
+  assay: OBI:0002763
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_feces
+  reported_n: "6 per group stated in caption (20 mice total plotted in Figure 5A-B and deposited in SRA: 4 FMT-NS, 5 FMT-M, 6 FMT-C, 5 FMT-H)"
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: fecal microbiota transplantation (FMT-M, FMT-C, FMT-H) or saline gavage
+      description: Oral gavage of 200 uL pooled donor stool suspension (from M, C, or H donors) or normal saline 3 times per week for 5 weeks
+    dose:
+      value: 200
+      unit: uL
+    time:
+      value: 5
+      unit: weeks
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: deposited_accession
+    accession_or_file: PRJNA1225497
+  datasets:
+  - dataset_id: PRJNA1225497
+    repository: SRA
+    use: deposited
+    described_as: 16S rRNA V3-V4 amplicon sequencing of post-FMT fecal samples from orthotopic CT26-H-LUC CRC mice
+    source_kind: repository
+    locatable: true
+- experiment_id: e10
+  locator: Figure 5E
+  assay: OBI:0003110
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_feces
+  reported_n: 6 per group stated in caption (only 4 FMT-NS and 5 FMT-M mice survived to sacrifice)
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: fecal microbiota transplantation (FMT-M, FMT-C, FMT-H) or saline gavage
+      description: Oral gavage of 200 uL pooled donor stool suspension (from M, C, or H donors) or normal saline 3 times per week for 5 weeks
+    dose:
+      value: 200
+      unit: uL
+    time:
+      value: 5
+      unit: weeks
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e11
+  locator: Figure 5F
+  assay: OBI:0000911
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  reported_n: 6 per group stated in caption (only 4 FMT-NS and 5 FMT-M mice survived to sacrifice)
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: fecal microbiota transplantation (FMT-M, FMT-C, FMT-H) or saline gavage
+      description: Oral gavage of 200 uL pooled donor stool suspension (from M, C, or H donors) or normal saline 3 times per week for 5 weeks
+    dose:
+      value: 200
+      unit: uL
+    time:
+      value: 5
+      unit: weeks
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e12
+  locator: Figure 6A, Figure 6B, Figure 6C, Figure 6D, Figure 6E
+  assay: OBI:0001986
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  reported_n: 3 per group
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: fecal microbiota transplantation (FMT-M, FMT-C, FMT-H) or saline gavage
+      description: Oral gavage of 200 uL pooled donor stool suspension (from M, C, or H donors) or normal saline 3 times per week for 5 weeks
+    dose:
+      value: 200
+      unit: uL
+    time:
+      value: 5
+      unit: weeks
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e13
+  locator: Figure 7A
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_serum
+  reported_n: 4 per group
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: fecal microbiota transplantation (FMT-M, FMT-C, FMT-H) or saline gavage
+      description: Oral gavage of 200 uL pooled donor stool suspension (from M, C, or H donors) or normal saline 3 times per week for 5 weeks
+    dose:
+      value: 200
+      unit: uL
+    time:
+      value: 5
+      unit: weeks
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e14
+  locator: Figure 7B
+  assay: OBI:0000661
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  reported_n: not reported
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: fecal microbiota transplantation (FMT-M, FMT-C, FMT-H) or saline gavage
+      description: Oral gavage of 200 uL pooled donor stool suspension (from M, C, or H donors) or normal saline 3 times per week for 5 weeks
+    dose:
+      value: 200
+      unit: uL
+    time:
+      value: 5
+      unit: weeks
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
+- experiment_id: e15
+  locator: Figure 7C, Figure 7D, Figure 7E
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: ctx_mouse_liver
+  reported_n: 3 per group
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity:
+      kind: other
+      label: fecal microbiota transplantation (FMT-M, FMT-C, FMT-H) or saline gavage
+      description: Oral gavage of 200 uL pooled donor stool suspension (from M, C, or H donors) or normal saline 3 times per week for 5 weeks
+    dose:
+      value: 200
+      unit: uL
+    time:
+      value: 5
+      unit: weeks
+    delivery:
+      mode: systemic
+  data_availability:
+    kind: not_deposited
+    accession_or_file: null
