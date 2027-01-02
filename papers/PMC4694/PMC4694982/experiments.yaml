@@ -1,0 +1,1112 @@
+schema_version: '0.4'
+paper_id: PMC4694982
+models:
+  - model_id: breast_xenograft
+    taxon: NCBITaxon:9606
+    perturbations: []
+    delivery:
+      mode: site_delivered
+      site:
+        - kind: anatomy
+          label: flank
+          id: UBERON:0000180
+    models_disease:
+      - disease:
+          kind: disease
+          label: breast cancer
+          id: MONDO:0007254
+        quote: In this study, we evaluated the effect of changes in EpCAM expression levels on the growth and metastasis
+          of breast cancer cells in vitro and in vivo through RNA interference or overexpression method.
+contexts:
+  - context_id: breast_tma
+    taxon: NCBITaxon:9606
+    anatomy:
+      - kind: anatomy
+        label: breast
+        id: UBERON:0000310
+    cell_type: []
+    model_system: human_primary_ex_vivo
+    sex: not_reported
+    age_or_stage: not reported for the normal controls
+    strain_or_population: Breast tumor and normal breast tissue microarrays
+  - context_id: tumor_tma
+    taxon: NCBITaxon:9606
+    anatomy:
+      - kind: anatomy
+        label: breast
+        id: UBERON:0000310
+    cell_type: []
+    model_system: human_primary_ex_vivo
+    sex: not_reported
+    age_or_stage: adult
+    strain_or_population: Breast cancer cases on the tissue microarray
+    disease_state:
+      kind: disease
+      label: breast cancer
+      id: MONDO:0007254
+  - context_id: mcf
+    taxon: NCBITaxon:9606
+    anatomy: []
+    cell_type: []
+    cell_line:
+      kind: cell_line
+      label: MCF-7
+      id: CVCL_0031
+    model_system: human_cell_line
+    sex: not_reported
+    age_or_stage: not reported
+    disease_state:
+      kind: disease
+      label: breast cancer
+      id: MONDO:0007254
+  - context_id: mda
+    taxon: NCBITaxon:9606
+    anatomy: []
+    cell_type: []
+    cell_line:
+      kind: cell_line
+      label: MDA-MB-231
+      id: CVCL_0062
+    model_system: human_cell_line
+    sex: not_reported
+    age_or_stage: not reported
+    disease_state:
+      kind: disease
+      label: breast cancer
+      id: MONDO:0007254
+  - context_id: mda_graft
+    model_id: breast_xenograft
+    taxon: NCBITaxon:9606
+    host_taxon: NCBITaxon:10090
+    anatomy:
+      - kind: anatomy
+        label: flank
+        id: UBERON:0000180
+    cell_type: []
+    cell_line:
+      kind: cell_line
+      label: MDA-MB-231
+      id: CVCL_0062
+    model_system: animal_in_vivo
+    strain_or_population: Nude mouse hosts bearing MDA-MB-231 xenografts
+    sex: female
+    age_or_stage: 5-week-old hosts at baseline
+experiments:
+  - experiment_id: breast_tma_staining
+    locator: Figure 1, normal breast tissue and breast cancers by stage
+    assay: OBI:0001986
+    design: cross_sectional
+    context_id: breast_tma
+    reported_n: 120 breast cancer cases; normal tissue count not reported
+    reported_unit: patient
+    data_availability:
+      kind: not_deposited
+  - experiment_id: tumor_tma_staining
+    locator: Figure 1, tumor staining and stage; Table 1, EpCAM status
+    assay: OBI:0001986
+    design: cross_sectional
+    context_id: tumor_tma
+    reported_n: 120
+    reported_unit: patient
+    data_availability:
+      kind: not_deposited
+  - experiment_id: tumor_tma_correlates
+    locator: Table 1, clinicopathological comparisons by EpCAM staining
+    assay: OBI:0001986
+    design: cross_sectional
+    context_id: tumor_tma
+    reported_n: 120
+    reported_unit: patient
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mcf_oe_rna
+    locator: Figure 2A, EpCAM mRNA
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: mcf
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+      delivery:
+        mode: in_culture
+    reported_n: at least 3 repeats
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mcf_oe_protein
+    locator: Figure 2A, EpCAM protein
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: mcf
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+      delivery:
+        mode: in_culture
+    reported_n: at least 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mcf_oe_growth
+    locator: Figure 2B, cell growth (CCK-8)
+    assay: OBI:0000891
+    design: controlled_laboratory_experiment
+    context_id: mcf
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+      delivery:
+        mode: in_culture
+    reported_n: at least 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mcf_oe_colonies
+    locator: Figure 2C, foci number
+    assay: UNRESOLVED:clonogenic assay
+    design: controlled_laboratory_experiment
+    context_id: mcf
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+      delivery:
+        mode: in_culture
+    reported_n: at least 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mcf_oe_ki67
+    locator: Figure 2D, Ki67 staining
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: mcf
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+      delivery:
+        mode: in_culture
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mda_oe_protein
+    locator: Figure 2A, EpCAM protein
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: mda
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+      delivery:
+        mode: in_culture
+    reported_n: at least 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mda_oe_growth
+    locator: Figure 2B, cell growth (CCK-8)
+    assay: OBI:0000891
+    design: controlled_laboratory_experiment
+    context_id: mda
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+      delivery:
+        mode: in_culture
+    reported_n: at least 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mda_oe_colonies
+    locator: Figure 2C, foci number
+    assay: UNRESOLVED:clonogenic assay
+    design: controlled_laboratory_experiment
+    context_id: mda
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+      delivery:
+        mode: in_culture
+    reported_n: at least 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mda_oe_ki67
+    locator: Figure 2D, Ki67 staining
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: mda
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+      delivery:
+        mode: in_culture
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mcf_kd_rna
+    locator: Figure 3A, EpCAM mRNA
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: mcf
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+      delivery:
+        mode: in_culture
+    reported_n: at least 3 repeats
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mcf_kd_protein
+    locator: Figure 3A, EpCAM protein
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: mcf
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+      delivery:
+        mode: in_culture
+    reported_n: at least 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mcf_kd_growth
+    locator: Figure 3B, cell growth (CCK-8)
+    assay: OBI:0000891
+    design: controlled_laboratory_experiment
+    context_id: mcf
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+      delivery:
+        mode: in_culture
+    reported_n: 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mcf_kd_colonies
+    locator: Figure 3C, foci number
+    assay: UNRESOLVED:clonogenic assay
+    design: controlled_laboratory_experiment
+    context_id: mcf
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+      delivery:
+        mode: in_culture
+    reported_n: at least 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mcf_kd_ki67
+    locator: Figure 3D, Ki67 staining
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: mcf
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+      delivery:
+        mode: in_culture
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mda_kd_protein
+    locator: Figure 3A, EpCAM protein
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: mda
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+      delivery:
+        mode: in_culture
+    reported_n: at least 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mda_kd_growth
+    locator: Figure 3B, cell growth (CCK-8)
+    assay: OBI:0000891
+    design: controlled_laboratory_experiment
+    context_id: mda
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+      delivery:
+        mode: in_culture
+    reported_n: 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mda_kd_colonies
+    locator: Figure 3C, foci number
+    assay: UNRESOLVED:clonogenic assay
+    design: controlled_laboratory_experiment
+    context_id: mda
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+      delivery:
+        mode: in_culture
+    reported_n: at least 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mda_kd_ki67
+    locator: Figure 3D, Ki67 staining
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: mda
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+      delivery:
+        mode: in_culture
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mcf_oe_mig
+    locator: Figure 4A, Transwell cell migration
+    assay: OBI:0003820
+    design: controlled_laboratory_experiment
+    context_id: mcf
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+      delivery:
+        mode: in_culture
+    reported_n: 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mda_oe_mig
+    locator: Figure 4A, Transwell cell migration
+    assay: OBI:0003820
+    design: controlled_laboratory_experiment
+    context_id: mda
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+      delivery:
+        mode: in_culture
+    reported_n: 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mcf_oe_inv
+    locator: Figure 4A, Transwell cell invasion
+    assay: UNRESOLVED:Transwell cell invasion assay
+    design: controlled_laboratory_experiment
+    context_id: mcf
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+      delivery:
+        mode: in_culture
+    reported_n: 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mda_oe_inv
+    locator: Figure 4A, Transwell cell invasion
+    assay: UNRESOLVED:Transwell cell invasion assay
+    design: controlled_laboratory_experiment
+    context_id: mda
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+      delivery:
+        mode: in_culture
+    reported_n: 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mcf_kd_mig
+    locator: Figure 4B, Transwell cell migration
+    assay: OBI:0003820
+    design: controlled_laboratory_experiment
+    context_id: mcf
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+      delivery:
+        mode: in_culture
+    reported_n: 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mda_kd_mig
+    locator: Figure 4B, Transwell cell migration
+    assay: OBI:0003820
+    design: controlled_laboratory_experiment
+    context_id: mda
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+      delivery:
+        mode: in_culture
+    reported_n: 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mcf_kd_inv
+    locator: Figure 4B, Transwell cell invasion
+    assay: UNRESOLVED:Transwell cell invasion assay
+    design: controlled_laboratory_experiment
+    context_id: mcf
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+      delivery:
+        mode: in_culture
+    reported_n: 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mda_kd_inv
+    locator: Figure 4B, Transwell cell invasion
+    assay: UNRESOLVED:Transwell cell invasion assay
+    design: controlled_laboratory_experiment
+    context_id: mda
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+      delivery:
+        mode: in_culture
+    reported_n: 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mcf_fos_mmp9
+    locator: Figure 5A, MMP-9 immunoblot
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: mcf
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: Fos
+        id: ENSG00000170345
+      delivery:
+        mode: in_culture
+    reported_n: at least 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mcf_jun_mmp9
+    locator: Figure 5A, MMP-9 immunoblot
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: mcf
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: Jun
+        id: ENSG00000177606
+      delivery:
+        mode: in_culture
+    reported_n: at least 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mcf_fos_jun_mmp9
+    locator: Figure 5A, MMP-9 immunoblot
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: mcf
+    variable:
+      components:
+        - action: knockdown
+          entity:
+            kind: gene
+            label: Fos
+            id: ENSG00000170345
+        - action: knockdown
+          entity:
+            kind: gene
+            label: Jun
+            id: ENSG00000177606
+      delivery:
+        mode: in_culture
+    reported_n: at least 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mda_fos_mmp9
+    locator: Figure 5B, MMP-9 immunoblot
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: mda
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: Fos
+        id: ENSG00000170345
+      delivery:
+        mode: in_culture
+    reported_n: at least 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mda_jun_mmp9
+    locator: Figure 5B, MMP-9 immunoblot
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: mda
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: Jun
+        id: ENSG00000177606
+      delivery:
+        mode: in_culture
+    reported_n: at least 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mda_fos_jun_mmp9
+    locator: Figure 5B, MMP-9 immunoblot
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: mda
+    variable:
+      components:
+        - action: knockdown
+          entity:
+            kind: gene
+            label: Fos
+            id: ENSG00000170345
+        - action: knockdown
+          entity:
+            kind: gene
+            label: Jun
+            id: ENSG00000177606
+      delivery:
+        mode: in_culture
+    reported_n: at least 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mcf_kd_signals
+    locator: Figure 5C, signaling proteins and MMP-9
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: mcf
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+      delivery:
+        mode: in_culture
+    reported_n: at least 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mcf_kd_activity
+    locator: Figure 5E, MMP-9 gelatin zymography
+    assay: EFO:0022947
+    design: controlled_laboratory_experiment
+    context_id: mcf
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+      delivery:
+        mode: in_culture
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mda_kd_signals
+    locator: Figure 5D, signaling proteins and MMP-9
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: mda
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+      delivery:
+        mode: in_culture
+    reported_n: at least 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mda_kd_activity
+    locator: Figure 5F, MMP-9 gelatin zymography
+    assay: EFO:0022947
+    design: controlled_laboratory_experiment
+    context_id: mda
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+      delivery:
+        mode: in_culture
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mcf_sor_signals
+    locator: Figure 6A, signaling proteins and MMP-9
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: mcf
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: sorafenib
+        id: CHEBI:50924
+      delivery:
+        mode: in_culture
+    reported_n: at least 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mcf_sor_activity
+    locator: Figure 6C, MMP-9 gelatin zymography
+    assay: EFO:0022947
+    design: controlled_laboratory_experiment
+    context_id: mcf
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: sorafenib
+        id: CHEBI:50924
+      delivery:
+        mode: in_culture
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mcf_oe_reference
+    locator: Figure 6E, EpCAM and reference growth curves (CCK-8)
+    assay: OBI:0000891
+    design: controlled_laboratory_experiment
+    context_id: mcf
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+      delivery:
+        mode: in_culture
+    reported_n: 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mcf_sor_oe_growth
+    locator: Figure 6E, cell proliferation with EpCAM overexpression
+    assay: OBI:0000891
+    design: controlled_laboratory_experiment
+    context_id: mcf
+    variable:
+      components:
+        - action: overexpression
+          entity:
+            kind: gene
+            label: EpCAM
+            id: ENSG00000119888
+        - action: treatment
+          entity:
+            kind: chemical
+            label: sorafenib
+            id: CHEBI:50924
+      delivery:
+        mode: in_culture
+    reported_n: 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mcf_sor_oe_mig
+    locator: Figure 6F, cell migration with EpCAM overexpression
+    assay: OBI:0003820
+    design: controlled_laboratory_experiment
+    context_id: mcf
+    variable:
+      components:
+        - action: overexpression
+          entity:
+            kind: gene
+            label: EpCAM
+            id: ENSG00000119888
+        - action: treatment
+          entity:
+            kind: chemical
+            label: sorafenib
+            id: CHEBI:50924
+      delivery:
+        mode: in_culture
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mcf_sor_oe_inv
+    locator: Figure 6F, cell invasion with EpCAM overexpression
+    assay: UNRESOLVED:Transwell cell invasion assay
+    design: controlled_laboratory_experiment
+    context_id: mcf
+    variable:
+      components:
+        - action: overexpression
+          entity:
+            kind: gene
+            label: EpCAM
+            id: ENSG00000119888
+        - action: treatment
+          entity:
+            kind: chemical
+            label: sorafenib
+            id: CHEBI:50924
+      delivery:
+        mode: in_culture
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mda_sor_signals
+    locator: Figure 6B, signaling proteins and MMP-9
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: mda
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: sorafenib
+        id: CHEBI:50924
+      delivery:
+        mode: in_culture
+    reported_n: at least 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mda_sor_activity
+    locator: Figure 6D, MMP-9 gelatin zymography
+    assay: EFO:0022947
+    design: controlled_laboratory_experiment
+    context_id: mda
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: sorafenib
+        id: CHEBI:50924
+      delivery:
+        mode: in_culture
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mda_oe_reference
+    locator: Figure 6E, EpCAM and reference growth curves (CCK-8)
+    assay: OBI:0000891
+    design: controlled_laboratory_experiment
+    context_id: mda
+    variable:
+      action: overexpression
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+      delivery:
+        mode: in_culture
+    reported_n: 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mda_sor_oe_growth
+    locator: Figure 6E, cell proliferation with EpCAM overexpression
+    assay: OBI:0000891
+    design: controlled_laboratory_experiment
+    context_id: mda
+    variable:
+      components:
+        - action: overexpression
+          entity:
+            kind: gene
+            label: EpCAM
+            id: ENSG00000119888
+        - action: treatment
+          entity:
+            kind: chemical
+            label: sorafenib
+            id: CHEBI:50924
+      delivery:
+        mode: in_culture
+    reported_n: 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mda_sor_oe_mig
+    locator: Figure 6F, cell migration with EpCAM overexpression
+    assay: OBI:0003820
+    design: controlled_laboratory_experiment
+    context_id: mda
+    variable:
+      components:
+        - action: overexpression
+          entity:
+            kind: gene
+            label: EpCAM
+            id: ENSG00000119888
+        - action: treatment
+          entity:
+            kind: chemical
+            label: sorafenib
+            id: CHEBI:50924
+      delivery:
+        mode: in_culture
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mda_sor_oe_inv
+    locator: Figure 6F, cell invasion with EpCAM overexpression
+    assay: UNRESOLVED:Transwell cell invasion assay
+    design: controlled_laboratory_experiment
+    context_id: mda
+    variable:
+      components:
+        - action: overexpression
+          entity:
+            kind: gene
+            label: EpCAM
+            id: ENSG00000119888
+        - action: treatment
+          entity:
+            kind: chemical
+            label: sorafenib
+            id: CHEBI:50924
+      delivery:
+        mode: in_culture
+    reported_n: not reported
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mda_mmp9_blot
+    locator: Figure 7A, MMP-9 immunoblot for the knockdown comparisons
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: mda
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: MMP-9
+        id: ENSG00000100985
+      delivery:
+        mode: in_culture
+    reported_n: at least 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mda_invasion_epcam
+    locator: Figure 7B, invasive cells per field
+    assay: UNRESOLVED:Transwell cell invasion assay
+    design: controlled_laboratory_experiment
+    context_id: mda
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+      delivery:
+        mode: in_culture
+    reported_n: 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mda_invasion_mmp9
+    locator: Figure 7B, invasive cells per field
+    assay: UNRESOLVED:Transwell cell invasion assay
+    design: controlled_laboratory_experiment
+    context_id: mda
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: MMP-9
+        id: ENSG00000100985
+      delivery:
+        mode: in_culture
+    reported_n: 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mda_invasion_joint
+    locator: Figure 7B, invasive cells per field
+    assay: UNRESOLVED:Transwell cell invasion assay
+    design: controlled_laboratory_experiment
+    context_id: mda
+    variable:
+      components:
+        - action: knockdown
+          entity:
+            kind: gene
+            label: EpCAM
+            id: ENSG00000119888
+        - action: knockdown
+          entity:
+            kind: gene
+            label: MMP-9
+            id: ENSG00000100985
+      delivery:
+        mode: in_culture
+    reported_n: 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mda_mmp9_growth
+    locator: Figure 7C, growth curves (CCK-8)
+    assay: OBI:0000891
+    design: controlled_laboratory_experiment
+    context_id: mda
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: MMP-9
+        id: ENSG00000100985
+      delivery:
+        mode: in_culture
+    reported_n: 3 independent experiments
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mda_graft_growth
+    locator: Figure 8A–B, appearance and volume of tumors
+    assay: OBI:0002141
+    design: controlled_laboratory_experiment
+    context_id: mda_graft
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+        taxon: NCBITaxon:9606
+      delivery:
+        mode: in_culture
+    reported_n: 6
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+  - experiment_id: mda_graft_markers
+    locator: Figure 8C, xenograft marker staining
+    assay: OBI:0001986
+    design: controlled_laboratory_experiment
+    context_id: mda_graft
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: EpCAM
+        id: ENSG00000119888
+        taxon: NCBITaxon:9606
+      delivery:
+        mode: in_culture
+    reported_n: not reported
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
