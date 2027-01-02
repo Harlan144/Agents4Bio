@@ -1,0 +1,1428 @@
+schema_version: '0.4'
+paper_id: PMC6602300
+models: []
+contexts:
+- context_id: hela
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: Cultured cells
+  cell_line:
+    kind: cell_line
+    label: HeLa
+    id: CVCL_0030
+- context_id: hek
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: Cultured cells
+  cell_line:
+    kind: cell_line
+    label: HEK293T
+    id: CVCL_0063
+- context_id: sy5y
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: human_cell_line
+  sex: not_reported
+  age_or_stage: Cultured cells
+  cell_line:
+    kind: cell_line
+    label: SH-SY5Y
+    id: CVCL_0019
+- context_id: neuron
+  taxon: NCBITaxon:10116
+  anatomy:
+  - kind: anatomy
+    label: Hippocampal formation
+    id: UBERON:0002421
+  cell_type:
+  - kind: cell_type
+    label: Hippocampal neuron
+    id: CL:0002608
+  model_system: animal_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: Embryonic day 17, wild type, day 4 in culture
+- context_id: lysates
+  taxon: NCBITaxon:10090
+  anatomy:
+  - kind: anatomy
+    label: Cerebellum
+    id: UBERON:0002037
+  - kind: anatomy
+    label: Cerebral cortex
+    id: UBERON:0000956
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: Lysates from 6–8 week old animals, recombinant human bait
+  co_taxa:
+  - NCBITaxon:9606
+  strain_or_population: C57BL/6
+- context_id: lists
+  taxon: NCBITaxon:10090
+  anatomy: []
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: Candidate binding partners from brains at 6–8 weeks
+- context_id: binding
+  taxon: NCBITaxon:9606
+  anatomy: []
+  cell_type: []
+  model_system: cell_free
+  sex: not_reported
+  age_or_stage: Recombinant human protein and test RNA
+experiments:
+- experiment_id: pulldown
+  locator: Figure 1A and Tables S1–S3
+  assay: OBI:0000470
+  design: controlled_laboratory_experiment
+  context_id: lysates
+  reported_n: Three runs per tissue per text. Tables S2 and S3 list three and two bait runs, respectively.
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Tables S1–S3
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: OTUD4
+      id: ENSG00000164164
+      taxon: NCBITaxon:9606
+    detail: Affinity bait versus HA peptide
+    delivery:
+      mode: not_stated
+- experiment_id: overlap
+  locator: Figure 1A
+  assay: UNRESOLVED:protein list overlap
+  design: in_silico_reanalysis
+  context_id: lists
+  reported_n: 133 shared candidates
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  datasets:
+  - described_as: Protein lists of stress granule constituents from Jain et al. (2016) and Markmiller et al. (2018)
+    use: reused
+    source_kind: repository
+    locatable: false
+  - described_as: Beckmann et al. (2015) compilation of proteins in mRNA interactomes
+    use: reused
+    source_kind: repository
+    locatable: false
+- experiment_id: go
+  locator: Figure 1B
+  assay: UNRESOLVED:PANTHER GO Slim molecular function enrichment
+  design: in_silico_reanalysis
+  context_id: lists
+  reported_n: 298 cerebellar protein candidates as reported
+  reported_unit: not_reported
+  data_availability:
+    kind: supplementary_table
+    accession_or_file: Tables S1 and S2
+  datasets:
+  - described_as: Mouse reference genome and molecular function annotations from PANTHER GO Slim
+    use: reused
+    source_kind: web_tool
+    locatable: false
+- experiment_id: ipC
+  locator: Figure 1C
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: hela
+  reported_n: At least three independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: RNase A in lysate
+    dose:
+      value: 50
+      unit: µg/ml
+    time:
+      value: 15
+      unit: min
+    delivery:
+      mode: in_culture
+- experiment_id: reverseA
+  locator: Figure S1A
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least three independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: RNase A in lysate
+      dose:
+        value: 50
+        unit: µg/ml
+      time:
+        value: 15
+        unit: min
+    - action: overexpression
+      entity:
+        kind: gene
+        label: OTUD4
+        id: ENSG00000164164
+      detail: HA- or GFP-tagged OTUD4
+    - action: overexpression
+      entity:
+        kind: gene
+        label: SMN1
+        id: ENSG00000172062
+      detail: GFP–SMN1
+    delivery:
+      mode: in_culture
+- experiment_id: ipD
+  locator: Figure 1D
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least three independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: RNase A in lysate
+      dose:
+        value: 50
+        unit: µg/ml
+      time:
+        value: 15
+        unit: min
+    - action: overexpression
+      entity:
+        kind: gene
+        label: OTUD4
+        id: ENSG00000164164
+      detail: Tagged OTUD4
+    - action: overexpression
+      entity:
+        kind: gene
+        label: ELAVL2
+        id: ENSG00000107105
+      detail: FLAG–HuB
+    delivery:
+      mode: in_culture
+- experiment_id: reverseB
+  locator: Figure S1B
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least three independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: RNase A in lysate
+      dose:
+        value: 50
+        unit: µg/ml
+      time:
+        value: 15
+        unit: min
+    - action: overexpression
+      entity:
+        kind: gene
+        label: OTUD4
+        id: ENSG00000164164
+      detail: HA- or GFP-tagged OTUD4
+    - action: overexpression
+      entity:
+        kind: gene
+        label: ELAVL2
+        id: ENSG00000107105
+      detail: FLAG–HuB
+    delivery:
+      mode: in_culture
+- experiment_id: ipE
+  locator: Figure 1E
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least three independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: RNase A in lysate
+      dose:
+        value: 50
+        unit: µg/ml
+      time:
+        value: 15
+        unit: min
+    - action: overexpression
+      entity:
+        kind: gene
+        label: OTUD4
+        id: ENSG00000164164
+      detail: Tagged OTUD4
+    - action: overexpression
+      entity:
+        kind: gene
+        label: IGF2BP3
+        id: ENSG00000136231
+      detail: Myc–IGF2BP3
+    delivery:
+      mode: in_culture
+- experiment_id: reverseC
+  locator: Figure S1C
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least three independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: RNase A in lysate
+      dose:
+        value: 50
+        unit: µg/ml
+      time:
+        value: 15
+        unit: min
+    - action: overexpression
+      entity:
+        kind: gene
+        label: OTUD4
+        id: ENSG00000164164
+      detail: HA- or GFP-tagged OTUD4
+    - action: overexpression
+      entity:
+        kind: gene
+        label: IGF2BP3
+        id: ENSG00000136231
+      detail: Myc–IGF2BP3
+    delivery:
+      mode: in_culture
+- experiment_id: ipF
+  locator: Figure 1F
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least three independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: RNase A in lysate
+      dose:
+        value: 50
+        unit: µg/ml
+      time:
+        value: 15
+        unit: min
+    - action: overexpression
+      entity:
+        kind: gene
+        label: OTUD4
+        id: ENSG00000164164
+      detail: Tagged OTUD4
+    delivery:
+      mode: in_culture
+- experiment_id: ipG
+  locator: Figure 1G
+  assay: OBI:0001700
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: At least three independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: RNase A in lysate
+      dose:
+        value: 50
+        unit: µg/ml
+      time:
+        value: 15
+        unit: min
+    - action: overexpression
+      entity:
+        kind: gene
+        label: OTUD4
+        id: ENSG00000164164
+      detail: Tagged OTUD4
+    delivery:
+      mode: in_culture
+- experiment_id: oligodt
+  locator: Figure 2A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: Four independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: RNase A on bead-bound RNA
+    time:
+      value: 15
+      unit: min
+    delivery:
+      mode: in_culture
+- experiment_id: warm
+  locator: Figure 2A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: Four independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Incubation at 37°C
+    time:
+      value: 15
+      unit: min
+    delivery:
+      mode: in_culture
+- experiment_id: isolated
+  locator: Figure 2B
+  assay: CHMO:0000287
+  design: controlled_laboratory_experiment
+  context_id: binding
+  reported_n: Three independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: protein
+      label: OTUD4
+      id: ENSG00000164164
+    detail: Immobilized recombinant GST fusion
+    delivery:
+      mode: not_stated
+- experiment_id: rip
+  locator: Figure 2C
+  assay: EFO:0005033
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: Six experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: OTUD4
+      id: ENSG00000164164
+    detail: FLAG-tagged isoform 4
+    delivery:
+      mode: in_culture
+- experiment_id: selfip
+  locator: Figure 2D
+  assay: OBI:0001170
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: Two independent RNA immunoprecipitations
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: OTUD4
+      id: ENSG00000164164
+    detail: FLAG-tagged isoform 4
+    delivery:
+      mode: in_culture
+- experiment_id: endogenous
+  locator: Figure 3A
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: sy5y
+  reported_n: Two experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Sodium arsenite
+      id: CHEBI:29678
+    dose:
+      value: 0.5
+      unit: mM
+    time:
+      value: 30
+      unit: min
+    delivery:
+      mode: in_culture
+- experiment_id: heat
+  locator: Figure 3A
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: sy5y
+  reported_n: Two experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: exposure
+      label: Heat shock
+    dose:
+      value: 42
+      unit: °C
+    time:
+      value: 1
+      unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: g3bp
+  locator: Figure 3B
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hela
+  reported_n: At least three experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: OTUD4
+        id: ENSG00000164164
+      detail: FLAG–OTUD4
+    - action: treatment
+      entity:
+        kind: chemical
+        label: Sodium arsenite
+        id: CHEBI:29678
+      dose:
+        value: 0.5
+        unit: mM
+      time:
+        value: 40
+        unit: min
+    delivery:
+      mode: in_culture
+- experiment_id: pb
+  locator: Figure 3C
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hela
+  reported_n: Two experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Sodium arsenite
+      id: CHEBI:29678
+    dose:
+      value: 0.5
+      unit: mM
+    time:
+      value: 30
+      unit: min
+    delivery:
+      mode: in_culture
+- experiment_id: fish
+  locator: Figure 3D and S1F
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: hela
+  reported_n: Four independent experiments for Figure 3D
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Sodium arsenite
+      id: CHEBI:29678
+    dose:
+      value: 0.5
+      unit: mM
+    time:
+      value: 60
+      unit: min
+    delivery:
+      mode: in_culture
+- experiment_id: segments
+  locator: Figure 3E–F
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: hela
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: OTUD4
+        id: ENSG00000164164
+      detail: EGFP fusions spanning residues 1–551, 1–900 or 550–1114 of human isoform 4
+    - action: treatment
+      entity:
+        kind: chemical
+        label: Sodium arsenite
+        id: CHEBI:29678
+      dose:
+        value: 0.5
+        unit: mM
+      time:
+        value: 30
+        unit: min
+    delivery:
+      mode: in_culture
+- experiment_id: targeting
+  locator: Figure 4A and S3A
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: neuron
+  reported_n: Five experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: OTUD4
+      id: ENSG00000164164
+      taxon: NCBITaxon:9606
+    detail: EGFP–OTUD4, isoform 4
+    delivery:
+      mode: in_culture
+- experiment_id: fmrp
+  locator: Figure 4A
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: neuron
+  reported_n: 3,204 OTUD4-positive granules from ten neurons in two independent experiments
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: OTUD4
+      id: ENSG00000164164
+      taxon: NCBITaxon:9606
+    detail: EGFP–OTUD4, isoform 4
+    delivery:
+      mode: in_culture
+- experiment_id: flag_fmrp
+  locator: Figure S3B
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: neuron
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: OTUD4
+      id: ENSG00000164164
+      taxon: NCBITaxon:9606
+    detail: FLAG–OTUD4, isoform 4
+    delivery:
+      mode: in_culture
+- experiment_id: neuronal_fish
+  locator: Figure 4B and S3C
+  assay: OBI:0003857
+  design: controlled_laboratory_experiment
+  context_id: neuron
+  reported_n: Two experiments for Figure 4B
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: OTUD4
+      id: ENSG00000164164
+      taxon: NCBITaxon:9606
+    detail: FLAG–OTUD4, isoform 4
+    delivery:
+      mode: in_culture
+- experiment_id: neuronal_tiar
+  locator: Figure 4C
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: neuron
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: OTUD4
+      id: ENSG00000164164
+      taxon: NCBITaxon:9606
+    detail: mOrange2–OTUD4, isoform 4
+    delivery:
+      mode: in_culture
+- experiment_id: movement
+  locator: Figure 4D–E and Movie 1
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: neuron
+  reported_n: At least 30 neurons in three experiments
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: OTUD4
+      id: ENSG00000164164
+      taxon: NCBITaxon:9606
+    detail: mOrange2–OTUD4, isoform 4
+    delivery:
+      mode: in_culture
+- experiment_id: mobility
+  locator: Figure 4F
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: neuron
+  reported_n: 364 granules from 13 neurons in three experiments
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: overexpression
+    entity:
+      kind: gene
+      label: OTUD4
+      id: ENSG00000164164
+      taxon: NCBITaxon:9606
+    detail: mOrange2–OTUD4, isoform 4
+    delivery:
+      mode: in_culture
+- experiment_id: cotransport
+  locator: Figure 4G and Movie 2
+  assay: OBI:0003855
+  design: controlled_laboratory_experiment
+  context_id: neuron
+  reported_n: At least 20 neurons from three experiments
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: OTUD4
+        id: ENSG00000164164
+        taxon: NCBITaxon:9606
+      detail: mOrange2–OTUD4, isoform 4
+    - action: other
+      entity:
+        kind: other
+        label: neonGreen–SMN1
+        description: Transfected fluorescent SMN1 marker, distinguished from endogenous rat protein
+      detail: Dual labeling
+    delivery:
+      mode: in_culture
+- experiment_id: kd5
+  locator: Figure 5A–C
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hela
+  reported_n: 200–365 cells per condition across three repeats
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: OTUD4
+        id: ENSG00000164164
+      detail: siRNA oligo5
+      time:
+        value: 48
+        unit: h
+    - action: treatment
+      entity:
+        kind: chemical
+        label: Sodium arsenite
+        id: CHEBI:29678
+      dose:
+        value: 0.5
+        unit: mM
+      time:
+        value: 30
+        unit: min
+    delivery:
+      mode: in_culture
+- experiment_id: kd7
+  locator: Figure 5A–C
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hela
+  reported_n: 200–365 cells per condition across three repeats
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: OTUD4
+        id: ENSG00000164164
+      detail: siRNA oligo7
+      time:
+        value: 48
+        unit: h
+    - action: treatment
+      entity:
+        kind: chemical
+        label: Sodium arsenite
+        id: CHEBI:29678
+      dose:
+        value: 0.5
+        unit: mM
+      time:
+        value: 30
+        unit: min
+    delivery:
+      mode: in_culture
+- experiment_id: heat_kd
+  locator: Figure S2A
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hela
+  reported_n: Two experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: OTUD4
+        id: ENSG00000164164
+      detail: siRNA oligo5 or oligo7 in parallel
+      time:
+        value: 48
+        unit: h
+    - action: treatment
+      entity:
+        kind: exposure
+        label: Heat shock
+      dose:
+        value: 46
+        unit: °C
+      time:
+        value: 1
+        unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: time
+  locator: Figure S2B
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hela
+  reported_n: Three experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: OTUD4
+        id: ENSG00000164164
+      detail: siRNA oligo5 or oligo7 in parallel
+      time:
+        value: 48
+        unit: h
+    - action: treatment
+      entity:
+        kind: chemical
+        label: Sodium arsenite
+        id: CHEBI:29678
+      dose:
+        value: 0.5
+        unit: mM
+      time:
+        value: 90
+        unit: min
+    delivery:
+      mode: in_culture
+- experiment_id: markers
+  locator: Figure S2C
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hela
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: OTUD4
+        id: ENSG00000164164
+      detail: siRNA against OTUD4
+      time:
+        value: 48
+        unit: h
+    - action: treatment
+      entity:
+        kind: chemical
+        label: Sodium arsenite
+        id: CHEBI:29678
+      dose:
+        value: 0.5
+        unit: mM
+      time:
+        value: 35
+        unit: min
+    delivery:
+      mode: in_culture
+- experiment_id: restoreWT
+  locator: Figure 5D–F
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hela
+  reported_n: 55–100 expressing cells per condition, three repeats
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: OTUD4
+        id: ENSG00000164164
+      detail: siRNA-resistant FLAG–OTUD4, wild type
+    - action: knockdown
+      entity:
+        kind: gene
+        label: OTUD4
+        id: ENSG00000164164
+      detail: siRNA oligo7
+      time:
+        value: 48
+        unit: h
+    - action: treatment
+      entity:
+        kind: chemical
+        label: Sodium arsenite
+        id: CHEBI:29678
+      dose:
+        value: 0.5
+        unit: mM
+      time:
+        value: 30
+        unit: min
+    delivery:
+      mode: in_culture
+- experiment_id: restoreC45A
+  locator: Figure 5D–F
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hela
+  reported_n: 55–100 expressing cells per condition, three repeats
+  reported_unit: cell
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: OTUD4
+        id: ENSG00000164164
+      detail: siRNA-resistant FLAG–OTUD4 with C45A substitution, catalytically inactive
+    - action: knockdown
+      entity:
+        kind: gene
+        label: OTUD4
+        id: ENSG00000164164
+      detail: siRNA oligo7
+      time:
+        value: 48
+        unit: h
+    - action: treatment
+      entity:
+        kind: chemical
+        label: Sodium arsenite
+        id: CHEBI:29678
+      dose:
+        value: 0.5
+        unit: mM
+      time:
+        value: 30
+        unit: min
+    delivery:
+      mode: in_culture
+- experiment_id: no_kd
+  locator: Figure S3D
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hela
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: overexpression
+      entity:
+        kind: gene
+        label: OTUD4
+        id: ENSG00000164164
+      detail: FLAG–OTUD4 overexpression, WT and C45A arms
+    - action: treatment
+      entity:
+        kind: chemical
+        label: Sodium arsenite
+        id: CHEBI:29678
+      dose:
+        value: 0.5
+        unit: mM
+      time:
+        value: 30
+        unit: min
+    delivery:
+      mode: in_culture
+- experiment_id: transfection
+  locator: Figure S3D
+  assay: EFO:0022944
+  design: controlled_laboratory_experiment
+  context_id: hela
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: exposure
+        label: FLAG vector transfection
+    - action: treatment
+      entity:
+        kind: chemical
+        label: Sodium arsenite
+        id: CHEBI:29678
+      dose:
+        value: 0.5
+        unit: mM
+      time:
+        value: 30
+        unit: min
+    delivery:
+      mode: in_culture
+- experiment_id: variant
+  locator: Results following Figure 5F, data not shown
+  assay: UNRESOLVED:stress granule restoration assay
+  design: controlled_laboratory_experiment
+  context_id: hela
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: mutation
+      entity:
+        kind: gene
+        label: OTUD4
+        id: ENSG00000164164
+      detail: siRNA-resistant OTUD4 G398V
+    - action: knockdown
+      entity:
+        kind: gene
+        label: OTUD4
+        id: ENSG00000164164
+      detail: siRNA against OTUD4
+    delivery:
+      mode: in_culture
+- experiment_id: levels
+  locator: Figure 5G
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: hela
+  reported_n: Three experiments, with and without arsenite
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: OTUD4
+        id: ENSG00000164164
+      detail: siRNA oligo7
+      time:
+        value: 48
+        unit: h
+    - action: treatment
+      entity:
+        kind: chemical
+        label: Sodium arsenite
+        id: CHEBI:29678
+      dose:
+        value: 0.5
+        unit: mM
+      time:
+        value: 30
+        unit: min
+    delivery:
+      mode: in_culture
+- experiment_id: death_he
+  locator: Results before Figure 5G, qualitative observation
+  assay: UNRESOLVED:cell death observation
+  design: controlled_laboratory_experiment
+  context_id: hela
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: OTUD4
+      id: ENSG00000164164
+    detail: siRNA against OTUD4
+    delivery:
+      mode: in_culture
+- experiment_id: death_hk
+  locator: Results before Figure 5G, qualitative observation
+  assay: UNRESOLVED:cell death observation
+  design: controlled_laboratory_experiment
+  context_id: hek
+  reported_n: Not reported
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: OTUD4
+      id: ENSG00000164164
+    detail: siRNA against OTUD4
+    delivery:
+      mode: in_culture
+- experiment_id: sensitivity
+  locator: Figure 5H
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: sy5y
+  reported_n: Three experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: OTUD4
+        id: ENSG00000164164
+      detail: siRNA oligo5 and oligo7 in separate arms
+      time:
+        value: 24
+        unit: h
+    - action: treatment
+      entity:
+        kind: chemical
+        label: Sodium arsenite
+        id: CHEBI:29678
+      dose:
+        value: 0.5
+        unit: mM
+      time:
+        value: 30
+        unit: min
+    delivery:
+      mode: in_culture
+- experiment_id: synthesis10
+  locator: Figure 6B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: hela
+  reported_n: Four experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: OTUD4
+        id: ENSG00000164164
+      detail: siRNA oligo7
+      time:
+        value: 48
+        unit: h
+    - action: treatment
+      entity:
+        kind: chemical
+        label: Puromycin
+        id: CHEBI:17939
+      dose:
+        value: 10
+        unit: µg/ml
+      time:
+        value: 10
+        unit: min
+    delivery:
+      mode: in_culture
+- experiment_id: synthesis15
+  locator: Figure 6B
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: hela
+  reported_n: Four experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: OTUD4
+        id: ENSG00000164164
+      detail: siRNA oligo7
+      time:
+        value: 48
+        unit: h
+    - action: treatment
+      entity:
+        kind: chemical
+        label: Puromycin
+        id: CHEBI:17939
+      dose:
+        value: 10
+        unit: µg/ml
+      time:
+        value: 15
+        unit: min
+    delivery:
+      mode: in_culture
+- experiment_id: initiation
+  locator: Figure 6A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: hela
+  reported_n: At least three independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: knockdown
+      entity:
+        kind: gene
+        label: OTUD4
+        id: ENSG00000164164
+      detail: siRNA oligo7
+      time:
+        value: 48
+        unit: h
+    - action: treatment
+      entity:
+        kind: chemical
+        label: Puromycin
+        id: CHEBI:17939
+      dose:
+        value: 10
+        unit: µg/ml
+      time:
+        value: 15
+        unit: min
+    delivery:
+      mode: in_culture
+- experiment_id: inhibitor
+  locator: Figure 6A
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: hela
+  reported_n: At least three independent experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    components:
+    - action: treatment
+      entity:
+        kind: chemical
+        label: z-VAD-fmk
+        id: CHEBI:137045
+      dose:
+        value: 20
+        unit: µM
+      time:
+        value: 24
+        unit: h
+    - action: knockdown
+      entity:
+        kind: gene
+        label: OTUD4
+        id: ENSG00000164164
+      detail: siRNA oligo7
+      time:
+        value: 48
+        unit: h
+    - action: treatment
+      entity:
+        kind: chemical
+        label: Puromycin
+        id: CHEBI:17939
+      dose:
+        value: 10
+        unit: µg/ml
+      time:
+        value: 15
+        unit: min
+    delivery:
+      mode: in_culture
+- experiment_id: mrna
+  locator: Figure 6C
+  assay: UNRESOLVED:quantification of polyadenylated RNA
+  design: controlled_laboratory_experiment
+  context_id: hela
+  reported_n: Three experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: knockdown
+    entity:
+      kind: gene
+      label: OTUD4
+      id: ENSG00000164164
+    detail: siRNA oligo7
+    time:
+      value: 48
+      unit: h
+    delivery:
+      mode: in_culture
+- experiment_id: polysomes
+  locator: Figure 6D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: hela
+  reported_n: Three experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Cycloheximide
+      id: CHEBI:27641
+    dose:
+      value: 100
+      unit: µg/ml
+    time:
+      value: 15
+      unit: min
+    delivery:
+      mode: in_culture
+- experiment_id: disassembly
+  locator: Figure 6D
+  assay: OBI:0000854
+  design: controlled_laboratory_experiment
+  context_id: hela
+  reported_n: Three experiments
+  reported_unit: not_reported
+  data_availability:
+    kind: not_deposited
+  variable:
+    action: treatment
+    entity:
+      kind: chemical
+      label: Sodium arsenite
+      id: CHEBI:29678
+    dose:
+      value: 0.5
+      unit: mM
+    time:
+      value: 30
+      unit: min
+    delivery:
+      mode: in_culture
