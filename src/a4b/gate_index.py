@@ -14,6 +14,7 @@ import tempfile
 from typing import Any
 import zlib
 
+from a4b._common import _norm_doi
 from a4b._sqlite import sqlite3
 from a4b.claim_identity import (
     _DATASET_WORD_RE,
@@ -73,13 +74,6 @@ _ENTRY_FINGERPRINT_FILES = ("paper.yaml", "experiments.yaml", "claims.yaml", "li
 _ENTRY_FINGERPRINT_SUBDIRS = ("reviews", "reproductions")
 _SAFE_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,79}$")
 _SQL_CHUNK = 400
-
-
-def _norm_doi(value: Any) -> str | None:
-    if not isinstance(value, str):
-        return None
-    s = re.sub(r"(?i)^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", "", value.strip())
-    return s.lower() or None
 
 
 def _as_str_id(value: Any) -> str | None:

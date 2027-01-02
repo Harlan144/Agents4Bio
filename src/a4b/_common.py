@@ -200,6 +200,13 @@ def import_datasets_module(module_name: str, command: str) -> ModuleType:
         raise
 
 
+def _norm_doi(value: Any) -> str | None:
+    if not isinstance(value, str):
+        return None
+    s = re.sub(r"(?i)^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", "", value.strip())
+    return s.lower() or None
+
+
 def strictest(layers) -> str:
     return max(layers, key=STRICTNESS.index)
 

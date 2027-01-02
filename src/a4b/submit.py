@@ -20,7 +20,7 @@ import yaml
 
 from a4b import check_paper
 from a4b.data_tables import check_data_entry
-from a4b.gate_index import _norm_doi
+from a4b._common import _norm_doi
 from a4b.paper_check_v02 import MAX_ENTRY_FILE_BYTES, _AliasUsed, _NoAliasLoader
 from a4b.reviews import check_review
 from a4b.schema_v02 import qualified_id
