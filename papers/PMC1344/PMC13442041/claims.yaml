@@ -1,0 +1,1026 @@
+schema_version: '0.4'
+paper_id: PMC13442041
+claims:
+- claim_id: PMC13442041.c01
+  subject:
+    kind: measured_outcome
+    label: number of nursing diagnoses at ICU admission
+  object:
+    kind: measured_outcome
+    label: odds of ICU death
+  predicate: positively_associated_with
+  direction: increase
+  comparison:
+    type: continuous
+    adjusted_for:
+    - label: age in years
+    - label: sex
+    - label: SAPS-3 score
+  claim_type: quantitative_result
+  context_id: icu
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - death
+  locator:
+    section: Results
+    sentence_sha256: 9eef6a5d8fce01b67e8bdeb20a35ea2ab3d1385100ccad0a727689431019a632
+    short_anchor: Number of ND 1.136 0.054
+    figure_or_table: Table 3
+  rests_on: both
+  notes: Adjusted estimate per one-unit increase in number of nursing diagnoses at ICU admission.
+  significance: significant
+  reported_stats:
+    odds_ratio: 1.136
+    ci:
+      level: 95
+      low: 1.035
+      high: 1.248
+    p_value: 0.007
+- claim_id: PMC13442041.c02
+  subject:
+    kind: measured_outcome
+    label: ICU length of stay in days
+  object:
+    kind: measured_outcome
+    label: number of nursing diagnoses at ICU admission
+  predicate: not_associated_with
+  direction: 'null'
+  comparison:
+    type: continuous
+    adjusted_for:
+    - label: age in years
+    - label: sex
+    - label: SAPS-3 score
+  claim_type: quantitative_result
+  context_id: icu
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - length
+  locator:
+    section: Results
+    sentence_sha256: 10a63539b91edacfd94f51fef685d51217d46b77b7ee20dbbfee694c23d2d608
+    short_anchor: Number of ND 1.027 0.015
+    figure_or_table: Table 4
+  rests_on: both
+  notes: Adjusted estimate per one-unit increase in number of nursing diagnoses at ICU admission.
+  significance: not_significant
+  reported_stats:
+    rate_ratio: 1.027
+    ci:
+      level: 95
+      low: 0.998
+      high: 1.058
+    p_value: 0.072
+- claim_id: PMC13442041.c03
+  subject:
+    kind: measured_outcome
+    label: number of nursing diagnoses at ICU admission
+  object:
+    kind: measured_outcome
+    label: Nursing Activities Score in percentage points
+  predicate: positively_associated_with
+  direction: increase
+  comparison:
+    type: continuous
+    adjusted_for:
+    - label: age in years
+    - label: sex
+    - label: SAPS-3 score
+  claim_type: quantitative_result
+  context_id: icu
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - work
+  locator:
+    section: Results
+    sentence_sha256: cc9a2b791f2ed96ab6d66c11f264d5e95eed157ba9fc25f4dc0e12cde14707dd
+    short_anchor: Number of ND 0.624 0.266
+    figure_or_table: Table 5
+  rests_on: both
+  notes: Adjusted estimate per one-unit increase in number of nursing diagnoses at ICU admission.
+  significance: significant
+  reported_stats:
+    beta: 0.624
+    ci:
+      level: 95
+      low: 0.102
+      high: 1.147
+    p_value: 0.019
+- claim_id: PMC13442041.c04
+  subject:
+    kind: measured_outcome
+    label: age in years
+  predicate: occurs_in
+  object:
+    kind: concept
+    label: ICU admissions
+  direction: present
+  context_id: icu
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - summary
+  reported_stats:
+    mean: 62.34
+    sd: 18.71
+    minimum: 15
+    maximum: 101
+    ci:
+      level: 95
+      low: 61.1
+      high: 63.54
+  locator:
+    section: Results
+    sentence_sha256: b41213d815f398030b6e75b5b0088e6b27819dda8b54902de8232797699e7893
+    short_anchor: Age 62.34 (18.71) 15-101 -
+    figure_or_table: Table 1
+  rests_on: both
+- claim_id: PMC13442041.c05
+  subject:
+    kind: measured_outcome
+    label: number of nursing diagnoses at ICU admission
+  predicate: occurs_in
+  object:
+    kind: concept
+    label: ICU admissions
+  direction: present
+  context_id: icu
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - summary
+  reported_stats:
+    mean: 5.19
+    sd: 2.06
+    minimum: 1
+    maximum: 14
+    distinct_diagnoses: 81
+  locator:
+    section: Results
+    sentence_sha256: cf51705f1860727f8149df24fe231df2ca0bca4756958c5e13107fb32a40264e
+    short_anchor: Nurses identified a mean of
+  rests_on: text
+- claim_id: PMC13442041.c06
+  claim_kind: method_performance
+  context_id: icu
+  backed_by:
+  - tree
+  method:
+    kind: method
+    label: Classification and regression tree
+  task:
+    label: ICU mortality classification
+    outcome_ref:
+      kind: measured_outcome
+      label: ICU mortality
+    target_entity:
+      kind: organism
+      label: human
+      id: NCBITaxon:9606
+  comparison_outcome: standalone
+  metrics:
+  - name: accuracy
+    higher_is_better: true
+    method_value: 82.9
+    unit: '%'
+  - name: specificity
+    higher_is_better: true
+    method_value: 96.08
+    unit: '%'
+  - name: sensitivity
+    higher_is_better: true
+    method_value: 19.6
+    unit: '%'
+  significance: not_tested
+  evaluation_split: unclear
+  rests_on: both
+  locator:
+    section: Results
+    sentence_sha256: adfde3d94e82848708ef912869220618a7b83e8da64e465347fd0780c75d7597
+    short_anchor: Model accuracy was 82.9% (specificity
+    figure_or_table: Figure 1
+  split_notes: The article does not specify an independent test cohort for these metrics.
+- claim_id: PMC13442041.c07
+  subject:
+    kind: measured_outcome
+    label: age in years
+  object:
+    kind: measured_outcome
+    label: odds of ICU death
+  predicate: positively_associated_with
+  direction: increase
+  comparison:
+    type: continuous
+    adjusted_for:
+    - label: number of nursing diagnoses at ICU admission
+    - label: sex
+    - label: SAPS-3 score
+  claim_type: quantitative_result
+  context_id: icu
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - death
+  locator:
+    section: Results
+    sentence_sha256: 4373a1f2c630aa17ad29bcf3b982b3e4bb28b078999c13063ad59e5080771842
+    short_anchor: Age 1.017 0.007 (1.004-1.030) 1043
+    figure_or_table: Table 3
+  rests_on: both
+  notes: Adjusted estimate per one-unit increase in age in years.
+  significance: significant
+  reported_stats:
+    odds_ratio: 1.017
+    ci:
+      level: 95
+      low: 1.004
+      high: 1.03
+    p_value: 0.01
+- claim_id: PMC13442041.c08
+  subject:
+    kind: measured_outcome
+    label: odds of ICU death
+  object:
+    kind: exposure
+    label: male
+  predicate: not_associated_with
+  direction: 'null'
+  comparison:
+    type: two_group
+    comparator:
+      label: female
+    adjusted_for:
+    - label: number of nursing diagnoses at ICU admission
+    - label: age in years
+    - label: SAPS-3 score
+  claim_type: quantitative_result
+  context_id: icu
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - death
+  locator:
+    section: Results
+    sentence_sha256: 19386e4b323ab7cc53253884bdc358d5ca47d6167f1b759cc60421e1864b35b3
+    short_anchor: Sex (Male) 0.950 0.194 (0.637-1.419)
+    figure_or_table: Table 3
+  rests_on: both
+  significance: not_significant
+  reported_stats:
+    odds_ratio: 0.95
+    ci:
+      level: 95
+      low: 0.637
+      high: 1.419
+    p_value: 0.802
+- claim_id: PMC13442041.c09
+  subject:
+    kind: measured_outcome
+    label: odds of ICU death
+  object:
+    kind: measured_outcome
+    label: SAPS-3 score
+  predicate: positively_associated_with
+  direction: increase
+  comparison:
+    type: continuous
+    adjusted_for:
+    - label: number of nursing diagnoses at ICU admission
+    - label: age in years
+    - label: sex
+  claim_type: quantitative_result
+  context_id: icu
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - death
+  locator:
+    section: Results
+    sentence_sha256: 1a59d863bf0d3c887afe0f6f3ade3adc8e5f34626e8bc9554d732056c44a8e2e
+    short_anchor: SAPS‐3 1.078 0.007 (1.064-1.094) 1009
+    figure_or_table: Table 3
+  rests_on: both
+  notes: Adjusted estimate per one-unit increase in SAPS-3 score.
+  significance: significant
+  reported_stats:
+    odds_ratio: 1.078
+    ci:
+      level: 95
+      low: 1.064
+      high: 1.094
+    p_value:
+      value: 0.001
+      relation: below
+- claim_id: PMC13442041.c10
+  subject:
+    kind: measured_outcome
+    label: age in years
+  object:
+    kind: measured_outcome
+    label: ICU length of stay in days
+  predicate: negatively_associated_with
+  direction: decrease
+  comparison:
+    type: continuous
+    adjusted_for:
+    - label: number of nursing diagnoses at ICU admission
+    - label: sex
+    - label: SAPS-3 score
+  claim_type: quantitative_result
+  context_id: icu
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - length
+  locator:
+    section: Results
+    sentence_sha256: 232a8ddce3e06fa56ab3d2666dca23c3fde384835ba31b0f87ae5988a1c602b8
+    short_anchor: Age 0.996 0.002 (0.992-0.999) 1.100
+    figure_or_table: Table 4
+  rests_on: both
+  notes: Adjusted estimate per one-unit increase in age in years.
+  significance: significant
+  reported_stats:
+    rate_ratio: 0.996
+    ci:
+      level: 95
+      low: 0.992
+      high: 0.999
+    p_value: 0.009
+- claim_id: PMC13442041.c11
+  subject:
+    kind: measured_outcome
+    label: ICU length of stay in days
+  object:
+    kind: exposure
+    label: male
+  predicate: not_associated_with
+  direction: 'null'
+  comparison:
+    type: two_group
+    comparator:
+      label: female
+    adjusted_for:
+    - label: number of nursing diagnoses at ICU admission
+    - label: age in years
+    - label: SAPS-3 score
+  claim_type: quantitative_result
+  context_id: icu
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - length
+  locator:
+    section: Results
+    sentence_sha256: faf3fcbc3e730da939ef2592b7ffc7085cc31241bdfabd29a98c09fe40c68902
+    short_anchor: Sex (Male) 1.113 0.067 (0.990-1.252)
+    figure_or_table: Table 4
+  rests_on: both
+  significance: not_significant
+  reported_stats:
+    rate_ratio: 1.113
+    ci:
+      level: 95
+      low: 0.99
+      high: 1.252
+    p_value: 0.074
+- claim_id: PMC13442041.c12
+  subject:
+    kind: measured_outcome
+    label: ICU length of stay in days
+  object:
+    kind: measured_outcome
+    label: SAPS-3 score
+  predicate: positively_associated_with
+  direction: increase
+  comparison:
+    type: continuous
+    adjusted_for:
+    - label: number of nursing diagnoses at ICU admission
+    - label: age in years
+    - label: sex
+  claim_type: quantitative_result
+  context_id: icu
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - length
+  locator:
+    section: Results
+    sentence_sha256: c8d90d62bc03f89574a3304764db47f9b7181cc6f14afa694fea91650dad17d0
+    short_anchor: SAPS‐3 1.017 0.002 (1.013-1.021) 1.092
+    figure_or_table: Table 4
+  rests_on: both
+  notes: Adjusted estimate per one-unit increase in SAPS-3 score.
+  significance: significant
+  reported_stats:
+    rate_ratio: 1.017
+    ci:
+      level: 95
+      low: 1.013
+      high: 1.021
+    p_value:
+      value: 0.001
+      relation: below
+- claim_id: PMC13442041.c13
+  subject:
+    kind: measured_outcome
+    label: age in years
+  object:
+    kind: measured_outcome
+    label: Nursing Activities Score in percentage points
+  predicate: negatively_associated_with
+  direction: decrease
+  comparison:
+    type: continuous
+    adjusted_for:
+    - label: number of nursing diagnoses at ICU admission
+    - label: sex
+    - label: SAPS-3 score
+  claim_type: quantitative_result
+  context_id: icu
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - work
+  locator:
+    section: Results
+    sentence_sha256: bac9c79724c1b5157ff41a5dafa7323300787cb97d6000eb62edab67073c62f2
+    short_anchor: Age −0.171 0.030 (−0.229 to
+    figure_or_table: Table 5
+  rests_on: both
+  notes: Adjusted estimate per one-unit increase in age in years.
+  significance: significant
+  reported_stats:
+    beta: -0.171
+    ci:
+      level: 95
+      low: -0.229
+      high: -0.113
+    p_value:
+      value: 0.001
+      relation: below
+- claim_id: PMC13442041.c14
+  subject:
+    kind: measured_outcome
+    label: Nursing Activities Score in percentage points
+  object:
+    kind: exposure
+    label: male
+  predicate: not_associated_with
+  direction: 'null'
+  comparison:
+    type: two_group
+    comparator:
+      label: female
+    adjusted_for:
+    - label: number of nursing diagnoses at ICU admission
+    - label: age in years
+    - label: SAPS-3 score
+  claim_type: quantitative_result
+  context_id: icu
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - work
+  locator:
+    section: Results
+    sentence_sha256: 3636a59388f2a93024347487b181941f7a4e3141e5248e02d9790fdfa9e8feb7
+    short_anchor: Sex (Male) −0.309 1.075 (−2.418-1.800)
+    figure_or_table: Table 5
+  rests_on: both
+  significance: not_significant
+  reported_stats:
+    beta: -0.309
+    ci:
+      level: 95
+      low: -2.418
+      high: 1.8
+    p_value: 0.774
+- claim_id: PMC13442041.c15
+  subject:
+    kind: measured_outcome
+    label: Nursing Activities Score in percentage points
+  object:
+    kind: measured_outcome
+    label: SAPS-3 score
+  predicate: positively_associated_with
+  direction: increase
+  comparison:
+    type: continuous
+    adjusted_for:
+    - label: number of nursing diagnoses at ICU admission
+    - label: age in years
+    - label: sex
+  claim_type: quantitative_result
+  context_id: icu
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - work
+  locator:
+    section: Results
+    sentence_sha256: d5bfd77ce4100366e44b0948a627b0dfbe4b898e866d9f57dc6cb6546618a968
+    short_anchor: SAPS‐3 0.341 0.033 (0.277-0.406) 1094
+    figure_or_table: Table 5
+  rests_on: both
+  notes: Adjusted estimate per one-unit increase in SAPS-3 score.
+  significance: significant
+  reported_stats:
+    beta: 0.341
+    ci:
+      level: 95
+      low: 0.277
+      high: 0.406
+    p_value:
+      value: 0.001
+      relation: below
+- claim_id: PMC13442041.c16
+  subject:
+    kind: measured_outcome
+    label: ICU mortality
+  predicate: occurs_in
+  object:
+    kind: concept
+    label: ICU admissions
+  direction: present
+  context_id: icu
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - summary
+  reported_stats:
+    numerator: 163
+    denominator: 904
+    percent: 18.03
+  locator:
+    section: Results
+    sentence_sha256: ff1b40e7570fd7cb91dd9a1e486c18b008cd5b798fb66eec37ee5283dcd65a1e
+    short_anchor: Most patients were discharged to
+    figure_or_table: Table 1
+  rests_on: both
+- claim_id: PMC13442041.c17
+  subject:
+    kind: measured_outcome
+    label: ICU length of stay in days
+  predicate: occurs_in
+  object:
+    kind: concept
+    label: ICU admissions
+  direction: present
+  context_id: icu
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - summary
+  reported_stats:
+    mean: 6.19
+    sd: 7.41
+    maximum: 79
+  locator:
+    section: Results
+    sentence_sha256: f7c4e3eea34d63d90d9c9994c7b2e6296e7f6ecc29fab25e0c255a999b84666c
+    short_anchor: Mean ICU‐LOS was 6.19 days
+    figure_or_table: Table 1
+  rests_on: both
+- claim_id: PMC13442041.c18
+  subject:
+    kind: measured_outcome
+    label: Nursing Activities Score in percentage points
+  predicate: occurs_in
+  object:
+    kind: concept
+    label: ICU admissions
+  direction: present
+  context_id: icu
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - summary
+  reported_stats:
+    mean: 65.97
+    sd: 17.02
+    mean_daily_nursing_hours: 15.83
+  locator:
+    section: Results
+    sentence_sha256: 04e2809b2e5cf26928529deb220ae26424405384803beb3b7ea14fa32046aed9
+    short_anchor: Mean SAPS‐3 was 50.44 (SD
+    figure_or_table: Table 1
+  rests_on: both
+- claim_id: PMC13442041.c19
+  subject:
+    kind: measured_outcome
+    label: risk for infection nursing diagnosis at admission
+  predicate: occurs_in
+  object:
+    kind: concept
+    label: ICU admissions
+  direction: present
+  context_id: icu
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - summary
+  reported_stats:
+    numerator: 729
+    denominator: 904
+    percent: 80.64
+    ci:
+      level: 95
+      low: 77.94
+      high: 83.09
+  locator:
+    section: Results
+    sentence_sha256: b61a601ee6b010dfe4740f2a1acae264e21bf419c5a16c1e8085c2cedb0f7133
+    short_anchor: Risk for infection (00004) 729
+    figure_or_table: Table 2
+  rests_on: both
+- claim_id: PMC13442041.c20
+  subject:
+    kind: measured_outcome
+    label: risk for adult pressure injury nursing diagnosis at admission
+  predicate: occurs_in
+  object:
+    kind: concept
+    label: ICU admissions
+  direction: present
+  context_id: icu
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - summary
+  reported_stats:
+    numerator: 433
+    denominator: 904
+    percent: 47.89
+    ci:
+      level: 95
+      low: 44.66
+      high: 51.16
+  locator:
+    section: Results
+    sentence_sha256: d234423959337a8e52c74f888d8d1a4df835faa014e37f53b131a8a2454cba08
+    short_anchor: Risk for adult pressure injury
+    figure_or_table: Table 2
+  rests_on: both
+- claim_id: PMC13442041.c21
+  subject:
+    kind: measured_outcome
+    label: ICU length of stay in days
+  object:
+    kind: measured_outcome
+    label: number of nursing diagnoses at ICU admission
+  predicate: positively_associated_with
+  direction: increase
+  comparison:
+    type: continuous
+  claim_type: quantitative_result
+  context_id: icu
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - pearson
+  locator:
+    section: Results
+    sentence_sha256: 386c0ab89f7b5b97a5176c0fa1bf9a66ed0d01fa1ed44da07655063848269798
+    short_anchor: The number of ND showed
+  rests_on: text
+  notes: Unadjusted Pearson correlation.
+  significance: significant
+  reported_stats:
+    pearson_r: 0.068
+    p_value: 0.04
+- claim_id: PMC13442041.c22
+  subject:
+    kind: measured_outcome
+    label: number of nursing diagnoses at ICU admission
+  object:
+    kind: measured_outcome
+    label: Nursing Activities Score in percentage points
+  predicate: positively_associated_with
+  direction: increase
+  comparison:
+    type: continuous
+  claim_type: quantitative_result
+  context_id: icu
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - pearson
+  locator:
+    section: Results
+    sentence_sha256: 2e03f8c59d93f2603bbc7636a842dc627f5ad463591011b0dbe0fe6c00483ac9
+    short_anchor: Low correlations were observed between
+  rests_on: text
+  notes: Unadjusted Pearson correlation.
+  significance: significant
+  reported_stats:
+    pearson_r: 0.113
+    p_value:
+      value: 0.001
+      relation: below
+- claim_id: PMC13442041.c23
+  subject:
+    kind: measured_outcome
+    label: number of nursing diagnoses at ICU admission
+  object:
+    kind: measured_outcome
+    label: SAPS-3 score
+  predicate: positively_associated_with
+  direction: increase
+  comparison:
+    type: continuous
+  claim_type: quantitative_result
+  context_id: icu
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - pearson
+  locator:
+    section: Results
+    sentence_sha256: 2e03f8c59d93f2603bbc7636a842dc627f5ad463591011b0dbe0fe6c00483ac9
+    short_anchor: Low correlations were observed between
+  rests_on: text
+  notes: Unadjusted Pearson correlation.
+  significance: significant
+  reported_stats:
+    pearson_r: 0.22
+    p_value:
+      value: 0.001
+      relation: below
+- claim_id: PMC13442041.c24
+  subject:
+    kind: measured_outcome
+    label: Charlson comorbidity index
+  object:
+    kind: measured_outcome
+    label: number of nursing diagnoses at ICU admission
+  predicate: positively_associated_with
+  direction: increase
+  comparison:
+    type: continuous
+  claim_type: quantitative_result
+  context_id: icu
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - pearson
+  locator:
+    section: Results
+    sentence_sha256: 2e03f8c59d93f2603bbc7636a842dc627f5ad463591011b0dbe0fe6c00483ac9
+    short_anchor: Low correlations were observed between
+  rests_on: text
+  notes: Unadjusted Pearson correlation.
+  significance: significant
+  reported_stats:
+    pearson_r: 0.149
+    p_value:
+      value: 0.001
+      relation: below
+- claim_id: PMC13442041.c25
+  subject:
+    kind: measured_outcome
+    label: number of nursing diagnoses at ICU admission
+  object:
+    kind: exposure
+    label: ICU non-survivors
+  predicate: differs_between
+  direction: increase
+  comparison:
+    type: two_group
+    comparator:
+      label: ICU survivors
+  claim_type: quantitative_result
+  context_id: icu
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - crude
+  locator:
+    section: Results
+    sentence_sha256: 54b4d9f4b3df827b872e06763a7036a22cd187523454de4b68c105fa2456d9ab
+    short_anchor: Brunner‐Munzel test confirmed a statistically
+  rests_on: text
+  notes: Means and standard deviations appear in the sentence immediately preceding this test.
+  significance: significant
+  reported_stats:
+    brunner_munzel_B: -4.534
+    mean: 5.99
+    sd: 2.49
+    reference_mean: 5.02
+    reference_sd: 1.92
+    p_value:
+      value: 0.001
+      relation: below
+- claim_id: PMC13442041.c26
+  claim_kind: method_performance
+  context_id: icu
+  backed_by:
+  - death
+  method:
+    kind: method
+    label: Multivariable logistic regression
+  task:
+    label: ICU mortality classification
+    outcome_ref:
+      kind: measured_outcome
+      label: ICU mortality
+    target_entity:
+      kind: organism
+      label: human
+      id: NCBITaxon:9606
+  comparison_outcome: standalone
+  metrics:
+  - name: auc
+    higher_is_better: true
+    method_value: 0.834
+    unit: proportion
+  significance: not_tested
+  evaluation_split: unclear
+  rests_on: both
+  locator:
+    section: Results
+    sentence_sha256: 3bad0cab85c540952fe1400591c44de1c60eb0a7d72ac8ef81fdb9c1af7545d1
+    short_anchor: AUC 0.834 (0.798-0.870)
+    figure_or_table: Table 3
+  split_notes: The article does not specify an independent test cohort for these metrics.
+  notes: The reported AUC interval is 0.798 to 0.870.
+- claim_id: PMC13442041.c27
+  subject:
+    kind: measured_outcome
+    label: ICU death
+  predicate: occurs_in
+  object:
+    kind: concept
+    label: CART terminal node 4
+  direction: present
+  context_id: icu
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - tree
+  reported_stats:
+    numerator: 86
+    survivors: 569
+    read_from_figure: true
+  locator:
+    section: Results
+    sentence_sha256: b317886142f6f0a71f394715fc3a3a3fbaea271fdb9cb75895d73e1b490070eb
+    short_anchor: A Classification and Regression Tree
+    figure_or_table: Figure 1
+  rests_on: both
+  notes: Counts printed on the death and survivor bars. The text reports the range across nodes.
+- claim_id: PMC13442041.c28
+  subject:
+    kind: measured_outcome
+    label: ICU death
+  predicate: occurs_in
+  object:
+    kind: concept
+    label: CART terminal node 5
+  direction: present
+  context_id: icu
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - tree
+  reported_stats:
+    numerator: 6
+    survivors: 4
+    read_from_figure: true
+  locator:
+    section: Results
+    sentence_sha256: b317886142f6f0a71f394715fc3a3a3fbaea271fdb9cb75895d73e1b490070eb
+    short_anchor: A Classification and Regression Tree
+    figure_or_table: Figure 1
+  rests_on: both
+  notes: Counts printed on the death and survivor bars. The text reports the range across nodes.
+- claim_id: PMC13442041.c29
+  subject:
+    kind: measured_outcome
+    label: ICU death
+  predicate: occurs_in
+  object:
+    kind: concept
+    label: CART terminal node 6
+  direction: present
+  context_id: icu
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - tree
+  reported_stats:
+    numerator: 5
+    survivors: 3
+    read_from_figure: true
+  locator:
+    section: Results
+    sentence_sha256: b317886142f6f0a71f394715fc3a3a3fbaea271fdb9cb75895d73e1b490070eb
+    short_anchor: A Classification and Regression Tree
+    figure_or_table: Figure 1
+  rests_on: both
+  notes: Counts printed on the death and survivor bars. The text reports the range across nodes.
+- claim_id: PMC13442041.c30
+  subject:
+    kind: measured_outcome
+    label: ICU death
+  predicate: occurs_in
+  object:
+    kind: concept
+    label: CART terminal node 9
+  direction: present
+  context_id: icu
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - tree
+  reported_stats:
+    numerator: 45
+    survivors: 148
+    read_from_figure: true
+  locator:
+    section: Results
+    sentence_sha256: b317886142f6f0a71f394715fc3a3a3fbaea271fdb9cb75895d73e1b490070eb
+    short_anchor: A Classification and Regression Tree
+    figure_or_table: Figure 1
+  rests_on: both
+  notes: Counts printed on the death and survivor bars. The text reports the range across nodes.
+- claim_id: PMC13442041.c31
+  subject:
+    kind: measured_outcome
+    label: ICU death
+  predicate: occurs_in
+  object:
+    kind: concept
+    label: CART terminal node 10
+  direction: present
+  context_id: icu
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - tree
+  reported_stats:
+    numerator: 9
+    survivors: 7
+    read_from_figure: true
+  locator:
+    section: Results
+    sentence_sha256: b317886142f6f0a71f394715fc3a3a3fbaea271fdb9cb75895d73e1b490070eb
+    short_anchor: A Classification and Regression Tree
+    figure_or_table: Figure 1
+  rests_on: both
+  notes: Counts printed on the death and survivor bars. The text reports the range across nodes.
+- claim_id: PMC13442041.c32
+  subject:
+    kind: measured_outcome
+    label: ICU death
+  predicate: occurs_in
+  object:
+    kind: concept
+    label: CART terminal node 11
+  direction: present
+  context_id: icu
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  significance: not_tested
+  backed_by:
+  - tree
+  reported_stats:
+    numerator: 12
+    survivors: 10
+    read_from_figure: true
+  locator:
+    section: Results
+    sentence_sha256: b317886142f6f0a71f394715fc3a3a3fbaea271fdb9cb75895d73e1b490070eb
+    short_anchor: A Classification and Regression Tree
+    figure_or_table: Figure 1
+  rests_on: both
+  notes: Counts printed on the death and survivor bars. The text reports the range across nodes.
