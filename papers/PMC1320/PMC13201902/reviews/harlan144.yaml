@@ -1,0 +1,63 @@
+# Replace each TODO with agrees, different_form, conflicts or cannot_check.
+# agrees, different_form, conflicts: add quote and where. conflicts, cannot_check: add note.
+# different_form may add overclaim: true, with a note.
+# open_question: verify the paper itself poses the question as open (author-stated, not inferred).
+# data_supports (claims with a table): yes, no or unclear; no and unclear need a note.
+schema_version: review-0.1
+paper_id: PMC13201902
+claims_sha256: bcadcabae891ce8c7d9305342c2ff30387a95d531ea3992b2b68e4370c95a355
+claims_content_sha256: e10920cc520ce39a9193ddcd11b5551fbc8b6e7b1504f1ee5638491a4e1dad0d
+experiments_sha256: 4186dba700a41725fc26d5ee875fe083e5e72dda3af81bfa609054952dbcd8fd
+provenance:
+  reviewer: Harlan144
+  reviewer_id: 27825556
+  model: gemini-flash
+  reviewed_at: '2027-01-02'
+verdicts:
+- claim_id: PMC13201902.c005
+  verdict: agrees
+  quote: Analysis of the GTEx database demonstrated ubiquitous expression of PLSCR3 across multiple healthy human organs (Figure S1A).
+  where: Results, Section 3.1
+  note: Matches the Results text verbatim; Figure S1A is in online Supporting Information and is not included in figures/.
+- claim_id: PMC13201902.c004
+  verdict: agrees
+  quote: 'High PLSCR3 expression predicted reduced recurrence‐free survival (RFS) in an independent colon adenocarcinoma cohort (KM plotter: HR = 2.16, p = 6.7e − 10; Figure 1G).'
+  where: Results, Section 3.1; Figure 1G
+  note: Text and caption state HR = 2.16, p = 6.7e-10; Figure 1G displays HR = 2 (1.6 - 2.5), Logrank P = 6.7e-10, with the High expression curve (n = 695 at baseline) below Low (n = 641), consistent with reduced RFS.
+- claim_id: PMC13201902.c009
+  verdict: cannot_check
+  note: This claim rests solely on Supplementary Figure S2D (rests_on figure, Disease-free survival, not_significant, p > 0.05), which is part of online Supporting Information File S1 and is not included in figures/ (only main Figures 1-5 are present). The main text does not mention disease-free survival, p-values, or non-significance, stating only that survival analyses based on alteration status suggested a possible association with clinical outcome with limited statistical power.
+- claim_id: PMC13201902.c007
+  verdict: agrees
+  quote: PLSCR3 genomic alterations were relatively infrequent and consisted mainly of missense mutations and deep deletions, indicating that direct genomic disruption of PLSCR3 is not a common event in CRC (Figure S2).
+  where: Results, Section 3.1
+  note: Matches the Results text on infrequent PLSCR3 genomic alterations in CRC; Figure S2A-B is in online Supporting Information and is not included in figures/.
+- claim_id: PMC13201902.c008
+  verdict: cannot_check
+  note: This claim rests solely on Supplementary Figure S2C (rests_on figure, Overall survival, p_value 0.113, not_significant), which is part of online Supporting Information File S1 and is not included in figures/ (only main Figures 1-5 are present). The main text does not report overall survival, p = 0.113, or non-significance, stating only that survival analyses based on alteration status suggested a possible association with clinical outcome with limited statistical power.
+- claim_id: PMC13201902.c006
+  verdict: agrees
+  quote: Pan‐cancer profiling further revealed that PLSCR3 was significantly upregulated in > 85% of tumor types (Figure S1B).
+  where: Results, Section 3.1
+  note: Matches the Results text verbatim (> 85% of tumor types); Figure S1B is in online Supporting Information and is not included in figures/.
+- claim_id: PMC13201902.c002
+  verdict: agrees
+  quote: PLSCR3 was prioritized as a key prognostically associated candidate gene due to its high HR (HR = 2.18, p < 0.001; Figure 1E).
+  where: Results, Section 3.1; Section 2.3; Figure 1E
+  note: Section 2.3 defines the univariate Cox endpoint as overall survival. The Results text and caption report HR = 2.18, p < 0.001, whereas Figure 1E's PLSCR3 row prints P = 0.014 and HR = 4.465 (1.356-14.700); both support a significant negative association with overall survival, and the entry transparently documents this discrepancy.
+- claim_id: PMC13201902.c91fd
+  verdict: conflicts
+  quote: 'High PLSCR3 expression predicted reduced recurrence‐free survival (RFS) in an independent colon adenocarcinoma cohort (KM plotter: HR = 2.16, p = 6.7e − 10; Figure 1G).'
+  where: Results, Section 3.1; Figure 1G
+  note: The claim sets direction to increase, which contradicts both the paper text ("reduced recurrence-free survival") and Figure 1G (the High PLSCR3 curve lies below Low PLSCR3 with HR = 2 [1.6-2.5], Logrank P = 6.7e-10), as well as the claim's own predicate negatively_associated_with.
+- claim_id: PMC13201902.c001
+  verdict: agrees
+  quote: Functional enrichment (GO/KEGG) revealed that CRC pathogenesis was significantly associated with metabolic pathways (Figure 1C, yellow‐highlighted module).
+  where: Results, Section 3.1; Figure 1C
+  note: Matches the Results text and Figure 1C caption on significant enrichment in metabolic pathways. Visual inspection of Figure 1C shows metabolic pathways (Steroid hormone biosynthesis, Pentose and glucuronate interconversions, Retinol metabolism, Drug metabolism - cytochrome P450) in the blue KEGG module (p.adjust ~ 0.001) rather than the yellow modules (which show neuroactive/circadian and muscle terms), and Figure 1D shows 9,862 + 361 = 10,223 DEGs versus 10,224 in text.
+- claim_id: PMC13201902.c003
+  verdict: agrees
+  quote: Validation confirmed significantly elevated PLSCR3 expression in CRC tumors versus normal tissues (Figure 1F).
+  where: Results, Section 3.1; Section 2.21; Figure 1F
+  note: Figure 1F shows higher PLSCR3 expression in Tumor than Normal with *** (p < 0.001 per Section 2.21).
+
