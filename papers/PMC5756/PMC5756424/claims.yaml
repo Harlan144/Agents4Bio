@@ -1,0 +1,412 @@
+schema_version: "0.4"
+paper_id: "PMC5756424"
+claims:
+- claim_id: PMC5756424.c01
+  subject:
+    kind: measured_outcome
+    label: symptom duration
+  predicate: not_associated_with
+  object:
+    kind: exposure
+    label: primary vs recurrent desmoid-type fibromatosis
+  direction: "null"
+  context_id: ctx_df_cohort
+  comparison:
+    type: two_group
+    comparator:
+      label: recurrent disease (mean 4.6 months, range 1-12)
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e01
+  magnitude: "13.2 months (range 1-96) vs 4.6 months (range 1-12), n.s."
+  rests_on: text
+  locator:
+    section: Results
+    quote: "The mean duration of symptoms in primary disease was 13.2 months (range, 1–96), in recurrent cases 4.6 months (range, 1–12) n.s."
+  notes: Mean symptom duration did not differ significantly between primary (37 cases) and recurrent (17 cases) desmoid-type fibromatosis.
+- claim_id: PMC5756424.c02
+  subject:
+    kind: measured_outcome
+    label: local recurrence
+    id: EFO:0004952
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: desmoid-type fibromatosis
+    id: MONDO:0007608
+  direction: present
+  context_id: ctx_df_cohort
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  conditions:
+  - role: only_in
+    entity:
+      kind: exposure
+      label: surgical resection
+  reported_stats:
+    numerator: 10
+    denominator: 49
+  magnitude: "20.4% local recurrence (10/49 resections) between 5 and 42 months; 5-year recurrence-free survival 78%"
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 1
+    quote: "Over all 5-year recurrence free survival after resection was 78% (Fig. 1). In total 10 (20.4%) patients developed local recurrences between 5 and 42 months after therapy."
+  notes: Kaplan-Meier curve in Figure 1 shows 10 step-downs between 5 and 42 months and plateaus at ~78% survival probability through 120 months across 49 evaluable resections (median follow-up 119 months, range 3-412).
+- claim_id: PMC5756424.c03
+  subject:
+    kind: exposure
+    label: recurrent disease presentation
+  predicate: negatively_associated_with
+  object:
+    kind: measured_outcome
+    label: recurrence-free survival
+    id: EFO:0000409
+  direction: decrease
+  context_id: ctx_df_cohort
+  comparison:
+    type: survival
+    comparator:
+      label: primary disease presentation
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  reported_stats:
+    p_value: 0.0338
+  magnitude: "5-year RFS ~56% (12 recurrent resections) vs ~85% (37 primary resections)"
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 2
+    quote: "As shown in Table 2 recurrent disease was a negative factor on LR (Fig. 2; p = 0.0338)."
+  notes: Univariate log-rank analysis (Figure 2) compares 37 primary resections (5 events, curve plateaus ~85%) and 12 recurrent resections (5 events, curve plateaus ~56%).
+- claim_id: PMC5756424.c04
+  subject:
+    kind: measured_outcome
+    label: local recurrence
+    id: EFO:0004952
+  predicate: differs_between
+  object:
+    kind: exposure
+    label: recurrent disease presentation
+  direction: increase
+  context_id: ctx_df_cohort
+  comparison:
+    type: two_group
+    comparator:
+      label: primary disease presentation
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  reported_stats:
+    p_value: 0.0374
+    numerator: 5
+    denominator: 12
+  magnitude: "41.7% (5/12) vs 13.5% (5/37)"
+  rests_on: figure
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: "As shown in Table 2 recurrent disease was a negative factor on LR (Fig. 2; p = 0.0338)."
+  notes: Table 2 reports local recurrence proportions of 5/12 (41.7%) after resection of recurrent disease vs 5/37 (13.5%) after resection of primary disease (chi-square p = 0.0374).
+- claim_id: PMC5756424.c05
+  subject:
+    kind: exposure
+    label: recurrent disease presentation
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: local recurrence
+    id: EFO:0004952
+  direction: "null"
+  context_id: ctx_df_cohort
+  comparison:
+    type: survival
+    comparator:
+      label: primary disease presentation
+    adjusted_for:
+    - kind: phenotype
+      label: age
+      id: EFO:0000246
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  reported_stats:
+    p_value: 0.11
+    ci:
+      low: 0.8
+      high: 9.8
+      level: 95
+  magnitude: "HR 2.80 (95% CI 0.8-9.8)"
+  rests_on: text
+  locator:
+    section: Results
+    quote: "In multivariate analysis (primary/recurrent, age < 40 years) only age kept significance. (PD/RD p = 0.11, HR 2.80, CI 0.8–9.8; Age p = 0.0495, HR 8.0, CI 1.0–63)."
+  notes: In multivariate Cox proportional-hazards regression adjusting for age (<40 vs >40 years), primary vs recurrent disease status did not retain statistical significance.
+- claim_id: PMC5756424.c06
+  subject:
+    kind: exposure
+    label: surgical resection margin status (R0 vs R1 vs R2)
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: local recurrence
+    id: EFO:0004952
+  direction: "null"
+  context_id: ctx_df_cohort
+  comparison:
+    type: multi_level
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  magnitude: "R0 3/17 (17.6%), R1 7/27 (25.9%), R2 0/5 (1 progression); n.s."
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: "In univariate analysis margins, radiotherapy, sex, or size of the tumour did not show a significant impact on local recurrence."
+  notes: Table 2 shows local recurrence rates by surgical margin status (R0 2/12 without RTX and 1/5 with RTX; R1 3/14 without RTX and 4/13 with RTX; R2 0/4 without RTX with 1 progression and 0/1 with RTX; overall margin comparisons n.s.).
+- claim_id: PMC5756424.c07
+  subject:
+    kind: exposure
+    label: adjuvant radiotherapy (+RTX)
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: local recurrence
+    id: EFO:0004952
+  direction: "null"
+  context_id: ctx_df_cohort
+  comparison:
+    type: two_group
+    comparator:
+      label: no adjuvant radiotherapy (-RTX)
+  significance: not_significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  magnitude: "R0 +RTX 1/5 (20%) vs -RTX 2/12 (16.7%); R1 +RTX 4/13 (30.8%) vs -RTX 3/14 (21.4%); R2 +RTX 0/1 vs -RTX 0/4; n.s."
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Table 2
+    quote: "In univariate analysis margins, radiotherapy, sex, or size of the tumour did not show a significant impact on local recurrence."
+  notes: Table 2 stratifies +RTX vs -RTX across R0, R1, and R2 margins (all n.s.). Among primary cases, LR was 1/13 with RTX vs 4/24 without RTX; among recurrent cases, LR was 4/6 with RTX vs 1/6 without RTX.
+- claim_id: PMC5756424.c08
+  subject:
+    kind: exposure
+    label: patient sex
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: local recurrence
+    id: EFO:0004952
+  direction: "null"
+  context_id: ctx_df_cohort
+  comparison:
+    type: two_group
+    comparator:
+      label: male sex
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    quote: "In univariate analysis margins, radiotherapy, sex, or size of the tumour did not show a significant impact on local recurrence."
+  notes: Sex had no statistically significant impact on local recurrence in univariate analysis (exact per-sex recurrence counts and p-value not reported).
+- claim_id: PMC5756424.c09
+  subject:
+    kind: measured_outcome
+    label: local recurrence
+    id: EFO:0004952
+  predicate: not_associated_with
+  object:
+    kind: measured_outcome
+    label: tumor size
+    id: EFO:0004134
+  direction: "null"
+  context_id: ctx_df_cohort
+  comparison:
+    type: continuous
+  significance: not_significant
+  claim_type: qualitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Results
+    quote: "In univariate analysis margins, radiotherapy, sex, or size of the tumour did not show a significant impact on local recurrence."
+  notes: Preoperative tumour diameter (mean 7.7 cm, range 1-25 cm) had no significant association with local recurrence in univariate analysis.
+- claim_id: PMC5756424.c10
+  subject:
+    kind: phenotype
+    label: age younger than 40 years
+    id: EFO:0000246
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: local recurrence
+    id: EFO:0004952
+  direction: increase
+  context_id: ctx_df_cohort
+  comparison:
+    type: survival
+    comparator:
+      label: age older than 40 years
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  reported_stats:
+    p_value: 0.0104
+  magnitude: "9/26 (<40 y, ~63.5% LRFS) vs 1/23 (>40 y, ~95% LRFS)"
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 3
+    quote: "From 49 evaluable surgically treated cases 26 were younger than 40 years. Those patients had a significant higher risk of local recurrence (Fig. 3; p = 0.0104). Only one patient in the group of patients older than 40 years showed recurrent disease."
+  notes: Figure 3 Kaplan-Meier plot shows 9 downward steps in the <40 years group (green, n=26) vs 1 downward step at ~29 months in the >40 years group (blue, n=23).
+- claim_id: PMC5756424.c11
+  subject:
+    kind: phenotype
+    label: age younger than 40 years
+    id: EFO:0000246
+  predicate: positively_associated_with
+  object:
+    kind: measured_outcome
+    label: local recurrence
+    id: EFO:0004952
+  direction: increase
+  context_id: ctx_df_cohort
+  comparison:
+    type: survival
+    comparator:
+      label: age older than 40 years
+    adjusted_for:
+    - label: primary vs recurrent disease
+  significance: significant
+  claim_type: quantitative_result
+  asserted_strength: associational
+  author_certainty: demonstrated
+  backed_by:
+  - e02
+  reported_stats:
+    p_value: 0.0495
+    ci:
+      low: 1.0
+      high: 63.0
+      level: 95
+  magnitude: "HR 8.0 (95% CI 1.0-63)"
+  rests_on: text
+  locator:
+    section: Results
+    quote: "In multivariate analysis (primary/recurrent, age < 40 years) only age kept significance. (PD/RD p = 0.11, HR 2.80, CI 0.8–9.8; Age p = 0.0495, HR 8.0, CI 1.0–63)."
+  notes: Multivariate Cox proportional-hazards model including primary/recurrent status and age <40 years confirms younger age as an independent predictor of local recurrence.
+- claim_id: PMC5756424.c12
+  subject:
+    kind: measured_outcome
+    label: disease progression
+    id: OBA:2100390
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: desmoid-type fibromatosis
+    id: MONDO:0007608
+  direction: present
+  context_id: ctx_df_cohort
+  significance: not_tested
+  claim_type: quantitative_result
+  asserted_strength: descriptive
+  author_certainty: demonstrated
+  backed_by:
+  - e03
+  conditions:
+  - role: only_in
+    entity:
+      kind: exposure
+      label: conservative non-surgical therapy
+  reported_stats:
+    numerator: 1
+    denominator: 4
+  magnitude: "1/4 progressive (radiotherapy); 2/4 stable disease (1 NSAIDs >8 y, 1 imatinib); 1/4 no evidence of disease (NSAIDs + tamoxifen)"
+  rests_on: text
+  locator:
+    section: Results
+    quote: "From the 4 patients with conservative therapy only, all had had recurrent disease. One is progressive after radiotherapy, one shows stable disease for more than 8 years after initial NSAIDs, another one after imatinib and the last patient has no evidence of disease after NSAIDs and tamoxifen."
+  notes: Descriptive outcome summary for the 4 recurrent desmoid-type fibromatosis patients managed conservatively without resection.
+- claim_id: PMC5756424.c13
+  subject:
+    kind: disease
+    label: secondary neoplasm
+    id: MONDO:0024882
+  predicate: occurs_in
+  object:
+    kind: disease
+    label: desmoid-type fibromatosis
+    id: MONDO:0007608
+  direction: not_stated
+  context_id: ctx_df_cohort
+  claim_type: open_question
+  asserted_strength: associational
+  author_certainty: speculated
+  backed_by:
+  - e02
+  rests_on: text
+  locator:
+    section: Discussion
+    quote: "Functional complications after radiotherapy are well known, due to the in general unimpaired life expectancy in DF also radiation-induced malignancies should be considered."
+  notes: Authors emphasize that because desmoid-type fibromatosis patients generally have unimpaired life expectancy and the benefit of adjuvant radiotherapy remains unclear, the risk of radiation-induced secondary malignancies must be weighed carefully in clinical decision-making.
+discrepancies:
+- discrepancy_id: d01
+  kind: within_paper
+  statements:
+  - locator:
+      section: Results
+    quote: "All together in 21 cases radiation therapy, in 5 cases NSAIDs, in 3 cases imatinib and in two cases each tamoxifen or cytotoxic chemotherapy had been applied."
+  - locator:
+      section: Authors’ contributions
+    quote: "None of the patients in the study received chemotherapy."
+  claim_ids: []
+- discrepancy_id: d02
+  kind: within_paper
+  statements:
+  - locator:
+      section: Methods
+    quote: "Thirty seven patients had primary, 17 recurrent disease."
+  - locator:
+      section: Results
+      figure_or_table: Table 1
+    quote: "Number of patients\t44"
+  claim_ids:
+  - PMC5756424.c02
+  - PMC5756424.c03
+  - PMC5756424.c04
