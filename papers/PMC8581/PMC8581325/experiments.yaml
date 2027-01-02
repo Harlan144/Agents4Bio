@@ -1,0 +1,647 @@
+schema_version: '0.4'
+paper_id: PMC8581325
+models:
+  - model_id: diet_t2d
+    taxon: NCBITaxon:10090
+    perturbations:
+      - action: treatment
+        entity:
+          kind: exposure
+          label: high-fat diet
+    delivery:
+      mode: systemic
+    models_disease:
+      - disease:
+          kind: disease
+          label: type 2 diabetes mellitus
+          id: MONDO:0005148
+        quote: In this study, we used a high‐fat diet (HFD)‐induced T2D mouse model and cultured photoreceptors
+          treated with palmitic acid (PA) to decipher major players that mediate high‐fat‐induced photoreceptor
+          inflammation.
+  - model_id: mir150_null
+    taxon: NCBITaxon:10090
+    perturbations:
+      - action: knockout
+        entity:
+          kind: rna
+          label: miR-150
+          id: ENSMUSG00000065495
+    delivery:
+      mode: germline
+    models_disease: []
+contexts:
+  - context_id: wt_retina
+    taxon: NCBITaxon:10090
+    model_id: diet_t2d
+    anatomy:
+      - kind: anatomy
+        label: retina
+        id: UBERON:0000966
+    cell_type:
+      - kind: cell_type
+        label: photoreceptor cell
+        id: CL:0000210
+    model_system: animal_in_vivo
+    sex: male
+    age_or_stage: adult
+    strain_or_population: C57BL/6J (wild type)
+  - context_id: null_retina
+    taxon: NCBITaxon:10090
+    model_id: mir150_null
+    anatomy:
+      - kind: anatomy
+        label: retina
+        id: UBERON:0000966
+    cell_type:
+      - kind: cell_type
+        label: photoreceptor cell
+        id: CL:0000210
+    model_system: animal_in_vivo
+    sex: male
+    age_or_stage: adult
+    strain_or_population: B6(C)-Mir150tm1Rsky/J
+  - context_id: wt_onl
+    taxon: NCBITaxon:10090
+    model_id: diet_t2d
+    anatomy:
+      - kind: anatomy
+        label: outer nuclear layer of retina
+        id: UBERON:0001789
+    cell_type:
+      - kind: cell_type
+        label: photoreceptor cell
+        id: CL:0000210
+    model_system: animal_in_vivo
+    sex: male
+    age_or_stage: adult
+    strain_or_population: C57BL/6J (wild type)
+  - context_id: null_onl
+    taxon: NCBITaxon:10090
+    model_id: mir150_null
+    anatomy:
+      - kind: anatomy
+        label: outer nuclear layer of retina
+        id: UBERON:0001789
+    cell_type:
+      - kind: cell_type
+        label: photoreceptor cell
+        id: CL:0000210
+    model_system: animal_in_vivo
+    sex: male
+    age_or_stage: adult
+    strain_or_population: B6(C)-Mir150tm1Rsky/J
+  - context_id: null_segments
+    taxon: NCBITaxon:10090
+    model_id: mir150_null
+    anatomy:
+      - kind: anatomy
+        label: photoreceptor layer of retina (inner and outer segments)
+        id: UBERON:0001787
+    cell_type:
+      - kind: cell_type
+        label: photoreceptor cell
+        id: CL:0000210
+    model_system: animal_in_vivo
+    sex: male
+    age_or_stage: adult
+    strain_or_population: B6(C)-Mir150tm1Rsky/J
+  - context_id: cells
+    taxon: NCBITaxon:10090
+    anatomy: []
+    cell_type:
+      - kind: cell_type
+        label: retinal cone cell
+        id: CL:0000573
+    cell_line:
+      kind: cell_line
+      label: 661W
+      id: CVCL_6240
+    putative_source_organ: mouse retina
+    model_system: animal_cell_line
+    sex: not_reported
+    age_or_stage: not_reported
+experiments:
+  - experiment_id: f1_wt
+    locator: Figure 1, photoreceptor pP65, wild-type diet comparison
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: wt_retina
+    variable:
+      action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+    reported_n: 3
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: f1_null
+    locator: Figure 1, photoreceptor pP65, miR-150-null diet groups
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: null_retina
+    variable:
+      action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+      delivery:
+        mode: systemic
+    reported_n: 3
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: f2a
+    locator: Figure 2A, normalized pP65 time course
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: cells
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: palmitic acid
+        id: CHEBI:15756
+      delivery:
+        mode: in_culture
+    reported_n: 12 experimental trials
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: f2b_pa
+    locator: Figure 2B, normalized pP65, palmitic acid vs vehicle within each microRNA group
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: cells
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: palmitic acid
+        id: CHEBI:15756
+      delivery:
+        mode: in_culture
+    reported_n: 8
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: f2b_mimic
+    locator: Figure 2B, normalized pP65, miR-150 mimic comparisons
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: cells
+    variable:
+      action: overexpression
+      entity:
+        kind: rna
+        label: miR-150
+        id: ENSMUSG00000065495
+      detail: miR-150 mimic
+      delivery:
+        mode: in_culture
+    reported_n: 8
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: f2b_inhibitor
+    locator: Figure 2B, normalized pP65, miR-150 inhibitor comparisons
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: cells
+    variable:
+      action: knockdown
+      entity:
+        kind: rna
+        label: miR-150
+        id: ENSMUSG00000065495
+      detail: miR-150 inhibitor
+      delivery:
+        mode: in_culture
+    reported_n: 8
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: f3a
+    locator: Figure 3A, c-Myb mRNA
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: cells
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: palmitic acid
+        id: CHEBI:15756
+      delivery:
+        mode: in_culture
+    reported_n: 3
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: f3b
+    locator: Figure 3B, Etf1 mRNA (plot label)
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: cells
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: palmitic acid
+        id: CHEBI:15756
+      delivery:
+        mode: in_culture
+    reported_n: 5
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: f3c
+    locator: Figure 3C, Egr1 mRNA
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: cells
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: palmitic acid
+        id: CHEBI:15756
+      delivery:
+        mode: in_culture
+    reported_n: 4
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: f3d
+    locator: Figure 3D, miR-150
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: cells
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: palmitic acid
+        id: CHEBI:15756
+      delivery:
+        mode: in_culture
+    reported_n: 5
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: f3e
+    locator: Figure 3E, Elk1 mRNA
+    assay: OBI:0000911
+    design: controlled_laboratory_experiment
+    context_id: cells
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: palmitic acid
+        id: CHEBI:15756
+      delivery:
+        mode: in_culture
+    reported_n: 6
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: f3f_mimic
+    locator: Figure 3F, ELK1 protein, miR-150 mimic comparison
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: cells
+    variable:
+      action: overexpression
+      entity:
+        kind: rna
+        label: miR-150
+        id: ENSMUSG00000065495
+      detail: miR-150 mimic
+      delivery:
+        mode: in_culture
+    reported_n: 4
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: f3f_inhibitor
+    locator: Figure 3F, ELK1 protein, miR-150 inhibitor comparison
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: cells
+    variable:
+      action: knockdown
+      entity:
+        kind: rna
+        label: miR-150
+        id: ENSMUSG00000065495
+      detail: miR-150 inhibitor
+      delivery:
+        mode: in_culture
+    reported_n: 4
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: f4a
+    locator: Figure 4A, ELK1 protein
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: cells
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: Elk1
+        id: ENSMUSG00000009406
+      detail: siElk1
+      delivery:
+        mode: in_culture
+    reported_n: 4
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: f4b_pa
+    locator: Figure 4B, normalized pP65, palmitic acid vs vehicle in siNC cells
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: cells
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: palmitic acid
+        id: CHEBI:15756
+      delivery:
+        mode: in_culture
+    reported_n: 6
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: f4b_kd
+    locator: Figure 4B, normalized pP65, Elk1 knockdown comparisons
+    assay: OBI:0000854
+    design: controlled_laboratory_experiment
+    context_id: cells
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: Elk1
+        id: ENSMUSG00000009406
+      detail: siElk1
+      delivery:
+        mode: in_culture
+    reported_n: 6
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: f5_wt
+    locator: Figure 5, left plot, outer nuclear layer in wild-type mice
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: wt_onl
+    variable:
+      action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+    reported_n: 3
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: f5_null
+    locator: Figure 5, left plot, outer nuclear layer in miR-150-null mice
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: null_onl
+    variable:
+      action: treatment
+      entity:
+        kind: exposure
+        label: high-fat diet
+      delivery:
+        mode: systemic
+    reported_n: 3
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: f5_segments
+    locator: Figure 5, right plot, inner and outer segments, genotype comparison across diets
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: null_segments
+    variable:
+      action: knockout
+      entity:
+        kind: rna
+        label: miR-150
+        id: ENSMUSG00000065495
+    reported_n: 3
+    reported_unit: animal
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: f6_n_pa
+    locator: Figure 6, top plot, nuclear pELK1 S383 by treatment
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: cells
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: palmitic acid
+        id: CHEBI:15756
+      delivery:
+        mode: in_culture
+    reported_n: 6
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: f6_c_mimic
+    locator: Figure 6, middle plot, cytoplasmic pELK1 S383, mimic comparisons
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: cells
+    variable:
+      action: overexpression
+      entity:
+        kind: rna
+        label: miR-150
+        id: ENSMUSG00000065495
+      detail: miR-150 mimic
+      delivery:
+        mode: in_culture
+    reported_n: 6
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: f6_c_inhibitor
+    locator: Figure 6, middle plot, cytoplasmic pELK1 S383, inhibitor comparisons
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: cells
+    variable:
+      action: knockdown
+      entity:
+        kind: rna
+        label: miR-150
+        id: ENSMUSG00000065495
+      detail: miR-150 inhibitor
+      delivery:
+        mode: in_culture
+    reported_n: 6
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: f6_r_pa
+    locator: Figure 6, bottom plot, nuclear/cytoplasmic pELK1 S383 ratio by treatment
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: cells
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: palmitic acid
+        id: CHEBI:15756
+      delivery:
+        mode: in_culture
+    reported_n: 6
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: f6_r_inhibitor
+    locator: Figure 6, bottom plot, nuclear/cytoplasmic pELK1 S383 ratio by microRNA group
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: cells
+    variable:
+      action: knockdown
+      entity:
+        kind: rna
+        label: miR-150
+        id: ENSMUSG00000065495
+      detail: miR-150 inhibitor
+      delivery:
+        mode: in_culture
+    reported_n: 6
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: f7_n_pa
+    locator: Figure 7, top plot, nuclear pELK1 S383 by treatment
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: cells
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: palmitic acid
+        id: CHEBI:15756
+      delivery:
+        mode: in_culture
+    reported_n: 4
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: f7_n_kd
+    locator: Figure 7, top plot, nuclear pELK1 S383 by siRNA group
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: cells
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: Elk1
+        id: ENSMUSG00000009406
+      detail: siElk1
+      delivery:
+        mode: in_culture
+    reported_n: 4
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: f7_c_kd
+    locator: Figure 7, middle plot, cytoplasmic pELK1 S383 by siRNA group
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: cells
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: Elk1
+        id: ENSMUSG00000009406
+      detail: siElk1
+      delivery:
+        mode: in_culture
+    reported_n: 4
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: f7_r_pa
+    locator: Figure 7, bottom plot, nuclear/cytoplasmic pELK1 S383 ratio by treatment
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: cells
+    variable:
+      action: treatment
+      entity:
+        kind: chemical
+        label: palmitic acid
+        id: CHEBI:15756
+      delivery:
+        mode: in_culture
+    reported_n: 4
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+  - experiment_id: f7_r_kd
+    locator: Figure 7, bottom plot, nuclear/cytoplasmic pELK1 S383 ratio by siRNA group
+    assay: EFO:0022944
+    design: controlled_laboratory_experiment
+    context_id: cells
+    variable:
+      action: knockdown
+      entity:
+        kind: gene
+        label: Elk1
+        id: ENSMUSG00000009406
+      detail: siElk1
+      delivery:
+        mode: in_culture
+    reported_n: 4
+    reported_unit: not_reported
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
