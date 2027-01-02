@@ -6,7 +6,7 @@ claims:
     kind: rna
     label: HMGA1
     id: ENSG00000137309
-  predicate: increases
+  predicate: differs_between
   object:
     kind: disease
     label: oesophageal adenocarcinoma
@@ -28,14 +28,21 @@ claims:
     type: two_group
     comparator:
       label: normal oesophageal tissue
-  notes: RT-qPCR on 17 EAC and 6 normal FFPE samples. Median 2−∆Ct higher in EAC (p = 0.0057).
+  notes: HMGA1 RNA was higher in the EAC samples. The authors report median and SD on the 2 to the negative
+    delta Ct scale for 17 tumours and six controls. This is a tissue comparison.
   significance: significant
+  reported_stats:
+    p_value: 0.0057
+    tumour_median: 0.1851
+    tumour_sd: 0.28
+    normal_median: 0.07144
+    normal_sd: 0.052
 - claim_id: PMC13888330.c02
   subject:
     kind: protein
     label: HMGA1
     id: ENSG00000137309
-  predicate: increases
+  predicate: differs_between
   object:
     kind: disease
     label: oesophageal adenocarcinoma
@@ -58,14 +65,18 @@ claims:
     type: two_group
     comparator:
       label: normal oesophageal tissue
-  notes: IHC on 50 EAC and 10 normal samples. ~50% EAC samples scored 2+ to 4+ positive.
-  significance: significant
+  notes: The text estimates about half the EAC group in categories 2+ to 4+. The black bars in panel C appear
+    confined to those three categories. The authors report no significance test for the staining categories.
+  significance: not_tested
+  reported_stats:
+    approximate: true
+    percent_eac_2plus_to_4plus: 50
 - claim_id: PMC13888330.c03
   subject:
     kind: rna
     label: HMGA1
     id: ENSG00000137309
-  predicate: increases
+  predicate: differs_between
   object:
     kind: disease
     label: oesophageal adenocarcinoma
@@ -81,15 +92,19 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 1D
-    quote: HMGA1 expression remained significantly higher (adjusted p = 0.031) in EAC (DESeq2 normalized
-      counts = 15.175 ± 0.885) compared to adjacent tissues (DESeq2 normalized counts = 13.371 ± 2.029)
-      (Figure 1D)
+    quote: HMGA1 expression remained significantly higher (adjusted p = 0.031) in EAC (DESeq2 normalized counts
+      = 15.175 ± 0.885) compared to adjacent tissues (DESeq2 normalized counts = 13.371 ± 2.029) (Figure 1D)
   comparison:
     type: two_group
     comparator:
       label: adjacent non-tumour oesophageal tissues
-  notes: TCGA-ESCA RNA-Seq, DESeq2 normalized counts, 83 EAC tumours vs 8 adjacent tissues (adj. p = 0.031).
+  notes: The analysis compared 83 EAC tumours with eight adjacent samples in TCGA-ESCA. Panel D shows log2
+    of normalized counts plus one. The Results give the two values with dispersions of 0.885 and 2.029, respectively.
   significance: significant
+  reported_stats:
+    p_adjust: 0.031
+    tumour_value: 15.175
+    adjacent_value: 13.371
 - claim_id: PMC13888330.c04
   subject:
     kind: measured_outcome
@@ -135,12 +150,12 @@ claims:
     id: ENSG00000137309
   predicate: differs_between
   object:
-    kind: cell_line
-    label: OE19
-    id: CVCL_1622
+    kind: other
+    label: OE19 and OE33
+    description: Two separately measured EAC cell lines, each compared with the same reference line
   direction: increase
   context_id: ctx_oe19
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: associational
   author_certainty: demonstrated
   backed_by:
@@ -157,8 +172,9 @@ claims:
     type: two_group
     comparator:
       label: EPC-hTERT normal oesophageal cell line
-  notes: Basal HMGA1 mRNA in OE19 (modest increase), OE33 (marked increase), and EPC-hTERT (Figure 2A).
-  significance: not_tested
+  notes: Basal HMGA1 RNA was slightly higher in OE19 and more markedly elevated in OE33 relative to EPC-hTERT.
+    There are no panel-specific tests or significance markers.
+  significance: not_reported
 - claim_id: PMC13888330.c06
   subject:
     action: knockdown
@@ -170,11 +186,10 @@ claims:
   predicate: decreases
   object:
     kind: measured_outcome
-    label: cell accumulation
-    id: GO:0008283
+    label: Cell count
   direction: decrease
   context_id: ctx_oe19
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   backed_by:
@@ -184,16 +199,17 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 2C
-    quote: 'As shown in Figure 2C,D, HMGA1 downregulation significantly impaired cell accumulation in
-      the culture and increased the apoptotic index in both cell lines (OE19: approximately 1.25‐fold
-      at 72 h; OE33: approximately 1.26‐ and 1.4‐fold at 48 and 72 h, respectively; all p < 0.001), compared
-      to non‐silenced cells (transfected with siSCR)'
+    quote: 'As shown in Figure 2C,D, HMGA1 downregulation significantly impaired cell accumulation in the
+      culture and increased the apoptotic index in both cell lines (OE19: approximately 1.25‐fold at 72 h;
+      OE33: approximately 1.26‐ and 1.4‐fold at 48 and 72 h, respectively; all p < 0.001), compared to non‐silenced
+      cells (transfected with siSCR)'
   comparison:
     type: two_group
     comparator:
       label: siSCR control
-  notes: 'Cell count at 72 h: OE19 ~1.25-fold decrease, OE33 ~1.26-fold (48 h) and ~1.4-fold (72 h) decrease;
-    all p < 0.001.'
+  notes: The cell-count curves extend to 96 h. OE19 shows two stars at 72 and 96 h. OE33 shows three at 72
+    h and two at 96 h. Two stars denote p below 0.01 and three denote p below 0.001. The prose fold increases
+    refer to the separate apoptosis endpoint in panel D.
   significance: significant
 - claim_id: PMC13888330.c07
   subject:
@@ -267,15 +283,17 @@ claims:
   significance: significant
 - claim_id: PMC13888330.c09
   subject:
-    kind: gene_set
-    label: HMGA1-correlated genes
-    defined_as: 604 differentially expressed genes correlated with HMGA1 mRNA in TCGA-ESCA EAC tumours
-  predicate: enriched_in
+    action: knockdown
+    entity:
+      kind: gene
+      label: HMGA1
+      id: ENSG00000137309
+    detail: siHMGA1 versus siSCR, 48 h
+  predicate: decreases
   object:
-    kind: pathway_or_process
-    label: cell cycle
-    id: GO:0007049
-  direction: increase
+    kind: measured_outcome
+    label: Cell invasion through Matrigel
+  direction: decrease
   context_id: ctx_oe19
   claim_type: quantitative_result
   asserted_strength: causal
@@ -287,15 +305,23 @@ claims:
   locator:
     section: Results
     figure_or_table: Figure 2E
-    quote: 'Similarly, cell migration and invasion were also reduced upon HMGA1 silencing in both cell
-      lines (OE19: a decrease of about 60% and 40%, respectively; OE33: a decrease of about 50% and 60%,
-      respectively; all p < 0.001), compared to non‐silenced cells (transfected with siSCR) (Figure 2E)'
+    quote: 'Similarly, cell migration and invasion were also reduced upon HMGA1 silencing in both cell lines
+      (OE19: a decrease of about 60% and 40%, respectively; OE33: a decrease of about 50% and 60%, respectively;
+      all p < 0.001), compared to non‐silenced cells (transfected with siSCR) (Figure 2E)'
   comparison:
     type: two_group
     comparator:
       label: siSCR control
-  notes: 'Matrigel invasion: OE19 ~40% decrease, OE33 ~60% decrease; all p < 0.001 (Figure 2E).'
+  notes: Invasion was reduced by roughly 40% in OE19 and 60% in OE33 at 48 h. The Discussion leaves open a
+    contribution from reduced proliferation. Migration is reported separately.
   significance: significant
+  reported_stats:
+    oe19_percent_decrease: 40
+    oe33_percent_decrease: 60
+    approximate: true
+    p_value:
+      value: 0.001
+      relation: below
 - claim_id: PMC13888330.c10
   subject:
     kind: gene_set
@@ -316,16 +342,20 @@ claims:
   rests_on: both
   locator:
     section: Results
-    figure_or_table: Figure 3A
-    quote: Subsequent pathway enrichment analysis identified the cell cycle as the most significantly
-      enriched biological process (Figure 3A)
+    figure_or_table: Figure 3A, Table 3
+    quote: Subsequent pathway enrichment analysis identified the cell cycle as the most significantly enriched
+      biological process (Figure 3A)
   comparison:
     type: two_group
     comparator:
-      label: genes not correlated with HMGA1
-  notes: KEGG enrichment on 604 genes correlated with HMGA1 mRNA in TCGA-ESCA; cell cycle most significant
-    pathway (Figure 3A).
+      label: Human genome background for the over-representation analysis
+  notes: WebGestalt used the human genome as background. The cell-cycle pathway ranked first, with 32 genes
+    from the 604 correlated hits among 7,403 differentially expressed genes. The authors give no pathway p
+    value here.
   significance: significant
+  reported_stats:
+    input_genes: 604
+    pathway_hits: 32
 - claim_id: PMC13888330.c11
   subject:
     kind: rna
@@ -351,33 +381,45 @@ claims:
       p < 0.001) (Figure 3B)
   comparison:
     type: continuous
-  notes: Spearman correlation rho = 0.53, p < 0.001 in TCGA-ESCA EAC tumours (Figure 3B).
+  notes: Spearman correlation of HMGA1 and CCNE1 mRNA levels in the EAC expression dataset. This is an association
+    across tumour samples.
   significance: significant
+  reported_stats:
+    spearman_rho: 0.53
+    p_value:
+      value: 0.001
+      relation: below
 - claim_id: PMC13888330.c12
   subject:
-    kind: protein
-    label: HMGA1
-    id: ENSG00000137309
-  predicate: binds
+    kind: measured_outcome
+    label: Predicted HMGA1 recognition motifs
+    measures:
+      kind: protein
+      label: HMGA1
+      id: ENSG00000137309
+  predicate: occurs_in
   object:
-    kind: gene
-    label: CCNE1 promoter region
-    id: ENSG00000105173
+    kind: other
+    label: CCNE1 promoter
+    description: Region examined by MatInspector in panel C
   direction: present
   context_id: ctx_tcga
-  claim_type: qualitative_result
+  claim_type: quantitative_result
   asserted_strength: descriptive
   author_certainty: demonstrated
   backed_by:
   - e18
-  rests_on: figure
+  rests_on: both
   locator:
     section: Results
     figure_or_table: Figure 3C
-    quote: In fact, multiple consensus HMGA1 binding sites were identified in the CCNE1 promoter region
-      (Figure 3C)
-  notes: MatInspector predicted 23 consensus HMGA1 binding sites (GATATTT) in CCNE1 promoter (Figure 3C).
+    quote: In fact, multiple consensus HMGA1 binding sites were identified in the CCNE1 promoter region (Figure
+      3C)
+  notes: MatInspector identified candidate motifs. The Discussion gives 23 potential sites. This is a promoter
+    sequence prediction without an occupancy or binding assay.
   significance: not_tested
+  reported_stats:
+    predicted_sites: 23
 - claim_id: PMC13888330.c13
   subject:
     action: knockdown
@@ -393,7 +435,7 @@ claims:
     id: ENSG00000105173
   direction: decrease
   context_id: ctx_oe19
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   backed_by:
@@ -409,9 +451,9 @@ claims:
     type: two_group
     comparator:
       label: siSCR control
-  notes: RT-qPCR at 12 h after transfection; cells synchronised with thymidine at G1/S. Slight CCNE1 decrease
-    (Figure 3D).
-  significance: not_reported
+  notes: At 12 h the authors describe a small reduction in CCNE1 RNA. The OE19 plot carries two stars (p below
+    0.01), and the OE33 plot carries three (p below 0.001).
+  significance: significant
 - claim_id: PMC13888330.c14
   subject:
     action: knockdown
@@ -517,9 +559,12 @@ claims:
   significance: significant
 - claim_id: PMC13888330.c17
   subject:
-    kind: measured_outcome
-    label: HMGA2-Rb proximity signal
-    id: GO:0005515
+    action: knockdown
+    entity:
+      kind: gene
+      label: HMGA1
+      id: ENSG00000137309
+    detail: siHMGA1 versus siSCR at 24, 48 and 72 h
   predicate: increases
   object:
     kind: rna
@@ -538,27 +583,39 @@ claims:
     section: Results
     figure_or_table: Figure 4D
     quote: 'Consistently, CDC6 expression was also increased following HMGA1 silencing (OE19: about 1.4‐fold
-      in all time periods evaluated; OE33: about 1.4‐ and 1.5‐fold at 48 and 72 h, respectively; all p
-      < 0.01) (Figure 4D)'
+      in all time periods evaluated; OE33: about 1.4‐ and 1.5‐fold at 48 and 72 h, respectively; all p < 0.01)
+      (Figure 4D)'
   comparison:
     type: two_group
     comparator:
-      label: siHMGA1 alone (with siSCR for HMGA2)
-  notes: CDC6 mRNA increased ~1.4-fold (OE19) and ~1.4-1.5-fold (OE33) after HMGA1 silencing; all p <
-    0.01 (Figure 4D).
+      label: siSCR control
+  notes: With siHMGA1 alone, the text reports about 1.4-fold higher CDC6 RNA in OE19 at 24, 48 and 72 h, and
+    about 1.4- and 1.5-fold in OE33 at 48 and 72 h. The plotted ratios look smaller. Proximity was measured
+    separately.
   significance: significant
+  reported_stats:
+    oe19_fold: 1.4
+    oe33_fold_48h: 1.4
+    oe33_fold_72h: 1.5
+    p_value:
+      value: 0.01
+      relation: below
+    approximate: true
 - claim_id: PMC13888330.c18
   subject:
-    kind: measured_outcome
-    label: HMGA2-Rb proximity signal
-    id: GO:0005515
+    action: knockdown
+    entity:
+      kind: gene
+      label: HMGA1
+      id: ENSG00000137309
+    detail: siHMGA1 for 48 h
   predicate: increases
   object:
     kind: measured_outcome
-    label: HMGA2-Rb interaction
+    label: HMGA2 and Rb proximity ligation signal per cell
   direction: increase
   context_id: ctx_oe33
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   backed_by:
@@ -566,60 +623,83 @@ claims:
   rests_on: both
   locator:
     section: Results
-    figure_or_table: Figure 5D
-    quote: This analysis revealed a marked increase in HMGA2–Rb interaction following HMGA1 silencing
+    figure_or_table: Figure 5E–F
+    quote: This analysis revealed a marked increase in HMGA2–Rb interaction following HMGA1 silencing (Figure
+      5D)
+  comparison:
+    type: two_group
+    comparator:
+      label: siSCR control
+  notes: The single knockdown increased the OE33 proximity signal at 48 h. The text cites D, which actually
+    quantifies CDC6. The E–F assay measures proximity and does not establish direct binding.
+  significance: significant
+  reported_stats:
+    stars: 1
+    threshold_p: 0.05
+    read_from_figure: true
+- claim_id: PMC13888330.c19
+  subject:
+    action: knockdown
+    entity:
+      kind: gene
+      label: HMGA2
+      id: ENSG00000149948
+    detail: siHMGA2 for 48 h
+  predicate: decreases
+  object:
+    kind: measured_outcome
+    label: HMGA2 and Rb proximity ligation signal per cell
+  direction: decrease
+  context_id: ctx_oe33
+  claim_type: qualitative_result
+  asserted_strength: causal
+  author_certainty: demonstrated
+  backed_by:
+  - e32
+  rests_on: both
+  locator:
+    section: Results
+    figure_or_table: Figure 5E–F
+    quote: In addition, we investigated the in situ interaction between HMGA2 and Rb using a proximity ligation
+      assay (PLA). This analysis revealed a marked increase in HMGA2–Rb interaction following HMGA1 silencing
+      (Figure 5D), whereas this interaction was substantially reduced upon concomitant silencing of HMGA2
       (Figure 5D)
   comparison:
     type: two_group
     comparator:
-      label: siHMGA1 alone (with siSCR for HMGA2)
-  notes: Duolink PLA for HMGA2-Rb proximity; marked increase after HMGA1 silencing in OE33 (Figure 5D).
-  significance: significant
-- claim_id: PMC13888330.c19
-  subject:
-    kind: protein
-    label: CDC6
-    id: ENSG00000094804
-  predicate: decreases
-  object:
-    kind: protein
-    label: CDC6
-    id: ENSG00000094804
-  direction: decrease
-  context_id: ctx_oe33
-  claim_type: quantitative_result
-  asserted_strength: causal
-  author_certainty: demonstrated
-  backed_by:
-  - e32
-  rests_on: both
-  locator:
-    section: Results
-    figure_or_table: Figure 5D
-    quote: In addition, we investigated the in situ interaction between HMGA2 and Rb using a proximity
-      ligation assay (PLA). This analysis revealed a marked increase in HMGA2–Rb interaction following
-      HMGA1 silencing (Figure 5D), whereas this interaction was substantially reduced upon concomitant
-      silencing of HMGA2 (Figure 5D)
-  comparison:
-    type: two_group
-    comparator:
-      label: siHMGA1 alone (with siSCR for HMGA2)
-  notes: Dual HMGA1/HMGA2 silencing substantially reduced HMGA2-Rb PLA signal vs HMGA1 silencing alone
-    (Figure 5D).
-  significance: significant
+      label: siHMGA1 alone
+  notes: Adding HMGA2 silencing lowered the mean proximity signal relative to HMGA1 silencing alone. Panel
+    F labels that contrast nonsignificant despite the description of a substantial reduction. The dual group
+    versus siSCR is also labeled nonsignificant.
+  significance: not_significant
+  conditions:
+  - role: under
+    entity:
+      action: knockdown
+      entity:
+        kind: gene
+        label: HMGA1
+        id: ENSG00000137309
+      detail: siHMGA1 for 48 h
 - claim_id: PMC13888330.c20
   subject:
-    kind: measured_outcome
-    label: S phase population
-    id: GO:0051320
+    action: knockdown
+    entity:
+      kind: gene
+      label: HMGA2
+      id: ENSG00000149948
+    detail: siHMGA2 for 48 h
   predicate: decreases
   object:
-    kind: protein
-    label: CDC6
-    id: ENSG00000094804
+    kind: measured_outcome
+    label: CDC6 mean fluorescence intensity
+    measures:
+      kind: protein
+      label: CDC6
+      id: ENSG00000094804
   direction: decrease
   context_id: ctx_oe33
-  claim_type: quantitative_result
+  claim_type: qualitative_result
   asserted_strength: causal
   author_certainty: demonstrated
   backed_by:
@@ -627,24 +707,41 @@ claims:
   rests_on: both
   locator:
     section: Results
-    figure_or_table: Figure 5C
-    quote: although HMGA1 silencing increased HMGA2 (Figure 4B) and CDC6 gene and protein levels (Figure
-      5C), this effect was reversed by HMGA2 silencing in combination with HMGA1 silencing (Figure 5B,C)
+    figure_or_table: Figure 5C–D
+    quote: although HMGA1 silencing increased HMGA2 (Figure 4B) and CDC6 gene and protein levels (Figure 5C),
+      this effect was reversed by HMGA2 silencing in combination with HMGA1 silencing (Figure 5B,C)
   comparison:
     type: two_group
     comparator:
-      label: siSCR control
-  notes: Dual silencing reversed HMGA1-silencing-induced CDC6 increase (IF quantification, Figure 5C,D).
+      label: siHMGA1 alone
+  notes: The starred comparison on the CDC6 fluorescence plot is the dual knockdown versus siHMGA1 alone at
+    48 h. The single knockdown mean is higher than the scrambled control, without a marked test for that pair.
   significance: significant
+  conditions:
+  - role: under
+    entity:
+      action: knockdown
+      entity:
+        kind: gene
+        label: HMGA1
+        id: ENSG00000137309
+      detail: siHMGA1 for 48 h
+  reported_stats:
+    stars: 1
+    threshold_p: 0.05
+    read_from_figure: true
 - claim_id: PMC13888330.c21
   subject:
-    kind: measured_outcome
-    label: cell number
-    id: GO:0008283
+    action: knockdown
+    entity:
+      kind: gene
+      label: HMGA1
+      id: ENSG00000137309
+    detail: siHMGA1 for 48 h
   predicate: decreases
   object:
     kind: measured_outcome
-    label: S phase population
+    label: OE33 S-phase fraction by PI and BrdU flow cytometry
   direction: decrease
   context_id: ctx_oe33
   claim_type: quantitative_result
@@ -662,9 +759,20 @@ claims:
     type: two_group
     comparator:
       label: siSCR control
-  notes: PI/BrdU FACS at 48 h; dual HMGA1/HMGA2 silencing reduced S-phase fraction in OE33 (p = 0.0256,
-    Figure 5H/F).
+  notes: The OE33 S-phase fraction fell with dual silencing at 48 h. The text assigns the p value to this
+    flow-cytometry comparison. Its reference to panel F conflicts with the H label on the figure.
   significance: significant
+  conditions:
+  - role: with
+    entity:
+      action: knockdown
+      entity:
+        kind: gene
+        label: HMGA2
+        id: ENSG00000149948
+      detail: siHMGA2 for 48 h
+  reported_stats:
+    p_value: 0.0256
 - claim_id: PMC13888330.c22
   subject:
     action: knockdown
@@ -672,11 +780,11 @@ claims:
       kind: gene
       label: HMGA1
       id: ENSG00000137309
-    detail: siHMGA1 + siHMGA2 dual silencing versus siSCR, 48 h
+    detail: siHMGA1 for 48 h
   predicate: decreases
   object:
     kind: measured_outcome
-    label: cell number
+    label: Reported EAC cell density
   direction: decrease
   context_id: ctx_oe33
   claim_type: quantitative_result
@@ -687,43 +795,130 @@ claims:
   rests_on: both
   locator:
     section: Results
-    figure_or_table: Figure 5E
-    quote: In contrast to HMGA1 silencing alone (Figure 3E), dual HMGA1 and HMGA2 silencing resulted in
-      a reduction in the number of EAC cells (8.05 × 104 cells/mL ±3.46) compared to the siSCR group (18
-      × 104 cells/mL ±12.73) (Figure 5E)
+    figure_or_table: Figure 5G
+    quote: In contrast to HMGA1 silencing alone (Figure 3E), dual HMGA1 and HMGA2 silencing resulted in a
+      reduction in the number of EAC cells (8.05 × 104 cells/mL ±3.46) compared to the siSCR group (18 × 104
+      cells/mL ±12.73) (Figure 5E)
   comparison:
     type: two_group
     comparator:
       label: siSCR control
-  notes: 'Phase-contrast counting at 48 h: dual silencing 8.05e4 ± 3.46 vs siSCR 18e4 ± 12.73 cells/mL
-    (Figure 5E/G).'
-  significance: significant
+  notes: Dual silencing at 48 h. The text gives cell densities for EAC cells without clearly assigning the
+    two values to a single line. The panel shows both OE19 and OE33. The quoted p value concerns the separate
+    S-phase result. The dispersion scale on the densities is unclear.
+  significance: not_reported
+  conditions:
+  - role: with
+    entity:
+      action: knockdown
+      entity:
+        kind: gene
+        label: HMGA2
+        id: ENSG00000149948
+      detail: siHMGA2 for 48 h
+  reported_stats:
+    dual_cells_per_ml: 80500
+    scrambled_cells_per_ml: 180000
 - claim_id: PMC13888330.c23
   subject:
-    kind: gene
+    kind: rna
     label: MIR196A2
     id: ENSG00000207924
-  predicate: modifies
+  predicate: associated_with
   object:
-    kind: gene
+    kind: rna
     label: HMGA2
     id: ENSG00000149948
-  direction: decrease
+  direction: not_stated
   context_id: ctx_oe33
   claim_type: hypothesis
-  asserted_strength: causal
+  asserted_strength: associational
   author_certainty: speculated
   backed_by:
-  - e26
+  - e24
   - e27
-  - e30
-  - e32
-  rests_on: text
+  rests_on: both
   locator:
     section: Discussion
-    quote: Nevertheless, further studies are needed to establish the direct contribution of miR‐196a‐2
-      to HMGA2 upregulation and to determine whether the observed changes in CDC6 expression are mediated
-      by E2F activation
-  notes: Authors speculate miR-196a-2 downregulation mediates HMGA2 upregulation after HMGA1 silencing;
-    direct evidence needed.
-  significance: not_tested
+    quote: Nevertheless, further studies are needed to establish the direct contribution of miR‐196a‐2 to
+      HMGA2 upregulation and to determine whether the observed changes in CDC6 expression are mediated by
+      E2F activation
+    figure_or_table: Figure 6
+  notes: The authors propose that less miR-196a-2 could contribute to the rise in HMGA2 after HMGA1 silencing.
+    Direct mediation and the role of E2F remain unresolved. Figure 6 summarizes the proposed mechanism.
+discrepancies:
+- discrepancy_id: d1
+  kind: within_paper
+  claim_ids:
+  - PMC13888330.c02
+  statements:
+  - locator:
+      section: Results
+    quote: Consistently, HMGA1 protein levels were also elevated in EAC tissues, as demonstrated by immunohistochemistry
+      (IHC) analysis, with around 50% of samples displaying scores 2+ to 4+ of staining positiveness (Figure
+      1B,C)
+  - locator:
+      section: Figures
+      figure_or_table: Figure 1B,C
+    read_from_figure: true
+    quote: The EAC bars for scores 2+, 3+ and 4+ together appear to account for essentially the entire tumour
+      distribution, with the 4+ bar alone near two thirds.
+- discrepancy_id: d2
+  kind: within_paper
+  claim_ids:
+  - PMC13888330.c17
+  statements:
+  - locator:
+      section: Results
+    quote: 'Consistently, CDC6 expression was also increased following HMGA1 silencing (OE19: about 1.4‐fold
+      in all time periods evaluated; OE33: about 1.4‐ and 1.5‐fold at 48 and 72 h, respectively; all p < 0.01)
+      (Figure 4D)'
+  - locator:
+      section: Figures
+      figure_or_table: Figure 4D
+    read_from_figure: true
+    quote: The three OE19 bars are around 1.2 times the control line. The last two OE33 bars are around 1.25
+      and 1.35.
+- discrepancy_id: d3
+  kind: within_paper
+  claim_ids:
+  - PMC13888330.c18
+  statements:
+  - locator:
+      section: Results
+    quote: This analysis revealed a marked increase in HMGA2–Rb interaction following HMGA1 silencing (Figure
+      5D)
+  - locator:
+      section: Figures
+      figure_or_table: Figure 5E–F
+    read_from_figure: true
+    quote: The proximity images and quantification occupy E and F. D contains a plot of CDC6 fluorescence.
+- discrepancy_id: d4
+  kind: within_paper
+  claim_ids:
+  - PMC13888330.c21
+  statements:
+  - locator:
+      section: Results
+    quote: accompanied by a significant decrease in S‐phase population in OE33 cells (p = 0.0256) (Figure
+      5F)
+  - locator:
+      section: Figures
+      figure_or_table: Figure 5H
+    read_from_figure: true
+    quote: The PI and BrdU plots and the OE33 S-phase comparison appear in H. F quantifies proximity.
+- discrepancy_id: d5
+  kind: within_paper
+  claim_ids:
+  - PMC13888330.c22
+  statements:
+  - locator:
+      section: Results
+    quote: In contrast to HMGA1 silencing alone (Figure 3E), dual HMGA1 and HMGA2 silencing resulted in a
+      reduction in the number of EAC cells (8.05 × 104 cells/mL ±3.46) compared to the siSCR group (18 × 104
+      cells/mL ±12.73) (Figure 5E)
+  - locator:
+      section: Figures
+      figure_or_table: Figure 5G
+    read_from_figure: true
+    quote: The phase-contrast fields occupy G. E shows the proximity assay.
