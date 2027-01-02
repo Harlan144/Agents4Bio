@@ -1,0 +1,697 @@
+schema_version: "0.4"
+paper_id: "PMC10722811"
+claims:
+  - claim_id: PMC10722811.c01
+    subject:
+      action: treatment
+      entity:
+        kind: exposure
+        label: 3D MRI-based preoperative cryo-needle planning
+    predicate: increases
+    object:
+      kind: measured_outcome
+      label: predicted tumor ablation zone coverage
+    direction: increase
+    context_id: ctx1
+    claim_type: method
+    asserted_strength: causal
+    author_certainty: suggested
+    backed_by:
+      - PMC10722811.e01
+    rests_on: both
+    locator:
+      section: Materials and methods
+      figure_or_table: "Figure 1"
+      quote: "To achieve optimal tumor coverage, the number of needles, trajectory, and placement were planned based on the generated modules."
+    notes: "Preoperative 3D reconstructions (Mimics v23) modeled 4 cm radius ice balls at each cryo-needle tip to cover the tumor while avoiding adjacent major vessels, nerves, and vital organs (Figure 1)."
+
+  - claim_id: PMC10722811.c02
+    claim_kind: method_performance
+    method:
+      kind: method
+      label: skin fiducial marker MRI-navigated cryosurgery preoperative 3D planning
+    task:
+      label: match intraoperative cryo-needle count and placement to preoperative 3D plan in extra-abdominal desmoid tumors
+      assay_ref: "OBI:0002985"
+      target_entity:
+        kind: disease
+        label: extra-abdominal desmoid tumor
+        id: "MONDO:0007608"
+    comparison_outcome: standalone
+    metrics:
+      - name: preoperative_plan_adherence
+        higher_is_better: true
+        method_value: 100
+        unit: "%"
+      - name: median_surgical_time
+        higher_is_better: false
+        method_value: 82
+        unit: min
+    significance: not_tested
+    evaluation_split: authors_own_data
+    is_authors_own_method: true
+    context_id: ctx1
+    backed_by:
+      - PMC10722811.e01
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Table 2"
+      quote: "Each procedure included 2-12 needles, and all needles demonstrated 100% fit to the pre-determined plan."
+    notes: "Across 15 procedures in 11 patients (2-12 needles per procedure), intraoperative cone-beam CT confirmed 100% match between planned and placed cryo-needles; median surgical time was 82 min (IQR 65-90 min)."
+
+  - claim_id: PMC10722811.c03
+    subject:
+      action: treatment
+      entity:
+        kind: chemical
+        label: warm normal saline
+        id: "CHEBI:26710"
+    predicate: localizes_to
+    object:
+      kind: anatomy
+      label: subcutaneous tissue
+      id: "UBERON:0002072"
+    direction: present
+    context_id: ctx1
+    claim_type: method
+    asserted_strength: descriptive
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10722811.e01
+    rests_on: both
+    locator:
+      section: Materials and methods
+      figure_or_table: "Figure 3D"
+      quote: "To protect the underlying skin, a barrier was created by continuously injecting warm normal saline into the subcutaneous layer to hydro-dissect the skin from the underlying tissue."
+    notes: "Figure 3A-D documents pointer registration of skin fiducial markers (3A), Sure-Track needle calibration with ultrasound verification (3B), StealthStation MRI navigation (3C), and cryo-needle placement with warm saline subcutaneous hydro-dissection and core tumor temperature below -40 degrees Celsius (3D)."
+
+  - claim_id: PMC10722811.c04
+    subject:
+      kind: exposure
+      label: prior oncologic treatment
+    predicate: precedes
+    object:
+      kind: exposure
+      label: MRI-navigated percutaneous cryosurgery
+    direction: present
+    context_id: ctx1
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: descriptive
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10722811.e05
+    reported_stats:
+      numerator: 4
+      denominator: 11
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Table 1"
+      quote: "Four patients had previous treatments prior to the CRA (Table 1)."
+    notes: "Cohort baseline summary in Table 1: 4 of 11 adult patients (6 females, 5 males; mean age 39.9 +/- 15.6 years) had received prior chemotherapy, biologic therapy, or surgical resection before CRA."
+
+  - claim_id: PMC10722811.c05
+    subject:
+      kind: measured_outcome
+      label: additional tumor growth requiring repeat cryosurgery
+      id: "EFO:0004952"
+    predicate: occurs_in
+    object:
+      kind: disease
+      label: extra-abdominal desmoid tumor
+      id: "MONDO:0007608"
+    direction: present
+    context_id: ctx1
+    conditions:
+      - role: under
+        entity:
+          action: treatment
+          entity:
+            kind: exposure
+            label: MRI-navigated percutaneous cryosurgery
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: descriptive
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10722811.e02
+    reported_stats:
+      numerator: 3
+      denominator: 11
+      percentage: 27
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Table 2"
+      quote: "Three patients (27%) demonstrated additional tumor growth, required additional cryosurgery procedures, and eventually showed improvement, (two patients required two procedures and one patient three procedures)."
+    notes: "Eight of 11 patients (73%) required a single procedure and 3 of 11 (27%) required repeat procedures in Results 3.1 and Table 2 (15 total procedures), whereas Abstract and Discussion state four patients required additional/revision CRAs."
+
+  - claim_id: PMC10722811.c06
+    subject:
+      kind: phenotype
+      label: muscle necrosis
+      id: "MP:0003852"
+    predicate: occurs_in
+    object:
+      kind: disease
+      label: extra-abdominal desmoid tumor
+      id: "MONDO:0007608"
+    direction: present
+    context_id: ctx1
+    conditions:
+      - role: under
+        entity:
+          action: treatment
+          entity:
+            kind: exposure
+            label: MRI-navigated percutaneous cryosurgery
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: descriptive
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10722811.e02
+    reported_stats:
+      numerator: 1
+      denominator: 11
+      percentage: 9
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Table 2"
+      quote: "According to SIR adverse event classification guidelines, only one participant had a mild complication of muscle necrosis (grade 1) [22]."
+    notes: "One of 11 patients (9%) experienced a grade 1 complication (reported as muscle necrosis in Abstract, Results 3.1, and Table 2, and as skin necrosis in Discussion)."
+
+  - claim_id: PMC10722811.c07
+    subject:
+      action: treatment
+      entity:
+        kind: exposure
+        label: MRI-navigated percutaneous cryosurgery
+    predicate: decreases
+    object:
+      kind: measured_outcome
+      label: total tumor volume
+      id: "EFO:0004134"
+      unit: cm3
+    direction: decrease
+    context_id: ctx1
+    comparison:
+      type: two_group
+      comparator:
+        label: pre-ablation MRI
+      time:
+        label: post-ablation MRI (representative lesion)
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10722811.e03
+    reported_stats:
+      pre_ablation_cm3: 373.327
+      post_ablation_cm3: 161.165
+      read_from_figure: true
+    rests_on: both
+    locator:
+      section: Materials and methods
+      figure_or_table: "Figure 2C"
+      quote: "Light blue, red and green dashed lines show the reduction in total size, viable and non-viable tissue, respectively"
+    notes: "Representative lesion GMM segmentation in Figure 2C shows total tumor volume decreasing from 373.327 cm3 pre-ablation (L1) to 161.165 cm3 post-ablation (L2)."
+
+  - claim_id: PMC10722811.c08
+    subject:
+      action: treatment
+      entity:
+        kind: exposure
+        label: MRI-navigated percutaneous cryosurgery
+    predicate: decreases
+    object:
+      kind: measured_outcome
+      label: viable tumor volume
+      unit: cm3
+    direction: decrease
+    context_id: ctx1
+    comparison:
+      type: two_group
+      comparator:
+        label: pre-ablation MRI
+      time:
+        label: post-ablation MRI (representative lesion)
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10722811.e03
+    reported_stats:
+      pre_ablation_cm3: 198.064
+      post_ablation_cm3: 59.87
+      read_from_figure: true
+    rests_on: both
+    locator:
+      section: Materials and methods
+      figure_or_table: "Figure 2C"
+      quote: "Light blue, red and green dashed lines show the reduction in total size, viable and non-viable tissue, respectively"
+    notes: "Representative lesion GMM segmentation in Figure 2C shows high-intensity viable tumor volume decreasing from 198.064 cm3 pre-ablation (L1-High) to 59.87 cm3 post-ablation (L2-High)."
+
+  - claim_id: PMC10722811.c09
+    subject:
+      action: treatment
+      entity:
+        kind: exposure
+        label: MRI-navigated percutaneous cryosurgery
+    predicate: decreases
+    object:
+      kind: measured_outcome
+      label: non-viable tumor volume
+      id: "EFO:0009426"
+      unit: cm3
+    direction: decrease
+    context_id: ctx1
+    comparison:
+      type: two_group
+      comparator:
+        label: pre-ablation MRI
+      time:
+        label: post-ablation MRI (representative lesion)
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10722811.e03
+    reported_stats:
+      pre_ablation_cm3: 175.262
+      post_ablation_cm3: 101.294
+      read_from_figure: true
+    rests_on: both
+    locator:
+      section: Materials and methods
+      figure_or_table: "Figure 2C"
+      quote: "Light blue, red and green dashed lines show the reduction in total size, viable and non-viable tissue, respectively"
+    notes: "Representative lesion GMM segmentation in Figure 2C shows low-intensity non-viable/necrotic tumor volume decreasing from 175.262 cm3 pre-ablation (L1-Low) to 101.294 cm3 post-ablation (L2-Low)."
+
+  - claim_id: PMC10722811.c10
+    subject:
+      action: treatment
+      entity:
+        kind: exposure
+        label: MRI-navigated percutaneous cryosurgery
+    predicate: decreases
+    object:
+      kind: measured_outcome
+      label: total tumor volume
+      id: "EFO:0004134"
+      unit: mL
+    direction: decrease
+    context_id: ctx1
+    comparison:
+      type: two_group
+      comparator:
+        label: pre-operative baseline
+      time:
+        label: 3 to 12 months post-operation
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10722811.e03
+    reported_stats:
+      pre_op_median_mL: 158.5
+      post_op_median_mL: 77.9
+      median_percent_change: -56.95
+      iqr_percent_low: -72.14
+      iqr_percent_high: -25.6
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Table 4"
+      quote: "Median tumor volumes pre- and post-operation were 158.5 mL [32.9, 331.7] and 77.9 mL [10.4, 201.5], respectively, yielding a reduction of 56.9% [25.6%, 72.1%]."
+    notes: "Ten of 11 patients showed total tumor volume reduction; one patient's tumor did not shrink in total volume (158.5 to 201.5 mL) despite viable volume reduction. Abstract reports IQR upper bound as -72.4% and Discussion reports mean +/- SD reduction of 53.7% +/- 33.8%."
+
+  - claim_id: PMC10722811.c11
+    subject:
+      action: treatment
+      entity:
+        kind: exposure
+        label: MRI-navigated percutaneous cryosurgery
+    predicate: decreases
+    object:
+      kind: measured_outcome
+      label: viable tumor volume
+      unit: mL
+    direction: decrease
+    context_id: ctx1
+    comparison:
+      type: two_group
+      comparator:
+        label: pre-operative baseline
+      time:
+        label: 3 to 12 months post-operation
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10722811.e03
+    reported_stats:
+      pre_op_median_mL: 82.6
+      post_op_median_mL: 5.3
+      pre_op_iqr_low_mL: 23.0
+      pre_op_iqr_high_mL: 167.5
+      post_op_iqr_low_mL: 2.8
+      post_op_iqr_high_mL: 78.2
+      patients_with_reduction: 11
+      total_patients: 11
+    rests_on: both
+    locator:
+      section: Discussion
+      figure_or_table: "Table 3; Table 4"
+      quote: "In the current cohort, a notable reduction was observed in the TTV and VTV in all but one patient."
+    notes: "Across all 11 patients in Table 3, absolute viable tumor volume decreased from pre-op median 82.6 mL [IQR 23.0-167.5] to post-op median 5.3 mL [IQR 2.8-78.2] in Table 4 (Note: although Discussion sentence 254 says reduction in TTV and VTV in all but one patient, Table 3 and a later Discussion sentence show all 11/11 patients had VTV reduction while 10/11 had TTV reduction)."
+
+  - claim_id: PMC10722811.c12
+    subject:
+      action: treatment
+      entity:
+        kind: exposure
+        label: MRI-navigated percutaneous cryosurgery
+    predicate: decreases
+    object:
+      kind: measured_outcome
+      label: viable tumor volume percentage
+      unit: "%"
+    direction: decrease
+    context_id: ctx1
+    comparison:
+      type: two_group
+      comparator:
+        label: pre-operative baseline
+      time:
+        label: 3 to 12 months post-operation
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10722811.e03
+    reported_stats:
+      pre_op_median_pct: 56.75
+      post_op_median_pct: 37.5
+      reported_delta_pct_median: -68.66
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Table 4"
+      quote: "Before the operation, tumors consisted of 43.3% [21.5%, 51.0%] non-viable tissue and 56.7% [48.9%, 78.5%] viable tissue, compared with 60.7% [54.6%, 79.9%] non-viable tissue and 37.5% [11.8%, 43.1%] viable tissue following surgery."
+    notes: "Percentage viable tissue volume decreased from 56.75% to 37.50% post-operation. Note internal discrepancies in reported VTV percent reduction: -68.6% [-38.8, -175.7] in Results/Table 4 vs -80.4% [-53.3, -95.2] in Abstract and 31% +/- 16.1% in Discussion."
+
+  - claim_id: PMC10722811.c13
+    subject:
+      action: treatment
+      entity:
+        kind: exposure
+        label: MRI-navigated percutaneous cryosurgery
+    predicate: increases
+    object:
+      kind: measured_outcome
+      label: non-viable tumor volume percentage
+      id: "EFO:0009426"
+      unit: "%"
+    direction: increase
+    context_id: ctx1
+    comparison:
+      type: two_group
+      comparator:
+        label: pre-operative baseline
+      time:
+        label: 3 to 12 months post-operation
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10722811.e03
+    reported_stats:
+      pre_op_median_pct: 43.25
+      post_op_median_pct: 60.75
+    rests_on: both
+    locator:
+      section: Results
+      figure_or_table: "Table 4"
+      quote: "Before the operation, tumors consisted of 43.3% [21.5%, 51.0%] non-viable tissue and 56.7% [48.9%, 78.5%] viable tissue, compared with 60.7% [54.6%, 79.9%] non-viable tissue and 37.5% [11.8%, 43.1%] viable tissue following surgery."
+    notes: "Non-viable tissue fraction increased from 43.25% [IQR 21.47-51.04] pre-op to 60.75% [IQR 54.64-79.93] post-op in Table 4 (Table 4 prints delta % non-viable volume as -22.81 [-83.18, 6.68] with inverted sign)."
+
+  - claim_id: PMC10722811.c14
+    subject:
+      action: treatment
+      entity:
+        kind: exposure
+        label: MRI-navigated percutaneous cryosurgery
+    predicate: increases
+    object:
+      kind: measured_outcome
+      label: SF-36 physical health score
+      id: "EFO:0011014"
+    direction: increase
+    context_id: ctx1
+    comparison:
+      type: two_group
+      comparator:
+        label: pre-operative baseline
+      time:
+        value: 12
+        unit: months
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10722811.e04
+    reported_stats:
+      pre_op_mean: 41.6
+      post_op_mean: 53.4
+    rests_on: text
+    locator:
+      section: Results
+      quote: "Pre-operation, the average physical and mental scores were 41.6 [29.4, 43] and 26.3 [17.6, 40.9] respectively. Post-operation, the average physical and mental scores were 53.4 [38, 59.7] and 38 [31.2, 52.7] respectively."
+    notes: "SF-36 physical score increased from 41.6 [29.4, 43] pre-op to 53.4 [38, 59.7] at 12 months post-op; Discussion notes 8 patients improved in both physical and mental scores, 2 in physical only, and 1 in mental only."
+
+  - claim_id: PMC10722811.c15
+    subject:
+      action: treatment
+      entity:
+        kind: exposure
+        label: MRI-navigated percutaneous cryosurgery
+    predicate: increases
+    object:
+      kind: measured_outcome
+      label: SF-36 mental health score
+    direction: increase
+    context_id: ctx1
+    comparison:
+      type: two_group
+      comparator:
+        label: pre-operative baseline
+      time:
+        value: 12
+        unit: months
+    significance: not_tested
+    claim_type: quantitative_result
+    asserted_strength: associational
+    author_certainty: demonstrated
+    backed_by:
+      - PMC10722811.e04
+    reported_stats:
+      pre_op_mean: 26.3
+      post_op_mean: 38
+    rests_on: text
+    locator:
+      section: Results
+      quote: "Pre-operation, the average physical and mental scores were 41.6 [29.4, 43] and 26.3 [17.6, 40.9] respectively. Post-operation, the average physical and mental scores were 53.4 [38, 59.7] and 38 [31.2, 52.7] respectively."
+    notes: "SF-36 mental score increased from 26.3 [17.6, 40.9] pre-op to 38 [31.2, 52.7] at 12 months post-op."
+
+  - claim_id: PMC10722811.c16
+    subject:
+      action: treatment
+      entity:
+        kind: exposure
+        label: MRI-navigated percutaneous cryosurgery
+    predicate: decreases
+    object:
+      kind: disease
+      label: extra-abdominal desmoid tumor
+      id: "MONDO:0007608"
+    direction: decrease
+    context_id: ctx1
+    claim_type: interpretation
+    asserted_strength: causal
+    author_certainty: suggested
+    backed_by:
+      - PMC10722811.e01
+      - PMC10722811.e02
+      - PMC10722811.e03
+      - PMC10722811.e04
+    supported_by_claims:
+      - PMC10722811.c05
+      - PMC10722811.c06
+      - PMC10722811.c10
+      - PMC10722811.c11
+      - PMC10722811.c14
+      - PMC10722811.c15
+    rests_on: text
+    locator:
+      section: Conclusion
+      quote: "These findings provide an early indication of the feasibility and efficacy of performing percutaneous cryosurgery using skin fiducial marker registration for MRI-computed navigation to treat EDTs safely."
+    notes: "Authors conclude that skin fiducial-based MRI-navigated percutaneous cryosurgery is feasible, safe, and reduces tumor burden while improving SF-36 quality of life in extra-abdominal desmoid tumors, though retrospective design and small sample size limit generalizability."
+
+  - claim_id: PMC10722811.c17
+    subject:
+      kind: disease
+      label: extra-abdominal desmoid tumor
+      id: "MONDO:0007608"
+    predicate: associated_with
+    object:
+      kind: measured_outcome
+      label: treatment outcome measurement
+      id: "EFO:0008383"
+    direction: not_stated
+    context_id: ctx1
+    claim_type: open_question
+    asserted_strength: associational
+    author_certainty: speculated
+    backed_by:
+      - PMC10722811.e03
+    rests_on: text
+    locator:
+      section: Conclusion
+      quote: "Larger cohorts and multicenter evaluations are needed to determine the efficacy of this technique."
+    notes: "Authors state that larger sample sizes and multicenter prospective evaluations are required to establish the therapeutic efficacy of skin fiducial-based MRI-navigated cryosurgery for extra-abdominal desmoid tumors."
+
+  - claim_id: PMC10722811.c18
+    subject:
+      kind: disease
+      label: extra-abdominal desmoid tumor
+      id: "MONDO:0007608"
+    predicate: associated_with
+    object:
+      kind: measured_outcome
+      label: disease recurrence
+      id: "EFO:0004952"
+    direction: not_stated
+    context_id: ctx1
+    claim_type: open_question
+    asserted_strength: associational
+    author_certainty: speculated
+    backed_by:
+      - PMC10722811.e02
+    rests_on: text
+    locator:
+      section: Discussion
+      quote: "A long-term follow-up is necessary to validate this procedure."
+    notes: "Authors emphasize that long-term follow-up beyond the 12-month minimum is necessary to validate durable local control and recurrence outcomes after MRI-navigated cryosurgery."
+
+  - claim_id: PMC10722811.c19
+    subject:
+      kind: disease
+      label: soft tissue neoplasm
+      id: "MONDO:0006424"
+    predicate: associated_with
+    object:
+      kind: measured_outcome
+      label: treatment outcome measurement
+      id: "EFO:0008383"
+    direction: not_stated
+    context_id: ctx1
+    claim_type: open_question
+    asserted_strength: associational
+    author_certainty: speculated
+    backed_by:
+      - PMC10722811.e01
+    rests_on: text
+    locator:
+      section: Discussion
+      quote: "This study’s success indicates the potential to use this technique for future cryosurgery as well other surgical approaches."
+    notes: "In discussing soft tissue tumors of the trunk and extremities, authors highlight as an open next step whether skin fiducial-based MRI navigation extends effectively to future cryosurgery indications and other surgical procedures."
+
+discrepancies:
+  - discrepancy_id: PMC10722811.d01
+    kind: within_paper
+    statements:
+      - quote: "Four patients required additional CRAs."
+        locator:
+          section: Abstract
+      - quote: "Three patients (27%) demonstrated additional tumor growth, required additional cryosurgery procedures, and eventually showed improvement, (two patients required two procedures and one patient three procedures)."
+        locator:
+          section: Results
+          figure_or_table: "Table 2"
+    claim_ids:
+      - PMC10722811.c05
+
+  - discrepancy_id: PMC10722811.d02
+    kind: within_paper
+    statements:
+      - quote: "According to SIR adverse event classification guidelines, only one participant had a mild complication of muscle necrosis (grade 1) [22]."
+        locator:
+          section: Results
+          figure_or_table: "Table 2"
+      - quote: "Only one participant (9%) experienced a post-operative complication of skin necrosis classified as a mild complication (grade 1) according to SIR adverse event guidelines [22]."
+        locator:
+          section: Discussion
+    claim_ids:
+      - PMC10722811.c06
+
+  - discrepancy_id: PMC10722811.d03
+    kind: within_paper
+    statements:
+      - quote: "Overall, tumor size decreased Median= -56.9% [-25.6, -72.4]) with a reduction in viable tissue, (Median= -80.4% [-53.3, -95.2])."
+        locator:
+          section: Abstract
+      - quote: "An increase in the percentage of non-viable tissue volume (NVTV) from the whole tumor was observed (median= -22.8% [6.6%, -83.3%], while a reduction of 68.6% [-38.8 -175.7] was observed in percentage of viable tissue volume (VTV)."
+        locator:
+          section: Results
+          figure_or_table: "Table 4"
+    claim_ids:
+      - PMC10722811.c12
+
+  - discrepancy_id: PMC10722811.d04
+    kind: within_paper
+    statements:
+      - quote: "Overall, tumor size decreased Median= -56.9% [-25.6, -72.4]) with a reduction in viable tissue, (Median= -80.4% [-53.3, -95.2])."
+        locator:
+          section: Abstract
+      - quote: "This cohort demonstrated a reduction of 53.7% ± 33.8% and 31% ± 16.1% for TTV and VTV, respectively."
+        locator:
+          section: Discussion
+    claim_ids:
+      - PMC10722811.c12
+
+  - discrepancy_id: PMC10722811.d05
+    kind: within_paper
+    statements:
+      - quote: "This method employed a semi-automatic 3D segmentation tool to successfully identify variations in complex tissues at the macroscopic level enabling volumetric segmentation of the desmoid tumor tissue of each patient (Fig. 3) [21]."
+        locator:
+          section: Materials and methods
+      - quote: "Figure 3 depicts intraoperative fiducial registration (A), Sure-Track cryo-needle calibration with ultrasound (B), StealthStation MRI navigation (C), and cryo-needle insertion with warm saline skin protection (D), whereas Figure 2 depicts the GMM volumetric segmentation."
+        locator:
+          section: Materials and methods
+          figure_or_table: "Figure 3"
+        read_from_figure: true
+    claim_ids:
+      - PMC10722811.c03
+
+  - discrepancy_id: PMC10722811.d06
+    kind: within_paper
+    statements:
+      - quote: "In the current cohort, a notable reduction was observed in the TTV and VTV in all but one patient."
+        locator:
+          section: Discussion
+      - quote: "Notably, one patient showed a reduction in VTV but not TTV."
+        locator:
+          section: Discussion
+    claim_ids:
+      - PMC10722811.c11
