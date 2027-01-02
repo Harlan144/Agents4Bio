@@ -1,0 +1,438 @@
+schema_version: "0.4"
+paper_id: "PMC7619464"
+models:
+- model_id: m_kpc
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: mutation
+    entity: {kind: gene, id: ENSMUSG00000030265, label: Kras}
+    detail: LSL-KrasG12D/+ conditional oncogenic Kras allele activated by Pdx-1-Cre in the pancreas
+  - action: mutation
+    entity: {kind: gene, id: ENSMUSG00000059552, label: Trp53}
+    detail: LSL-Trp53R172H/+ conditional mutant p53 allele activated by Pdx-1-Cre in the pancreas
+  delivery:
+    mode: conditional
+    driver: {label: Pdx-1-Cre driving recombination in the pancreas}
+  models_disease:
+  - disease: {kind: disease, id: MONDO:0005184, label: pancreatic ductal adenocarcinoma}
+    quote: "We utilized a subcutaneous syngeneic model, implanting LSL-KrasG12D/+;LSLTp53R172H/+;Pdx-1-Cre (KPC)-derived tumor cells from a metastatic tumor (the mM1 cell line).36 Although there are limitations, these subcutaneously implanted tumors are easier to manipulate than orthotopic tumors while retaining features of autochthonous parental KPC tumors, including a CAF-rich compartment/ECM deposition and similar immune cell composition/exclusion, due intrinsic immunosuppressive properties of KPC-derived tumors.37 We interrogated CAF heterogeneity at time points in subcutaneously implanted mM1 tumors (Figure 2A)."
+- model_id: m_mm1
+  taxon: NCBITaxon:10090
+  perturbations: []
+  delivery:
+    mode: site_delivered
+    site: [{kind: anatomy, id: UBERON:0002097, label: skin of body}]
+  models_disease:
+  - disease: {kind: disease, id: MONDO:0005184, label: pancreatic ductal adenocarcinoma}
+    quote: "We utilized a subcutaneous syngeneic model, implanting LSL-KrasG12D/+;LSLTp53R172H/+;Pdx-1-Cre (KPC)-derived tumor cells from a metastatic tumor (the mM1 cell line).36 Although there are limitations, these subcutaneously implanted tumors are easier to manipulate than orthotopic tumors while retaining features of autochthonous parental KPC tumors, including a CAF-rich compartment/ECM deposition and similar immune cell composition/exclusion, due intrinsic immunosuppressive properties of KPC-derived tumors.37 We interrogated CAF heterogeneity at time points in subcutaneously implanted mM1 tumors (Figure 2A)."
+- model_id: m_reporter
+  taxon: NCBITaxon:10090
+  perturbations:
+  - action: other
+    entity: {kind: gene, id: ENSMUSG00000035783, label: Acta2}
+    detail: Acta2-DsRed (alpha-SMA-RFP) reporter transgene crossed to a CAG-EGFP transgene, so that all fibroblasts are GFP+ and turn RFP+ on alpha-SMA upregulation
+  delivery: {mode: germline}
+  models_disease: []
+contexts:
+- context_id: ctx_hum_tma
+  taxon: NCBITaxon:9606
+  strain_or_population: human pancreatic ductal adenocarcinoma tissue microarrays (34 PDAC and 27 cancer-adjacent cores; a second array of 10 tumour cases) and whole sections
+  anatomy: [{kind: anatomy, id: UBERON:0001264, label: pancreas}]
+  cell_type: [{kind: cell_type, id: CL:0000623, label: natural killer cell}]
+  model_system: human_in_vivo
+  sex: not_reported
+  age_or_stage: adult patients, age not reported
+  disease_state: {kind: disease, id: MONDO:0005184, label: pancreatic ductal adenocarcinoma}
+- context_id: ctx_hum_flow
+  taxon: NCBITaxon:9606
+  strain_or_population: freshly digested human PDAC tumours from the Mainz tissue bank analysed by flow cytometry
+  anatomy: [{kind: anatomy, id: UBERON:0001264, label: pancreas}]
+  cell_type: [{kind: cell_type, id: CL:0000623, label: natural killer cell}]
+  model_system: human_primary_ex_vivo
+  sex: not_reported
+  age_or_stage: adult patients, age not reported
+  disease_state: {kind: disease, id: MONDO:0005184, label: pancreatic ductal adenocarcinoma}
+- context_id: ctx_mm1
+  model_id: m_mm1
+  taxon: NCBITaxon:10090
+  strain_or_population: subcutaneous mM1 (KPC-derived) tumours in female C57BL/6JOla mice, with matched blood of tumour-bearing mice and blood of PBS-injected controls
+  anatomy: [{kind: anatomy, id: UBERON:0002097, label: skin of body}, {kind: anatomy, id: UBERON:0000178, label: blood}]
+  cell_type: [{kind: cell_type, id: CL:0000623, label: natural killer cell}, {kind: cell_type, id: CL:0000057, label: fibroblast}]
+  model_system: animal_in_vivo
+  sex: female
+  age_or_stage: females about 6 to 12 weeks old at implantation, tumours analysed on days 7 to 15
+  disease_state: {kind: disease, id: MONDO:0005184, label: pancreatic ductal adenocarcinoma}
+- context_id: ctx_kpc
+  model_id: m_kpc
+  taxon: NCBITaxon:10090
+  strain_or_population: autochthonous pancreatic tumours of KPC mice aged about 32 weeks
+  anatomy: [{kind: anatomy, id: UBERON:0001264, label: pancreas}]
+  cell_type: [{kind: cell_type, id: CL:0000623, label: natural killer cell}, {kind: cell_type, id: CL:0000057, label: fibroblast}]
+  model_system: animal_in_vivo
+  sex: not_reported
+  age_or_stage: mice aged approximately 32 weeks
+  disease_state: {kind: disease, id: MONDO:0005184, label: pancreatic ductal adenocarcinoma}
+- context_id: ctx_cocult
+  taxon: NCBITaxon:10090
+  strain_or_population: IL-2 pre-activated splenic NK cells from wildtype C57BL/6JOla mice co-cultured with the KPC-derived Pan CAF or matched non-tumour Pan Fib lines and the mM1 tumour line, or with their conditioned media
+  anatomy: [{kind: anatomy, id: UBERON:0002106, label: spleen}]
+  cell_type: [{kind: cell_type, id: CL:0000623, label: natural killer cell}, {kind: cell_type, id: CL:0000057, label: fibroblast}]
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: donor mice 8 to 14 weeks old
+  disease_state: null
+- context_id: ctx_fibcyt
+  taxon: NCBITaxon:10090
+  strain_or_population: primary murine pancreatic fibroblasts cultured for at most 7 days and primed with IL-1 alpha, TNF-alpha, both, IFN-gamma or TGF-beta, then co-cultured with pre-activated splenic NK cells
+  anatomy: [{kind: anatomy, id: UBERON:0001264, label: pancreas}]
+  cell_type: [{kind: cell_type, id: CL:0000057, label: fibroblast}, {kind: cell_type, id: CL:0000623, label: natural killer cell}]
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: donor mice 8 to 14 weeks old
+  disease_state: null
+- context_id: ctx_icafgel
+  model_id: m_reporter
+  taxon: NCBITaxon:10090
+  strain_or_population: iCAF and myCAF sorted from mM1 tumours grown in CAG-EGFP alpha-SMA-RFP reporter mice and cultured in a collagen/GelMa hydrogel with NK cells, with the Pan CAF line as a control
+  anatomy: [{kind: anatomy, id: UBERON:0002097, label: skin of body}]
+  cell_type: [{kind: cell_type, id: CL:0000057, label: fibroblast}, {kind: cell_type, id: CL:0000623, label: natural killer cell}]
+  model_system: animal_primary_ex_vivo
+  sex: mixed
+  age_or_stage: mice 6 to 12 weeks old, tumours sorted at day 12
+  disease_state: {kind: disease, id: MONDO:0005184, label: pancreatic ductal adenocarcinoma}
+- context_id: ctx_scrna
+  taxon: NCBITaxon:10090
+  strain_or_population: published single-cell RNA sequencing of the fibroblast-enriched fraction of autochthonous KPC tumours (GEO GSE129455), reanalysed here
+  anatomy: [{kind: anatomy, id: UBERON:0001264, label: pancreas}]
+  cell_type: [{kind: cell_type, id: CL:0000057, label: fibroblast}]
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: not reported
+  disease_state: {kind: disease, id: MONDO:0005184, label: pancreatic ductal adenocarcinoma}
+- context_id: ctx_tcga
+  taxon: NCBITaxon:9606
+  strain_or_population: TCGA pancreatic adenocarcinoma and GTEx control pancreas expression and survival data queried through Gepia2
+  anatomy: [{kind: anatomy, id: UBERON:0001264, label: pancreas}]
+  cell_type: []
+  model_system: in_silico
+  sex: not_reported
+  age_or_stage: adult patients, age not reported
+  disease_state: {kind: disease, id: MONDO:0006047, label: pancreatic adenocarcinoma}
+experiments:
+- experiment_id: e01
+  locator: "Figures 1A and 1B; Figure S1A"
+  assay: "EFO:0022944"
+  design: cross_sectional
+  context_id: ctx_hum_tma
+  reported_n: "34 PDAC and 27 cancer-adjacent cores"
+  reported_unit: patient
+  data_availability: {kind: not_deposited}
+- experiment_id: e02
+  locator: "Figure 1C; Figure S1B"
+  assay: "OBI:0001986"
+  design: cross_sectional
+  context_id: ctx_hum_tma
+  reported_n: "10 tumour core cases; 3 whole sections"
+  reported_unit: patient
+  data_availability: {kind: not_deposited}
+- experiment_id: e03
+  locator: "Figure 1D; Figure S1C"
+  assay: "OBI:0000916"
+  design: cross_sectional
+  context_id: ctx_hum_flow
+  reported_n: 3
+  reported_unit: patient
+  data_availability: {kind: not_deposited}
+- experiment_id: e04
+  locator: "Figure 2B"
+  assay: "UNRESOLVED:caliper tumour volume measurement"
+  design: controlled_laboratory_experiment
+  context_id: ctx_mm1
+  reported_n: "18, 19 and 19 tumours at days 7, 11 and 13-15 (6 experiments pooled)"
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
+- experiment_id: e05
+  locator: "Figure 2C; Figures S2A-S2D"
+  assay: "OBI:0000916"
+  design: cross_sectional
+  context_id: ctx_mm1
+  reported_n: "9 day 7 and 9 day 11 tumours (2 experiments)"
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
+- experiment_id: e06
+  locator: "Figures 2D and 2E; Figures S2E and S2F"
+  assay: "EFO:0022944"
+  design: cross_sectional
+  context_id: ctx_mm1
+  reported_n: 5
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
+- experiment_id: e07
+  locator: "Figures 2F-2H"
+  assay: "EFO:0022944"
+  design: cross_sectional
+  context_id: ctx_kpc
+  reported_n: "4 tumours in 2F, 3 in 2G and 3 in 2H"
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
+- experiment_id: e08
+  locator: "Figures 3A-3D; Figures S3A-S3D"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_mm1
+  reported_n: "9 per group, except blood day 7 (n = 8) and day 7 PD-1 and CD49b (n = 4 tumour, n = 3 blood)"
+  reported_unit: animal
+  data_availability: {kind: not_deposited}
+- experiment_id: e09
+  locator: "Figures 4A-4C; Figures S4A-S4D"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_cocult
+  reported_n: 4
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity: {kind: other, label: pancreatic CAF or non-tumour fibroblast monolayer, description: KPC-derived Pan CAF line or matched non-tumour pancreatic Pan Fib line added to NK cell plus mM1 tumour cell cultures}
+    detail: tri-culture of pre-activated NK cells with mM1 tumour cells alone or together with Pan CAF or Pan Fib, at an NK to mM1 ratio of 2 to 1
+    time: {value: 24, unit: hours}
+    delivery: {mode: in_culture}
+  data_availability: {kind: not_deposited}
+- experiment_id: e10
+  locator: "Figures 4D and 4E; Figures S4E-S4G"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_cocult
+  reported_n: "4 independent experiments; 3 for the unstimulated NK plus CAF and NK plus Fib controls"
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity: {kind: other, label: pancreatic CAF or non-tumour fibroblast monolayer, description: KPC-derived Pan CAF line or matched non-tumour pancreatic Pan Fib line in direct contact with pre-activated NK cells}
+    detail: 24 h of contact followed by PMA/ionomycin stimulation before staining for CD107a, granzyme B, IFN-gamma and TNF-alpha
+    time: {value: 24, unit: hours}
+    delivery: {mode: in_culture}
+  data_availability: {kind: not_deposited}
+- experiment_id: e11
+  locator: "Figure 5B; Figures S6A-S6C"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_fibcyt
+  reported_n: "3 independent cultures for flow cytometry, 4 for RT-qPCR"
+  reported_unit: independent_culture
+  variable:
+    components:
+    - {action: treatment, entity: {kind: protein, id: ENSMUSG00000027399, label: IL-1 alpha}}
+    - {action: treatment, entity: {kind: protein, id: ENSMUSG00000024401, label: TNF-alpha}}
+    - {action: treatment, entity: {kind: protein, id: ENSMUSG00000055170, label: IFN-gamma}}
+    - {action: treatment, entity: {kind: protein, id: ENSMUSG00000002603, label: TGF-beta}}
+    detail: fibroblasts primed with IL-1 alpha, TNF-alpha, both, IFN-gamma or TGF-beta to induce iCAF-like, apCAF-like and myCAF-like states
+    delivery: {mode: in_culture}
+  data_availability: {kind: not_deposited}
+- experiment_id: e12
+  locator: "Figure 5C"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_fibcyt
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    components:
+    - {action: treatment, entity: {kind: protein, id: ENSMUSG00000027399, label: IL-1 alpha}}
+    - {action: treatment, entity: {kind: protein, id: ENSMUSG00000024401, label: TNF-alpha}}
+    - {action: treatment, entity: {kind: protein, id: ENSMUSG00000055170, label: IFN-gamma}}
+    - {action: treatment, entity: {kind: protein, id: ENSMUSG00000002603, label: TGF-beta}}
+    detail: NK cells co-cultured for 24 h with fibroblasts primed by each cytokine, then stimulated with PMA/ionomycin
+    delivery: {mode: in_culture}
+  data_availability: {kind: not_deposited}
+- experiment_id: e13
+  locator: "Figures S7A-S7C"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_icafgel
+  reported_n: 4
+  reported_unit: independent_culture
+  data_availability: {kind: not_deposited}
+- experiment_id: e14
+  locator: "Figure 6A"
+  assay: "UNRESOLVED:transwell migration assay"
+  design: controlled_laboratory_experiment
+  context_id: ctx_cocult
+  reported_n: 4
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity: {kind: other, label: conditioned medium, description: "conditioned medium from Pan Fib, Pan CAF or mM1 cultures placed in the lower transwell chamber"}
+    delivery: {mode: in_culture}
+  data_availability: {kind: not_deposited}
+- experiment_id: e15
+  locator: "Figure 6B; Figure S8A"
+  assay: "UNRESOLVED:transwell migration assay"
+  design: controlled_laboratory_experiment
+  context_id: ctx_fibcyt
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    components:
+    - {action: treatment, entity: {kind: protein, id: ENSMUSG00000027399, label: IL-1 alpha}}
+    - {action: treatment, entity: {kind: protein, id: ENSMUSG00000024401, label: TNF-alpha}}
+    - {action: treatment, entity: {kind: protein, id: ENSMUSG00000002603, label: TGF-beta}}
+    detail: NK cells migrating towards confluent control, iCAF-like (IL-1 alpha plus TNF-alpha) or myCAF-like (TGF-beta) fibroblasts in the lower chamber
+    delivery: {mode: in_culture}
+  data_availability: {kind: not_deposited}
+- experiment_id: e16
+  locator: "Figures 6C and 6D; Figure S8B; Table S1"
+  assay: "EFO:0008913"
+  design: in_silico_reanalysis
+  context_id: ctx_scrna
+  reported_n: "8,523 individual cells from the fibroblast-enriched fraction"
+  reported_unit: cell
+  datasets:
+  - {dataset_id: GSE129455, repository: GEO, use: reused, described_as: single-cell RNA sequencing of the fibroblast-enriched fraction of autochthonous KPC tumours, source_kind: repository, locatable: true}
+  data_availability: {kind: deposited_accession}
+- experiment_id: e17
+  locator: "Figure 7A; Figure S9A"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_cocult
+  reported_n: 4
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity: {kind: other, label: CAF or Fib conditioned medium, description: "conditioned medium from the Pan CAF or Pan Fib line, diluted one to one, added to NK cell and mM1 killing assays"}
+    delivery: {mode: in_culture}
+  data_availability: {kind: not_deposited}
+- experiment_id: e18
+  locator: "Figure 7B"
+  assay: "UNRESOLVED:one step reverse transcription quantitative PCR"
+  design: controlled_laboratory_experiment
+  context_id: ctx_fibcyt
+  reported_n: 4
+  reported_unit: independent_culture
+  variable:
+    components:
+    - {action: treatment, entity: {kind: protein, id: ENSMUSG00000027399, label: IL-1 alpha}}
+    - {action: treatment, entity: {kind: protein, id: ENSMUSG00000024401, label: TNF-alpha}}
+    - {action: treatment, entity: {kind: protein, id: ENSMUSG00000055170, label: IFN-gamma}}
+    - {action: treatment, entity: {kind: protein, id: ENSMUSG00000002603, label: TGF-beta}}
+    detail: Ptgs2 expression measured as 2^-ddCT with Gapdh as reference gene and untreated fibroblasts as reference sample
+    delivery: {mode: in_culture}
+  data_availability: {kind: not_deposited}
+- experiment_id: e19
+  locator: "Figures 7C and 7E"
+  assay: "OBI:0000661"
+  design: controlled_laboratory_experiment
+  context_id: ctx_cocult
+  reported_n: "3 media batches per condition"
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity: {kind: chemical, id: CHEBI:73458, label: NS-398}
+    detail: COX-2 inhibitor added to CAF cultures in the 24 h before conditioned medium was collected, with a vehicle control
+    dose: {value: 4, unit: micromolar}
+    delivery: {mode: in_culture}
+  data_availability: {kind: not_deposited}
+- experiment_id: e20
+  locator: "Figure 7D; Figure S9D"
+  assay: "UNRESOLVED:Gepia2 query of TCGA and GTEx bulk RNA sequencing"
+  design: in_silico_reanalysis
+  context_id: ctx_tcga
+  reported_n: "179 tumour and 171 control samples; 89 high and 89 low signature patients for survival"
+  reported_unit: patient
+  datasets:
+  - {use: reused, described_as: TCGA pancreatic adenocarcinoma and GTEx pancreas expression and survival data accessed through Gepia2, source_kind: web_tool, locatable: false}
+  data_availability: {kind: not_deposited}
+- experiment_id: e21
+  locator: "Figure 7F; Figures S9E and S9F"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_cocult
+  reported_n: 4
+  reported_unit: independent_culture
+  variable:
+    action: treatment
+    entity: {kind: chemical, id: CHEBI:73458, label: NS-398}
+    detail: NK cells treated with conditioned medium from CAFs grown with NS398, with vehicle, CAF, Fib and control media as comparators, then stimulated with PMA/ionomycin
+    dose: {value: 4, unit: micromolar}
+    delivery: {mode: in_culture}
+  data_availability: {kind: not_deposited}
+- experiment_id: e22
+  locator: "Figures 7G and 7H"
+  assay: "UNRESOLVED:caliper tumour volume measurement"
+  design: controlled_laboratory_experiment
+  context_id: ctx_mm1
+  reported_n: "17 vehicle and 19 antagonist-treated mice (4 experiments pooled)"
+  reported_unit: animal
+  variable:
+    components:
+    - {action: treatment, entity: {kind: chemical, label: PF-04418948}}
+    - {action: treatment, entity: {kind: chemical, label: MF498}}
+    detail: selective EP2 and EP4 antagonists given together intraperitoneally for 5 days from day 7, against a PBS in DMSO vehicle control
+    dose: {value: 10, unit: mg/kg}
+    delivery: {mode: systemic}
+  data_availability: {kind: not_deposited}
+- experiment_id: e23
+  locator: "Figures 7I and 7J; Figures S11A-S11D; Figures S12A and S12B"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_mm1
+  reported_n: "10 vehicle and 13 antagonist mice for PD-1 and Ki-67; 7 vehicle and 9 antagonist mice for granzyme B and perforin"
+  reported_unit: animal
+  variable:
+    components:
+    - {action: treatment, entity: {kind: chemical, label: PF-04418948}}
+    - {action: treatment, entity: {kind: chemical, label: MF498}}
+    detail: intratumoural NK and CD8 T cell profile at day 12 after 5 days of EP2 and EP4 antagonism
+    dose: {value: 10, unit: mg/kg}
+    delivery: {mode: systemic}
+  data_availability: {kind: not_deposited}
+- experiment_id: e24
+  locator: "Figures S10A-S10D"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_mm1
+  reported_n: "9 isotype control and 11 anti-NK1.1 mice (2 experiments pooled)"
+  reported_unit: animal
+  variable:
+    action: treatment
+    entity: {kind: protein, id: ENSMUSG00000030325, label: NK1.1 (Klrb1c)}
+    detail: depleting anti-NK1.1 antibody clone PK136 or isotype control given intraperitoneally every 3 to 4 days from day 2, four doses
+    dose: {value: 25, unit: micrograms per injection}
+    delivery: {mode: systemic}
+  data_availability: {kind: not_deposited}
+- experiment_id: e25
+  locator: "Figures S5A-S5C"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_cocult
+  reported_n: "4 to 6 (2 or 3 cell batches in 2 or 3 experiments)"
+  reported_unit: independent_culture
+  data_availability: {kind: not_deposited}
+- experiment_id: e26
+  locator: "Figure S5D"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_cocult
+  reported_n: 3
+  reported_unit: independent_culture
+  variable:
+    components:
+    - {action: treatment, entity: {kind: protein, id: ENSMUSG00000030149, label: NKG2D (Klrk1) blocking antibody}}
+    - {action: treatment, entity: {kind: protein, id: ENSMUSG00000034028, label: DNAM-1 (Cd226) blocking antibody}}
+    detail: NK cells pre-incubated with blocking antibodies to NKG2D or DNAM-1 or their isotype controls before mM1 killing assays
+    dose: {value: 5, unit: micrograms per millilitre}
+    delivery: {mode: in_culture}
+  data_availability: {kind: not_deposited}
+- experiment_id: e27
+  locator: "Figure S9C"
+  assay: "OBI:0000916"
+  design: controlled_laboratory_experiment
+  context_id: ctx_cocult
+  reported_n: "2 to 3 independent experiments per protein and dose"
+  reported_unit: independent_culture
+  variable:
+    components:
+    - {action: treatment, entity: {kind: other, label: recombinant mouse perlecan, description: recombinant basement membrane heparan sulfate proteoglycan added to killing assays}}
+    - {action: treatment, entity: {kind: other, label: recombinant mouse laminin, description: recombinant laminin added to killing assays}}
+    - {action: treatment, entity: {kind: other, label: recombinant mouse osteopontin, description: recombinant osteopontin added to killing assays}}
+    detail: recombinant extracellular matrix proteins tested in B16-F10 killing assays because only soluble factors were under test
+    delivery: {mode: in_culture}
+  data_availability: {kind: not_deposited}
