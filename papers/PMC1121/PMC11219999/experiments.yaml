@@ -1,0 +1,232 @@
+schema_version: "0.4"
+paper_id: "PMC11219999"
+models:
+  - model_id: m_spombe_l474p
+    taxon: "NCBITaxon:4896"
+    perturbations:
+      - action: mutation
+        entity:
+          kind: gene
+          label: pol3
+        detail: "substitution of homologous leucine residue to proline corresponding to human POLD1 p.Leu474Pro"
+    delivery:
+      mode: germline
+    models_disease: []
+contexts:
+  - context_id: ctx_family
+    taxon: "NCBITaxon:9606"
+    anatomy: []
+    cell_type: []
+    model_system: human_in_vivo
+    sex: mixed
+    age_or_stage: adult and pediatric
+    disease_state: null
+  - context_id: ctx_spombe
+    taxon: "NCBITaxon:4896"
+    model_id: m_spombe_l474p
+    anatomy: []
+    cell_type: []
+    model_system: microbial_culture
+    sex: not_reported
+    age_or_stage: haploid
+    disease_state: null
+  - context_id: ctx_fibro_culture
+    taxon: "NCBITaxon:9606"
+    anatomy:
+      - kind: anatomy
+        label: skin
+        id: UBERON:0002097
+    cell_type:
+      - kind: cell_type
+        label: skin fibroblast
+        id: CL:0002620
+    model_system: human_cell_line
+    sex: mixed
+    age_or_stage: adult
+    disease_state: null
+  - context_id: ctx_normal_tissues
+    taxon: "NCBITaxon:9606"
+    anatomy:
+      - kind: anatomy
+        label: colon
+        id: UBERON:0001155
+      - kind: anatomy
+        label: skin
+        id: UBERON:0002097
+      - kind: anatomy
+        label: blood
+        id: UBERON:0000178
+    cell_type:
+      - kind: cell_type
+        label: skin fibroblast
+        id: CL:0002620
+      - kind: cell_type
+        label: sperm
+        id: CL:0000019
+    model_system: human_primary_ex_vivo
+    sex: mixed
+    age_or_stage: adult
+    disease_state: healthy
+  - context_id: ctx_germline
+    taxon: "NCBITaxon:9606"
+    anatomy:
+      - kind: anatomy
+        label: blood
+        id: UBERON:0000178
+    cell_type: []
+    model_system: human_in_vivo
+    sex: mixed
+    age_or_stage: adult and pediatric
+    disease_state: null
+  - context_id: ctx_crc
+    taxon: "NCBITaxon:9606"
+    anatomy:
+      - kind: anatomy
+        label: colon
+        id: UBERON:0001155
+    cell_type: []
+    model_system: human_primary_ex_vivo
+    sex: mixed
+    age_or_stage: adult
+    disease_state:
+      kind: disease
+      label: colorectal cancer
+      id: MONDO:0005575
+  - context_id: ctx_tcga_ucec
+    taxon: "NCBITaxon:9606"
+    anatomy:
+      - kind: anatomy
+        label: endometrium
+        id: UBERON:0001295
+    cell_type: []
+    model_system: human_primary_ex_vivo
+    sex: female
+    age_or_stage: adult
+    disease_state:
+      kind: disease
+      label: endometrial cancer
+      id: MONDO:0011962
+experiments:
+  - experiment_id: e01
+    locator: "Figure 1A"
+    assay: "OBI:0002117"
+    design: case_series
+    context_id: ctx_family
+    reported_n: 12
+    reported_unit: donor
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: "Supplementary Table S1"
+  - experiment_id: e02
+    locator: "Results, Supplementary Fig. S1"
+    assay: "UNRESOLVED:yeast mutator phenotype assay"
+    design: controlled_laboratory_experiment
+    context_id: ctx_spombe
+    reported_n: "not reported"
+    reported_unit: independent_culture
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+    variable:
+      action: mutation
+      entity:
+        kind: gene
+        label: pol3
+      detail: "substitution of homologous leucine residue to proline corresponding to human POLD1 p.Leu474Pro"
+  - experiment_id: e03
+    locator: "Figure 1B-C, Figure 2A-E"
+    assay: "OBI:0002117"
+    design: case_control
+    context_id: ctx_fibro_culture
+    reported_n: 6
+    reported_unit: donor
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: "Supplementary Table S2, Supplementary Table S3"
+  - experiment_id: e04
+    locator: "Figure 2D"
+    assay: "OBI:0200051"
+    design: in_silico_reanalysis
+    context_id: ctx_normal_tissues
+    reported_n: 64
+    reported_unit: donor
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+    datasets:
+      - use: reused
+        described_as: "normal colon, blood, and sperm sequencing data from constitutional POLD1 pathogenic variant carriers reported by Robinson et al."
+        source_kind: repository
+        locatable: false
+  - experiment_id: e05
+    locator: "Figure 1A, 1D, Figure 2F-H"
+    assay: "OBI:0002117"
+    design: retrospective_cohort
+    context_id: ctx_germline
+    reported_n: 8
+    reported_unit: donor
+    data_availability:
+      kind: source_data_file
+      accession_or_file: "figshare project 156404"
+    datasets:
+      - use: reused
+        described_as: "published parent-offspring trio de novo mutation datasets (6,241 trios) and previously reported POLD1 S478N sperm sample"
+        source_kind: repository
+        locatable: false
+  - experiment_id: e06
+    locator: "Figure 3A-E"
+    assay: "OBI:0002117"
+    design: case_series
+    context_id: ctx_crc
+    reported_n: 4
+    reported_unit: patient
+    data_availability:
+      kind: supplementary_table
+      accession_or_file: "Supplementary Table S4"
+    datasets:
+      - use: reused
+        described_as: "adenoma and normal colon crypt sequencing data from POLD1 and POLE carriers reported by Robinson et al."
+        source_kind: repository
+        locatable: false
+  - experiment_id: e07
+    locator: "Figure 3F"
+    assay: "OBI:0002117"
+    design: in_silico_reanalysis
+    context_id: ctx_crc
+    reported_n: "not reported"
+    reported_unit: donor
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+    datasets:
+      - use: reused
+        described_as: "colon crypt and adenoma sequencing data from POLD1 S478N carrier reported by Robinson et al."
+        source_kind: repository
+        locatable: false
+  - experiment_id: e08
+    locator: "Figure 3A, 3G"
+    assay: "EFO:0005396"
+    design: in_silico_reanalysis
+    context_id: ctx_tcga_ucec
+    reported_n: "not reported"
+    reported_unit: patient
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
+    datasets:
+      - dataset_id: TCGA_UCEC
+        repository: TCGA
+        use: reused
+        described_as: "TCGA_UCEC endometrial cancer samples with somatic mismatch repair deficiency and/or POLE or POLD1 exonuclease mutations"
+        source_kind: consortium
+        locatable: true
+  - experiment_id: e09
+    locator: "Results, Biallelic deficiency of Polδ proofreading is required for hypermutability"
+    assay: "OBI:0001986"
+    design: case_series
+    context_id: ctx_crc
+    reported_n: 2
+    reported_unit: patient
+    data_availability:
+      kind: not_deposited
+      accession_or_file: null
